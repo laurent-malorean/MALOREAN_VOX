@@ -7,7 +7,10 @@ Tenu par la session principale (`/change`) : une ligne à la fin de chaque étap
 | Proposition | session principale | 18:08 | 18:08 | 0 | écrite |
 | QA, préparation | qa | 18:08 | 18:14 | 0 | 61 critères ajoutés, plan de test ; champ de texte des Réglages absent de la maquette, à trancher |
 | Architecte | architect | 18:14 | 18:25 | 0 | 11 étapes ; champ d'essai ajouté, approbation de macOS comptée comme refus, dépendance objc2-service-management à vérifier |
-| Designer | designer | 18:26 | — | 0 | en cours |
+| Designer | designer | 18:26 | 18:32 | 0 | fenêtre 560 × 580 pt, champ d'essai sur trois lignes, ordre ⌃⌥⇧⌘ d'Apple, raccourcis d'édition à trancher |
+| Ontologie | session principale | 18:26 | 18:29 | 0 | fichier des réglages, lancement à l'ouverture de session, attente d'un geste ; limite du fichier alignée sur 1 Mo |
+| QA, critères demandés par l'architecte et le designer | qa | 18:32 | — | 0 | en cours |
+| Architecte, passe légère | architect | 18:32 | — | 0 | en cours |
 
 ## Totaux
 - Durée totale : <min> ; dont attente de l'humain : <min>
