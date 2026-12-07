@@ -14,6 +14,7 @@ use application::ports::{
     SettingsDisplay, SettingsView, ShortcutControlView, SystemShortcutCatalog,
 };
 use application::watch_shortcut::WatchShortcut;
+use application::welcome_requests::WelcomeRequests;
 use domain::settings::{DictationLanguage, TranscribableLanguage};
 use domain::shortcut::{DEFAULT_SHORTCUT, SystemShortcut};
 use infrastructure::default_settings::DefaultSettings;
@@ -124,6 +125,8 @@ fn main() -> Result<(), Startup> {
             display: Box::new(SettingsWindowNotBuilt),
             launch_at_login: LaunchAtLoginRequests::channel().0,
             dictation: requests.feedback(),
+            // Provisoire, jusqu'à l'étape 8 du changement `accueil` (assemblage) : pas encore de fil de l'accueil.
+            welcome: WelcomeRequests::channel().0.feedback(),
         },
         preferred,
     );

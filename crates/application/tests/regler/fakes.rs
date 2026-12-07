@@ -9,6 +9,7 @@ use application::ports::{
     Moment, SettingsControl, SettingsDisplay, SettingsFileError, SettingsStore, SettingsView,
     ShortcutControlView, SystemShortcutCatalog,
 };
+use application::welcome_requests::{WelcomeFeedback, WelcomeRequests};
 use domain::settings::{
     DictationLanguage, LocalDateTime, Microphone, MicrophoneId, SetAsideName, Settings,
     SettingsRead, StoredFields, StoredValue, TranscribableLanguage,
@@ -323,8 +324,8 @@ impl SettingsDisplay for FakeSettingsDisplay {
 
 /// Le Mac du test : le faux fichier, les faux catalogues, le faux affichage, les langues préférées, l'heure locale et
 /// les demandes au lancement à l'ouverture de session (par défaut, une file que personne ne lit : les tests des
-/// réglages n'en attendent rien), et le retour vers la file de la dictée (par défaut, une file déjà fermée). Chaque
-/// `launch` est un lancement de l'application sur ce même Mac.
+/// réglages n'en attendent rien), le retour vers la file de la dictée et celui vers la file de l'accueil (par défaut,
+/// des files déjà fermées). Chaque `launch` est un lancement de l'application sur ce même Mac.
 #[derive(Debug, Clone)]
 pub(crate) struct Mac {
     pub(crate) store: FakeSettingsStore,
@@ -336,6 +337,7 @@ pub(crate) struct Mac {
     pub(crate) local: Option<LocalDateTime>,
     pub(crate) launch_at_login: LaunchAtLoginRequests,
     pub(crate) dictation: Feedback,
+    pub(crate) welcome: WelcomeFeedback,
 }
 
 impl Mac {
@@ -351,6 +353,7 @@ impl Mac {
             local: Some(LAUNCH_TIME),
             launch_at_login: LaunchAtLoginRequests::channel().0,
             dictation: DictationRequests::channel().0.feedback(),
+            welcome: WelcomeRequests::channel().0.feedback(),
         }
     }
 
@@ -373,6 +376,7 @@ impl Mac {
             display: Box::new(self.display.clone()),
             launch_at_login: self.launch_at_login.clone(),
             dictation: self.dictation.clone(),
+            welcome: self.welcome.clone(),
         }
     }
 

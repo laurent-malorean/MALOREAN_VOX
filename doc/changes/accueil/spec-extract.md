@@ -149,35 +149,35 @@ Le système doit enregistrer « déjà autorisé » dans le fichier des réglage
 - Alors l'accueil montre de nouveau le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. »
 - Et le fichier des réglages garde toujours « déjà autorisé » : l'application ne l'efface jamais
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations, faux d'interface)
-- Test : ✅ crates/domain/tests/reglages/lecture.rs, crates/domain/tests/reglages/proprietes.rs
+- Test : ✅ crates/application/tests/regler/deja_autorise.rs, crates/domain/tests/reglages/lecture.rs, crates/domain/tests/reglages/proprietes.rs
 
 ##### accueil.nouvelle-version.valeur-mal-formee
 - Étant donné un fichier des réglages lisible qui contient les bips activés et « déjà autorisé » avec une valeur mal formée (le texte `"oui"` à la place d'un booléen), et l'autorisation accessibilité non accordée
 - Quand l'application se lance
 - Alors l'accueil s'ouvre sans le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. », les bips sont activés et le fichier n'est pas mis de côté
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations, faux d'interface)
-- Test : ✅ crates/domain/tests/reglages/lecture.rs
+- Test : ✅ crates/application/tests/regler/deja_autorise.rs, crates/domain/tests/reglages/lecture.rs
 
 ##### accueil.nouvelle-version.retenir-garde-les-reglages
 - Étant donné un fichier des réglages sans « déjà autorisé », qui contient les bips activés, le raccourci de dictée « F5 », la langue de dictée `en-US` et le champ inconnu `"theme": "sombre"`, et l'autorisation accessibilité non accordée
 - Quand l'autorisation accessibilité devient accordée pendant que l'application tourne
 - Alors le fichier des réglages garde « déjà autorisé », les bips activés, « F5 », `en-US` et `"theme": "sombre"` inchangé
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations qui change) et 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/deja_autorise.rs
 
 ##### accueil.nouvelle-version.retenir-une-seule-fois
 - Étant donné un fichier des réglages sans « déjà autorisé » et l'autorisation accessibilité non accordée au lancement
 - Quand l'autorisation accessibilité devient accordée, puis l'horloge de test avance de 60 s pendant que macOS la dit toujours accordée
 - Alors le fichier des réglages est écrit une seule fois pour « déjà autorisé »
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations qui change, horloge de test)
-- Test : ✅ crates/domain/tests/accueil/suivi.rs
+- Test : ✅ crates/application/tests/regler/deja_autorise.rs, crates/domain/tests/accueil/suivi.rs
 
 ##### accueil.nouvelle-version.retenir-pendant-un-changement
 - Étant donné les Réglages ouverts, les bips désactivés, un fichier des réglages sans « déjà autorisé » et l'autorisation accessibilité non accordée
 - Quand l'utilisateur coche « Bips au début et à la fin de la dictée » au moment où l'autorisation accessibilité devient accordée (un cas par ordre d'arrivée : le geste d'abord, l'accord d'abord)
 - Alors le fichier des réglages garde à la fois les bips activés et « déjà autorisé » : aucun des deux changements n'est perdu
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations qui change)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/deja_autorise.rs
 
 ##### accueil.nouvelle-version.retenir-fichier-verrouille
 - Étant donné un fichier des réglages sans « déjà autorisé », en lecture seule, et l'autorisation accessibilité non accordée au lancement
@@ -185,14 +185,14 @@ Le système doit enregistrer « déjà autorisé » dans le fichier des réglage
 - Alors l'accueil la montre accordée en 2 s au plus, l'écoute du clavier est mise en route, aucun message ne s'affiche dans l'accueil
 - Et le fichier des réglages est inchangé, octet pour octet
 - Niveau : 2 (cas d'usage, faux fichier des réglages qui refuse l'écriture, faux état des autorisations qui change, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/deja_autorise.rs
 
 ##### accueil.nouvelle-version.retenir-apres-mise-de-cote
 - Étant donné un fichier des réglages de contenu `{pas du json`, mis de côté au lancement, et l'autorisation accessibilité non accordée
 - Quand l'autorisation accessibilité devient accordée pendant que l'application tourne
 - Alors un nouveau fichier des réglages est écrit avec « déjà autorisé » et les valeurs par défaut, et le fichier mis de côté garde `{pas du json`, octet pour octet
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations qui change) et 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/deja_autorise.rs
 
 ##### accueil.nouvelle-version.retenir-arret-brutal
 - Étant donné un fichier des réglages sans « déjà autorisé » qui contient les bips activés
@@ -560,7 +560,7 @@ Quand les deux autorisations sont accordées, ou dès l'ouverture de l'accueil s
 - Quand l'utilisateur choisit le raccourci de dictée « F5 » dans les Réglages
 - Alors l'accueil dit « Tout est prêt : pressez F5 pour dicter. » en 2 s au plus, sans être fermé ni rouvert
 - Niveau : 2 (cas d'usage, faux d'interface, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/deja_autorise.rs
 
 ##### accueil.conclure.raccourci-le-plus-long
 - Étant donné le raccourci de dictée « ⌃⌥⇧⌘F5 » et les deux autorisations accordées
@@ -574,7 +574,7 @@ Quand les deux autorisations sont accordées, ou dès l'ouverture de l'accueil s
 - Quand l'utilisateur ouvre l'accueil depuis les Réglages
 - Alors l'accueil dit « Tout est prêt : tapotez ⌘ droite pour dicter. » : la conclusion montre le raccourci de dictée en vigueur, jamais celui refusé
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux catalogue des raccourcis de macOS, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/deja_autorise.rs
 
 ##### accueil.conclure.raccourci-en-attente
 - Étant donné les deux autorisations accordées, le raccourci de dictée « ⌘ droite », l'accueil ouvert et le contrôle « Raccourci » des Réglages en attente d'un geste

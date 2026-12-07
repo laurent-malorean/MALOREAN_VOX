@@ -5,6 +5,7 @@
 #![cfg(test)]
 
 mod chargement;
+mod deja_autorise;
 mod enregistrer;
 mod fakes;
 mod langue;

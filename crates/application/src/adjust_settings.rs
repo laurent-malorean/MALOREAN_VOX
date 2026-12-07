@@ -11,6 +11,7 @@ use crate::ports::{
     SettingsDisplay, SettingsStore, SettingsView, ShortcutControlState, ShortcutControlView,
     ShortcutNotice, SystemShortcutCatalog,
 };
+use crate::welcome_requests::WelcomeFeedback;
 use domain::dictation::Request;
 use domain::settings::{
     Beeps, DictationLanguage, LoadedSettings, Microphone, MicrophoneChoice, MicrophoneId,
@@ -18,6 +19,7 @@ use domain::settings::{
     effective_dictation_language, microphone_options, microphone_to_open,
 };
 use domain::shortcut::{DictationShortcut, SystemShortcut, effective_dictation_shortcut};
+use domain::welcome::AccessibilityHistory;
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
@@ -40,6 +42,8 @@ pub struct SettingsPorts {
     pub launch_at_login: LaunchAtLoginRequests,
     /// Retour vers la file de la dictée (« Ouvrir l'accueil ») ; il ne garde pas la file ouverte.
     pub dictation: Feedback,
+    /// Retour vers la file de l'accueil (conclusion à remettre à jour) ; il ne garde pas la file ouverte.
+    pub welcome: WelcomeFeedback,
 }
 
 impl fmt::Debug for SettingsPorts {
@@ -117,6 +121,7 @@ pub struct AdjustSettings {
     taken: Vec<SystemShortcut>,
     launch_at_login: LaunchAtLoginRequests,
     dictation: Feedback,
+    welcome: WelcomeFeedback,
 }
 
 impl fmt::Debug for AdjustSettings {
@@ -146,6 +151,7 @@ impl AdjustSettings {
             display,
             launch_at_login,
             dictation,
+            welcome,
         } = ports;
         let LoadedSettings { settings, file } = LoadedSettings::from_read(store.read());
         let set_aside = match file {
@@ -175,6 +181,7 @@ impl AdjustSettings {
             taken: system_shortcuts.read().unwrap_or_default(),
             launch_at_login,
             dictation,
+            welcome,
         };
         let report = LoadReport {
             file,
@@ -264,6 +271,21 @@ impl AdjustSettings {
         )
     }
 
+    /// « Déjà autorisé » en mémoire : l'autorisation accessibilité a-t-elle déjà été vue accordée ?
+    #[must_use]
+    pub fn accessibility_history(&self) -> AccessibilityHistory {
+        self.state().settings.accessibility_history
+    }
+
+    /// Retient « déjà autorisé » (appelé par l'accueil quand l'autorisation accessibilité est vue accordée) : en
+    /// mémoire, puis dans le fichier entier s'il peut être écrit, sous le verrou des réglages, comme tout changement.
+    /// Rien n'est montré, quel que soit le résultat ; déjà retenu, rien n'est écrit. Jamais effacé ensuite.
+    pub fn remember_accessibility_granted(&self) -> SaveOutcome {
+        apply(&mut self.state(), |settings| {
+            settings.accessibility_history = AccessibilityHistory::GrantedBefore;
+        })
+    }
+
     /// Active ou désactive les bips.
     pub fn set_beeps(&self, beeps: Beeps) -> SaveOutcome {
         self.change(SettingsControl::Beeps, |settings| settings.beeps = beeps)
@@ -286,7 +308,8 @@ impl AdjustSettings {
     /// Le raccourci de dictée choisi dans le contrôle « Raccourci » (appelé par `WatchShortcut`, qui l'applique
     /// lui-même à la reconnaissance) : l'enregistre et montre le contrôle au repos avec ce raccourci, avec « Impossible
     /// d'enregistrer les réglages. » dessous s'il n'a pas pu être enregistré. Le même choix une seconde fois n'écrit
-    /// rien et montre le contrôle sans message.
+    /// rien et montre le contrôle sans message. Un raccourci qui change (enregistré ou non) fait remettre à jour la
+    /// conclusion de l'accueil.
     pub fn shortcut_chosen(&self, shortcut: DictationShortcut) -> SaveOutcome {
         let mut state = self.state();
         let outcome = apply(&mut state, |settings| {
@@ -298,6 +321,10 @@ impl AdjustSettings {
             state: ShortcutControlState::Showing,
             notice,
         });
+        drop(state);
+        if outcome != SaveOutcome::Unchanged {
+            self.welcome.refresh();
+        }
         outcome
     }
 

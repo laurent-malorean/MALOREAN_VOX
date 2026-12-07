@@ -7,3 +7,4 @@ pub mod launch_at_login;
 pub mod ports;
 pub mod shortcut_requests;
 pub mod watch_shortcut;
+pub mod welcome_requests;

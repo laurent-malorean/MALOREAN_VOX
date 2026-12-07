@@ -15,6 +15,7 @@ use application::ports::{
     TextWriter,
 };
 use application::watch_shortcut::WatchShortcut;
+use application::welcome_requests::WelcomeRequests;
 use domain::dictation::{Beep, IconState, MicLevel, PanelView};
 use domain::permission::{AccessibilityState, PermissionState, Permissions};
 use domain::settings::{DictationLanguage, Microphone, TranscribableLanguage};
@@ -170,6 +171,7 @@ impl Assembled {
                 display: Box::new(NoSettingsWindow),
                 launch_at_login: LaunchAtLoginRequests::channel().0,
                 dictation: requests.feedback(),
+                welcome: WelcomeRequests::channel().0.feedback(),
             },
             vec![FRENCH.to_owned()],
         );
