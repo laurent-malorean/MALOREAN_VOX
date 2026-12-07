@@ -1,0 +1,432 @@
+//! Niveau 3 : le vrai programme `vox-clavier`, avec des événements du clavier simulés par `vox-simulateur` vers
+//! l'application cible de test. Exige l'autorisation accessibilité : ces tests sont marqués non exécutés hors du
+//! lanceur de tests (`scripts/ci.sh --fonction`), jamais réussis en silence.
+// Code de test d'un bout à l'autre : `unwrap`, `expect` et `panic` y sont permis comme dans un test (clippy.toml).
+#![cfg(test)]
+
+mod support;
+
+use application::ports::{KeyboardEvents, KeyboardSignal};
+use application::watch_shortcut::WatchShortcut;
+use domain::keyboard::{
+    FunctionKey, Key, KeyAction, KeyCharacter, KeyboardEvent, Modifier, Modifiers, NamedKey,
+    PressedModifiers, Side, SidedModifier,
+};
+use domain::shortcut::{
+    CombinationKey, DEFAULT_SHORTCUT, DictationShortcut, Recognition, ShortcutDetector, Tap,
+};
+use infrastructure::keyboard::swift_keyboard::SwiftKeyboard;
+use infrastructure::system_clock::SystemClock;
+use std::process::Command;
+use std::sync::mpsc::channel;
+use std::thread;
+use std::time::Duration;
+use support::{ChannelToggle, Line, SignalingKeyboard, Simulator, collect_events, line};
+
+/// Les huit touches de modificateur : code, nom de l'indicateur, touche du domaine.
+const SIDED: [(u8, &str, Modifier, Side); 8] = [
+    (55, "cmd-left", Modifier::Command, Side::Left),
+    (54, "cmd-right", Modifier::Command, Side::Right),
+    (58, "option-left", Modifier::Option, Side::Left),
+    (61, "option-right", Modifier::Option, Side::Right),
+    (59, "control-left", Modifier::Control, Side::Left),
+    (62, "control-right", Modifier::Control, Side::Right),
+    (56, "shift-left", Modifier::Shift, Side::Left),
+    (60, "shift-right", Modifier::Shift, Side::Right),
+];
+
+fn toggles(shortcut: DictationShortcut, events: &[KeyboardEvent]) -> Vec<KeyboardEvent> {
+    let mut detector = ShortcutDetector::new(shortcut);
+    events
+        .iter()
+        .filter(|e| detector.on_event(e) == Recognition::Toggle)
+        .copied()
+        .collect()
+}
+
+/// Lance `vox-clavier`, joue le scénario, rend les événements reçus.
+fn events_of(scenario: &[Line]) -> Vec<KeyboardEvent> {
+    let mut keyboard = SwiftKeyboard::vox_clavier();
+    let signals = keyboard
+        .start()
+        .expect("vox-clavier prêt (autorisation accessibilité du lanceur de tests)");
+    let mut simulator = Simulator::start();
+    simulator.play(scenario);
+    simulator.finish();
+    collect_events(&signals)
+}
+
+fn tap(code: u8, flag: &str) -> Vec<Line> {
+    vec![
+        line("presser", code, &[flag]),
+        Line::wait(100),
+        line("relacher", code, &[]),
+    ]
+}
+
+#[test]
+#[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
+fn vox_clavier_gets_ready() {
+    let mut keyboard = SwiftKeyboard::vox_clavier();
+    let signals = keyboard.start().expect("vox-clavier prêt");
+    drop(keyboard);
+    assert_eq!(
+        signals.recv_timeout(Duration::from_secs(5)),
+        Ok(KeyboardSignal::Stopped)
+    );
+}
+
+/// Un événement simulé et ce que l'application doit en recevoir.
+type Expected = (Line, Key, KeyAction, PressedModifiers);
+
+fn sided_modifier_events() -> Vec<Expected> {
+    let mut expected = Vec::new();
+    for (code, flag, modifier, side) in SIDED {
+        let sided = SidedModifier { modifier, side };
+        let pressed = PressedModifiers::NONE.with(sided);
+        expected.push((
+            line("presser", code, &[flag]),
+            Key::Modifier(sided),
+            KeyAction::Press,
+            pressed,
+        ));
+        let none = PressedModifiers::NONE;
+        expected.push((
+            line("relacher", code, &[]),
+            Key::Modifier(sided),
+            KeyAction::Release,
+            none,
+        ));
+    }
+    expected
+}
+
+fn combination_events() -> Vec<Expected> {
+    let control = SidedModifier {
+        modifier: Modifier::Control,
+        side: Side::Left,
+    };
+    let shift = SidedModifier {
+        modifier: Modifier::Shift,
+        side: Side::Left,
+    };
+    let only_control = PressedModifiers::NONE.with(control);
+    let both = only_control.with(shift);
+    let flags = ["control-left", "shift-left"];
+    let d = Key::Character(KeyCharacter::new('d'));
+    vec![
+        (
+            line("presser", 59, &["control-left"]),
+            Key::Modifier(control),
+            KeyAction::Press,
+            only_control,
+        ),
+        (
+            line("presser", 56, &flags),
+            Key::Modifier(shift),
+            KeyAction::Press,
+            both,
+        ),
+        (
+            Line::character("presser", 'd', &flags),
+            d,
+            KeyAction::Press,
+            both,
+        ),
+        (
+            Line::character("repeter", 'd', &flags),
+            d,
+            KeyAction::Repeat,
+            both,
+        ),
+        (
+            Line::character("relacher", 'd', &flags),
+            d,
+            KeyAction::Release,
+            both,
+        ),
+        (
+            line("relacher", 56, &["control-left"]),
+            Key::Modifier(shift),
+            KeyAction::Release,
+            only_control,
+        ),
+        (
+            line("relacher", 59, &[]),
+            Key::Modifier(control),
+            KeyAction::Release,
+            PressedModifiers::NONE,
+        ),
+    ]
+}
+
+fn function_key_events() -> Vec<Expected> {
+    [(122, 1), (111, 12), (105, 13)]
+        .into_iter()
+        .map(|(code, number)| {
+            let key = Key::Function(FunctionKey::new(number).expect("F"));
+            (
+                line("presser", code, &[]),
+                key,
+                KeyAction::Press,
+                PressedModifiers::NONE,
+            )
+        })
+        .collect()
+}
+
+/// Touches avec ⌘. Tab et Espace en dernier : avec ⌘, macOS peut en faire un geste (changer d'application,
+/// Spotlight) ; le simulateur s'arrête si l'application cible quitte le premier plan.
+fn command_key_events() -> Vec<Expected> {
+    let cmd = SidedModifier {
+        modifier: Modifier::Command,
+        side: Side::Left,
+    };
+    let with_cmd = PressedModifiers::NONE.with(cmd);
+    let comma = Key::Character(KeyCharacter::new(','));
+    let mut expected = vec![(
+        line("presser", 55, &["cmd-left"]),
+        Key::Modifier(cmd),
+        KeyAction::Press,
+        with_cmd,
+    )];
+    for (code, key) in [
+        (36, NamedKey::Return),
+        (53, NamedKey::Escape),
+        (123, NamedKey::LeftArrow),
+    ] {
+        expected.push((
+            line("presser", code, &["cmd-left"]),
+            Key::Named(key),
+            KeyAction::Press,
+            with_cmd,
+        ));
+    }
+    expected.push((
+        Line::character("presser", ',', &["cmd-left"]),
+        comma,
+        KeyAction::Press,
+        with_cmd,
+    ));
+    for (code, key) in [
+        (51, NamedKey::Delete),
+        (48, NamedKey::Tab),
+        (49, NamedKey::Space),
+    ] {
+        expected.push((
+            line("presser", code, &["cmd-left"]),
+            Key::Named(key),
+            KeyAction::Press,
+            with_cmd,
+        ));
+    }
+    let none = PressedModifiers::NONE;
+    expected.push((
+        line("relacher", 55, &[]),
+        Key::Modifier(cmd),
+        KeyAction::Release,
+        none,
+    ));
+    expected
+}
+
+// @spec raccourci.reconnaitre-exactement.evenements-transmis
+#[test]
+#[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
+fn every_simulated_event_is_transmitted_once_in_order_with_its_time() {
+    const GAP_MS: u64 = 40;
+    let mut expected = sided_modifier_events();
+    expected.extend(combination_events());
+    expected.extend(function_key_events());
+    expected.extend(command_key_events());
+    let scenario: Vec<Line> = expected
+        .iter()
+        .flat_map(|(l, ..)| [Line::wait(GAP_MS), l.clone()])
+        .collect();
+    let received = events_of(&scenario);
+    let got: Vec<_> = received
+        .iter()
+        .map(|e| (e.key, e.action, e.modifiers))
+        .collect();
+    let want: Vec<_> = expected.iter().map(|(_, k, a, m)| (*k, *a, *m)).collect();
+    assert_eq!(
+        got, want,
+        "un message par événement simulé, dans l'ordre, rien en plus"
+    );
+    for pair in received.windows(2) {
+        let gap = pair[1].at.since(pair[0].at).expect("heure croissante");
+        let gap_ms = gap.as_secs_f64() * 1_000.0;
+        assert!(
+            (gap_ms - GAP_MS as f64).abs() <= 10.0,
+            "écart de {gap_ms:.1} ms pour {GAP_MS} ms simulées"
+        );
+    }
+}
+
+// @spec raccourci.tapoter.rapide
+#[test]
+#[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
+fn a_simulated_tap_of_right_command_toggles_through_the_use_case() {
+    let (started, starts) = channel();
+    let (toggle, toggles) = ChannelToggle::new();
+    let keyboard = SignalingKeyboard::new(SwiftKeyboard::vox_clavier(), started);
+    thread::spawn(move || {
+        WatchShortcut::new(DEFAULT_SHORTCUT, keyboard, toggle, SystemClock::new()).run()
+    });
+    starts
+        .recv_timeout(Duration::from_secs(10))
+        .expect("écoute du clavier démarrée");
+    let mut simulator = Simulator::start();
+    simulator.play(&tap(54, "cmd-right"));
+    assert_eq!(toggles.recv_timeout(Duration::from_secs(2)), Ok(()));
+    simulator.finish();
+    assert!(
+        toggles.recv_timeout(Duration::from_millis(500)).is_err(),
+        "une seule demande de bascule"
+    );
+}
+
+// @spec raccourci.tapoter.chaque-touche-seule
+#[test]
+#[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
+fn each_sided_modifier_toggles_on_its_own_tap_only() {
+    let mut scenario = Vec::new();
+    for (i, (code, flag, ..)) in SIDED.iter().enumerate() {
+        let (other_code, other_flag, ..) = SIDED[i ^ 1];
+        scenario.extend(tap(*code, flag));
+        scenario.push(Line::wait(150));
+        scenario.extend(tap(other_code, other_flag));
+        scenario.push(Line::wait(600));
+    }
+    let events = events_of(&scenario);
+    for (code, _, modifier, side) in SIDED {
+        let sided = SidedModifier { modifier, side };
+        let toggled = toggles(DictationShortcut::Tap(Tap(sided)), &events);
+        assert_eq!(toggled.len(), 1, "touche {code}");
+        let first_release = events
+            .iter()
+            .position(|e| e.key == Key::Modifier(sided) && e.action == KeyAction::Release);
+        let toggle_at = events.iter().position(|e| *e == toggled[0]);
+        assert_eq!(
+            toggle_at, first_release,
+            "sur le premier tapotement de la touche {code}"
+        );
+    }
+}
+
+// @spec raccourci.tapoter.verrouillage-majuscules
+#[test]
+#[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
+fn a_tap_with_caps_lock_on_toggles() {
+    let events = events_of(&[
+        line("presser", 54, &["cmd-right", "caps-lock"]),
+        Line::wait(100),
+        line("relacher", 54, &["caps-lock"]),
+    ]);
+    assert_eq!(toggles(DEFAULT_SHORTCUT, &events).len(), 1, "{events:?}");
+}
+
+// @spec raccourci.reconnaitre-exactement.verrouillage-majuscules
+#[test]
+#[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
+fn control_d_with_caps_lock_on_toggles() {
+    let control_d = DictationShortcut::Combination {
+        key: CombinationKey::Character(KeyCharacter::new('d')),
+        modifiers: Modifiers::NONE.with(Modifier::Control),
+    };
+    let events = events_of(&[
+        line("presser", 59, &["control-left", "caps-lock"]),
+        Line::character("presser", 'd', &["control-left", "caps-lock"]),
+        Line::character("relacher", 'd', &["control-left", "caps-lock"]),
+        line("relacher", 59, &["caps-lock"]),
+    ]);
+    assert_eq!(toggles(control_d, &events).len(), 1, "{events:?}");
+}
+
+// @spec raccourci.reconnaitre-exactement.touche-de-fonction-avec-fn
+#[test]
+#[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
+fn f5_with_the_fn_flag_toggles() {
+    let f5 = DictationShortcut::FunctionKey {
+        key: FunctionKey::new(5).expect("F5"),
+        modifiers: Modifiers::NONE,
+    };
+    let events = events_of(&[
+        line("presser", 96, &["fn"]),
+        Line::wait(50),
+        line("relacher", 96, &["fn"]),
+    ]);
+    assert_eq!(toggles(f5, &events).len(), 1, "{events:?}");
+}
+
+// @spec raccourci.ignorer-la-repetition.combinaison
+#[test]
+#[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
+fn holding_control_shift_d_toggles_once() {
+    let control_shift_d = DictationShortcut::Combination {
+        key: CombinationKey::Character(KeyCharacter::new('d')),
+        modifiers: Modifiers::NONE
+            .with(Modifier::Control)
+            .with(Modifier::Shift),
+    };
+    let both = ["control-left", "shift-left"];
+    let mut scenario = vec![
+        line("presser", 59, &["control-left"]),
+        line("presser", 56, &both),
+        Line::character("presser", 'd', &both),
+        Line::wait(500),
+    ];
+    for _ in 0..30 {
+        scenario.push(Line::character("repeter", 'd', &both));
+        scenario.push(Line::wait(50));
+    }
+    scenario.extend([
+        Line::character("relacher", 'd', &both),
+        line("relacher", 56, &["control-left"]),
+        line("relacher", 59, &[]),
+    ]);
+    let events = events_of(&scenario);
+    assert_eq!(
+        events
+            .iter()
+            .filter(|e| e.action == KeyAction::Repeat)
+            .count(),
+        30,
+        "répétitions transmises"
+    );
+    assert_eq!(toggles(control_shift_d, &events).len(), 1);
+}
+
+// @spec raccourci.tapoter.ecoute-relancee
+#[test]
+#[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
+fn a_press_seen_before_vox_clavier_stopped_is_forgotten_after_the_restart() {
+    let (started, starts) = channel();
+    let (toggle, toggles) = ChannelToggle::new();
+    let keyboard = SignalingKeyboard::new(SwiftKeyboard::vox_clavier(), started);
+    thread::spawn(move || {
+        WatchShortcut::new(DEFAULT_SHORTCUT, keyboard, toggle, SystemClock::new()).run()
+    });
+    let first = starts
+        .recv_timeout(Duration::from_secs(10))
+        .expect("écoute du clavier démarrée");
+    let mut simulator = Simulator::start();
+    simulator.play(&[line("presser", 54, &["cmd-right"])]);
+    let killed = Command::new("kill")
+        .args(["-9", &first.to_string()])
+        .status()
+        .expect("kill");
+    assert!(killed.success());
+    let second = starts
+        .recv_timeout(Duration::from_secs(10))
+        .expect("écoute du clavier relancée");
+    assert_ne!(second, first);
+    simulator.play(&[line("relacher", 54, &[]), Line::wait(200)]);
+    simulator.play(&tap(54, "cmd-right"));
+    assert_eq!(toggles.recv_timeout(Duration::from_secs(2)), Ok(()));
+    assert!(
+        toggles.recv_timeout(Duration::from_millis(500)).is_err(),
+        "le relâchement seul n'a rien déclenché"
+    );
+    simulator.finish();
+}

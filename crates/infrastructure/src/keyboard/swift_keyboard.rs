@@ -43,6 +43,12 @@ impl SwiftKeyboard {
         }
     }
 
+    /// Écoute du clavier par le programme `vox-clavier` construit avec l'application.
+    #[must_use]
+    pub fn vox_clavier() -> Self {
+        Self::with_program(env!("VOX_CLAVIER"), Vec::<OsString>::new())
+    }
+
     /// Même écoute, avec une autre attente maximale du message « prêt ».
     #[must_use]
     pub fn with_ready_timeout(mut self, timeout: Duration) -> Self {
