@@ -9,7 +9,7 @@ Le raccourci de dictée démarre et arrête la dictée depuis n'importe quelle a
 Raccourci de dictée, Touche seule, Tapotement, Application au premier plan, Réglages, Message, Dictée, Panneau d'écoute.
 
 ## Couverture
-76 critères, 17 testés, 59 sans test.
+76 critères, 33 testés, 43 sans test.
 
 Sauf mention contraire, les messages de cette spécification sont des messages des Réglages : ils s'affichent sous le contrôle « Raccourci » et y restent jusqu'au geste suivant dans ce contrôle ou à la fermeture des Réglages. Textes attendus pour un Mac dont la langue préférée est `fr-FR`.
 
@@ -205,49 +205,49 @@ Si une touche du raccourci de dictée reste enfoncée et se répète, alors le s
 - Quand l'utilisateur maintient F5 deux secondes
 - Alors la dictée bascule une seule fois
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/ignorer_la_repetition.rs
 
 ##### raccourci.ignorer-la-repetition.combinaison
 - Étant donné le raccourci de dictée « ⌃⇧D »
 - Quand l'utilisateur maintient Ctrl+Maj+D deux secondes
 - Alors la dictée bascule une seule fois
 - Niveau : 1 (domaine) et 3 (adaptateur : répétition simulée)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/ignorer_la_repetition.rs
 
 ##### raccourci.ignorer-la-repetition.nouvelle-pression
 - Étant donné le raccourci de dictée « F5 »
 - Quand l'utilisateur maintient F5 deux secondes, le relâche, puis presse de nouveau F5
 - Alors la dictée bascule deux fois : une fois par pression
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/ignorer_la_repetition.rs
 
 ##### raccourci.ignorer-la-repetition.represser-la-touche
 - Étant donné le raccourci de dictée « ⌃⇧D »
 - Quand l'utilisateur garde Ctrl et Maj enfoncées, presse D, le relâche, puis presse de nouveau D
 - Alors la dictée bascule deux fois : une fois par pression de D
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/ignorer_la_repetition.rs
 
 ##### raccourci.ignorer-la-repetition.modificateur-relache-puis-repris
 - Étant donné le raccourci de dictée « ⌃⇧D »
 - Quand l'utilisateur maintient Ctrl+Maj+D, relâche Maj puis la presse de nouveau, D toujours enfoncé et se répétant
 - Alors la dictée bascule une seule fois : seule une nouvelle pression de D peut basculer de nouveau
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/ignorer_la_repetition.rs
 
 ##### raccourci.ignorer-la-repetition.repetition-sans-pression
 - Étant donné le raccourci de dictée « F5 », enfoncé avant que l'écoute du clavier ne commence (sa pression n'a pas été vue)
 - Quand l'écoute du clavier reçoit des répétitions de F5, puis son relâchement
 - Alors rien ne se déclenche
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/ignorer_la_repetition.rs
 
 ##### raccourci.ignorer-la-repetition.a-la-pression
 - Étant donné le raccourci de dictée « F5 » et aucune dictée en cours
 - Quand l'utilisateur presse F5 et le garde enfoncé
 - Alors la dictée bascule dès la pression, sans attendre le relâchement
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/ignorer_la_repetition.rs
 
 ### raccourci.reconnaitre-exactement
 Le système doit basculer la dictée sur une combinaison seulement quand les modificateurs pressés sont exactement ceux du raccourci de dictée.
@@ -259,56 +259,56 @@ Le système doit basculer la dictée sur une combinaison seulement quand les mod
 - Quand l'utilisateur presse Ctrl+Maj+Cmd+D
 - Alors rien ne se déclenche
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/reconnaitre_exactement.rs
 
 ##### raccourci.reconnaitre-exactement.modificateur-en-moins
 - Étant donné le raccourci de dictée « ⌃⇧D »
 - Quand l'utilisateur presse Ctrl+D
 - Alors rien ne se déclenche
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/reconnaitre_exactement.rs
 
 ##### raccourci.reconnaitre-exactement.tous-les-ensembles
 - Étant donné le raccourci de dictée « ⌃⇧D »
 - Quand l'utilisateur presse D avec chacun des seize ensembles de modificateurs possibles (⌘, ⌥, ⌃, ⇧, présents ou non)
 - Alors la dictée bascule pour l'ensemble « ⌃⇧ » seulement, et rien ne se déclenche pour les quinze autres
 - Niveau : 1 (domaine, par propriétés)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/reconnaitre_exactement.rs
 
 ##### raccourci.reconnaitre-exactement.cote-indifferent
 - Étant donné le raccourci de dictée « ⌃⇧D »
 - Quand l'utilisateur presse Ctrl droite + Maj gauche + D
 - Alors la dictée bascule : dans une combinaison, le côté d'un modificateur ne compte pas
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/reconnaitre_exactement.rs
 
 ##### raccourci.reconnaitre-exactement.autre-touche
 - Étant donné le raccourci de dictée « ⌃⇧D »
 - Quand l'utilisateur presse Ctrl+Maj+E
 - Alors rien ne se déclenche
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/reconnaitre_exactement.rs
 
 ##### raccourci.reconnaitre-exactement.modificateur-tapote
 - Étant donné le raccourci de dictée « ⌃⇧D »
 - Quand l'utilisateur tapote Ctrl gauche (100 ms), puis tapote Maj gauche
 - Alors rien ne se déclenche
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/reconnaitre_exactement.rs
 
 ##### raccourci.reconnaitre-exactement.touche-de-fonction-seule
 - Étant donné le raccourci de dictée « F5 »
 - Quand l'utilisateur presse Maj+F5, puis F6
 - Alors rien ne se déclenche
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/reconnaitre_exactement.rs
 
 ##### raccourci.reconnaitre-exactement.touche-de-fonction-avec-modificateur
 - Étant donné le raccourci de dictée « ⇧F5 »
 - Quand l'utilisateur presse F5 seule, puis Maj+Option+F5, puis Maj+F5
 - Alors seule la pression de Maj+F5 bascule la dictée
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/reconnaitre_exactement.rs
 
 ##### raccourci.reconnaitre-exactement.touche-de-fonction-avec-fn
 - Étant donné le raccourci de dictée « F5 » et le vrai programme `vox-clavier` lancé par l'application
@@ -322,7 +322,7 @@ Le système doit basculer la dictée sur une combinaison seulement quand les mod
 - Quand l'utilisateur presse Ctrl+D
 - Alors la dictée bascule : le verrouillage des majuscules n'est pas Maj
 - Niveau : 1 (domaine) et 3 (adaptateur : événements simulés portant l'indicateur du verrouillage des majuscules)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/reconnaitre_exactement.rs
 
 ##### raccourci.reconnaitre-exactement.evenements-transmis
 - Étant donné le vrai programme `vox-clavier` lancé par l'application

@@ -18,6 +18,9 @@ pub enum Modifier {
 }
 
 impl Modifier {
+    /// Les quatre modificateurs.
+    pub const ALL: [Self; 4] = [Self::Command, Self::Option, Self::Control, Self::Shift];
+
     const fn bit(self) -> u8 {
         match self {
             Self::Command => 1,
@@ -56,6 +59,27 @@ impl SidedModifier {
     }
 }
 
+/// Ensemble de modificateurs sans côté.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct Modifiers(u8);
+
+impl Modifiers {
+    /// Aucun modificateur.
+    pub const NONE: Self = Self(0);
+
+    /// Cet ensemble, plus `modifier`.
+    #[must_use]
+    pub const fn with(self, modifier: Modifier) -> Self {
+        Self(self.0 | modifier.bit())
+    }
+
+    /// Vrai si `modifier` est dans l'ensemble.
+    #[must_use]
+    pub const fn contains(self, modifier: Modifier) -> bool {
+        self.0 & modifier.bit() != 0
+    }
+}
+
 /// Ensemble des touches de modificateur enfoncées, avec leur côté.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub struct PressedModifiers(u8);
@@ -75,6 +99,57 @@ impl PressedModifiers {
     pub const fn without(self, modifier: SidedModifier) -> Self {
         Self(self.0 & !modifier.bit())
     }
+
+    /// Les modificateurs enfoncés, sans leur côté.
+    #[must_use]
+    pub const fn unsided(self) -> Modifiers {
+        Modifiers((self.0 | (self.0 >> 4)) & 0x0F)
+    }
+}
+
+/// Touche de fonction F1 à F19.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct FunctionKey(u8);
+
+impl FunctionKey {
+    /// La touche F`number`, pour `number` de 1 à 19 ; rien sinon.
+    #[must_use]
+    pub const fn new(number: u8) -> Option<Self> {
+        if number >= 1 && number <= 19 {
+            Some(Self(number))
+        } else {
+            None
+        }
+    }
+
+    /// Son numéro.
+    #[must_use]
+    pub const fn number(self) -> u8 {
+        self.0
+    }
+}
+
+/// Touche qui ne donne pas de caractère mais porte un nom.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum NamedKey {
+    /// Retour.
+    Return,
+    /// Tab.
+    Tab,
+    /// Espace.
+    Space,
+    /// Échap.
+    Escape,
+    /// Suppr.
+    Delete,
+    /// Flèche gauche.
+    LeftArrow,
+    /// Flèche droite.
+    RightArrow,
+    /// Flèche haut.
+    UpArrow,
+    /// Flèche bas.
+    DownArrow,
 }
 
 /// Le caractère que donne une touche dans la disposition du clavier en cours, sans modificateur. « D » et « d » sont
@@ -99,6 +174,10 @@ impl KeyCharacter {
 pub enum Key {
     /// Touche de modificateur.
     Modifier(SidedModifier),
+    /// Touche de fonction.
+    Function(FunctionKey),
+    /// Touche nommée.
+    Named(NamedKey),
     /// Touche qui donne un caractère.
     Character(KeyCharacter),
     /// Touche sans caractère ni nom : jamais un raccourci, mais une « autre touche » pendant un tapotement.

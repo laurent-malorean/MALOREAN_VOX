@@ -1,7 +1,8 @@
 //! Le raccourci de dictée et sa reconnaissance à partir des événements du clavier.
 
 use crate::keyboard::{
-    Key, KeyAction, KeyTime, KeyboardEvent, Modifier, PressedModifiers, Side, SidedModifier,
+    FunctionKey, Key, KeyAction, KeyCharacter, KeyTime, KeyboardEvent, Modifier, Modifiers,
+    NamedKey, PressedModifiers, Side, SidedModifier,
 };
 use std::time::Duration;
 
@@ -17,6 +18,38 @@ pub struct Tap(pub SidedModifier);
 pub enum DictationShortcut {
     /// Touche seule.
     Tap(Tap),
+    /// Touche de fonction, seule ou avec des modificateurs.
+    FunctionKey {
+        /// La touche.
+        key: FunctionKey,
+        /// Ses modificateurs exacts, sans côté.
+        modifiers: Modifiers,
+    },
+    /// Combinaison : une autre touche avec des modificateurs.
+    Combination {
+        /// La touche.
+        key: CombinationKey,
+        /// Ses modificateurs exacts, sans côté.
+        modifiers: Modifiers,
+    },
+}
+
+/// Touche d'une combinaison.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CombinationKey {
+    /// Touche reconnue par le caractère qu'elle donne.
+    Character(KeyCharacter),
+    /// Touche nommée.
+    Named(NamedKey),
+}
+
+impl CombinationKey {
+    const fn key(self) -> Key {
+        match self {
+            Self::Character(character) => Key::Character(character),
+            Self::Named(named) => Key::Named(named),
+        }
+    }
 }
 
 /// Raccourci de dictée par défaut : « ⌘ droite » tapoté.
@@ -90,30 +123,54 @@ impl TapDetector {
     }
 }
 
-/// Reconnaît le raccourci de dictée dans la suite des événements du clavier.
+/// Reconnaît le raccourci de dictée dans la suite des événements du clavier. Une touche seule passe par son
+/// `TapDetector` ; une touche de fonction ou une combinaison bascule à la pression de sa touche avec exactement ses
+/// modificateurs, jamais à une répétition (règle `raccourci.une-pression-une-bascule`).
 #[derive(Debug)]
 pub struct ShortcutDetector {
-    detector: TapDetector,
+    shortcut: DictationShortcut,
+    tap: Option<TapDetector>,
 }
 
 impl ShortcutDetector {
     /// Un détecteur du raccourci `shortcut`.
     #[must_use]
     pub const fn new(shortcut: DictationShortcut) -> Self {
-        match shortcut {
-            DictationShortcut::Tap(tap) => Self {
-                detector: TapDetector::new(tap),
-            },
-        }
+        let tap = match shortcut {
+            DictationShortcut::Tap(tap) => Some(TapDetector::new(tap)),
+            _ => None,
+        };
+        Self { shortcut, tap }
     }
 
     /// Ce que donne `event`.
     pub fn on_event(&mut self, event: &KeyboardEvent) -> Recognition {
-        self.detector.on_event(event)
+        if let Some(tap) = &mut self.tap {
+            return tap.on_event(event);
+        }
+        let key = match self.shortcut {
+            DictationShortcut::FunctionKey { key, modifiers } => {
+                Some((Key::Function(key), modifiers))
+            }
+            DictationShortcut::Combination { key, modifiers } => Some((key.key(), modifiers)),
+            DictationShortcut::Tap(_) => None,
+        };
+        match key {
+            Some((key, modifiers))
+                if event.action == KeyAction::Press
+                    && event.key == key
+                    && event.modifiers.unsided() == modifiers =>
+            {
+                Recognition::Toggle
+            }
+            _ => Recognition::Nothing,
+        }
     }
 
     /// Oublie une pression vue avant un arrêt de l'écoute du clavier.
     pub const fn reset(&mut self) {
-        self.detector.reset();
+        if let Some(tap) = &mut self.tap {
+            tap.reset();
+        }
     }
 }

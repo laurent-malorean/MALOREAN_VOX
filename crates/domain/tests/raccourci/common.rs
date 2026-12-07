@@ -2,8 +2,8 @@
 //! fait l'écoute du clavier (modificateurs après l'événement), et compte les bascules du `ShortcutDetector`.
 
 use domain::keyboard::{
-    Key, KeyAction, KeyCharacter, KeyTime, KeyboardEvent, Modifier, PressedModifiers, Side,
-    SidedModifier,
+    FunctionKey, Key, KeyAction, KeyCharacter, KeyTime, KeyboardEvent, Modifier, PressedModifiers,
+    Side, SidedModifier,
 };
 use domain::shortcut::{DictationShortcut, Recognition, ShortcutDetector};
 
@@ -34,6 +34,15 @@ pub(crate) const EVERY_SIDED_MODIFIER: [(SidedModifier, SidedModifier); 8] = [
 
 pub(crate) fn letter(c: char) -> Key {
     Key::Character(KeyCharacter::new(c))
+}
+
+// exception: clippy::expect_used — appui de test, même règle que les tests eux-mêmes (clippy.toml : allow-expect-in-tests)
+#[expect(
+    clippy::expect_used,
+    reason = "appui de test : un numéro hors de F1 à F19 est une erreur du test"
+)]
+pub(crate) fn f(n: u8) -> Key {
+    Key::Function(FunctionKey::new(n).expect("touche de fonction F1 à F19"))
 }
 
 /// Clavier simulé : chaque geste porte son heure en millisecondes.
@@ -83,6 +92,17 @@ impl Keyboard {
 
     pub(crate) fn release(&mut self, key: Key, at_ms: u64) -> Recognition {
         self.send(key, KeyAction::Release, at_ms)
+    }
+
+    /// Maintien d'une touche : pression, répétitions toutes les 50 ms après 500 ms, relâchement.
+    pub(crate) fn hold(&mut self, key: Key, at_ms: u64, duration_ms: u64) {
+        self.press(key, at_ms);
+        let mut t = at_ms + 500;
+        while t < at_ms + duration_ms {
+            self.repeat(key, t);
+            t += 50;
+        }
+        self.release(key, at_ms + duration_ms);
     }
 
     pub(crate) fn send(&mut self, key: Key, action: KeyAction, at_ms: u64) -> Recognition {
