@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 84 (aucun code).
+Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 87 (aucun code).
 
 Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
@@ -106,8 +106,8 @@ Tant qu'une dictée est en écoute, le système doit montrer le panneau d'écout
 
 ##### dictee.montrer-l-ecoute.niveau-reel
 - Étant donné une dictée alimentée par un fichier audio produit par `say` qui parle pendant 3 s
-- Quand l'écoute a commencé depuis 1 s
-- Alors l'élément « Niveau du micro » du panneau d'écoute a une valeur d'accessibilité supérieure à 0
+- Quand la valeur d'accessibilité de l'élément « Niveau du micro » du panneau d'écoute est relevée pendant les 3 s de parole
+- Alors au moins une valeur relevée est supérieure à 0
 - Et aucun élément du panneau d'écoute ne contient le texte reconnu
 - Niveau : 4 (bout en bout, panneau d'écoute lu par l'accessibilité)
 - Test : ❌ aucun
@@ -167,16 +167,16 @@ Tant que la préparation de la langue est en cours, le système doit montrer le 
 - Test : ❌ aucun
 
 ### dictee.echec-de-preparation
-Si la préparation de la langue échoue, alors le système doit montrer le message « Impossible de préparer la langue : vérifiez la connexion. » et revenir au repos.
+Si le moteur de dictée envoie l'événement « échec de la préparation » (téléchargement du modèle impossible), alors le système doit montrer le message « Impossible de préparer la langue : vérifiez la connexion. » et revenir au repos.
 
 #### Critères d'acceptation
 
 ##### dictee.echec-de-preparation.sans-reseau
 - Étant donné une langue de dictée à préparer et aucune connexion
-- Quand une dictée démarre
+- Quand une dictée démarre et que le moteur de dictée envoie « préparation de la langue », puis « échec de la préparation »
 - Alors le message « Impossible de préparer la langue : vérifiez la connexion. » apparaît dans le panneau d'écoute
 - Et la dictée revient au repos sans rien écrire
-- Niveau : 2 (cas d'usage, faux moteur qui échoue)
+- Niveau : 2 (cas d'usage, faux moteur qui envoie « préparation de la langue » puis « échec de la préparation »)
 - Test : ❌ aucun
 
 ##### dictee.echec-de-preparation.nouvelle-tentative
@@ -188,9 +188,9 @@ Si la préparation de la langue échoue, alors le système doit montrer le messa
 
 ##### dictee.echec-de-preparation.sans-bip
 - Étant donné les bips activés et une langue de dictée à préparer
-- Quand une dictée démarre et que la préparation de la langue échoue
+- Quand une dictée démarre et que le moteur de dictée envoie « préparation de la langue », puis « échec de la préparation »
 - Alors aucun bip n'est joué, ni au démarrage ni au retour au repos
-- Niveau : 2 (cas d'usage, faux moteur qui échoue, faux lecteur de sons)
+- Niveau : 2 (cas d'usage, faux moteur qui envoie « préparation de la langue » puis « échec de la préparation », faux lecteur de sons)
 - Test : ❌ aucun
 
 ### dictee.arreter
@@ -365,7 +365,7 @@ Quand le silence dure trente secondes pendant l'écoute, le système doit arrêt
 ### dictee.arret-du-moteur
 Règle appliquée : ontologie › dictee.tout-arret-ecrit
 
-Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la préparation de la langue ou l'écoute, alors le système doit écrire le texte reconnu (vide avant l'écoute, donc rien n'est écrit) puis montrer le message « La dictée s'est arrêtée. ».
+Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la préparation de la langue ou l'écoute (programme terminé, événement « échec », ou toute autre fin que l'événement « échec de la préparation »), alors le système doit écrire le texte reconnu (vide avant l'écoute, donc rien n'est écrit) puis montrer le message « La dictée s'est arrêtée. ».
 
 #### Critères d'acceptation
 
@@ -429,6 +429,14 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 - Alors la dictée revient au repos et rien n'est écrit, pas même une espace
 - Et le message « La dictée s'est arrêtée. » apparaît
 - Niveau : 2 (cas d'usage, faux moteur qui annonce la préparation puis ferme sa sortie)
+- Test : ❌ aucun
+
+##### dictee.arret-du-moteur.echec-pendant-la-preparation
+- Étant donné une dictée en préparation de la langue
+- Quand le moteur de dictée envoie l'événement « échec », et non « échec de la préparation »
+- Alors la dictée revient au repos et rien n'est écrit, pas même une espace
+- Et le message « La dictée s'est arrêtée. » apparaît, et non « Impossible de préparer la langue : vérifiez la connexion. »
+- Niveau : 2 (cas d'usage, faux moteur qui envoie « préparation de la langue » puis « échec »)
 - Test : ❌ aucun
 
 ##### dictee.arret-du-moteur.preparation-annoncee
@@ -620,7 +628,7 @@ Si la saisie sécurisée est active à l'arrêt, alors le système ne doit rien 
 - Test : ❌ aucun
 
 ### dictee.biper
-Là où les bips sont activés, le système doit jouer un bip au début de l'écoute et un bip à chaque fin de dictée, quelle qu'en soit la cause, sauf l'échec de la préparation de la langue.
+Là où les bips sont activés, le système doit jouer un bip au début de l'écoute et un bip à chaque fin de dictée, quelle qu'en soit la cause, sauf l'échec de la préparation de la langue (événement « échec de la préparation » du moteur de dictée).
 
 #### Critères d'acceptation
 
@@ -664,6 +672,20 @@ Là où les bips sont activés, le système doit jouer un bip au début de l'éc
 - Quand le moteur de dictée envoie un échec
 - Alors deux bips en tout sont joués : celui du début de l'écoute, puis le bip de fin
 - Niveau : 2 (cas d'usage, faux moteur, faux lecteur de sons)
+- Test : ❌ aucun
+
+##### dictee.biper.arret-du-moteur-pendant-la-preparation
+- Étant donné les bips activés et une dictée en préparation de la langue
+- Quand le programme du moteur de dictée se termine sans envoyer d'événement de fin
+- Alors un seul bip est joué : le bip de fin
+- Niveau : 2 (cas d'usage, faux moteur qui annonce la préparation puis ferme sa sortie, faux lecteur de sons)
+- Test : ❌ aucun
+
+##### dictee.biper.arret-en-demarrage
+- Étant donné les bips activés, aucune dictée en cours et la langue de dictée déjà préparée
+- Quand l'utilisateur tapote le raccourci de dictée deux fois, à 300 ms d'intervalle, avant tout événement du moteur de dictée
+- Alors un seul bip est joué : le bip de fin
+- Niveau : 2 (cas d'usage, horloge de test, faux lecteur de sons)
 - Test : ❌ aucun
 
 ##### dictee.biper.aucun-micro
@@ -731,6 +753,7 @@ Choix par défaut retenus le 07/12/2026 (détails délégués par l'utilisateur)
 - Si le moteur de dictée s'arrête de lui-même avec un texte reconnu vide, le message « La dictée s'est arrêtée. » apparaît quand même.
 - En saisie sécurisée, un texte reconnu vide ne donne aucun message.
 - Si la préparation de la langue échoue, aucun bip de fin n'est joué.
+- Seul l'événement « échec de la préparation » du moteur de dictée est un échec de la préparation de la langue. Pendant la préparation, le programme du moteur de dictée terminé ou l'événement « échec » est un arrêt du moteur de dictée : message « La dictée s'est arrêtée. », bip de fin si les bips sont activés.
 - Un arrêt pendant la préparation de la langue n'écrit rien et ne montre aucun message ; le bip de fin est joué si les bips sont activés.
 - Une ligne illisible envoyée par le moteur de dictée est ignorée.
 - Si le moteur de dictée n'envoie aucun événement pendant 10 s avant le début de l'écoute, hors préparation de la langue annoncée, c'est traité comme l'arrêt du moteur de dictée.

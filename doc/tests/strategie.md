@@ -12,6 +12,7 @@ Le cœur de VOX est fait d'interactions avec macOS (micro, raccourci global, fra
 - **Clavier** : le raccourci de dictée est déclenché par des événements clavier simulés (`CGEvent`), comme une vraie pression.
 - **Champ actif** : une petite **application cible de test** (un champ de texte) reçoit l'écriture et rend ce qu'elle a reçu.
 - **Écrans** : l'icône, le menu, le panneau d'écoute, l'accueil et les Réglages se lisent et se pilotent par l'API d'accessibilité de macOS, sur l'application réellement construite.
+- **Micro choisi** : aucun second micro n'est requis. Au niveau 2, un faux catalogue des micros et le faux moteur de dictée prouvent que l'identifiant du micro choisi est transmis au moteur. Au niveau 3, le programme du moteur de dictée reçoit l'identifiant du micro intégré du Mac de test, choisi explicitement, ouvre ce micro et rapporte l'identifiant du micro ouvert (événement « micro ouvert »). La voix, elle, passe par un fichier audio : ce critère ne prouve que l'ouverture du bon micro.
 - **Temps** : une horloge de test remplace l'horloge réelle (silence de 30 s, tapotement de 500 ms, message de 3 s), sans attente réelle.
 
 ## Les quatre niveaux
@@ -20,7 +21,7 @@ Le cœur de VOX est fait d'interactions avec macOS (micro, raccourci global, fra
 |---|---|---|---|
 | 1. Domaine | Règles pures : dictée et ses états, texte reconnu, silence, tapotement, raccourci (analyse, refus), réglages (lecture, valeurs par défaut, fichier illisible), langue de l'interface | Tests Rust, tests par propriétés (`proptest`) | Partout, en quelques secondes |
 | 2. Cas d'usage | Enchaînements avec des faux : faux moteur de dictée qui rejoue des événements écrits d'avance, faux écrivain, faux état des autorisations, fausse horloge | Tests Rust | Partout |
-| 3. Adaptateurs sur macOS | Chaque couture réelle, seule : moteur de dictée alimenté par un fichier audio ; frappe vers l'application cible ; raccourci par événements simulés ; saisie sécurisée ; presse-papiers intact | Tests d'intégration Rust + programme Swift | Sur le Mac, autorisations accordées |
+| 3. Adaptateurs sur macOS | Chaque couture réelle, seule : moteur de dictée alimenté par un fichier audio ; micro ouvert d'après l'identifiant reçu ; frappe vers l'application cible ; raccourci par événements simulés ; saisie sécurisée ; presse-papiers intact | Tests d'intégration Rust + programme Swift | Sur le Mac, autorisations accordées |
 | 4. Bout en bout | Peu de parcours, sur l'application construite : raccourci simulé → fichier audio → texte dans l'application cible ; menu, panneau d'écoute et accueil lus par l'accessibilité | Pilote de test Swift (accessibilité) | Sur le Mac, autorisations accordées |
 
 - Les niveaux 1 et 2 portent la grande majorité des critères et tournent à chaque commit.

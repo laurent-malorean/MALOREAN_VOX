@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 55 (aucun code).
+Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 59 (aucun code).
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -46,6 +46,8 @@ Décision : `doc/decisions/2026-12-07-cadrage-v1.md`, « Nouvelle version et aut
 
 Si l'application se lance alors qu'elle a déjà été autorisée pour l'accessibilité et que l'autorisation accessibilité est non accordée, alors le système doit ouvrir l'accueil avec le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. ».
 
+Le système doit enregistrer « déjà autorisé » dans le fichier des réglages à chaque lancement où l'autorisation accessibilité est accordée, et dès qu'elle le devient pendant que l'application tourne.
+
 #### Critères d'acceptation
 
 ##### accueil.nouvelle-version.message
@@ -70,8 +72,15 @@ Si l'application se lance alors qu'elle a déjà été autorisée pour l'accessi
 - Test : ❌ aucun
 
 ##### accueil.nouvelle-version.retenir
-- Étant donné un fichier des réglages sans « déjà autorisé » et l'autorisation accessibilité non accordée
-- Quand l'autorisation accessibilité devient accordée, puis que l'application est relancée
+- Étant donné un fichier des réglages sans « déjà autorisé », l'application lancée et l'autorisation accessibilité non accordée
+- Quand l'autorisation accessibilité devient accordée pendant que l'application tourne
+- Alors le fichier des réglages garde « déjà autorisé », sans attendre une relance
+- Niveau : 2 (cas d'usage, faux état des autorisations qui change) et 3 (adaptateur : fichier des réglages)
+- Test : ❌ aucun
+
+##### accueil.nouvelle-version.retenir-au-lancement
+- Étant donné un fichier des réglages sans « déjà autorisé », et l'autorisation accessibilité accordée alors que l'application était fermée
+- Quand l'application se lance
 - Alors le fichier des réglages garde « déjà autorisé »
 - Niveau : 2 (cas d'usage, faux état des autorisations) et 3 (adaptateur : fichier des réglages)
 - Test : ❌ aucun
@@ -91,7 +100,7 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 ##### accueil.guider.accessibilite
 - Étant donné l'autorisation accessibilité non accordée
 - Quand l'utilisateur clique sur son bouton dans l'accueil
-- Alors macOS ouvre la page « Confidentialité et sécurité › Accessibilité » des Réglages système
+- Alors la page « Confidentialité et sécurité › Accessibilité » des Réglages système est demandée au faux ouvreur des Réglages système
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système)
 - Test : ❌ aucun
 
@@ -113,7 +122,7 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 ##### accueil.guider.micro-refuse
 - Étant donné l'autorisation micro refusée
 - Quand l'utilisateur clique sur son bouton dans l'accueil
-- Alors la page du micro dans « Confidentialité et sécurité » des Réglages système s'ouvre
+- Alors la page « Confidentialité et sécurité › Micro » des Réglages système est demandée au faux ouvreur des Réglages système
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système)
 - Test : ❌ aucun
 
@@ -130,8 +139,15 @@ Quand une autorisation devient accordée, le système doit le voir en interrogea
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, fausse écoute du clavier, horloge de test)
 - Test : ❌ aucun
 
+##### accueil.suivre.micro-accorde-dans-macos
+- Étant donné l'accueil ouvert et l'autorisation micro refusée
+- Quand l'utilisateur l'accorde dans les Réglages système
+- Alors l'accueil la montre accordée en 2 s au plus, sans relancer l'application
+- Niveau : 2 (cas d'usage, faux état des autorisations qui change, horloge de test)
+- Test : ❌ aucun
+
 ### accueil.conclure
-Quand les deux autorisations sont accordées, le système doit le dire dans l'accueil et rappeler le raccourci de dictée.
+Quand les deux autorisations sont accordées, ou dès l'ouverture de l'accueil si elles le sont déjà, le système doit dire dans l'accueil « Tout est prêt : tapotez <touche> pour dicter. » pour une touche seule, et « Tout est prêt : pressez <raccourci> pour dicter. » pour une touche de fonction ou une combinaison.
 
 #### Critères d'acceptation
 
@@ -145,7 +161,7 @@ Quand les deux autorisations sont accordées, le système doit le dire dans l'ac
 ##### accueil.conclure.raccourci-choisi
 - Étant donné le raccourci de dictée « F5 » et l'accueil ouvert
 - Quand la seconde autorisation devient accordée
-- Alors l'accueil rappelle le raccourci de dictée « F5 », et ne cite pas « ⌘ droite »
+- Alors l'accueil dit « Tout est prêt : pressez F5 pour dicter. »
 - Niveau : 2 (cas d'usage)
 - Test : ❌ aucun
 
@@ -164,9 +180,9 @@ Quand les deux autorisations sont accordées, le système doit le dire dans l'ac
 - Test : ❌ aucun
 
 ##### accueil.conclure.deja-pret
-- Étant donné les deux autorisations accordées
+- Étant donné les deux autorisations accordées et le raccourci de dictée par défaut « ⌘ droite »
 - Quand l'utilisateur ouvre l'accueil depuis les Réglages
-- Alors l'accueil dit d'emblée que tout est prêt et rappelle le raccourci de dictée
+- Alors l'accueil affiche directement « Tout est prêt : tapotez ⌘ droite pour dicter. »
 - Niveau : 2 (cas d'usage)
 - Test : ❌ aucun
 
@@ -220,9 +236,16 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Test : ❌ aucun
 
 ##### reglages.choisir-la-langue-de-dictee.liste
-- Étant donné les langues que macOS sait transcrire sur ce Mac, lues directement auprès de macOS par le test
+- Étant donné un faux catalogue des langues de dictée qui sait transcrire exactement `fr-FR`, `de-DE` et `en-US`
 - Quand l'utilisateur ouvre la liste des langues de dictée dans les Réglages
-- Alors la liste proposée contient exactement ces langues, ni plus ni moins
+- Alors la liste proposée contient exactement `fr-FR`, `de-DE` et `en-US`, ni plus ni moins
+- Niveau : 2 (cas d'usage, faux catalogue des langues de dictée, faux d'interface)
+- Test : ❌ aucun
+
+##### reglages.choisir-la-langue-de-dictee.catalogue-de-macos
+- Étant donné les langues que macOS sait transcrire sur ce Mac, lues directement auprès de macOS par le test
+- Quand le catalogue des langues de dictée de l'application est interrogé
+- Alors il rend exactement ces langues, ni plus ni moins
 - Niveau : 3 (adaptateur : vrai catalogue des langues de dictée de macOS)
 - Test : ❌ aucun
 
@@ -241,9 +264,9 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Test : ❌ aucun
 
 ##### reglages.choisir-la-langue-de-dictee.pendant-la-dictee
-- Étant donné une dictée en cours en français
-- Quand l'utilisateur choisit l'anglais
-- Alors la dictée en cours reste en français et la suivante sera en anglais
+- Étant donné une dictée en cours avec la langue de dictée `fr-FR`
+- Quand l'utilisateur choisit la langue de dictée `en-US`
+- Alors la dictée en cours reste en `fr-FR` et la suivante sera en `en-US`
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
@@ -289,10 +312,17 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Test : ❌ aucun
 
 ##### reglages.choisir-le-micro.choisi-branche
-- Étant donné le micro « Micro USB » choisi dans les Réglages et branché
+- Étant donné un faux catalogue des micros qui contient « Micro USB », d'identifiant `micro-usb-1`, branché, et ce micro choisi dans les Réglages
 - Quand une dictée démarre
-- Alors le programme du moteur de dictée écoute « Micro USB » : c'est le micro d'entrée qu'il a ouvert, relevé auprès de macOS
-- Niveau : 3 (adaptateur : programme Swift et micro d'entrée ouvert)
+- Alors le faux moteur de dictée reçoit l'identifiant de micro `micro-usb-1`
+- Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
+- Test : ❌ aucun
+
+##### reglages.choisir-le-micro.micro-ouvert-par-le-moteur
+- Étant donné l'identifiant du micro intégré du Mac de test, lu auprès de macOS par le test
+- Quand le programme du moteur de dictée démarre avec cet identifiant de micro
+- Alors il ouvre ce micro et rapporte, par l'événement « micro ouvert », exactement cet identifiant
+- Niveau : 3 (adaptateur : programme Swift, micro intégré du Mac choisi explicitement par son identifiant, aucun second micro requis)
 - Test : ❌ aucun
 
 ### reglages.lancer-a-l-ouverture-de-session
@@ -486,6 +516,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 ## Hypothèses
 Établi par l'essai du 07/12/2026 :
 - Un programme qui interroge macOS régulièrement voit l'autorisation accessibilité passer à accordée sans être relancé. Les critères de niveau 2 prouvent ce que l'application en fait.
+- À vérifier à la première installation : la mise en route réelle de l'écoute du clavier après l'accord de l'autorisation accessibilité, dans le même programme, n'est prouvée qu'au niveau 2 (l'accord ne s'automatise pas).
 - À prouver par l'essai (décision « Nouvelle version et autorisation accessibilité ») : désactiver puis réactiver MALOREAN_VOX dans Accessibilité suffit à réautoriser une nouvelle version.
 
 Choix par défaut retenus le 07/12/2026 (détails délégués par l'utilisateur) :
@@ -495,7 +526,7 @@ Choix par défaut retenus le 07/12/2026 (détails délégués par l'utilisateur)
 - Si macOS refuse le lancement à l'ouverture de session, la case revient décochée et le message « Impossible d'activer le lancement à l'ouverture de session. » s'affiche dans les Réglages.
 - Langue de dictée par défaut : la première langue préférée du Mac que macOS sait transcrire ; pour une variante que macOS ne sait pas transcrire (par exemple `fr-BE`), la plus proche que macOS sait transcrire dans la même langue ; à défaut, l'anglais (États-Unis).
 - Langue de l'interface : la première langue préférée du Mac parmi les six ; toute variante du portugais donne le portugais du Brésil, toute variante des cinq autres donne cette langue ; à défaut, l'anglais.
-- L'accueil conclu dit « Tout est prêt : tapotez <touche> pour dicter. » pour une touche seule, et « Tout est prêt : pressez <combinaison> pour dicter. » pour une combinaison.
+- L'accueil conclu dit « Tout est prêt : tapotez <touche> pour dicter. » pour une touche seule, et « Tout est prêt : pressez <raccourci> pour dicter. » pour une touche de fonction ou une combinaison. Rouvert alors que tout est prêt, il affiche directement cette phrase.
 - Un message des Réglages s'affiche sous le contrôle concerné et y reste jusqu'au geste suivant dans ce contrôle ou à la fermeture des Réglages.
 - Un micro choisi débranché reste affiché dans les Réglages avec la mention « (débranché) », et la dictée utilise le micro de macOS.
 
