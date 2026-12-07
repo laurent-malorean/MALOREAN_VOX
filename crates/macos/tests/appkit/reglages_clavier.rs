@@ -350,9 +350,14 @@ fn command_w_while_waiting_leaves_the_window_open(mtm: MainThreadMarker) {
 fn a_click_elsewhere_while_waiting_cancels_the_wait_once(mtm: MainThreadMarker) {
     let rig = Rig::new(mtm, false);
     let window = rig.open(mtm);
-    waiting(&window);
     rig.shortcut_inputs();
     let number = window.windowNumber();
+    window.sendEvent(&mouse_down_at(NSPoint::new(8.0, 8.0), number, 3.0));
+    assert!(
+        rig.shortcut_inputs().is_empty(),
+        "hors attente, un clic n'annule rien"
+    );
+    waiting(&window);
 
     window.sendEvent(&mouse_down_at(NSPoint::new(8.0, 8.0), number, 4.0));
     assert_eq!(

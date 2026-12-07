@@ -17,7 +17,7 @@ use domain::interface_language::InterfaceLanguage;
 use domain::settings::{Beeps, DictationLanguage, LaunchAtLogin, MicrophoneChoice};
 use domain::shortcut::{DEFAULT_SHORTCUT, ShortcutRefusal};
 use macos::accessibility_ids;
-use macos::display::AppKitDisplay;
+use macos::display::{AppKitDisplay, AppKitSettingsDisplay};
 use macos::settings_presentation::MessageZone;
 use macos::settings_window::{
     CONTENT_HEIGHT, CONTENT_WIDTH, CONTROL_WIDTH, SettingsWindow, TRY_FIELD_HEIGHT,
@@ -137,6 +137,18 @@ fn message_cases() -> Vec<Case> {
         test(
             "reglages::opening_the_microphone_menu_reads_the_list_again",
             opening_the_microphone_menu_reads_the_list_again,
+        ),
+        test(
+            "reglages::a_microphone_list_read_after_closing_is_not_shown",
+            a_microphone_list_read_after_closing_is_not_shown,
+        ),
+        test(
+            "reglages::the_content_read_at_opening_leaves_a_wait_in_progress",
+            the_content_read_at_opening_leaves_a_wait_in_progress,
+        ),
+        test(
+            "reglages::before_being_attached_the_settings_open_nothing",
+            before_being_attached_the_settings_open_nothing,
         ),
         test(
             "reglages::the_menu_settings_opens_the_settings_window",
@@ -867,5 +879,59 @@ fn assert_fits_in_a_line(mtm: MainThreadMarker, texts: &Texts, tag: &str) {
     assert!(
         help <= 2.0 * (488.0 - button - 12.0),
         "aide de l'accueil en {tag} : {help} pt"
+    );
+}
+
+fn a_microphone_list_read_after_closing_is_not_shown(mtm: MainThreadMarker) {
+    let rig = Rig::new(mtm, false);
+    let window = rig.open(mtm);
+    let microphones = popup(&window, accessibility_ids::SETTINGS_MICROPHONE);
+    assert!(pump_until(|| titles(&microphones).len() == 3));
+    rig.microphones
+        .lock()
+        .expect("verrou")
+        .push(microphone("micro-lea", "Micro de Léa 🎙"));
+    let menu = microphones.menu().expect("menu");
+
+    menu.delegate()
+        .expect("délégué du menu")
+        .menuWillOpen(&menu);
+    window.close();
+
+    assert!(
+        !pump_until(|| titles(&microphones).len() == 4),
+        "liste arrivée après la fermeture, pas montrée"
+    );
+}
+
+fn the_content_read_at_opening_leaves_a_wait_in_progress(mtm: MainThreadMarker) {
+    let rig = Rig::new(mtm, false);
+    let window = rig.open(mtm);
+    window.show_shortcut_control(&ShortcutControlView {
+        shortcut: DEFAULT_SHORTCUT,
+        state: ShortcutControlState::Waiting,
+        notice: None,
+    });
+
+    window.show_settings(&rig.settings.settings_view());
+
+    assert!(
+        window.shortcut_control().is_waiting(),
+        "l'attente vient du cas d'usage du raccourci"
+    );
+    assert_eq!(window.shortcut_control().text(), "Pressez un raccourci…");
+    window.close();
+}
+
+fn before_being_attached_the_settings_open_nothing(mtm: MainThreadMarker) {
+    let display = AppKitSettingsDisplay::new(mtm);
+
+    display.open(mtm);
+    display.show_save_failed(SettingsControl::Beeps);
+
+    assert!(pump_until(|| true));
+    assert!(
+        display.window(mtm).is_none(),
+        "aucune fenêtre sans ce qu'il faut pour la créer"
     );
 }
