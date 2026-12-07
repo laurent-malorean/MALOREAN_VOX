@@ -77,7 +77,7 @@ Sans objet : l'application ne range aucun objet de l'utilisateur.
 | Identifiant | Règle | Testable | Appliquée où |
 |---|---|---|---|
 | `dictee.une-seule-a-la-fois` | Il y a au plus une dictée en cours. | Oui | — |
-| `dictee.tout-arret-ecrit` | Tout arrêt d'une dictée (raccourci, menu, silence, arrêt du moteur de dictée) écrit le texte reconnu. | Oui | — |
+| `dictee.tout-arret-ecrit` | Tout arrêt d'une dictée (raccourci, menu, silence, arrêt du moteur de dictée) écrit le texte reconnu. Seul « Quitter » arrête sans écrire. | Oui | — |
 | `dictee.pas-d-annulation` | Une dictée ne s'annule pas : il n'existe aucun geste qui arrête sans écrire. | Oui | — |
 | `dictee.silence-arrete` | Après trente secondes de silence, la dictée s'arrête. | Oui | — |
 | `dictee.son-reste-sur-le-mac` | Le son est traité sur le Mac, jamais envoyé ni enregistré sur le disque ; rien n'est gardé après l'écriture. | Non (relecture : aucune écriture de fichier ni connexion dans le moteur de dictée) | — |
@@ -88,6 +88,7 @@ Sans objet : l'application ne range aucun objet de l'utilisateur.
 | `ecriture.rien-si-texte-vide` | Un texte reconnu vide n'est pas écrit. | Oui | — |
 | `raccourci.bascule` | Le raccourci de dictée démarre une dictée s'il n'y en a pas, et l'arrête sinon. | Oui | — |
 | `raccourci.une-pression-une-bascule` | Une pression ne bascule qu'une fois : la répétition d'une touche maintenue est ignorée. | Oui | — |
+| `raccourci.pas-celui-de-macos` | Un raccourci de dictée ne peut pas être un raccourci déjà pris par macOS. Un raccourci pris par une autre application est accepté. | Oui | — |
 | `tapotement.limite` | Un tapotement dure 500 ms au plus, sans autre touche entre la pression et le relâchement. | Oui | — |
 | `langue-de-dictee.fixe-pendant-la-dictee` | La langue de dictée d'une dictée ne change pas pendant celle-ci. | Oui | — |
 | `panneau-d-ecoute.sans-focus` | Le panneau d'écoute ne prend jamais le focus. | Non (dépend de macOS : vérification manuelle) | — |

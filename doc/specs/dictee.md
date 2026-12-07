@@ -257,10 +257,11 @@ Tant qu'une dictée est en cours, le système doit montrer l'icône de la barre 
 - L'écriture fonctionne dans Safari, Chrome, Firefox, Notes, Mail, VS Code, Terminal, Slack et Word.
 
 ## Hypothèses
-- ⚠ À clarifier : choisir « Quitter » pendant une dictée écrit d'abord le texte reconnu, puis quitte (cohérent avec `dictee.tout-arret-ecrit`).
+- Aucune.
 
 ## Hors périmètre
 - Retouche du texte par une IA, vocabulaire personnalisé, plusieurs langues dans une même dictée.
 - Historique des dictées ; texte montré pendant l'écoute.
 - Mode « maintenir pour parler ».
 - Commandes vocales.
+- « Quitter » pendant une dictée : l'application quitte sans écrire, le texte reconnu est perdu (décidé le 07/12/2026).

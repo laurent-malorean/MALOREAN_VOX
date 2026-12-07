@@ -103,6 +103,26 @@ Si l'utilisateur choisit une touche qui tape du texte, seule ou avec seulement M
 - Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît
 - Test : ❌ aucun
 
+### raccourci.refuser-un-raccourci-de-macos
+Règle appliquée : ontologie › raccourci.pas-celui-de-macos
+
+Si l'utilisateur choisit un raccourci déjà pris par macOS, alors le système doit refuser ce raccourci et montrer « Ce raccourci est déjà pris par macOS. ».
+
+#### Critères d'acceptation
+
+##### raccourci.refuser-un-raccourci-de-macos.spotlight
+- Étant donné le raccourci de Spotlight « ⌘Espace » actif dans macOS
+- Quand l'utilisateur presse ⌘Espace dans le contrôle « Raccourci »
+- Alors le raccourci de dictée ne change pas
+- Et le message « Ce raccourci est déjà pris par macOS. » apparaît
+- Test : ❌ aucun
+
+##### raccourci.refuser-un-raccourci-de-macos.autre-application
+- Étant donné un raccourci pris par une autre application, mais pas par macOS
+- Quand l'utilisateur le choisit dans le contrôle « Raccourci »
+- Alors il devient le raccourci de dictée, sans message
+- Test : ❌ aucun
+
 ### raccourci.retablir
 Quand l'utilisateur choisit « Rétablir le raccourci par défaut », le système doit remettre le raccourci de dictée à « ⌘ droite ».
 
@@ -118,8 +138,9 @@ Quand l'utilisateur choisit « Rétablir le raccourci par défaut », le systèm
 - Le tapotement est reconnu dans toutes les applications de l'essai du 07/12/2026 (VS Code, Slack, Notes, Firefox).
 
 ## Hypothèses
-- ⚠ À clarifier : un raccourci déjà pris par macOS ou par une autre application n'est pas détecté en V1 ; les deux réagissent.
+- Aucune.
 
 ## Hors périmètre
 - Mode « maintenir pour parler ».
 - Touche Fn / Globe.
+- Nommer l'application qui a déjà le raccourci : macOS ne donne aucun moyen de le savoir.
