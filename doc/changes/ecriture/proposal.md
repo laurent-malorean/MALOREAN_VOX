@@ -34,3 +34,8 @@ Choix de l'agent (droit donné par l'utilisateur le 07/12/2026) :
 ## Décisions prises pendant le développement (07/12/2026, agent, droit donné par l'utilisateur)
 - L'écriture dans un champ des Réglages de MALOREAN_VOX se prouve avec la fonction « Réglages », qui crée ces champs ; son critère y est repris.
 - Les morceaux tapés repassent par l'écoute du clavier : le test du tapotement pendant l'écriture exige le texte entier une seule fois, pas la reconnaissance du tapotement (ignoré de toute façon pendant l'écriture).
+
+## Décisions prises après le premier passage du juge (07/12/2026, agent, par délégation écrite de l'humain : « je te donne les droits »)
+- Règles critiques `ecriture.refusee-en-saisie-securisee` et `ecriture.sans-presse-papiers` : la garde de saisie sécurisée et la frappe sans presse-papiers vivent dans le programme Swift du clavier, que la mutation ne peut pas atteindre ; le lecteur de la saisie sécurisée vit dans l'infrastructure, hors du périmètre muté. Elles sont prouvées par les tests des niveaux 3 et 4 (champ de mot de passe de l'application cible, presse-papiers témoin) et, côté cas d'usage, par la mutation du code métier (refus en saisie sécurisée, aucun texte remis). Le périmètre de la mutation de la CI ne change pas : aucun contrôle n'est affaibli, les deux règles gagnent une preuve sur le vrai système.
+- Critère de l'écriture dans un champ des Réglages : déplacé vers la fonction Réglages, qui crée ces champs ; il quitte les critères de ce changement.
+- Reste humain par nature : autoriser le lanceur de tests (Accessibilité et Micro) pour jouer `scripts/ci.sh --fonction` et la mesure de la saisie sécurisée. La livraison commune de la dictée et de l'écriture attend cette autorisation.
