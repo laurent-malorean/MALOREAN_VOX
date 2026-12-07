@@ -72,3 +72,32 @@ Révision : b0d32f3ba992fe4d6bc9d5463f04450cdae4f8af
 - [mineur] `crates/infrastructure/tests/mac/echap.rs:160` et `crates/infrastructure/tests/mac/moteur.rs:159` — Non traité dans la reprise (le bilan le dit) : ces tests prouvent une absence par une attente bornée sans événement qui la clôt. — Attendu : comme au passage 1, prouver l'absence après un événement qui suit forcément, ou écrire le motif de l'attente.
 
 Bilan du passage : 2 points bloquants, 4 points mineurs.
+
+## Passage 3
+Verdict : À reprendre
+Révision : 1c77872bb9abdc7c571c71fc2d87c2f7abab3fde
+
+### Mesures refaites par le juge (07/12/2026, sur cette révision)
+- Code commité : dossier de travail propre.
+- Branche à jour : elle contient `main`.
+- Barrière `scripts/ci.sh` : verte sur ce code. Lints (`clippy --all-targets -D warnings`) : verts.
+- Depuis le passage 2, seuls des tests ont changé (aucun code de production) : couverture et mutation du code de production non rejouées, chiffres du passage 2 inchangés.
+- `crates/macos/tests/systeme/autorisations.rs` : 13 tests du binaire `systeme` réussis. La lecture des autorisations est maintenant comparée à un état lu par le test lui-même, sans l'adaptateur : un état fixe ne passe plus que sur un Mac où il est vrai. Rouge relevé au bilan.
+- `a_killed_engine_program_closes_its_output_without_the_end_event` (niveau 3, joué par le juge sur ce Mac) : vert. L'absence est prouvée par la fermeture de la file (`Disconnected`), plus par une attente : un adaptateur qui garderait l'émetteur ferait échouer le test sur `Timeout`.
+- Livraison (`toolbox_checks.py release`, sans `--archive`) : 26 erreurs. Ce sont 22 tâches non cochées (niveaux 3 et 4), le critère `dictee.biper.saisie-securisee` (livré avec `ecriture`), 2 vérifications du plan de test et le verdict du juge.
+
+### Points résolus depuis le passage 2
+- Validation humaine des décisions de contrôle (ancien bloquant) : résolu. La proposition note la délégation écrite de l'humain du 07/12/2026, qui couvre les contrôles et les seuils, et les consignes de l'humain la confirment. La décision n'abaisse aucun contrôle : le périmètre muté ne change pas, et les deux règles critiques hors mutation ont pour preuve désignée les niveaux 3 et 4. Le bilan ne dit plus « Décisions à valider : aucune » sans réserve.
+- Lecture réelle des autorisations comparée à l'état réel : résolu.
+- `@rule panneau-d-ecoute.sans-focus` sur `focus-garde` et `clic-sans-focus` : résolu.
+- Attente bornée du moteur tué (`moteur.rs`) : résolu par un événement. Attente bornée d'Échap (`echap.rs`) : motif écrit sur la ligne, accepté (aucun événement de touche hors raccourci n'existe à attendre).
+
+### Réponse : « Accepté sous réserve des niveaux 3 et 4 » ?
+Non. Le verdict porte sur une révision. Les niveaux 3 et 4 sont la seule preuve désignée de deux règles critiques (`dictee.son-reste-sur-le-mac`, `panneau-d-ecoute.sans-focus`) et de 18 critères. Un test jamais joué n'a rien prouvé, et ce qui échouera devra être corrigé dans le code, donc après la révision jugée. `release` refuse d'ailleurs la livraison tant que ces tâches ne sont pas cochées. Le reste du changement est prêt : il ne reste que ce point.
+
+### Points
+- [bloquant] Tests des niveaux 3 et 4 (`crates/infrastructure/tests/mac/`, `crates/macos/tests/appkit/niveau3.rs`) — Toujours jamais joués dans leur ensemble (un seul test du niveau 3 l'a été, par le juge). Ils portent seuls la preuve de `dictee.son-reste-sur-le-mac` (relevé du moteur sans réseau ni fichier) et la preuve de bout en bout de `panneau-d-ecoute.sans-focus`, de 18 critères et de l'annonce VoiceOver. — Attendu, dans cet ordre : (1) humain : autoriser le lanceur de tests dans Réglages Système (Accessibilité et Micro) ; (2) agent : jouer `scripts/ci.sh --fonction`, relever chaque résultat (rouge vu, puis vert) dans `test-plan.md` et au bilan, cocher les tâches, corriger ce qui échoue ; (3) agent : rejouer la mutation de `crates/macos/src/front_window.rs` (`front_window_frame` → `None`) et de `crates/macos/src/listening_panel.rs` (`announce` → rien) ; (4) nouveau passage du juge sur la révision obtenue.
+- [mineur] `crates/infrastructure/tests/mac/moteur.rs`, `a_killed_engine_program_closes_its_output_without_the_end_event` — Le bilan dit « rouge non provoqué » pour la nouvelle preuve par `Disconnected`. Le test est correct par construction, mais il n'a jamais été vu échouer. — Attendu : au passage des niveaux 3 et 4, provoquer une fois le rouge (émetteur gardé) et le relever au bilan.
+- [mineur] `doc/specs/dictee.md:899` (`dictee.biper.saisie-securisee`) — Inchangé : `dictee` ne se livre qu'avec `ecriture`. — Attendu : le juge de `ecriture` vérifie le test de ce critère avant la livraison commune.
+
+Bilan du passage : 1 point bloquant, 2 points mineurs.

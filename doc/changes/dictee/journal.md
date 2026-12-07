@@ -15,6 +15,8 @@ Tenu par la session principale (`/change`) : une ligne à la fin de chaque étap
 | Juge, passage 1 | judge | 16:46 | 16:51 | — | À reprendre : 3 bloquants, 8 mineurs |
 | Reprise des points du juge | developer | 16:51 | 16:59 | 8 | bloquants 1 à 3 repris |
 | Juge, passage 2 | judge | 16:59 | 17:03 | — | À reprendre : 2 bloquants (décision de contrôle signée par l'agent, niveaux 3 et 4 non joués), 4 mineurs |
+| Reprise des points mineurs | developer | 17:03 | 17:06 | 3 | 4 points mineurs repris |
+| Juge, passage 3 | judge | 17:06 | 17:07 | — | À reprendre : seul bloquant, niveaux 3 et 4 en attente de l'autorisation du lanceur (humain) |
 
 ## Totaux
 - Durée totale : <min> ; dont attente de l'humain : <min>
