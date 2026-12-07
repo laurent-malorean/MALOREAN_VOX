@@ -11,7 +11,7 @@ Un espace de travail Cargo, cinq crates, et deux programmes Swift lancés par l'
 - `infrastructure` : adaptateurs des ports. Seule crate qui lance des processus et lit ou écrit des fichiers (réglages en JSON). Elle construit et pilote les programmes Swift.
 - `macos` : interface native (AppKit par `objc2`) : icône et menu, panneau d'écoute sans focus, Réglages, accueil. Seule crate où le code non sécurisé est permis, par une exception écrite et motivée dans son manifeste.
 - `app` : le binaire `malorean-vox`. Assemble adaptateurs, interface et cas d'usage ; aucune règle.
-- Programme Swift `vox-voix` (repris de MALOREAN_NOTES) : une dictée = un processus. Ouvre le micro reçu (ou celui de macOS), transcrit par SpeechAnalyzer, ou transcrit un fichier audio (couture des tests).
+- Programme Swift `vox-moteur` (repris de MALOREAN_NOTES) : une dictée = un processus. Ouvre le micro reçu (ou celui de macOS), transcrit par SpeechAnalyzer, ou transcrit un fichier audio (couture des tests).
 - Programme Swift `vox-clavier` : un processus pour toute la vie de l'application. Écoute le clavier de tout le Mac (`CGEventTap` en écoute seule), écrit le texte par frappe simulée et refuse d'écrire en saisie sécurisée. Il hérite des autorisations de l'application.
 
 Choix de l'agent : clavier et frappe vivent en Swift, comme la voix, pour qu'aucun appel système non sécurisé ne soit écrit en Rust hors de l'interface.
