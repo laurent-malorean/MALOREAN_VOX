@@ -257,7 +257,13 @@ Tant qu'une dictée est en cours, le système doit montrer l'icône de la barre 
 - L'écriture fonctionne dans Safari, Chrome, Firefox, Notes, Mail, VS Code, Terminal, Slack et Word.
 
 ## Hypothèses
-- Aucune.
+Choix par défaut faits par l'agent le 07/12/2026, à corriger à l'usage :
+- Le texte reconnu est toujours suivi d'une espace, pour que deux dictées ne se collent pas.
+- S'il y a une sélection dans le champ actif, le texte reconnu la remplace.
+- Un message reste 3 s dans le panneau d'écoute.
+- Le panneau d'écoute apparaît en bas au centre de l'écran de l'application au premier plan, y compris au-dessus d'une application en plein écran.
+- Si le micro choisi est débranché, la dictée utilise le micro de macOS.
+- Une frappe de l'utilisateur pendant l'écriture n'est pas bloquée.
 
 ## Hors périmètre
 - Retouche du texte par une IA, vocabulaire personnalisé, plusieurs langues dans une même dictée.
