@@ -191,3 +191,6 @@ Points à reprendre : aucun bloquant.
 - Coût d'affichage : nul à noter (une vue par seconde au plus, seulement sur changement).
 - Le jeu de 7 pt sur la hauteur est à vérifier sur le dessin réel (test de grille de l'étape 7) ; s'il manque, la hauteur de la fenêtre change, ce qui revient au designer.
 - La double invitation (page des Réglages système et demande de macOS) reste le risque déjà écrit ; repli inchangé.
+
+## Décisions prises pendant le développement
+- Étape 4 : `Welcome::launch(ports, feedback)` construit l'accueil et rend `(Welcome, LaunchReport)` ; `run` ne l'appelle pas. À l'étape 8, le fil de l'accueil appelle `launch`, puis `run`. `WelcomePorts` porte aussi les réglages (`Arc<AdjustSettings>`) et la file du raccourci. Une ouverture montre la vue du moment ; l'interrogation faite à l'ouverture n'envoie pas de seconde mise à jour. Pas de `WelcomeRequests::refresh` : les Réglages passent par `WelcomeFeedback::refresh`.
