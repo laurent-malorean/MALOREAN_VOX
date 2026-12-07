@@ -2,8 +2,8 @@
 //! test passe par la file, puis la file est vidée dans `handle`, dans l'ordre.
 
 use crate::fakes::{
-    FakeBeeps, FakeCatalog, FakeClock, FakeDisplay, FakeEngine, FakePermissions, FakeSettings,
-    FakeWriter,
+    FakeBeeps, FakeCatalog, FakeClock, FakeDisplay, FakeEngine, FakePermissions, FakeSecureInput,
+    FakeSettings, FakeWriter,
 };
 use application::dictate::{Dictate, DictationPorts};
 use application::dictation_requests::{DictationInput, DictationRequests};
@@ -26,6 +26,7 @@ pub(crate) struct Rig {
     pub(crate) clock: FakeClock,
     pub(crate) engine: FakeEngine,
     pub(crate) writer: FakeWriter,
+    pub(crate) secure_input: FakeSecureInput,
     pub(crate) beeps: FakeBeeps,
     pub(crate) display: FakeDisplay,
     pub(crate) permissions: FakePermissions,
@@ -39,6 +40,7 @@ impl Rig {
         let clock = FakeClock::default();
         let engine = FakeEngine::new(clock.clone());
         let writer = FakeWriter::default();
+        let secure_input = FakeSecureInput::default();
         let beeps = FakeBeeps::default();
         let display = FakeDisplay::default();
         let permissions = FakePermissions::default();
@@ -48,6 +50,7 @@ impl Rig {
         let ports = DictationPorts {
             transcriber: Box::new(engine.clone()),
             writer: Box::new(writer.clone()),
+            secure_input: Box::new(secure_input.clone()),
             beeps: Box::new(beeps.clone()),
             display: Box::new(display.clone()),
             permissions: Box::new(permissions.clone()),
@@ -63,6 +66,7 @@ impl Rig {
             clock,
             engine,
             writer,
+            secure_input,
             beeps,
             display,
             permissions,
@@ -111,6 +115,11 @@ impl Rig {
     pub(crate) fn closes(&mut self) {
         self.engine.send(EngineSignal::Closed);
         self.pump();
+    }
+
+    /// Le moteur de dictée du dernier lancement envoie le texte provisoire `text`.
+    pub(crate) fn sends_provisional(&mut self, text: &str) {
+        self.sends(EngineEvent::Provisional(text.to_owned()));
     }
 
     /// L'horloge atteint `ms` millisecondes.

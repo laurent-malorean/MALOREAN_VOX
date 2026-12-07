@@ -1,7 +1,7 @@
 //! Appuis des tests de la frappe : entrée de programme en mémoire, résultat d'une écriture reçu par un canal.
 
+use application::ports::WriteDone;
 use domain::writing::WriteOutcome;
-use infrastructure::keyboard::link::TypingDone;
 use std::io::{self, Write};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::Duration;
@@ -44,9 +44,9 @@ pub(crate) fn next_line(received: &Receiver<Vec<u8>>) -> String {
 }
 
 /// Une fin d'écriture qui transmet son résultat, et ce qu'elle reçoit.
-pub(crate) fn done() -> (TypingDone, Receiver<WriteOutcome>) {
+pub(crate) fn done() -> (WriteDone, Receiver<WriteOutcome>) {
     let (sender, receiver) = channel();
-    let done: TypingDone = Box::new(move |outcome| {
+    let done: WriteDone = Box::new(move |outcome| {
         sender.send(outcome).expect("le test écoute");
     });
     (done, receiver)

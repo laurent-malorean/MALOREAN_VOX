@@ -1,8 +1,8 @@
 //! La boucle du fil de la dictée (`Dictate::run`) et sa file d'entrée.
 
 use crate::fakes::{
-    FakeBeeps, FakeCatalog, FakeClock, FakeDisplay, FakeEngine, FakePermissions, FakeSettings,
-    FakeWriter,
+    FakeBeeps, FakeCatalog, FakeClock, FakeDisplay, FakeEngine, FakePermissions, FakeSecureInput,
+    FakeSettings, FakeWriter,
 };
 use crate::support::{BONJOUR, BONJOUR_WRITTEN, Rig};
 use application::dictate::{Dictate, DictationPorts};
@@ -97,6 +97,7 @@ fn the_dictation_thread_runs_until_the_queue_closes() {
     let ports = DictationPorts {
         transcriber: Box::new(engine.clone()),
         writer: Box::new(writer.clone()),
+        secure_input: Box::new(FakeSecureInput::default()),
         beeps: Box::new(FakeBeeps::default()),
         display: Box::new(display.clone()),
         permissions: Box::new(FakePermissions::default()),
@@ -139,6 +140,7 @@ fn the_ports_can_be_printed_for_debugging() {
     let ports = DictationPorts {
         transcriber: Box::new(FakeEngine::default()),
         writer: Box::new(FakeWriter::default()),
+        secure_input: Box::new(FakeSecureInput::default()),
         beeps: Box::new(FakeBeeps::default()),
         display: Box::new(FakeDisplay::default()),
         permissions: Box::new(FakePermissions::default()),

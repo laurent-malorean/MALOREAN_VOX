@@ -4,6 +4,7 @@ use domain::dictation::{Beep, EngineSignal, IconState, MicLevel, PanelView, Sess
 use domain::keyboard::KeyboardEvent;
 use domain::permission::Permissions;
 use domain::settings::{DictationLanguage, MicrophoneId, Settings};
+use domain::writing::{SecureInput, TextToWrite, WriteOutcome};
 use std::sync::mpsc::Receiver;
 use std::time::Duration;
 
@@ -88,14 +89,22 @@ pub trait Transcriber {
     ) -> Result<Box<dyn EngineSession + Send>, EngineUnavailable>;
 }
 
-/// À appeler une fois l'écriture finie, depuis n'importe quel fil.
-pub type WriteDone = Box<dyn FnOnce() + Send>;
+/// À appeler une fois l'écriture finie, avec son résultat, depuis n'importe quel fil.
+pub type WriteDone = Box<dyn FnOnce(WriteOutcome) + Send>;
 
-/// Port de l'écrivain : écrit le texte reconnu dans le champ actif. Ne bloque pas : la fin de l'écriture est
-/// annoncée par `done`.
+/// Port de l'écrivain : écrit le texte prêt à être tapé dans le champ actif. Ne bloque jamais : la fin de l'écriture
+/// est annoncée par `done`, appelé au plus une fois. Ne rend `WriteOutcome::SecureInput` que s'il a constaté
+/// lui-même la saisie sécurisée.
 pub trait TextWriter {
-    /// Écrit `text`, puis appelle `done`.
-    fn write(&self, text: String, done: WriteDone);
+    /// Écrit `text`, puis appelle `done` avec le résultat.
+    fn write(&self, text: TextToWrite, done: WriteDone);
+}
+
+/// Port de l'état de la saisie sécurisée, lu à l'arrêt, juste avant la frappe. Rend en une seconde au plus ; un état
+/// qui ne peut pas être lu est `SecureInput::Unreadable`, jamais une erreur.
+pub trait SecureInputState {
+    /// L'état présent de la saisie sécurisée.
+    fn read(&self) -> SecureInput;
 }
 
 /// Le bip n'a pas pu être joué.

@@ -2,7 +2,9 @@
 //! qui signale chaque démarrage, un port de la dictée qui transmet chaque demande de bascule, la frappe réelle par
 //! `vox-clavier`, la saisie sécurisée tenue par un programme d'aide.
 
-use application::ports::{DictationToggle, KeyboardEvents, KeyboardSignal, KeyboardUnavailable};
+use application::ports::{
+    DictationToggle, KeyboardEvents, KeyboardSignal, KeyboardUnavailable, TextWriter,
+};
 use domain::keyboard::KeyboardEvent;
 use domain::writing::{TextToWrite, WriteOutcome};
 use infrastructure::keyboard::swift_keyboard::SwiftKeyboard;

@@ -5,12 +5,13 @@
 use crate::dictation_requests::{DictationInput, Feedback, post};
 use crate::ports::{
     BeepPlayer, BeepUnavailable, Clock, DictationDisplay, EngineRequest, EngineSession,
-    MicrophoneCatalog, Moment, PermissionsSource, SettingsStore, TextWriter, Transcriber,
+    MicrophoneCatalog, Moment, PermissionsSource, SecureInputState, SettingsStore, TextWriter,
+    Transcriber,
 };
 use domain::dictation::{Beep, Dictation, Effect, Request, SessionId, Step};
 use domain::permission::may_dictate;
 use domain::settings::{Beeps, MicrophoneChoice, MicrophoneId, Settings, microphone_to_open};
-use domain::writing::WriteOutcome;
+use domain::writing::{TextToWrite, WriteOutcome};
 use std::fmt;
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::Duration;
@@ -24,6 +25,8 @@ pub struct DictationPorts {
     pub transcriber: Box<dyn Transcriber + Send>,
     /// Écrivain du texte reconnu.
     pub writer: Box<dyn TextWriter + Send>,
+    /// État de la saisie sécurisée.
+    pub secure_input: Box<dyn SecureInputState + Send>,
     /// Lecteur de sons.
     pub beeps: Box<dyn BeepPlayer + Send>,
     /// Affichage : panneau d'écoute, icône, accueil.
@@ -101,8 +104,8 @@ impl Dictate {
                 let step = self.dictation.engine(session, signal, now);
                 self.apply(step, now);
             }
-            DictationInput::Written(session) => {
-                let step = self.dictation.written(session, WriteOutcome::Written, now);
+            DictationInput::Written(session, outcome) => {
+                let step = self.dictation.written(session, outcome, now);
                 self.apply(step, now);
             }
             DictationInput::Tick => {}
@@ -160,7 +163,7 @@ impl Dictate {
                 Effect::Level(level) => self.ports.display.show_level(level),
                 Effect::Icon(icon) => self.ports.display.show_icon(icon),
                 Effect::Beep(beep) => self.beep(beep),
-                Effect::Write(session, text) => self.write(session, text.into_string()),
+                Effect::Write(session, text) => self.write(session, text, now),
                 Effect::Ended(_) => {}
             }
         }
@@ -232,15 +235,24 @@ impl Dictate {
         }
     }
 
-    /// Remet le texte à l'écrivain ; la fin de l'écriture revient par la file. Si la file est déjà fermée
-    /// (application qui quitte), le texte est quand même remis.
-    fn write(&self, session: SessionId, text: String) {
+    /// Remet le texte à l'écrivain si la saisie sécurisée, lue à cet instant (juste avant la frappe), le permet
+    /// (règle `ecriture.refusee-en-saisie-securisee`) ; sinon l'écrivain n'est pas appelé et l'écriture finit aussitôt
+    /// sur ce refus. La fin de l'écriture revient par la file. Si la file est déjà fermée (application qui quitte), le
+    /// texte est quand même remis.
+    fn write(&mut self, session: SessionId, text: TextToWrite, now: Moment) {
+        if !self.ports.secure_input.read().allows_writing() {
+            let step = self
+                .dictation
+                .written(session, WriteOutcome::SecureInput, now);
+            self.apply(step, now);
+            return;
+        }
         let sender = self.feedback.sender();
         self.ports.writer.write(
             text,
-            Box::new(move || {
+            Box::new(move |outcome| {
                 if let Some(sender) = sender {
-                    post(&sender, DictationInput::Written(session));
+                    post(&sender, DictationInput::Written(session, outcome));
                 }
             }),
         );

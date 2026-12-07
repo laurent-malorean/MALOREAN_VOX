@@ -7,6 +7,7 @@
 //! après un échec) et la saisie sécurisée (`SecureInputHolder`).
 
 use crate::support::{Line, SecureInputHolder, Simulator, Typist, line};
+use application::ports::SecureInputState;
 use domain::writing::{SecureInput, WriteOutcome};
 use infrastructure::keyboard::swift_secure_input::SwiftSecureInput;
 use std::process::Command;

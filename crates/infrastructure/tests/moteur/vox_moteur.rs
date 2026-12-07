@@ -85,6 +85,7 @@ fn rig_with(transcriber: SwiftTranscriber) -> Rig {
     let ports = DictationPorts {
         transcriber: Box::new(transcriber),
         writer: Box::new(rig.writer.clone()),
+        secure_input: Box::new(rig.secure_input.clone()),
         beeps: Box::new(rig.beeps.clone()),
         display: Box::new(rig.display.clone()),
         permissions: Box::new(rig.permissions.clone()),

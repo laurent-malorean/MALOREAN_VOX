@@ -4,6 +4,7 @@
 
 use crate::bounded_lines::{self, Line};
 use crate::keyboard::contract::SecureInputMessage;
+use application::ports::SecureInputState;
 use domain::writing::SecureInput;
 use std::ffi::OsString;
 use std::io::{BufRead, BufReader};
@@ -44,10 +45,11 @@ impl SwiftSecureInput {
     pub fn vox_clavier() -> Self {
         Self::with_program(env!("VOX_CLAVIER"), ["secure-input"])
     }
+}
 
+impl SecureInputState for SwiftSecureInput {
     /// L'état présent de la saisie sécurisée.
-    #[must_use]
-    pub fn read(&self) -> SecureInput {
+    fn read(&self) -> SecureInput {
         let Ok(mut child) = Command::new(&self.program)
             .args(&self.args)
             .stdin(Stdio::null())

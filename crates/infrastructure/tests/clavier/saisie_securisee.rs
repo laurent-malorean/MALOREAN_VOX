@@ -1,6 +1,6 @@
 //! `SwiftSecureInput` avec un faux `vox-clavier secure-input` en `/bin/sh` : état lu, ou illisible.
 
-use application::ports::Clock;
+use application::ports::{Clock, SecureInputState};
 use domain::writing::SecureInput;
 use infrastructure::keyboard::swift_secure_input::{SECURE_INPUT_TIMEOUT, SwiftSecureInput};
 use infrastructure::system_clock::SystemClock;
@@ -21,6 +21,14 @@ fn an_active_secure_input_is_read_as_active() {
 fn an_inactive_secure_input_is_read_as_inactive() {
     let state = shell(r#"echo '{"type":"secure-input","active":false}'"#).read();
     assert_eq!(state, SecureInput::Inactive);
+}
+
+#[test]
+fn the_reader_is_the_secure_input_port_of_the_dictation() {
+    let port: Box<dyn SecureInputState + Send> =
+        Box::new(shell(r#"echo '{"type":"secure-input","active":true}'"#));
+
+    assert_eq!(port.read(), SecureInput::Active);
 }
 
 #[test]

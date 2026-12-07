@@ -2,7 +2,7 @@
 //! quelle, réponse rendue, échecs quand le programme manque ou s'arrête, écriture qui ne bloque pas.
 
 use crate::support::{ARRIVAL, done, no_outcome, outcome};
-use application::ports::{KeyboardEvents, KeyboardSignal};
+use application::ports::{KeyboardEvents, KeyboardSignal, TextWriter};
 use domain::keyboard::KeyAction;
 use domain::writing::{TextToWrite, WriteOutcome};
 use infrastructure::keyboard::swift_keyboard::SwiftKeyboard;
@@ -79,6 +79,23 @@ fn the_secure_input_reply_of_the_program_is_given_back() {
     let (writing, writing_outcome) = done();
     writer.write(text("Bonjour."), writing);
     assert_eq!(outcome(&writing_outcome), WriteOutcome::SecureInput);
+}
+
+#[test]
+fn the_writer_is_the_text_writer_port_of_the_dictation() {
+    let record = scratch("received-port");
+    let mut keyboard = shell(&replying(&record, "written"));
+    let port: Box<dyn TextWriter + Send> = Box::new(keyboard.text_writer());
+    let _signals = keyboard.start().expect("démarre");
+    let (writing, writing_outcome) = done();
+
+    port.write(text("Bonjour."), writing);
+
+    assert_eq!(outcome(&writing_outcome), WriteOutcome::Written);
+    assert_eq!(
+        std::fs::read_to_string(&record).expect("commande gardée"),
+        "{\"type\":\"type\",\"id\":1,\"text\":\"Bonjour. \"}\n"
+    );
 }
 
 #[test]

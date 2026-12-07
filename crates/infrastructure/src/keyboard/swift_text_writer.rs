@@ -1,7 +1,8 @@
 //! `SwiftTextWriter`, adaptateur de l'écrivain : confie le texte prêt à être tapé à `vox-clavier`, par le
 //! `KeyboardLink` de l'écoute du clavier. Ne bloque jamais : la ligne part sur un fil d'envoi dédié.
 
-use crate::keyboard::link::{KeyboardLink, TypingDone};
+use crate::keyboard::link::KeyboardLink;
+use application::ports::{TextWriter, WriteDone};
 use domain::writing::TextToWrite;
 
 /// Écrivain par `vox-clavier`.
@@ -16,9 +17,11 @@ impl SwiftTextWriter {
     pub fn with_link(link: KeyboardLink) -> Self {
         Self { link }
     }
+}
 
+impl TextWriter for SwiftTextWriter {
     /// Écrit `text` ; `done` reçoit le résultat, une fois, depuis n'importe quel fil.
-    pub fn write(&self, text: TextToWrite, done: TypingDone) {
+    fn write(&self, text: TextToWrite, done: WriteDone) {
         self.link.type_text(text.as_str(), done);
     }
 }

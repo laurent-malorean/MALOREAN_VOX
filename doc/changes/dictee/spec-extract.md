@@ -739,7 +739,7 @@ Là où les bips sont activés, le système doit jouer un bip au début de l'éc
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors rien n'est écrit, et le bip de fin est joué après le bip du début de l'écoute
 - Niveau : 2 (cas d'usage, faux état de la saisie sécurisée, faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/saisie_securisee.rs
 
 ##### dictee.biper.texte-vide
 - Étant donné les bips activés et une dictée en écoute sans aucun texte reconnu

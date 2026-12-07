@@ -5,15 +5,13 @@
 //! Le texte n'est jamais gardé ailleurs que dans la commande en cours d'envoi.
 
 use crate::keyboard::contract::KeyCommand;
+use application::ports::WriteDone;
 use domain::writing::WriteOutcome;
 use std::collections::HashMap;
 use std::io::Write;
 use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
 use std::thread;
-
-/// À appeler une fois la frappe finie, avec son résultat, depuis n'importe quel fil.
-pub type TypingDone = Box<dyn FnOnce(WriteOutcome) + Send>;
 
 /// Longueur maximale d'une ligne de commande, en octets, fin de ligne non comprise (1 Mio).
 pub const MAX_COMMAND_BYTES: usize = 1 << 20;
@@ -34,7 +32,7 @@ pub struct KeyboardLink {
 /// Une écriture envoyée, qui attend la réponse de son lancement.
 struct Pending {
     generation: Generation,
-    done: TypingDone,
+    done: WriteDone,
 }
 
 #[derive(Default)]
@@ -80,14 +78,14 @@ impl KeyboardLink {
     /// Envoie la commande `type` de `text` au lancement en cours ; `done` reçoit le résultat. Sans lancement
     /// attaché, ou pour une commande de plus de `MAX_COMMAND_BYTES`, `done` reçoit aussitôt `Failed`, et rien n'est
     /// envoyé.
-    pub fn type_text(&self, text: &str, done: TypingDone) {
+    pub fn type_text(&self, text: &str, done: WriteDone) {
         if let Err(done) = self.submit(text, done) {
             done(WriteOutcome::Failed);
         }
     }
 
     /// Confie la commande au fil d'envoi ; rend `done` si elle ne peut pas partir.
-    fn submit(&self, text: &str, done: TypingDone) -> Result<(), TypingDone> {
+    fn submit(&self, text: &str, done: WriteDone) -> Result<(), WriteDone> {
         let mut state = self.state();
         let Some((generation, sender)) = state.input.clone() else {
             return Err(done);

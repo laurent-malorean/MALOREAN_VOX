@@ -4,6 +4,7 @@
 
 use crate::ports::DictationToggle;
 use domain::dictation::{EngineSignal, Request, SessionId};
+use domain::writing::WriteOutcome;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Weak};
 
@@ -14,8 +15,8 @@ pub enum DictationInput {
     Request(Request),
     /// Un signal du moteur de dictée de cette dictée.
     Engine(SessionId, EngineSignal),
-    /// L'écriture du texte reconnu de cette dictée est finie.
-    Written(SessionId),
+    /// L'écriture du texte reconnu de cette dictée est finie, avec ce résultat.
+    Written(SessionId, WriteOutcome),
     /// L'heure avance (délais échus).
     Tick,
 }

@@ -3,12 +3,13 @@
 
 use application::ports::{
     BeepPlayer, BeepUnavailable, Clock, DictationDisplay, EngineRequest, EngineSession, EngineSink,
-    EngineUnavailable, MicrophoneCatalog, Moment, PermissionsSource, SettingsStore, TextWriter,
-    Transcriber, WriteDone,
+    EngineUnavailable, MicrophoneCatalog, Moment, PermissionsSource, SecureInputState,
+    SettingsStore, TextWriter, Transcriber, WriteDone,
 };
 use domain::dictation::{Beep, EngineSignal, IconState, MicLevel, PanelView, SessionId};
 use domain::permission::{AccessibilityState, PermissionState, Permissions};
 use domain::settings::{MicrophoneId, Settings};
+use domain::writing::{SecureInput, TextToWrite, WriteOutcome};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
@@ -288,11 +289,13 @@ impl EngineSession for FakeEngineSession {
 #[derive(Default)]
 struct WriterState {
     slow: bool,
+    fails: bool,
     texts: Vec<String>,
     pending: Vec<WriteDone>,
 }
 
-/// Faux écrivain : garde chaque texte remis ; lent, il garde aussi la fin de l'écriture jusqu'à `finish`.
+/// Faux écrivain : garde chaque texte remis et répond aussitôt (texte écrit, ou échec) ; lent, il garde la fin de
+/// l'écriture jusqu'à ce que le test réponde (muet tant qu'il ne répond pas).
 #[derive(Debug, Clone, Default)]
 pub(crate) struct FakeWriter {
     state: Shared<WriterState>,
@@ -311,6 +314,11 @@ impl FakeWriter {
         self.state.with(|writer| writer.slow = true);
     }
 
+    /// Chaque écriture échoue.
+    pub(crate) fn fails(&self) {
+        self.state.with(|writer| writer.fails = true);
+    }
+
     pub(crate) fn texts(&self) -> Vec<String> {
         self.state.with(|writer| writer.texts.clone())
     }
@@ -321,31 +329,80 @@ impl FakeWriter {
         });
     }
 
-    /// Termine les écritures en cours.
+    /// Termine les écritures en cours : texte écrit.
     pub(crate) fn finish(&self) {
+        self.answer(WriteOutcome::Written);
+    }
+
+    /// Répond `outcome` aux écritures en cours.
+    pub(crate) fn answer(&self, outcome: WriteOutcome) {
         let pending = self
             .state
             .with(|writer| std::mem::take(&mut writer.pending));
         for done in pending {
-            done();
+            done(outcome);
         }
     }
 }
 
 impl TextWriter for FakeWriter {
-    fn write(&self, text: String, done: WriteDone) {
-        let done = self.state.with(|writer| {
-            writer.texts.push(text);
+    fn write(&self, text: TextToWrite, done: WriteDone) {
+        let answer = self.state.with(|writer| {
+            writer.texts.push(text.into_string());
             if writer.slow {
                 writer.pending.push(done);
                 None
+            } else if writer.fails {
+                Some((done, WriteOutcome::Failed))
             } else {
-                Some(done)
+                Some((done, WriteOutcome::Written))
             }
         });
-        if let Some(done) = done {
-            done();
+        if let Some((done, outcome)) = answer {
+            done(outcome);
         }
+    }
+}
+
+#[derive(Debug)]
+struct SecureInputFake {
+    state: SecureInput,
+    reads: usize,
+}
+
+/// Faux état de la saisie sécurisée, changeable pendant le test ; compte ses lectures.
+#[derive(Debug, Clone)]
+pub(crate) struct FakeSecureInput {
+    state: Shared<SecureInputFake>,
+}
+
+impl Default for FakeSecureInput {
+    fn default() -> Self {
+        Self {
+            state: Shared::new(SecureInputFake {
+                state: SecureInput::Inactive,
+                reads: 0,
+            }),
+        }
+    }
+}
+
+impl FakeSecureInput {
+    pub(crate) fn set(&self, state: SecureInput) {
+        self.state.with(|secure_input| secure_input.state = state);
+    }
+
+    pub(crate) fn reads(&self) -> usize {
+        self.state.with(|secure_input| secure_input.reads)
+    }
+}
+
+impl SecureInputState for FakeSecureInput {
+    fn read(&self) -> SecureInput {
+        self.state.with(|secure_input| {
+            secure_input.reads += 1;
+            secure_input.state
+        })
     }
 }
 
