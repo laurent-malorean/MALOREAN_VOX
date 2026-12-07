@@ -5,8 +5,8 @@ Tenu par la session principale (`/change`) : une ligne à la fin de chaque étap
 | Étape | Agent | Début | Fin | Durée (min) | Résultat |
 |---|---|---|---|---|---|
 | Isoler et confronter | session principale | 15:42 | 15:42 | 0 | proposition, 3 exigences |
-| QA, préparation | qa | 15:58 | 16:01 | 3 | 27 critères, plan de test |
-| Architecte | architect | 16:02 | 15:51 | — | plan technique, aucune dépendance ; ontologie reportée par la session principale |
+| QA, préparation | qa | 15:42 | 15:45 | 3 | 27 critères, plan de test |
+| Architecte | architect | 15:45 | 15:51 | — | plan technique, aucune dépendance ; ontologie reportée par la session principale |
 | Validation de la préparation | session principale (droit donné par l'humain) | 15:51 | 15:51 | 0 | validée |
 
 ## Totaux
