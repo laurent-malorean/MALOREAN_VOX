@@ -30,3 +30,7 @@ Choix de l'agent (droit donné par l'utilisateur le 07/12/2026) :
 ## Hors périmètre
 - Annulation d'une écriture (décision « Cadrage de la V1 »).
 - Moteur de dictée, panneau d'écoute, icône : changement `dictee`.
+
+## Décisions prises pendant le développement (07/12/2026, agent, droit donné par l'utilisateur)
+- L'écriture dans un champ des Réglages de MALOREAN_VOX se prouve avec la fonction « Réglages », qui crée ces champs ; son critère y est repris.
+- Les morceaux tapés repassent par l'écoute du clavier : le test du tapotement pendant l'écriture exige le texte entier une seule fois, pas la reconnaissance du tapotement (ignoré de toute façon pendant l'écriture).
