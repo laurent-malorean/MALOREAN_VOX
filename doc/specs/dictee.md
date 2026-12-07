@@ -751,7 +751,9 @@ Tant qu'une dictée est en cours, le système doit montrer l'icône de la barre 
 - Au calme, l'écoute commence moins de 500 ms après le tapotement (mesuré dans MALOREAN_NOTES : 376 à 443 ms). Mesure : niveau 4, temps entre le tapotement simulé et l'apparition de l'élément « Voyant d'écoute ».
 - L'écriture fonctionne dans Safari, Chrome, Firefox, Notes, Mail, VS Code, Terminal, Slack et Word. Mesure : constaté à l'essai du 07/12/2026 ; les tests automatiques ne pilotent que l'application cible de test.
 
-## Hypothèses
+## Choix validés
+Validés le 07/12/2026 par l'agent, droit donné par l'utilisateur ; chacun est prouvé par son critère.
+
 Choix par défaut faits par l'agent le 07/12/2026, à corriger à l'usage :
 - Le texte reconnu est écrit sans espace au début et suivi d'une seule espace, pour que deux dictées ne se collent pas : l'espace finale n'est ajoutée que s'il ne finit pas déjà par une espace.
 - S'il y a une sélection dans le champ actif, le texte reconnu la remplace.
