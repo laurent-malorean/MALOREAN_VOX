@@ -3,6 +3,7 @@
 #![cfg(test)]
 
 mod arret_du_moteur;
+mod autorisations_et_micro;
 mod demarrer_et_arreter;
 mod niveau_du_micro;
 mod proprietes;

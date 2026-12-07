@@ -134,7 +134,9 @@
 | dictee.arreter-au-silence.texte-fixe-relance-le-delai | ✅ fait (niveau 1) | crates/domain/tests/dictee/silence.rs |
 | Règles `raccourci.bascule`, `dictee.une-seule-a-la-fois`, `dictee.tout-arret-ecrit`, `dictee.pas-d-annulation`, `dictee.silence-arrete` | ✅ testées au niveau 1 (`@rule`) | crates/domain/tests/dictee/demarrer_et_arreter.rs, silence.rs, proprietes.rs |
 | Propriété de la machine d'états (plan, étape 2) | ✅ fait | proptest dans crates/domain/tests/dictee/proprietes.rs |
-| Autres critères (étapes 3 à 9 du plan) | ❌ non fait | rendu au coordinateur après l'étape 2, à reprendre par un nouvel agent |
+| Règle `autorisation.requise-pour-dicter` (plan, étape 3) | ✅ testée au niveau 1 (`@rule`) ; critères `dictee.refuser-sans-autorisation.*` prouvés à l'étape 4 | crates/domain/tests/dictee/autorisations_et_micro.rs |
+| Micro à ouvrir et réglages par défaut (plan, étape 3) | ✅ tests unitaires ; critère `dictee.aucun-micro.micro-choisi-debranche` prouvé à l'étape 4 | crates/domain/tests/dictee/autorisations_et_micro.rs |
+| Autres critères (étapes 4 à 9 du plan) | ❌ non fait | rendu au coordinateur après l'étape 3, à reprendre par un nouvel agent |
 
 ### Étape 1 du plan technique (domaine : texte reconnu, parole, niveau du micro)
 
@@ -167,6 +169,18 @@
   - Échéances comparées par « au moins » : le silence arrête à 30 s pile, le démarrage à 10 s pile, le message disparaît à 3 s pile (critères `trente-secondes`, `muet-au-demarrage`, `message-trois-secondes`).
   - `SessionId` commence à 1 et augmente de 1 à chaque dictée ; son champ est public pour que les tests et le cas d'usage puissent nommer une dictée.
 - Pour l'étape 4 : traiter d'abord les délais échus (`tick`) à chaque entrée du cas d'usage avant l'entrée elle-même (piste de l'étape 1, non applicable au domaine seul) ; filtrer `Beep` par le réglage chargé au démarrage ; `launch_failed` après un `StartEngine` dont le lancement échoue.
+
+### Étape 3 du plan technique (domaine : autorisations, micro à ouvrir)
+
+- Aucun critère n'est fini à cette étape : le plan la limite à des tests unitaires, les critères `dictee.refuser-sans-autorisation.*` et `dictee.aucun-micro.micro-choisi-debranche` se prouvent au niveau 2 à l'étape 4 ; aucune case cochée.
+- Rouge : tests écrits contre `may_dictate` qui rend toujours faux, `microphone_to_open` qui rend toujours `None` et `Beeps` par défaut à `On`, lancés et vus échouer (3 sur 8) : `may_dictate` faux avec les deux autorisations accordées ; `left: None` contre `right: Some(MicrophoneId("micro-usb-1"))` pour un micro choisi branché ; `left: Settings { beeps: On, … }` contre `right: Settings { beeps: Off, … }`. Les 5 autres (refus, micro de macOS, micro débranché) passaient déjà contre ce code vide : filets, que la mutation confirme. Rouge non commité seul (la barrière refuse un test qui échoue), accepté par le coordinateur ; test et code dans le même commit.
+- Vert : `domain::permission::{PermissionState, AccessibilityState, Permissions, may_dictate}` (seule implémentation de `autorisation.requise-pour-dicter`) ; `domain::settings::{Settings, Beeps, MicrophoneChoice, DictationLanguage, microphone_to_open}` à côté de `MicrophoneId`, noms du plan et de l'ontologie.
+- Mutation de `crates/domain/src/permission.rs` et `settings.rs` (commande de la CI limitée aux deux fichiers) : 9 mutants, 3 détectés, 6 non viables, aucun survivant. Rejeu à part avec `--cap-lints true` (5 non viables ne l'étaient qu'à cause du lint « variable inutilisée ») : 9 mutants, 8 détectés, 1 non viable (`Some(Default::default())` : `MicrophoneId` n'a pas de valeur par défaut), aucun survivant.
+- Choix de l'agent :
+  - `microphone_to_open` placée dans `domain::settings` (le plan la décrit sous ce module sans le nommer).
+  - `Settings`, `MicrophoneChoice` et `Beeps` ont une valeur par défaut (`Default`) : bips désactivés, micro de macOS, langue du Mac ; `DefaultSettings` de l'étape 4 n'aura qu'à rendre `Settings::default()`.
+  - `Permissions` n'a pas de valeur par défaut : une autorisation se lit toujours auprès de macOS.
+- Pour l'étape 4 : `Dictate` appelle `may_dictate` à chaque demande de démarrage sur l'état lu par `PermissionsSource`, `microphone_to_open` seulement si un micro est choisi (catalogue interrogé à ce moment-là seulement), et ne réécrit jamais les réglages.
 
 ## Rapport de cohérence
 - Écarts trouvés : aucun avec la spécification ni l'ontologie. Avec le plan technique, à l'étape 2 : message et délai de 3 s gardés par le domaine au lieu du cas d'usage, et `written` qui reçoit l'heure (détails tranchés par l'agent, ci-dessus).
