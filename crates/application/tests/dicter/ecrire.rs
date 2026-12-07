@@ -37,6 +37,8 @@ fn assert_idle_without_message(rig: &Rig) {
 }
 
 // @spec dictee.ecrire.espace-finale
+// @rule ecriture.espace-finale
+// @rule ecriture.toujours-envoyee
 #[test]
 fn two_successive_dictations_give_one_space_between_and_one_at_the_end() {
     let mut rig = Rig::new();
@@ -126,6 +128,7 @@ fn line_breaks_tabs_and_spaces_only_are_never_given_to_the_writer() {
 }
 
 // @spec dictee.rien-si-vide.ecrivain-jamais-appele
+// @rule ecriture.rien-si-texte-vide
 #[test]
 fn without_any_recognized_text_the_writer_is_never_called() {
     let mut rig = Rig::new();

@@ -83,6 +83,7 @@ fn the_clipboard_still_holds_its_text_after_a_writing() {
 }
 
 // @spec dictee.ecrire.presse-papiers-temoin
+// @rule ecriture.sans-presse-papiers
 #[test]
 #[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
 fn the_witness_text_stays_exactly_in_the_clipboard_after_each_of_three_writings() {
@@ -110,6 +111,7 @@ fn the_witness_text_stays_exactly_in_the_clipboard_after_each_of_three_writings(
 }
 
 // @spec dictee.ecrire.sans-champ-qui-a-le-focus
+// @rule ecriture.toujours-envoyee
 #[test]
 #[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
 fn the_typing_is_sent_even_without_a_focused_field() {
@@ -295,6 +297,7 @@ fn a_killed_typing_program_fails_the_writing_and_types_nothing() {
 
 // @spec dictee.refuser-en-saisie-securisee.mot-de-passe
 // @spec dictee.refuser-en-saisie-securisee.champ-reste-vide
+// @rule ecriture.refusee-en-saisie-securisee
 #[test]
 #[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
 fn a_password_field_is_read_as_secure_input_and_nothing_is_typed_in_it() {
@@ -316,7 +319,31 @@ fn a_password_field_is_read_as_secure_input_and_nothing_is_typed_in_it() {
     assert_eq!(report.recues, "", "aucune frappe reçue par la fenêtre");
 }
 
+// @spec dictee.refuser-en-saisie-securisee.etat-lu
+#[test]
+#[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
+fn the_secure_input_is_read_active_in_the_password_field_then_inactive_in_the_ordinary_field() {
+    // Le champ de mot de passe et le champ ordinaire sont deux instances de l'application cible : le focus passe de
+    // l'un à l'autre quand la seconde passe au premier plan.
+    let mut simulator = Simulator::with_target("mot-de-passe");
+    let in_password_field = SwiftSecureInput::vox_clavier().read();
+    simulator.open_reported_target("texte", "ordinaire");
+    let in_ordinary_field = SwiftSecureInput::vox_clavier().read();
+    simulator.finish();
+    assert_eq!(
+        in_password_field,
+        SecureInput::Active,
+        "champ de mot de passe : saisie sécurisée active"
+    );
+    assert_eq!(
+        in_ordinary_field,
+        SecureInput::Inactive,
+        "champ ordinaire : saisie sécurisée inactive"
+    );
+}
+
 // @spec dictee.refuser-en-saisie-securisee.tenue-par-une-autre-application
+// @rule ecriture.refusee-en-saisie-securisee
 #[test]
 #[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
 fn a_secure_input_held_by_another_program_blocks_the_typing() {

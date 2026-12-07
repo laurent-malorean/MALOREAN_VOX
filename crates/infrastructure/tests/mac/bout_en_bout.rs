@@ -417,6 +417,7 @@ fn a_second_tap_writes_the_fixed_text_and_hides_the_listening_panel() {
 }
 
 // @spec dictee.ecrire.autre-application
+// @rule ecriture.vers-le-champ-actif-a-l-arret
 #[test]
 #[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
 fn the_text_is_written_in_the_target_in_front_at_the_stop_and_never_in_the_first_one() {

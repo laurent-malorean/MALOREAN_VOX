@@ -317,7 +317,7 @@ Si la saisie sécurisée est active à l'arrêt, alors le système ne doit rien 
 - Quand le focus passe dans le champ de mot de passe, puis dans le champ ordinaire
 - Alors l'application lit la saisie sécurisée active dans le premier cas, inactive dans le second
 - Niveau : 3 (adaptateur : saisie sécurisée, application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.refuser-en-saisie-securisee.champ-reste-vide
 - Étant donné l'application cible au premier plan, avec le focus dans son champ de mot de passe vide, et qui relève toutes les frappes reçues par sa fenêtre
