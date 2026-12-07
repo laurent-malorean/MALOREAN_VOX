@@ -144,7 +144,7 @@ Quand l'utilisateur tapote la touche seule du raccourci de dictée, le système 
 - Étant donné le raccourci de dictée « ⌘ droite » et le verrouillage des majuscules actif
 - Quand le tapotement de ⌘ droite est simulé (100 ms)
 - Alors la dictée bascule : le verrouillage des majuscules n'est pas un modificateur
-- Niveau : 1 (domaine) et 3 (adaptateur : événements simulés portant l'indicateur du verrouillage des majuscules)
+- Niveau : 1 (traduction de l'adaptateur, fonction pure) et 3 (adaptateur : événements simulés portant l'indicateur du verrouillage des majuscules)
 - Test : ✅ crates/infrastructure/tests/clavier/traduction.rs, crates/infrastructure/tests/mac/main.rs
 
 ##### raccourci.tapoter.message-illisible
@@ -291,14 +291,14 @@ Le système doit basculer la dictée sur une combinaison seulement quand les mod
 - Étant donné le raccourci de dictée « F5 » et le vrai programme `vox-clavier` lancé par l'application
 - Quand une pression de F5 est simulée avec l'indicateur de la touche Fn, comme sur un clavier de portable où F5 se tape avec Fn
 - Alors la dictée bascule une fois : Fn n'est pas un modificateur du raccourci de dictée
-- Niveau : 1 (domaine) et 3 (adaptateur : événements simulés, vrai programme `vox-clavier`)
+- Niveau : 1 (traduction de l'adaptateur, fonction pure) et 3 (adaptateur : événements simulés, vrai programme `vox-clavier`)
 - Test : ✅ crates/infrastructure/tests/clavier/traduction.rs, crates/infrastructure/tests/mac/main.rs
 
 ##### raccourci.reconnaitre-exactement.verrouillage-majuscules
 - Étant donné le raccourci de dictée « ⌃D » et le verrouillage des majuscules actif
 - Quand l'utilisateur presse Ctrl+D
 - Alors la dictée bascule : le verrouillage des majuscules n'est pas Maj
-- Niveau : 1 (domaine) et 3 (adaptateur : événements simulés portant l'indicateur du verrouillage des majuscules)
+- Niveau : 1 (traduction de l'adaptateur, fonction pure) et 3 (adaptateur : événements simulés portant l'indicateur du verrouillage des majuscules)
 - Test : ✅ crates/infrastructure/tests/clavier/traduction.rs, crates/infrastructure/tests/mac/main.rs
 
 ##### raccourci.reconnaitre-exactement.evenements-transmis

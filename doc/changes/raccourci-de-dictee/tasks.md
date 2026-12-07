@@ -102,6 +102,11 @@
 - Mutation avec `--cap-lints true` : décision de l'agent, droit donné par l'humain le 07/12 (contrôle plus strict : 53 mutants viables au lieu de 44, tous détectés). Mesurée ici avec l'option ; la modification de `scripts/ci.sh` n'a pas pu être commitée (action refusée par le contrôle des permissions de l'outil) : l'option reste à ajouter.
 - Non fait, hors du périmètre du développeur : niveau « 1 (domaine) » des critères du verrouillage des majuscules et de Fn à corriger dans la spécification (QA) ; hypothèses de la spécification (humain) ; `doc/security.md` (risque du lanceur) ; tests de niveau 3 non joués.
 
+## Passe finale du QA (07/12)
+- Niveau des critères du verrouillage des majuscules et de Fn corrigé dans la spécification : « 1 (traduction de l'adaptateur, fonction pure) » et 3.
+- Échec : les 9 tests de niveau 3 n'ont pas tourné, en attente de l'autorisation du lanceur de tests pour l'accessibilité.
+- Échec du contrôle de livraison : `scripts/ci.sh` et `scripts/tests/test-secrets.sh` ont changé après la révision jugée (a747f0e, fusion de la branche `squelette`) : un nouveau passage du juge est requis.
+
 ## Rapport de cohérence
 - Concepts et règles touchés : Raccourci de dictée (`DictationShortcut`, formes `Tap`, `FunctionKey`, `Combination`, `ShortcutDetector`, `DEFAULT_SHORTCUT`), Touche seule (`Tap`), Tapotement (`TapDetector`, `TAP_LIMIT_MS`), écoute du clavier (`KeyboardEvents`, `vox-clavier`) ; règles `tapotement.limite` (dans `TapDetector`) et `raccourci.une-pression-une-bascule` (dans `ShortcutDetector`). Aucun mot nouveau ; la colonne « Appliquée où » de l'ontologie reste à remplir à la livraison, comme le prévoit le plan.
 - Écarts trouvés :

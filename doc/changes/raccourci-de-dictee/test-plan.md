@@ -28,3 +28,9 @@ Concept touché : Raccourci de dictée (reconnaissance seulement ; le choix vien
 
 ## Vérifications manuelles
 Aucune : la stratégie de test exclut toute vérification manuelle. Ce changement ne touche pas l'interface (aucune fenêtre, aucun libellé) ; le parcours réel dans d'autres applications (`raccourci.partout`) part avec la fonction dictée, au niveau 4.
+
+## Passe finale (QA, 07/12)
+Vérifications faites sans humain, sans rejouer les tests automatiques :
+- [x] Niveau des critères du verrouillage des majuscules et de Fn aligné sur leur preuve : « 1 (traduction de l'adaptateur, fonction pure) » et 3 ; extrait de la spécification régénéré.
+- [x] Traçabilité : chaque critère des trois exigences touchées cite son test, contrôlé par `toolbox_checks.py release` (sans `--archive`).
+- [ ] Les 9 tests de niveau 3 (événements simulés, vrai programme `vox-clavier`) : en attente de l'autorisation du lanceur de tests pour l'accessibilité ; non lancés.
