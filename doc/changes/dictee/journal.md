@@ -11,6 +11,8 @@ Tenu par la session principale (`/change`) : une ligne à la fin de chaque étap
 | Designer | designer | 14:45 | 14:45 | — | plan d'interface, aucun nouveau patron |
 | Architecte, passe légère | architect | 14:49 | 14:46 | — | cohérent ; identifiants d'accessibilité fixes ; test des traductions |
 | Validation de la préparation | session principale (droit donné par l'humain) | 14:46 | 14:46 | 0 | validée |
+| Développement TDD, 9 étapes, un agent par étape | developer | 14:53 | 16:44 | 111 | application construite ; tests des niveaux 3 et 4 écrits, non joués |
+| Juge, passage 1 | judge | 16:46 | 16:51 | — | À reprendre : 3 bloquants, 8 mineurs |
 
 ## Totaux
 - Durée totale : <min> ; dont attente de l'humain : <min>

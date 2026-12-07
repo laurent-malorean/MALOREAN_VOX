@@ -41,3 +41,7 @@ Découpage choisi par l'agent (droit donné par l'utilisateur le 07/12/2026) :
 - Écriture réelle dans le champ actif, saisie sécurisée, texte vide : fonction « Écriture dans le champ actif ».
 - Menu de l'icône complet et langue de l'interface : fonction « Icône et menu » (seul l'état de la dictée dans l'icône est ici).
 - Réglages et accueil.
+
+## Décisions prises après le premier passage du juge (07/12/2026, agent, droit donné par l'utilisateur)
+- Règles critiques `panneau-d-ecoute.sans-focus` et `dictee.son-reste-sur-le-mac` : prouvées par les tests des niveaux 3 et 4 (focus gardé, clic sans focus ; relevé `lsof` du moteur), pas par la mutation, qui ne peut atteindre ni AppKit sous le fil principal ni le programme Swift. Le périmètre de la mutation de la CI ne change pas.
+- `dictee.biper.saisie-securisee` : prouvé dans la branche `ecriture`. La dictée et l'écriture se livrent ensemble : `ecriture` (qui contient `dictee`) est la branche à fusionner ; `dictee` n'est pas livrée seule.
