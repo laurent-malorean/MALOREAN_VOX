@@ -121,6 +121,7 @@ fn the_listening_indicator_is_in_the_panel_once_listening_starts() {
 }
 
 // @spec dictee.montrer-l-ecoute.focus-garde
+// @rule panneau-d-ecoute.sans-focus
 #[test]
 #[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
 fn the_target_application_keeps_the_focus_and_its_field_when_dictation_starts() {
@@ -218,6 +219,7 @@ fn the_panel_floats_above_a_full_screen_target_centered_in_the_lower_half_of_the
 }
 
 // @spec dictee.montrer-l-ecoute.clic-sans-focus
+// @rule panneau-d-ecoute.sans-focus
 #[test]
 #[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
 fn a_click_on_the_panel_keeps_the_target_in_front_and_the_dictation_listening() {
