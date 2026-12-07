@@ -197,6 +197,17 @@ fn a_tall_window_mostly_on_the_second_screen_goes_there() {
 }
 
 #[test]
+fn a_window_above_the_top_of_the_main_screen_goes_to_the_taller_second_screen() {
+    // Au-dessus des 1 080 pt de l'écran principal : seuls 180 × 240 pt sont sur le second écran.
+    let front = rect(1500.0, 1200.0, 600.0, 900.0);
+
+    assert_eq!(
+        placed(&two_screens(), None, Some(front), size(168.0, 40.0)).screen,
+        SECOND
+    );
+}
+
+#[test]
 fn with_stacked_screens_the_window_goes_to_the_one_holding_most_of_its_height() {
     let stacked = [
         ScreenFrame {
