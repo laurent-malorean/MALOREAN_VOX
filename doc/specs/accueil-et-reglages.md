@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-207 critères, 182 testés, 25 sans test.
+207 critères, 183 testés, 24 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -1608,7 +1608,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Et les trois boutons de l'accueil ont trois textes différents
 - Et le titre de la fenêtre est « Willkommen » en allemand, « Welcome » en anglais, « Bienvenida » en espagnol, « Accueil » en français, « Benvenuto » en italien et « Boas-vindas » en portugais du Brésil
 - Niveau : 1 (catalogues des textes)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/presentation/accueil.rs
 
 ##### interface.parler-la-langue-du-mac.conclusion-avec-le-raccourci
 - Étant donné chacune des six langues de l'interface et le raccourci de dictée « ⌃⌥⇧⌘F5 »

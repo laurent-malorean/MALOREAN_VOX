@@ -2,8 +2,10 @@
 //! binaire). Chaque texte est une phrase complète du catalogue : aucune concaténation.
 
 use domain::interface_language::InterfaceLanguage;
-use fluent_bundle::{FluentBundle, FluentResource};
+use fluent_bundle::concurrent::FluentBundle;
+use fluent_bundle::{FluentArgs, FluentResource};
 use std::fmt;
+use std::sync::Arc;
 use unic_langid::LanguageIdentifier;
 
 /// Le catalogue Fluent de `language`.
@@ -54,11 +56,49 @@ pub enum TextKey {
     MenuSettings,
     /// « Quitter »
     MenuQuit,
+    /// Titre et nom de la fenêtre « Accueil ».
+    WelcomeWindowTitle,
+    /// « Bienvenue dans MALOREAN_VOX »
+    WelcomeTitle,
+    /// « Micro : accordée. Pour entendre votre voix. »
+    WelcomeMicrophoneGranted,
+    /// « Micro : non accordée. Pour entendre votre voix. »
+    WelcomeMicrophoneNotGranted,
+    /// « Accessibilité : accordée. … »
+    WelcomeAccessibilityGranted,
+    /// « Accessibilité : non accordée. … »
+    WelcomeAccessibilityNotGranted,
+    /// « Autoriser le micro »
+    WelcomeAllowMicrophone,
+    /// « Ouvrir les réglages du micro »
+    WelcomeOpenMicrophoneSettings,
+    /// « Ouvrir les réglages d'accessibilité »
+    WelcomeOpenAccessibilitySettings,
+    /// « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. »
+    WelcomeNewVersion,
+    /// « Tout est prêt : tapotez { $raccourci } pour dicter. » (touche seule).
+    WelcomeConclusionTap,
+    /// « Tout est prêt : pressez { $raccourci } pour dicter. » (touche de fonction, combinaison).
+    WelcomeConclusionPress,
+    /// « { $modificateur } gauche » (touche seule).
+    TapLeft,
+    /// « { $modificateur } droite » (touche seule).
+    TapRight,
+    /// « Espace »
+    KeySpace,
+    /// « Retour »
+    KeyReturn,
+    /// « Suppr » (effacement arrière, ⌫).
+    KeyDelete,
+    /// « Tab »
+    KeyTab,
+    /// « Échap »
+    KeyEscape,
 }
 
 impl TextKey {
     /// Tous les textes.
-    pub const ALL: [Self; 16] = [
+    pub const ALL: [Self; 35] = [
         Self::ListeningPanel,
         Self::ListeningIndicator,
         Self::MicLevel,
@@ -75,6 +115,25 @@ impl TextKey {
         Self::MenuStop,
         Self::MenuSettings,
         Self::MenuQuit,
+        Self::WelcomeWindowTitle,
+        Self::WelcomeTitle,
+        Self::WelcomeMicrophoneGranted,
+        Self::WelcomeMicrophoneNotGranted,
+        Self::WelcomeAccessibilityGranted,
+        Self::WelcomeAccessibilityNotGranted,
+        Self::WelcomeAllowMicrophone,
+        Self::WelcomeOpenMicrophoneSettings,
+        Self::WelcomeOpenAccessibilitySettings,
+        Self::WelcomeNewVersion,
+        Self::WelcomeConclusionTap,
+        Self::WelcomeConclusionPress,
+        Self::TapLeft,
+        Self::TapRight,
+        Self::KeySpace,
+        Self::KeyReturn,
+        Self::KeyDelete,
+        Self::KeyTab,
+        Self::KeyEscape,
     ];
 
     /// L'identifiant du texte dans les catalogues.
@@ -97,6 +156,35 @@ impl TextKey {
             Self::MenuStop => "menu-arreter-la-dictee",
             Self::MenuSettings => "menu-reglages",
             Self::MenuQuit => "menu-quitter",
+            Self::WelcomeWindowTitle => "accueil-titre-fenetre",
+            Self::WelcomeTitle => "accueil-titre",
+            Self::WelcomeMicrophoneGranted => "accueil-micro-accordee",
+            Self::WelcomeMicrophoneNotGranted => "accueil-micro-non-accordee",
+            Self::WelcomeAccessibilityGranted => "accueil-accessibilite-accordee",
+            Self::WelcomeAccessibilityNotGranted => "accueil-accessibilite-non-accordee",
+            Self::WelcomeAllowMicrophone => "accueil-autoriser-le-micro",
+            Self::WelcomeOpenMicrophoneSettings => "accueil-ouvrir-reglages-micro",
+            Self::WelcomeOpenAccessibilitySettings => "accueil-ouvrir-reglages-accessibilite",
+            Self::WelcomeNewVersion => "accueil-nouvelle-version",
+            Self::WelcomeConclusionTap => "accueil-conclusion-tapotez",
+            Self::WelcomeConclusionPress => "accueil-conclusion-pressez",
+            Self::TapLeft => "raccourci-touche-seule-gauche",
+            Self::TapRight => "raccourci-touche-seule-droite",
+            Self::KeySpace => "touche-espace",
+            Self::KeyReturn => "touche-retour",
+            Self::KeyDelete => "touche-suppr",
+            Self::KeyTab => "touche-tab",
+            Self::KeyEscape => "touche-echap",
+        }
+    }
+
+    /// Les paramètres du texte, dans l'ordre : vide pour un texte fixe.
+    #[must_use]
+    pub const fn parameters(self) -> &'static [&'static str] {
+        match self {
+            Self::WelcomeConclusionTap | Self::WelcomeConclusionPress => &["raccourci"],
+            Self::TapLeft | Self::TapRight => &["modificateur"],
+            _ => &[],
         }
     }
 
@@ -146,17 +234,27 @@ impl fmt::Display for TextsError {
 impl std::error::Error for TextsError {}
 
 /// Les textes d'une langue, tous lus et vérifiés à la construction.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct Texts {
     language: InterfaceLanguage,
     values: Vec<String>,
+    bundle: Arc<FluentBundle<FluentResource>>,
+}
+
+impl fmt::Debug for Texts {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Texts")
+            .field("language", &self.language)
+            .finish_non_exhaustive()
+    }
 }
 
 impl Texts {
     /// Les textes de `language`.
     ///
     /// # Errors
-    /// `TextsError` si le catalogue est illisible ou s'il lui manque un texte.
+    /// `TextsError` si le catalogue est illisible, s'il lui manque un texte, ou si un texte n'a pas exactement ses
+    /// paramètres.
     pub fn new(language: InterfaceLanguage) -> Result<Self, TextsError> {
         let resource = FluentResource::try_new(catalog(language).to_owned())
             .map_err(|_| TextsError::Unreadable(language))?;
@@ -164,8 +262,9 @@ impl Texts {
             .tag()
             .parse()
             .map_err(|_| TextsError::Unreadable(language))?;
-        let mut bundle = FluentBundle::new(vec![tag]);
-        // Aucun texte n'a de variable : pas de marques d'isolement autour des valeurs.
+        let mut bundle = FluentBundle::new_concurrent(vec![tag]);
+        // Les paramètres (symbole d'un modificateur, raccourci de dictée) sont insérés sans marques d'isolement : ils
+        // sont lus par VoiceOver et comparés tels quels par les tests.
         bundle.set_use_isolating(false);
         bundle
             .add_resource(resource)
@@ -173,21 +272,16 @@ impl Texts {
         let values = TextKey::ALL
             .iter()
             .map(|key| {
-                let missing = TextsError::Missing(language, key.id());
-                let pattern = bundle
-                    .get_message(key.id())
-                    .and_then(|message| message.value())
-                    .ok_or_else(|| missing.clone())?;
-                let mut errors = Vec::new();
-                let value = bundle.format_pattern(pattern, None, &mut errors);
-                if errors.is_empty() {
-                    Ok(value.into_owned())
-                } else {
-                    Err(missing)
-                }
+                // Un texte à paramètres est vérifié avec chaque paramètre remplacé par son nom.
+                let names: Vec<&str> = key.parameters().to_vec();
+                formatted(&bundle, *key, &names).ok_or(TextsError::Missing(language, key.id()))
             })
             .collect::<Result<Vec<_>, _>>()?;
-        Ok(Self { language, values })
+        Ok(Self {
+            language,
+            values,
+            bundle: Arc::new(bundle),
+        })
     }
 
     /// La langue de ces textes.
@@ -196,12 +290,97 @@ impl Texts {
         self.language
     }
 
-    /// Le texte `key`.
+    /// Le texte `key` ; pour un texte à paramètres, chaque paramètre remplacé par son nom.
     #[must_use]
     pub fn get(&self, key: TextKey) -> &str {
         // `values` suit `TextKey::ALL`, rempli en entier par `new` : l'indice existe toujours.
         &self.values[key.index()]
     }
+
+    /// Le texte d'une phrase à paramètres.
+    #[must_use]
+    pub fn phrase(&self, phrase: Phrase<'_>) -> String {
+        let (key, values) = phrase.parts();
+        // `new` a formé ce texte avec ses paramètres et `Phrase` en donne toujours le bon nombre : Fluent ne peut plus
+        // échouer ici. Le repli, jamais pris, montrerait le texte aux noms des paramètres plutôt qu'un texte vide.
+        formatted(&self.bundle, key, &values).unwrap_or_else(|| self.get(key).to_owned())
+    }
+}
+
+/// Une phrase à paramètres du catalogue, avec ses valeurs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Phrase<'a> {
+    /// « { $modificateur } gauche » ou « … droite » : touche seule.
+    Tap {
+        /// `TextKey::TapLeft` ou `TextKey::TapRight`.
+        side: TapSide,
+        /// Symbole du modificateur (⌘, ⌥, ⌃, ⇧).
+        modifier: &'a str,
+    },
+    /// « Tout est prêt : tapotez { $raccourci } pour dicter. »
+    ConclusionTap {
+        /// Le raccourci de dictée, mis en forme comme dans les Réglages.
+        shortcut: &'a str,
+    },
+    /// « Tout est prêt : pressez { $raccourci } pour dicter. »
+    ConclusionPress {
+        /// Le raccourci de dictée, mis en forme comme dans les Réglages.
+        shortcut: &'a str,
+    },
+}
+
+/// Le côté d'une touche seule, dans le texte.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TapSide {
+    /// Gauche.
+    Left,
+    /// Droite.
+    Right,
+}
+
+impl Phrase<'_> {
+    fn parts(self) -> (TextKey, Vec<String>) {
+        match self {
+            Self::Tap { side, modifier } => (
+                match side {
+                    TapSide::Left => TextKey::TapLeft,
+                    TapSide::Right => TextKey::TapRight,
+                },
+                vec![modifier.to_owned()],
+            ),
+            Self::ConclusionTap { shortcut } => {
+                (TextKey::WelcomeConclusionTap, vec![shortcut.to_owned()])
+            }
+            Self::ConclusionPress { shortcut } => {
+                (TextKey::WelcomeConclusionPress, vec![shortcut.to_owned()])
+            }
+        }
+    }
+}
+
+/// Le texte `key` de `bundle`, ses paramètres remplacés par `values` ; aucun si le texte manque, si le nombre de
+/// valeurs n'est pas celui des paramètres, ou si Fluent signale une erreur.
+fn formatted<S: AsRef<str>>(
+    bundle: &FluentBundle<FluentResource>,
+    key: TextKey,
+    values: &[S],
+) -> Option<String> {
+    let parameters = key.parameters();
+    if values.len() != parameters.len() {
+        return None;
+    }
+    let pattern = bundle.get_message(key.id())?.value()?;
+    let mut args = FluentArgs::new();
+    for (name, value) in parameters.iter().zip(values) {
+        args.set(*name, value.as_ref().to_owned());
+    }
+    let mut errors = Vec::new();
+    let text = bundle.format_pattern(
+        pattern,
+        (!parameters.is_empty()).then_some(&args),
+        &mut errors,
+    );
+    errors.is_empty().then(|| text.into_owned())
 }
 
 /// `text` allongé à `target` caractères au moins, par sa propre suite de mots répétée (largeur réaliste, coupures

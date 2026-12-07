@@ -792,7 +792,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Et les trois boutons de l'accueil ont trois textes différents
 - Et le titre de la fenêtre est « Willkommen » en allemand, « Welcome » en anglais, « Bienvenida » en espagnol, « Accueil » en français, « Benvenuto » en italien et « Boas-vindas » en portugais du Brésil
 - Niveau : 1 (catalogues des textes)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/presentation/accueil.rs
 
 ##### interface.parler-la-langue-du-mac.conclusion-avec-le-raccourci
 - Étant donné chacune des six langues de l'interface et le raccourci de dictée « ⌃⌥⇧⌘F5 »
