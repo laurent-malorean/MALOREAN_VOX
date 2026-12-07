@@ -9,7 +9,7 @@ Le raccourci de dictée démarre et arrête la dictée depuis n'importe quelle a
 Raccourci de dictée, Touche seule, Tapotement, Application au premier plan, Réglages, Message, Dictée, Panneau d'écoute.
 
 ## Couverture
-76 critères, 0 testés, 76 sans test.
+76 critères, 17 testés, 59 sans test.
 
 Sauf mention contraire, les messages de cette spécification sont des messages des Réglages : ils s'affichent sous le contrôle « Raccourci » et y restent jusqu'au geste suivant dans ce contrôle ou à la fermeture des Réglages. Textes attendus pour un Mac dont la langue préférée est `fr-FR`.
 
@@ -40,49 +40,49 @@ Quand l'utilisateur tapote la touche seule du raccourci de dictée, le système 
 - Quand l'utilisateur presse et relâche ⌘ droite en 100 ms, sans autre touche
 - Alors la dictée bascule
 - Niveau : 1 (domaine, horloge de test) et 3 (adaptateur : événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.trop-long
 - Étant donné le raccourci de dictée « ⌘ droite »
 - Quand l'utilisateur maintient ⌘ droite 600 ms puis relâche
 - Alors rien ne se déclenche
 - Niveau : 1 (domaine, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.combinaison
 - Étant donné le raccourci de dictée « ⌘ droite »
 - Quand l'utilisateur fait ⌘ droite + C
 - Alors rien ne se déclenche
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.autre-cote
 - Étant donné le raccourci de dictée « ⌘ droite »
 - Quand l'utilisateur tapote ⌘ gauche
 - Alors rien ne se déclenche
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.limite-500
 - Étant donné le raccourci de dictée « ⌘ droite »
 - Quand l'utilisateur presse et relâche ⌘ droite en 500 ms exactement, sans autre touche
 - Alors la dictée bascule
 - Niveau : 1 (domaine, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.limite-501
 - Étant donné le raccourci de dictée « ⌘ droite »
 - Quand l'utilisateur presse et relâche ⌘ droite en 501 ms, sans autre touche
 - Alors rien ne se déclenche
 - Niveau : 1 (domaine, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.autre-modificateur
 - Étant donné le raccourci de dictée « ⌘ droite »
 - Quand l'utilisateur presse ⌘ droite, tapote ⌥ gauche, puis relâche ⌘ droite, le tout en 200 ms
 - Alors rien ne se déclenche
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.autre-touche-seule
 - Étant donné le raccourci de dictée « ⌥ gauche »
@@ -90,7 +90,7 @@ Quand l'utilisateur tapote la touche seule du raccourci de dictée, le système 
 - Alors la dictée bascule
 - Et un tapotement de ⌘ droite, puis un tapotement de ⌥ droite, ne déclenchent rien
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.chaque-touche-seule
 - Étant donné, tour à tour, chacune des huit touches seules (⌘, ⌥, ⌃, ⇧, côté gauche et côté droit) comme raccourci de dictée, et le vrai programme `vox-clavier` lancé par l'application
@@ -104,42 +104,42 @@ Quand l'utilisateur tapote la touche seule du raccourci de dictée, le système 
 - Quand l'utilisateur presse et relâche ⌘ droite en 100 ms, ⇧ gauche toujours enfoncée
 - Alors rien ne se déclenche
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.touche-relachee-pendant
 - Étant donné le raccourci de dictée « ⌘ droite » et la lettre A pressée juste avant (fin d'une frappe rapide)
 - Quand l'utilisateur presse ⌘ droite, relâche A, puis relâche ⌘ droite, le tout en 100 ms
 - Alors la dictée bascule : le relâchement d'une touche pressée avant le tapotement ne l'interrompt pas
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.touche-repetee-pendant
 - Étant donné le raccourci de dictée « ⌘ droite » et la lettre A maintenue, qui se répète
 - Quand l'utilisateur presse et relâche ⌘ droite en 100 ms, et qu'une répétition de A arrive entre les deux
 - Alors rien ne se déclenche
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.deux-tapotements
 - Étant donné le raccourci de dictée « ⌘ droite » et aucune dictée en cours
 - Quand l'utilisateur tapote ⌘ droite (100 ms), attend 200 ms, puis tapote de nouveau ⌘ droite (100 ms)
 - Alors la dictée bascule deux fois : une demande de bascule pour chaque tapotement, dans l'ordre, aucune perdue ni fusionnée
 - Niveau : 1 (domaine, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.apres-combinaison
 - Étant donné le raccourci de dictée « ⌘ droite »
 - Quand l'utilisateur fait ⌘ droite + C, relâche toutes les touches, puis tapote ⌘ droite en 100 ms
 - Alors la dictée bascule une seule fois, sur le tapotement
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.zero-ms
 - Étant donné le raccourci de dictée « ⌘ droite »
 - Quand la pression et le relâchement de ⌘ droite portent la même heure (0 ms d'écart)
 - Alors la dictée bascule
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.relachement-sans-pression
 - Étant donné le raccourci de dictée « ⌘ droite », enfoncée avant que l'écoute du clavier ne commence (sa pression n'a pas été vue)
@@ -147,21 +147,21 @@ Quand l'utilisateur tapote la touche seule du raccourci de dictée, le système 
 - Alors le relâchement seul ne déclenche rien
 - Et le tapotement qui suit bascule la dictée une seule fois
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.reception-tardive
 - Étant donné le raccourci de dictée « ⌘ droite »
 - Quand la pression et le relâchement de ⌘ droite sont à 100 ms d'écart selon l'heure des événements du clavier, mais reçus par l'application 700 ms après la pression
 - Alors la dictée bascule : la durée se mesure sur l'heure des événements, pas sur leur réception
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.reception-groupee
 - Étant donné le raccourci de dictée « ⌘ droite »
 - Quand la pression et le relâchement de ⌘ droite sont à 600 ms d'écart selon l'heure des événements du clavier, mais reçus par l'application au même instant
 - Alors rien ne se déclenche
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.verrouillage-majuscules
 - Étant donné le raccourci de dictée « ⌘ droite » et le verrouillage des majuscules actif
