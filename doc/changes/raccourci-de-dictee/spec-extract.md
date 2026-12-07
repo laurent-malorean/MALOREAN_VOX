@@ -102,7 +102,7 @@ Quand l'utilisateur tapote la touche seule du raccourci de dictée, le système 
 - Quand l'utilisateur tapote ⌘ droite (100 ms), attend 200 ms, puis tapote de nouveau ⌘ droite (100 ms)
 - Alors la dictée bascule deux fois : une demande de bascule pour chaque tapotement, dans l'ordre, aucune perdue ni fusionnée
 - Niveau : 1 (domaine, horloge de test)
-- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
+- Test : ✅ crates/application/tests/surveiller/main.rs, crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.apres-combinaison
 - Étant donné le raccourci de dictée « ⌘ droite »
@@ -161,14 +161,14 @@ Quand l'utilisateur tapote la touche seule du raccourci de dictée, le système 
 - Alors le relâchement ne déclenche rien
 - Et le tapotement qui suit bascule la dictée une seule fois
 - Niveau : 3 (adaptateur : vrai programme `vox-clavier` arrêté par le test, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/main.rs
 
 ##### raccourci.tapoter.relances-limitees
 - Étant donné le raccourci de dictée « ⌘ droite » et le programme `vox-clavier` qui s'arrête aussitôt après chaque lancement (faux programme du test)
 - Quand 60 s passent (horloge de test)
 - Alors l'application a relancé l'écoute du clavier trois fois, chaque fois 1 s après son arrêt, et ne la relance plus
 - Niveau : 2 (cas d'usage, faux programme et fausse horloge)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/main.rs
 
 ### raccourci.ignorer-la-repetition
 Règle appliquée : ontologie › raccourci.une-pression-une-bascule
