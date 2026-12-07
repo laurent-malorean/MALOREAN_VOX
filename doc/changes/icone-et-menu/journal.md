@@ -19,7 +19,8 @@ Tenu par la session principale (`/change`) : une ligne à la fin de chaque étap
 | Reprise | session principale et developer | 18:40 | 18:44 | 0 | hypothèses validées par délégation ; 5 points mineurs repris |
 | Juge, passage 2 | judge | 18:44 | 18:48 | 0 | accepté ; tiret mal encodé dans les exceptions |
 | Juge, passage 3 | judge | 18:49 | 18:51 | 0 | accepté sur cedb287 |
-| QA, passe finale | qa | 18:51 | — | 0 | en cours |
+| QA, passe finale | qa | 18:51 | 18:52 | 0 | aucun échec ; 4 vérifications non jouées, au test de l'application finie (autorisations) |
+| Fusion dans main | session principale (droit donné par l'humain) | 18:52 | 18:52 | 0 | avance rapide, barrière verte |
 
 ## Totaux
 - Durée totale : <min> ; dont attente de l'humain : <min>
