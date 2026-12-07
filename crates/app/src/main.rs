@@ -5,17 +5,24 @@
 //! leurs demandes dans la même file, lue par le seul fil de la dictée. L'écrivain passe par le `vox-clavier` de
 //! l'écoute du clavier ; la saisie sécurisée est lue par un `vox-clavier secure-input` court. Aucune règle ici.
 
+use application::adjust_settings::{AdjustSettings, SettingsPorts};
 use application::dictate::{Dictate, DictationPorts};
 use application::dictation_requests::DictationRequests;
+use application::launch_at_login::LaunchAtLoginRequests;
+use application::ports::{
+    CatalogUnavailable, DictationLanguageCatalog, LaunchAtLoginView, SettingsControl,
+    SettingsDisplay, SettingsView, ShortcutControlView, SystemShortcutCatalog,
+};
 use application::watch_shortcut::WatchShortcut;
-use domain::shortcut::DEFAULT_SHORTCUT;
+use domain::settings::{DictationLanguage, TranscribableLanguage};
+use domain::shortcut::{DEFAULT_SHORTCUT, SystemShortcut};
 use infrastructure::default_settings::DefaultSettings;
 use infrastructure::engine::swift_microphones::SwiftMicrophoneCatalog;
 use infrastructure::engine::swift_transcriber::SwiftTranscriber;
 use infrastructure::keyboard::swift_keyboard::SwiftKeyboard;
 use infrastructure::keyboard::swift_secure_input::SwiftSecureInput;
 use infrastructure::system_clock::SystemClock;
-use macos::application::{accessory_application, interface_language};
+use macos::application::{accessory_application, interface_language, preferred_languages};
 use macos::beep_player::SystemBeepPlayer;
 use macos::display::AppKitDisplay;
 use macos::permissions::SystemPermissions;
@@ -48,6 +55,45 @@ fn transcriber() -> SwiftTranscriber {
     }
 }
 
+/// Provisoire, jusqu'à l'étape 9 du changement `reglages` (`SwiftLanguageCatalog`, `vox-moteur languages`) : les
+/// langues préférées du Mac tiennent lieu de langues que macOS sait transcrire, comme le faisait `vox-moteur` sans
+/// langue donnée.
+struct PreferredLanguagesAsTranscribable(Vec<String>);
+
+impl DictationLanguageCatalog for PreferredLanguagesAsTranscribable {
+    fn transcribable(&self) -> Vec<TranscribableLanguage> {
+        self.0
+            .iter()
+            .map(|id| TranscribableLanguage {
+                language: DictationLanguage(id.clone()),
+                name: id.clone(),
+            })
+            .collect()
+    }
+}
+
+/// Provisoire, jusqu'à l'étape 9 du changement `reglages` (`vox-clavier system-shortcuts`) : catalogue des raccourcis
+/// de macOS non lu, rien n'est refusé pour cette raison.
+struct SystemShortcutsNotRead;
+
+impl SystemShortcutCatalog for SystemShortcutsNotRead {
+    fn read(&self) -> Result<Vec<SystemShortcut>, CatalogUnavailable> {
+        Err(CatalogUnavailable)
+    }
+}
+
+/// Provisoire, jusqu'à l'étape 10 du changement `reglages` (`AppKitSettingsDisplay`) : la fenêtre des Réglages
+/// n'existe pas encore, il n'y a rien à montrer.
+struct SettingsWindowNotBuilt;
+
+impl SettingsDisplay for SettingsWindowNotBuilt {
+    fn show_settings(&self, _view: SettingsView) {}
+    fn show_shortcut_control(&self, _view: ShortcutControlView) {}
+    fn show_save_failed(&self, _control: SettingsControl) {}
+    fn show_saved(&self, _control: SettingsControl) {}
+    fn show_launch_at_login(&self, _view: LaunchAtLoginView) {}
+}
+
 /// L'application n'a pas pu démarrer : la raison est écrite en sortie d'erreur.
 struct Startup(&'static str);
 
@@ -65,6 +111,22 @@ fn main() -> Result<(), Startup> {
     let (requests, inputs) = DictationRequests::channel();
     let display = AppKitDisplay::new(mtm, &texts, requests.clone());
     let keyboard = SwiftKeyboard::vox_clavier();
+    let preferred = preferred_languages();
+    // Provisoire, jusqu'à l'étape 11 du changement `reglages` (assemblage) : pas encore de fichier des réglages, de
+    // fenêtre des Réglages ni de fil du lancement à l'ouverture de session.
+    let (settings, _) = AdjustSettings::load(
+        SettingsPorts {
+            store: Box::new(DefaultSettings),
+            clock: Box::new(SystemClock::new()),
+            languages: Box::new(PreferredLanguagesAsTranscribable(preferred.clone())),
+            microphones: Box::new(SwiftMicrophoneCatalog::vox_moteur()),
+            system_shortcuts: Box::new(SystemShortcutsNotRead),
+            display: Box::new(SettingsWindowNotBuilt),
+            launch_at_login: LaunchAtLoginRequests::channel().0,
+            dictation: requests.feedback(),
+        },
+        preferred,
+    );
     let ports = DictationPorts {
         transcriber: Box::new(transcriber()),
         writer: Box::new(keyboard.text_writer()),
@@ -72,8 +134,7 @@ fn main() -> Result<(), Startup> {
         beeps: Box::new(SystemBeepPlayer::default()),
         display: Box::new(display),
         permissions: Box::new(SystemPermissions),
-        settings: Box::new(DefaultSettings),
-        microphones: Box::new(SwiftMicrophoneCatalog::vox_moteur()),
+        settings,
         clock: Box::new(SystemClock::new()),
     };
     let dictate = Dictate::new(ports, requests.feedback());

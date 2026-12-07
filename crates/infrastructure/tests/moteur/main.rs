@@ -12,6 +12,13 @@ mod contrat;
     reason = "banc d'essai partagé avec les tests du cas d'usage : seule une partie de ses faux sert ici"
 )]
 mod fakes;
+#[path = "../../../application/tests/regler/fakes.rs"]
+// exception: dead_code — faux des réglages du banc d'essai du cas d'usage, repris tels quels : ce test n'en emploie qu'une partie — revoir: 2027-03-01
+#[expect(
+    dead_code,
+    reason = "banc d'essai partagé avec les tests du cas d'usage : seule une partie des faux des réglages sert ici"
+)]
+mod faux_reglages;
 mod lignes;
 mod lignes_bornees;
 mod micros;

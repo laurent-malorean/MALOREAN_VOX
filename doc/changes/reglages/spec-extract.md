@@ -22,7 +22,7 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Quand l'utilisateur active les bips dans les Réglages, puis démarre une dictée sans relancer l'application
 - Alors un bip est joué au début de l'écoute
 - Niveau : 2 (cas d'usage, faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.appliquer.valeurs-par-defaut
 - Étant donné aucun fichier des réglages, la langue préférée du Mac `fr-FR` et macOS qui sait transcrire `fr-FR`
@@ -70,7 +70,7 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Et le fichier des réglages garde exactement son contenu d'origine, octet pour octet, et aucun fichier n'est mis de côté
 - Et, après une relance, les bips sont désactivés
 - Niveau : 2 (cas d'usage, faux fichier des réglages qui refuse l'écriture) et 3 (adaptateur : fichier et dossier en lecture seule)
-- Test : ✅ crates/application/tests/regler/enregistrer.rs
+- Test : ✅ crates/application/tests/dicter/reglages.rs, crates/application/tests/regler/enregistrer.rs
 
 ##### reglages.appliquer.fichier-verrouille-sous-le-controle-change
 - Étant donné un fichier des réglages lisible avec le raccourci de dictée « ⌘ droite » et le micro de macOS, que l'application ne peut pas réécrire (fichier et dossier en lecture seule), et le faux catalogue des micros avec « Micro USB » (`micro-usb-1`)
@@ -79,14 +79,14 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Et le message « Impossible d'enregistrer les réglages. » s'affiche sous le contrôle changé (« Raccourci » ou « Micro »), et sous aucun autre contrôle
 - Et le fichier des réglages garde exactement son contenu d'origine, octet pour octet
 - Niveau : 2 (cas d'usage, faux fichier des réglages qui refuse l'écriture, faux d'interface)
-- Test : ✅ crates/application/tests/surveiller/choisir.rs
+- Test : ✅ crates/application/tests/dicter/reglages.rs, crates/application/tests/surveiller/choisir.rs
 
 ##### reglages.appliquer.bips-pendant-la-dictee
 - Étant donné les bips désactivés et une dictée en écoute, démarrée sans bip
 - Quand l'utilisateur active les bips dans les Réglages, puis arrête la dictée
 - Alors le bip de fin est joué : chaque bip suit le réglage au moment où il est dû
 - Niveau : 2 (cas d'usage, faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.appliquer.modification-externe
 - Étant donné l'application lancée avec les bips désactivés
@@ -207,7 +207,7 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Quand une dictée démarre
 - Alors le faux moteur de dictée reçoit la langue de dictée `en-US`
 - Niveau : 2 (cas d'usage, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.choisir-la-langue-de-dictee.variante
 - Étant donné macOS qui sait transcrire `fr-FR`, `de-DE` et `en-US`, la seule langue préférée du Mac `fr-BE`, et aucun choix de l'utilisateur
@@ -250,7 +250,7 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Alors la langue de dictée affichée est « Français (France) » et le faux moteur de dictée reçoit `fr-FR`
 - Et le fichier des réglages n'est pas mis de côté
 - Niveau : 2 (cas d'usage, faux catalogue des langues de dictée, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.choisir-la-langue-de-dictee.choix-plus-transcrit-garde
 - Étant donné la langue de dictée `it-IT` enregistrée, que le faux catalogue des langues de dictée ne sait pas transcrire au lancement
@@ -291,14 +291,14 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Alors le micro choisi affiché est « Micro USB (débranché) »
 - Et une dictée qui démarre ne transmet aucun identifiant de micro au faux moteur de dictée, qui ouvrira le micro par défaut de macOS
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
-- Test : ✅ crates/application/tests/regler/micros.rs
+- Test : ✅ crates/application/tests/dicter/reglages.rs, crates/application/tests/regler/micros.rs
 
 ##### reglages.choisir-le-micro.choisi-branche
 - Étant donné un faux catalogue des micros qui contient « Micro USB », d'identifiant `micro-usb-1`, branché, et ce micro choisi dans les Réglages
 - Quand une dictée démarre
 - Alors le faux moteur de dictée reçoit l'identifiant de micro `micro-usb-1`
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.choisir-le-micro.micro-ouvert-par-le-moteur
 - Étant donné l'identifiant de l'appareil d'entrée par défaut du Mac de test, lu auprès de macOS par le test
@@ -327,7 +327,7 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Alors la liste propose « Micro de macOS », « Micro USB » et « Micro USB (2) », trois noms distincts
 - Et le faux moteur de dictée reçoit l'identifiant de micro `micro-usb-2`
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
-- Test : ✅ crates/application/tests/regler/micros.rs
+- Test : ✅ crates/application/tests/dicter/reglages.rs, crates/application/tests/regler/micros.rs
 
 ##### reglages.choisir-le-micro.nom-unicode
 - Étant donné un faux catalogue des micros qui contient « Micro de Léa 🎙 », d'identifiant `micro-lea`
@@ -341,7 +341,7 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Quand l'utilisateur ouvre les Réglages, puis démarre une dictée
 - Alors le micro choisi affiché est « Micro USB », sans mention « (débranché) », et le faux moteur de dictée reçoit l'identifiant de micro `micro-usb-1`
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
-- Test : ✅ crates/application/tests/regler/micros.rs
+- Test : ✅ crates/application/tests/dicter/reglages.rs, crates/application/tests/regler/micros.rs
 
 ##### reglages.choisir-le-micro.debranche-pendant-la-dictee
 - Étant donné le micro « Micro USB », d'identifiant `micro-usb-1`, choisi, et une dictée en écoute avec ce micro, avec le texte fixé « Bonjour. »
@@ -349,7 +349,7 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Alors « Bonjour. » est écrit et le message « La dictée s'est arrêtée. » apparaît dans le panneau d'écoute
 - Et la dictée suivante ne transmet aucun identifiant de micro au faux moteur de dictée, et les Réglages montrent « Micro USB (débranché) »
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.choisir-le-micro.change-pendant-la-dictee
 - Étant donné le micro de macOS, un faux catalogue qui contient « Micro USB » (identifiant `micro-usb-1`), et une dictée en écoute
@@ -357,7 +357,7 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Alors la dictée en cours continue sans être relancée : le faux moteur de dictée n'a été lancé qu'une fois, sans identifiant de micro
 - Et la dictée suivante transmet l'identifiant de micro `micro-usb-1`
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.choisir-le-micro.liste-relue-a-l-ouverture
 - Étant donné les Réglages ouverts et un faux catalogue des micros vide
@@ -371,7 +371,7 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Quand l'utilisateur choisit « Micro de macOS », relance l'application, puis démarre une dictée
 - Alors le micro affiché est « Micro de macOS » et le faux moteur de dictée ne reçoit aucun identifiant de micro, alors que « Micro USB » est toujours branché
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur) et 3 (adaptateur : fichier des réglages)
-- Test : ✅ crates/application/tests/regler/micros.rs
+- Test : ✅ crates/application/tests/dicter/reglages.rs, crates/application/tests/regler/micros.rs
 
 ### reglages.lancer-a-l-ouverture-de-session
 Là où le lancement à l'ouverture de session est activé, le système doit démarrer l'application à l'ouverture de la session macOS.
@@ -605,14 +605,14 @@ Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages, le systè
 - Quand l'utilisateur choisit « Ouvrir l'accueil »
 - Alors l'accueil s'ouvre
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.rouvrir-l-accueil.pendant-la-dictee
 - Étant donné les Réglages ouverts et une dictée en écoute
 - Quand l'utilisateur choisit « Ouvrir l'accueil »
 - Alors le port d'affichage reçoit une seule demande d'ouverture de l'accueil, et la dictée reste en écoute : rien n'est écrit et le faux moteur de dictée ne reçoit aucun ordre d'arrêt
 - Niveau : 2 (cas d'usage, faux affichage, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.rouvrir-l-accueil.double-clic
 - Étant donné les Réglages ouverts et l'accueil fermé

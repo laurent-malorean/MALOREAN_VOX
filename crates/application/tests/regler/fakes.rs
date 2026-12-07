@@ -2,6 +2,7 @@
 //! Un « lancement » du test construit un `AdjustSettings` neuf sur le même faux fichier : c'est une relance.
 
 use application::adjust_settings::{AdjustSettings, LoadReport, SettingsPorts};
+use application::dictation_requests::{DictationRequests, Feedback};
 use application::launch_at_login::LaunchAtLoginRequests;
 use application::ports::{
     CatalogUnavailable, Clock, DictationLanguageCatalog, LaunchAtLoginView, MicrophoneCatalog,
@@ -13,8 +14,12 @@ use domain::settings::{
     SettingsRead, StoredFields, StoredValue, TranscribableLanguage,
 };
 use domain::shortcut::SystemShortcut;
+use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+
+/// Attente maximale d'une lecture retenue du faux catalogue des langues : au-delà, le test échoue.
+const MAX_HOLD: Duration = Duration::from_secs(5);
 
 /// Une valeur partagée entre un faux et le test.
 #[derive(Debug, Default)]
@@ -144,10 +149,13 @@ impl Clock for FakeClock {
     }
 }
 
-/// Faux catalogue des langues de dictée, modifiable pendant le test.
+/// Faux catalogue des langues de dictée, modifiable pendant le test ; compte ses lectures ; la prochaine lecture peut
+/// être retenue jusqu'à ce que le test la libère (catalogue lent).
 #[derive(Debug, Clone, Default)]
 pub(crate) struct FakeLanguageCatalog {
     pub(crate) languages: Shared<Vec<TranscribableLanguage>>,
+    reads: Shared<usize>,
+    hold: Shared<Option<Receiver<()>>>,
 }
 
 impl FakeLanguageCatalog {
@@ -161,10 +169,27 @@ impl FakeLanguageCatalog {
         let languages = ids.iter().map(|id| transcribable(id)).collect();
         self.languages.with(|known| *known = languages);
     }
+
+    /// La prochaine lecture ne répond que lorsque le test envoie sur l'envoyeur rendu.
+    pub(crate) fn held(&self) -> Sender<()> {
+        let (release, held) = channel();
+        self.hold.with(|hold| *hold = Some(held));
+        release
+    }
+
+    /// Nombre de lectures du catalogue.
+    pub(crate) fn reads(&self) -> usize {
+        self.reads.with(|reads| *reads)
+    }
 }
 
 impl DictationLanguageCatalog for FakeLanguageCatalog {
     fn transcribable(&self) -> Vec<TranscribableLanguage> {
+        if let Some(held) = self.hold.with(Option::take) {
+            held.recv_timeout(MAX_HOLD)
+                .expect("le test libère la lecture du catalogue des langues");
+        }
+        self.reads.with(|reads| *reads += 1);
         self.languages.with(|known| known.clone())
     }
 }
@@ -190,10 +215,11 @@ pub(crate) fn language(id: &str) -> DictationLanguage {
     DictationLanguage(id.to_owned())
 }
 
-/// Faux catalogue des micros, modifiable pendant le test (micro branché, débranché).
+/// Faux catalogue des micros, modifiable pendant le test (micro branché, débranché) ; compte ses lectures.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct FakeMicrophoneCatalog {
     pub(crate) connected: Shared<Vec<Microphone>>,
+    asked: Shared<usize>,
 }
 
 impl FakeMicrophoneCatalog {
@@ -201,10 +227,16 @@ impl FakeMicrophoneCatalog {
         self.connected
             .with(|connected| *connected = microphones.to_vec());
     }
+
+    /// Nombre de lectures du catalogue.
+    pub(crate) fn asked(&self) -> usize {
+        self.asked.with(|asked| *asked)
+    }
 }
 
 impl MicrophoneCatalog for FakeMicrophoneCatalog {
     fn connected(&self) -> Vec<Microphone> {
+        self.asked.with(|asked| *asked += 1);
         self.connected.with(|connected| connected.clone())
     }
 }
@@ -291,7 +323,8 @@ impl SettingsDisplay for FakeSettingsDisplay {
 
 /// Le Mac du test : le faux fichier, les faux catalogues, le faux affichage, les langues préférées, l'heure locale et
 /// les demandes au lancement à l'ouverture de session (par défaut, une file que personne ne lit : les tests des
-/// réglages n'en attendent rien). Chaque `launch` est un lancement de l'application sur ce même Mac.
+/// réglages n'en attendent rien), et le retour vers la file de la dictée (par défaut, une file déjà fermée). Chaque
+/// `launch` est un lancement de l'application sur ce même Mac.
 #[derive(Debug, Clone)]
 pub(crate) struct Mac {
     pub(crate) store: FakeSettingsStore,
@@ -302,6 +335,7 @@ pub(crate) struct Mac {
     pub(crate) preferred: Vec<String>,
     pub(crate) local: Option<LocalDateTime>,
     pub(crate) launch_at_login: LaunchAtLoginRequests,
+    pub(crate) dictation: Feedback,
 }
 
 impl Mac {
@@ -316,6 +350,7 @@ impl Mac {
             preferred: vec!["fr-FR".to_owned()],
             local: Some(LAUNCH_TIME),
             launch_at_login: LaunchAtLoginRequests::channel().0,
+            dictation: DictationRequests::channel().0.feedback(),
         }
     }
 
@@ -337,6 +372,7 @@ impl Mac {
             system_shortcuts: Box::new(self.system_shortcuts.clone()),
             display: Box::new(self.display.clone()),
             launch_at_login: self.launch_at_login.clone(),
+            dictation: self.dictation.clone(),
         }
     }
 

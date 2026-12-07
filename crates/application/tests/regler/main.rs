@@ -10,4 +10,5 @@ mod fakes;
 mod langue;
 mod micros;
 mod ouvrir;
+mod prochaine_dictee;
 mod raccourci;

@@ -11,6 +11,7 @@ use infrastructure::engine::contract::{parse_line, parse_microphones};
 use infrastructure::engine::swift_microphones::SwiftMicrophoneCatalog;
 use infrastructure::engine::swift_transcriber::SwiftTranscriber;
 use std::process::{Command, Output, Stdio};
+use std::sync::Arc;
 
 /// Lance `vox-moteur` avec ces arguments, entrée fermée, et rend ce qu'il a fait.
 fn vox_moteur(args: &[&str]) -> Output {
@@ -89,8 +90,7 @@ fn rig_with(transcriber: SwiftTranscriber) -> Rig {
         beeps: Box::new(rig.beeps.clone()),
         display: Box::new(rig.display.clone()),
         permissions: Box::new(rig.permissions.clone()),
-        settings: Box::new(rig.settings.clone()),
-        microphones: Box::new(rig.catalog.clone()),
+        settings: Arc::clone(&rig.settings),
         clock: Box::new(FakeClock::clone(&rig.clock)),
     };
     rig.dictate = Dictate::new(ports, rig.requests.feedback());

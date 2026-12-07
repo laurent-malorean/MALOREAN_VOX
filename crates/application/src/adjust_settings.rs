@@ -1,22 +1,26 @@
 //! Cas d'usage `AdjustSettings` : charge les réglages au lancement, les tient en mémoire, applique et enregistre chaque
 //! changement fait dans les Réglages, et donne le contenu des Réglages. Partagé (`Arc`) entre les fils qui l'appellent ;
 //! réglages, accès au fichier, port du fichier et affichage sont sous un seul verrou : un changement « lit l'état, le
-//! change, écrit le fichier entier, montre le résultat » sans interruption.
+//! change, écrit le fichier entier, montre le résultat » sans interruption. Le catalogue des langues de dictée est lu
+//! dès le lancement sur un fil à part, une seule lecture à la fois.
 
+use crate::dictation_requests::{DictationInput, Feedback, post};
 use crate::launch_at_login::LaunchAtLoginRequests;
 use crate::ports::{
     Clock, DictationLanguageCatalog, LaunchAtLoginView, MicrophoneCatalog, SettingsControl,
     SettingsDisplay, SettingsStore, SettingsView, ShortcutControlState, ShortcutControlView,
     ShortcutNotice, SystemShortcutCatalog,
 };
+use domain::dictation::Request;
 use domain::settings::{
-    Beeps, DictationLanguage, LoadedSettings, Microphone, MicrophoneChoice, MicrophoneOptions,
-    SetAsideName, Settings, SettingsFileFate, TranscribableLanguage, effective_dictation_language,
-    microphone_options,
+    Beeps, DictationLanguage, LoadedSettings, Microphone, MicrophoneChoice, MicrophoneId,
+    MicrophoneOptions, SetAsideName, Settings, SettingsFileFate, TranscribableLanguage,
+    effective_dictation_language, microphone_options, microphone_to_open,
 };
 use domain::shortcut::{DictationShortcut, SystemShortcut, effective_dictation_shortcut};
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::thread;
 
 /// Les ports dont ont besoin les réglages.
 pub struct SettingsPorts {
@@ -34,6 +38,8 @@ pub struct SettingsPorts {
     pub display: Box<dyn SettingsDisplay + Send>,
     /// Demandes au lancement à l'ouverture de session (relire l'état que dit macOS à chaque ouverture).
     pub launch_at_login: LaunchAtLoginRequests,
+    /// Retour vers la file de la dictée (« Ouvrir l'accueil ») ; il ne garde pas la file ouverte.
+    pub dictation: Feedback,
 }
 
 impl fmt::Debug for SettingsPorts {
@@ -62,6 +68,22 @@ pub struct LoadReport {
     pub access: FileAccess,
 }
 
+/// Ce que reçoit la prochaine dictée, lu une fois à son démarrage.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NextDictation {
+    /// La langue de dictée en vigueur.
+    pub language: DictationLanguage,
+    /// Le micro à ouvrir ; aucun : celui de macOS.
+    pub microphone: Option<MicrophoneId>,
+}
+
+/// Lire le catalogue des langues de dictée : à chaque fois, ou seulement s'il n'a jamais été lu.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum LanguageReading {
+    Again,
+    IfNeverRead,
+}
+
 /// Le sort d'un changement de réglage.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SaveOutcome {
@@ -78,18 +100,23 @@ struct State {
     access: FileAccess,
     store: Box<dyn SettingsStore + Send>,
     display: Box<dyn SettingsDisplay + Send>,
-    languages: Vec<TranscribableLanguage>,
+    /// La dernière liste lue des langues de dictée ; aucune tant que le catalogue n'a jamais été lu.
+    languages: Option<Vec<TranscribableLanguage>>,
     microphones: Vec<Microphone>,
 }
 
 /// Le cas d'usage des réglages.
 pub struct AdjustSettings {
     state: Mutex<State>,
+    /// Pris pendant toute lecture du catalogue des langues de dictée : une seule lecture à la fois. Toujours pris
+    /// avant `state`, jamais après.
+    language_reading: Mutex<()>,
     language_catalog: Box<dyn DictationLanguageCatalog + Send + Sync>,
     microphone_catalog: Box<dyn MicrophoneCatalog + Send + Sync>,
     preferred_languages: Vec<String>,
     taken: Vec<SystemShortcut>,
     launch_at_login: LaunchAtLoginRequests,
+    dictation: Feedback,
 }
 
 impl fmt::Debug for AdjustSettings {
@@ -106,7 +133,8 @@ impl AdjustSettings {
     /// Le fichier est lu une fois ; un fichier illisible est mis de côté sous l'heure locale (règle
     /// `reglages.illisibles-mis-de-cote`) ; s'il ne peut pas l'être, ou si sa lecture est refusée, il n'est jamais
     /// écrit pendant ce lancement. Le raccourci choisi ne s'applique que si macOS ne le prend pas (règle
-    /// `raccourci.pas-celui-de-macos`) ; un catalogue des raccourcis de macOS illisible ne prend rien.
+    /// `raccourci.pas-celui-de-macos`) ; un catalogue des raccourcis de macOS illisible ne prend rien. Le catalogue des
+    /// langues de dictée est lu ensuite sur un fil à part : le chargement ne l'attend pas.
     #[must_use]
     pub fn load(ports: SettingsPorts, preferred_languages: Vec<String>) -> (Arc<Self>, LoadReport) {
         let SettingsPorts {
@@ -117,6 +145,7 @@ impl AdjustSettings {
             system_shortcuts,
             display,
             launch_at_login,
+            dictation,
         } = ports;
         let LoadedSettings { settings, file } = LoadedSettings::from_read(store.read());
         let set_aside = match file {
@@ -136,21 +165,78 @@ impl AdjustSettings {
                 access,
                 store,
                 display,
-                languages: Vec::new(),
+                languages: None,
                 microphones: Vec::new(),
             }),
+            language_reading: Mutex::new(()),
             language_catalog: languages,
             microphone_catalog: microphones,
             preferred_languages,
             taken: system_shortcuts.read().unwrap_or_default(),
             launch_at_login,
+            dictation,
         };
         let report = LoadReport {
             file,
             set_aside,
             access,
         };
-        (Arc::new(adjust), report)
+        let adjust = Arc::new(adjust);
+        let reader = Arc::clone(&adjust);
+        thread::spawn(move || reader.read_languages(LanguageReading::IfNeverRead));
+        (adjust, report)
+    }
+
+    /// Lit le catalogue des langues de dictée et garde la liste, une seule lecture à la fois. `IfNeverRead` : une
+    /// lecture déjà faite (ou finie pendant l'attente) suffit.
+    fn read_languages(&self, reading: LanguageReading) {
+        let _one_at_a_time = self
+            .language_reading
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        if reading == LanguageReading::Again || self.state().languages.is_none() {
+            let languages = self.language_catalog.transcribable();
+            self.state().languages = Some(languages);
+        }
+    }
+
+    /// Ce que reçoit la dictée qui démarre : la langue de dictée en vigueur (le catalogue lu au lancement, attendu
+    /// s'il est encore en cours) et le micro à ouvrir (le catalogue des micros n'est lu que si un micro est choisi).
+    #[must_use]
+    pub fn next_dictation(&self) -> NextDictation {
+        self.read_languages(LanguageReading::IfNeverRead);
+        let (language, choice) = {
+            let state = self.state();
+            let languages = state.languages.as_deref().unwrap_or_default();
+            (
+                self.dictation_language(&state.settings, languages),
+                state.settings.microphone.clone(),
+            )
+        };
+        let microphone = match choice {
+            MicrophoneChoice::MacDefault => None,
+            chosen @ MicrophoneChoice::Chosen(_) => {
+                let connected: Vec<MicrophoneId> = self
+                    .microphone_catalog
+                    .connected()
+                    .into_iter()
+                    .map(|microphone| microphone.id)
+                    .collect();
+                microphone_to_open(&chosen, &connected)
+            }
+        };
+        NextDictation {
+            language,
+            microphone,
+        }
+    }
+
+    /// « Ouvrir l'accueil » dans les Réglages : une demande dans la file de la dictée, qui ne touche pas la dictée en
+    /// cours. Une file déjà fermée (application qui quitte) n'a plus personne pour l'ouvrir : la demande est abandonnée.
+    pub fn open_welcome(&self) {
+        if let Some(sender) = self.dictation.sender() {
+            post(&sender, DictationInput::Request(Request::OpenWelcome));
+        }
     }
 
     fn state(&self) -> MutexGuard<'_, State> {
@@ -232,10 +318,9 @@ impl AdjustSettings {
     /// sans aucun message, et demande ensuite l'état du lancement à l'ouverture de session que dit macOS (montré
     /// après ce contenu). Les catalogues sont lus hors du verrou : la dictée n'attend pas leur réponse.
     pub fn opened(&self) {
-        let languages = self.language_catalog.transcribable();
+        self.read_languages(LanguageReading::Again);
         let microphones = self.microphone_catalog.connected();
         let mut state = self.state();
-        state.languages = languages;
         state.microphones = microphones;
         let view = self.view_of(&state);
         state.display.show_settings(view);
@@ -259,7 +344,8 @@ impl AdjustSettings {
 
     fn view_of(&self, state: &State) -> SettingsView {
         let settings = &state.settings;
-        let language = self.dictation_language(settings, &state.languages);
+        let languages = state.languages.as_deref().unwrap_or_default();
+        let language = self.dictation_language(settings, languages);
         SettingsView {
             shortcut: ShortcutControlView {
                 shortcut: effective_dictation_shortcut(
@@ -269,7 +355,7 @@ impl AdjustSettings {
                 state: ShortcutControlState::Showing,
                 notice: None,
             },
-            languages: offered_languages(&state.languages, &language),
+            languages: offered_languages(languages, &language),
             language,
             microphones: microphone_options(&settings.microphone, &state.microphones),
             beeps: settings.beeps,

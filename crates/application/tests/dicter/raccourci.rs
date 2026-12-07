@@ -2,7 +2,7 @@
 //! raccourci, reliée aux Réglages, pose ses bascules dans la vraie file de la dictée, vidée ensuite par `Dictate`.
 
 use crate::fakes::FakeClock;
-use crate::reglages::Mac;
+use crate::faux_reglages::Mac;
 use crate::script::{Script, ScriptedKeyboard};
 use crate::support::{BONJOUR, BONJOUR_WRITTEN, Rig};
 use application::adjust_settings::AdjustSettings;
