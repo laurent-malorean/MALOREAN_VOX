@@ -365,6 +365,17 @@ Test seul commité d'abord : `fdcc00a` (`test(ecriture): read the secure input s
 - Survivant `main` → `Ok(())` (`crates/app/src/main.rs`) : à rejouer (`cargo mutants --file crates/app/src/main.rs`) après le premier passage du niveau 4, résultat à noter ici. Pas encore fait : lanceur de tests non autorisé.
 - Écart : `etat-lu` demande une application cible avec les deux champs ; le test emploie deux instances de la cible (champ de mot de passe, puis champ ordinaire au premier plan), faute de forme à deux champs dans `cible.swift`. Le focus passe bien d'un champ de mot de passe à un champ ordinaire.
 
+### Reprise après le deuxième passage du juge (07/12/2026)
+
+Aucun code ajouté, aucun test nouveau : les tests qui prouvent la lecture de l'état existent déjà (étape 4 et étape 5). Ils sont seulement marqués `@rule`, donc **aucun rouge à voir** (le comportement est déjà prouvé ; vert à la barrière pour les tests de niveau 2, non joué pour le test de niveau 3).
+
+| Exigence / critère / règle | État | Prouvé par |
+|---|---|---|
+| ecriture.refusee-en-saisie-securisee (lecture de l'état par `SwiftSecureInput`) | ✅ niveau 2 ; niveau 3 écrit, non joué | `clavier::saisie_securisee::an_active_secure_input_is_read_as_active`, `an_inactive_secure_input_is_read_as_inactive`, `an_illegible_reply_is_unreadable`, `a_missing_program_is_unreadable`, `a_silent_program_is_killed_after_one_second_and_unreadable` (faux `vox-clavier` en `/bin/sh` : `Active`, `Inactive`, `Unreadable`) ; `ecriture::the_secure_input_is_read_active_in_the_password_field_then_inactive_in_the_ordinary_field` (vrai programme, niveau 3) |
+
+- Ontologie : `infrastructure::keyboard::SwiftSecureInput` ajouté à la colonne « Appliquée où » de `ecriture.refusee-en-saisie-securisee` (point mineur du deuxième passage).
+- Survivant `main` → `Ok(())` : toujours à rejouer après le premier passage du niveau 4 (geste de l'humain attendu).
+
 ## Rapport de cohérence
 - Écarts trouvés (premier passage du juge, corrigés) : colonne « Appliquée où » vide pour les six règles de l'écriture, dont les deux critiques ; garde de saisie sécurisée de `vox-clavier` sans test `@rule` ; critère de l'écriture dans un champ des Réglages sans test ; `etat-lu` sans test. Reste : `etat-lu` réalisé avec deux instances de la cible (voir la reprise) ; plans qui citent encore le critère déplacé.
 - Décisions à valider : aucune.

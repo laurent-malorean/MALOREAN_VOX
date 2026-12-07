@@ -11,12 +11,14 @@ fn shell(script: &str) -> SwiftSecureInput {
     SwiftSecureInput::with_program("/bin/sh", ["-c", script])
 }
 
+// @rule ecriture.refusee-en-saisie-securisee
 #[test]
 fn an_active_secure_input_is_read_as_active() {
     let state = shell(r#"echo '{"type":"secure-input","active":true}'"#).read();
     assert_eq!(state, SecureInput::Active);
 }
 
+// @rule ecriture.refusee-en-saisie-securisee
 #[test]
 fn an_inactive_secure_input_is_read_as_inactive() {
     let state = shell(r#"echo '{"type":"secure-input","active":false}'"#).read();
@@ -40,6 +42,7 @@ fn only_the_first_line_counts() {
     assert_eq!(state, SecureInput::Active);
 }
 
+// @rule ecriture.refusee-en-saisie-securisee
 #[test]
 fn an_illegible_reply_is_unreadable() {
     for script in [
@@ -53,6 +56,7 @@ fn an_illegible_reply_is_unreadable() {
     }
 }
 
+// @rule ecriture.refusee-en-saisie-securisee
 #[test]
 fn a_missing_program_is_unreadable() {
     let state = SwiftSecureInput::with_program("/nonexistent/vox-clavier", ["secure-input"]).read();
@@ -77,6 +81,7 @@ fn process_exists(pid: &str) -> bool {
         .success()
 }
 
+// @rule ecriture.refusee-en-saisie-securisee
 #[test]
 fn a_silent_program_is_killed_after_one_second_and_unreadable() {
     assert_eq!(SECURE_INPUT_TIMEOUT, Duration::from_secs(1));

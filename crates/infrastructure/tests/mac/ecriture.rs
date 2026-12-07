@@ -320,6 +320,7 @@ fn a_password_field_is_read_as_secure_input_and_nothing_is_typed_in_it() {
 }
 
 // @spec dictee.refuser-en-saisie-securisee.etat-lu
+// @rule ecriture.refusee-en-saisie-securisee
 #[test]
 #[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
 fn the_secure_input_is_read_active_in_the_password_field_then_inactive_in_the_ordinary_field() {
