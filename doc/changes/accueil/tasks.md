@@ -68,7 +68,11 @@
   - [x] accueil.nouvelle-version.valeur-mal-formee (partie 2) : vert dès l'écriture (décision du domaine, étape 1)
   - [x] accueil.conclure.raccourci-change-accueil-ouvert (partie 2 : demande de remise à jour) : rouge → vert → nettoyage
   - [x] accueil.conclure.raccourci-du-fichier-refuse (partie 2 : raccourci en vigueur) : vert dès l'écriture (code des Réglages)
-- [ ] Étape 3 — Cas d'usage `WatchShortcut` : mise en route sur demande
+- [x] Étape 3 — Cas d'usage `WatchShortcut` : mise en route sur demande
+  - [x] accueil.montrer-au-lancement.sans-ecoute-du-clavier (partie 2 : aucune mise en route sans `StartListening`) : rouge → vert → nettoyage
+  - [x] accueil.suivre.ecoute-du-clavier-une-seule-fois (partie 2 : une mise en route pour deux `StartListening`) : rouge → vert → nettoyage
+  - [x] accueil.suivre.ecoute-du-clavier-reessayee (partie 2 : échec rapporté, réussite à la demande suivante, tapotement qui bascule) : rouge → vert → nettoyage
+  - [x] reglages.rouvrir-l-accueil.pendant-l-attente-d-un-geste (partie 2 : attente servie sans écoute du clavier, « ⌘ droite » inchangé, aucun message, une demande d'ouverture) : rouge → vert → nettoyage
 - [ ] Étape 4 — Cas d'usage `Welcome`
 - [ ] Étape 5 — Adaptateur : fichier des réglages, « déjà autorisé »
 - [x] Étape 6 — Adaptateurs macOS : demande d'accès au micro et ouvreur des Réglages système
@@ -240,6 +244,31 @@ Commit de l'étape 2 (tests et code ensemble) : `f5e4a39` (`feat(application): r
 - La demande de remise à jour est posée après la libération du verrou des réglages (rien ne bloque l'envoi, mais aucune file n'est touchée sous le verrou).
 - `app::main` et l'assemblage de niveau 4 (`crates/infrastructure/tests/mac/assemblee.rs`) reçoivent provisoirement une file de l'accueil déjà fermée, jusqu'à l'assemblage (étape 8). Ce second fichier est dans `crates/infrastructure` : une ligne, sans toucher l'adaptateur du fichier des réglages ; conflit possible, mécanique, à la fusion de `reglages`.
 - `AdjustSettings::closed` absent du code (abandonné aux Réglages) : sans effet sur cette étape.
+
+### Étape 3 — Cas d'usage `WatchShortcut` : mise en route sur demande
+
+Faite par le développeur le 07/12/2026. Tests et code dans un seul commit (la barrière refuse un test rouge). Rouge vu avant le code, sur le cas d'usage compilé avec l'entrée `StartListening` ignorée (ancienne mise en route au début de `run`, aucune réponse). Tests : `crates/application/tests/surveiller/mise_en_route.rs`.
+
+| Critère | État | Prouvé par | Rouge vu |
+|---|---|---|---|
+| accueil.montrer-au-lancement.sans-ecoute-du-clavier | ✅ fait (partie 2 : l'attente d'un geste et sa fin sont servies avant toute mise en route ; la fausse écoute note, à chaque mise en route, le nombre d'états du contrôle « Raccourci » déjà montrés) | mise_en_route.rs | `left: Some(0), right: Some(2)` |
+| accueil.suivre.ecoute-du-clavier-une-seule-fois | ✅ fait (partie 2 : deux `StartListening` → une mise en route, deux réponses `Ok`, puis les seules relances après l'arrêt) | mise_en_route.rs | `left: [], right: [Ok(()), Ok(())]` |
+| accueil.suivre.ecoute-du-clavier-reessayee | ✅ fait (partie 2 : `Err(KeyboardUnavailable)` puis `Ok(())`, un tapotement de ⌘ droite → une bascule) | mise_en_route.rs | `left: [], right: [Err(KeyboardUnavailable), Ok(())]` |
+| reglages.rouvrir-l-accueil.pendant-l-attente-d-un-geste | ✅ fait (partie 2 : attente puis fin servies sans écoute du clavier, contrôle « ⌘ droite » au repos sans message, raccourci en vigueur inchangé, une seule `Request::OpenWelcome` dans la file de la dictée) | mise_en_route.rs | `left: Some(0), right: Some(2)` |
+
+Autres preuves : `ShortcutInput` s'imprime sans sa réponse (`a_start_request_prints_its_name_but_not_its_answer`, vert dès l'écriture). Les tests existants de `WatchShortcut` (`surveiller/main.rs`, `surveiller/choisir.rs`, `dicter/arreter.rs`, `dicter/raccourci.rs`) passent par un `StartListening` initial dont ils vérifient la réponse `Ok(())` ; leur comportement attendu est inchangé. `a_keyboard_listening_that_cannot_start_counts_as_a_stop` devient `a_keyboard_listening_that_cannot_restart_counts_as_a_stop` : une mise en route ratée ne relance plus rien (elle reste `Off`, comme le veut le plan) ; c'est désormais la relance ratée après un arrêt qui compte comme un arrêt, mêmes heures de mise en route attendues (`0, 1 000, 2 000, 3 000`).
+
+Mutation des lignes changées (`cargo mutants --package domain --package application --in-diff`, dossier `tmp/mutants-copie-accueil`) : 10 mutants, 2 détectés, 4 non viables, 4 en dépassement de temps (comptés détectés : la surveillance ne rend jamais la main, le test ne passe pas), **0 survivant**. Les quatre dépassements (`ShortcutRequests::start_listening`, `WatchShortcut::start_listening`, `start_keyboard` → `Ok(())`, `restart` → `None`) bloquent `run` sur sa file, que `WatchShortcut` garde ouverte.
+
+Commit de l'étape 3 (tests et code ensemble) : voir l'historique de la branche, message `feat(application): start the keyboard listening on request only`, barrière `scripts/ci.sh` verte.
+
+Écarts :
+- `WatchShortcut::requests()` ajouté (non nommé par le plan) : sans lui, les appelants de `WatchShortcut::new` (tests, assemblage) n'ont aucun moyen de poser `StartListening` dans la file créée par `new`. Nom à reporter dans l'ontologie (« Écoute du clavier »).
+- `WatchEnded::Closed` ajouté : `run` lit désormais sa file en tout état et doit dire ce qu'il fait quand elle se ferme ; elle ne se ferme pas en pratique (`WatchShortcut` garde un envoyeur pour le fil qui recopie les événements du clavier). Ligne non couverte, assumée.
+- `ListeningState::GaveUp` : `run` rend la main à l'abandon, comme avant (inchangé par le plan) ; `GaveUp` est donc l'état final, aucune entrée n'est lue ensuite. Une `StartListening` encore dans la file à cet instant n'a pas de réponse ; l'accueil n'en pose jamais après une réussite (`KeyboardListening::Started`), et l'abandon n'arrive qu'après une réussite. Le cas « `StartListening` en `GaveUp` → `Ok` » du plan est écrit mais n'est jamais atteint. Doute mineur, à reprendre à l'étape 4 si l'accueil doit pouvoir demander après un abandon.
+- `ShortcutInput` n'est plus `Clone`, `Copy`, `PartialEq`, `Eq` (il porte la réponse `ListeningDone`, une fermeture) ; `Debug` écrit à la main. Aucun usage ne s'en servait.
+- Assemblage provisoire, jusqu'à l'étape 8 : `crates/app/src/main.rs` pose un `StartListening` au lancement, dont la réponse n'est pas lue (commentaire « Provisoire » sur place) ; une mise en route ratée au lancement n'est plus relancée (auparavant : trois relances puis abandon) tant que le fil de l'accueil n'existe pas.
+- `crates/infrastructure/tests/mac/` (niveaux 3 et 4 : `support.rs`, `main.rs`, `assemblee.rs`) : `run_listening` pose le `StartListening` initial ; nécessaire, sans quoi ces tests attendraient une écoute du clavier jamais mise en route. Aucun adaptateur touché. Compilent ; non lancés ici (lanceur de tests, fin de fonction).
 
 ## Rapport de cohérence
 - Écarts trouvés :

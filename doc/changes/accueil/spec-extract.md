@@ -53,7 +53,7 @@ Quand l'application se lance alors qu'une autorisation n'est pas accordée, le s
 - Quand l'application se lance
 - Alors l'accueil s'ouvre, l'écoute du clavier n'est pas mise en route, et l'application reste lancée : l'icône de la barre des menus est au repos et le menu de l'icône propose « Démarrer la dictée », « Réglages… » et « Quitter »
 - Niveau : 2 (cas d'usage, faux état des autorisations, fausse écoute du clavier, faux d'interface)
-- Test : ✅ crates/domain/tests/accueil/suivi.rs
+- Test : ✅ crates/application/tests/surveiller/mise_en_route.rs, crates/domain/tests/accueil/suivi.rs
 
 ##### accueil.montrer-au-lancement.ecoute-du-clavier-si-accordee
 - Étant donné l'autorisation micro non accordée et l'autorisation accessibilité accordée
@@ -463,14 +463,14 @@ Quand une autorisation devient accordée, le système doit le voir en interrogea
 - Quand l'autorisation accessibilité devient accordée, puis l'horloge de test avance de 60 s, l'accueil est fermé puis rouvert depuis les Réglages
 - Alors l'écoute du clavier est mise en route une seule fois
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, fausse écoute du clavier, horloge de test)
-- Test : ✅ crates/domain/tests/accueil/suivi.rs
+- Test : ✅ crates/application/tests/surveiller/mise_en_route.rs, crates/domain/tests/accueil/suivi.rs
 
 ##### accueil.suivre.ecoute-du-clavier-reessayee
 - Étant donné l'accueil ouvert, l'autorisation micro accordée, l'autorisation accessibilité non accordée et une fausse écoute du clavier dont la première mise en route échoue
 - Quand l'autorisation accessibilité devient accordée
 - Alors la mise en route de l'écoute du clavier est refaite chaque seconde (horloge de test) jusqu'à ce qu'elle réussisse, sans que le faux état des autorisations soit de nouveau interrogé une fois les deux autorisations vues accordées, et un tapotement du raccourci de dictée démarre ensuite une dictée
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, fausse écoute du clavier, horloge de test)
-- Test : ✅ crates/domain/tests/accueil/suivi.rs
+- Test : ✅ crates/application/tests/surveiller/mise_en_route.rs, crates/domain/tests/accueil/suivi.rs
 
 ##### accueil.suivre.arrete-quand-tout-est-accorde
 - Étant donné l'accueil ouvert, l'autorisation micro accordée et l'autorisation accessibilité non accordée
@@ -643,7 +643,7 @@ Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages, le systè
 - Quand l'utilisateur clique sur « Ouvrir l'accueil »
 - Alors l'attente d'un geste prend fin sans changer le raccourci de dictée (« ⌘ droite », aucun message), et l'accueil s'ouvre
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/mise_en_route.rs
 
 ##### reglages.rouvrir-l-accueil.sans-autorisation
 - Étant donné les Réglages ouverts, l'autorisation micro jamais demandée et l'autorisation accessibilité non accordée, l'accueil fermé par l'utilisateur après le lancement

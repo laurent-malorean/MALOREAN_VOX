@@ -3,8 +3,9 @@
 //! `vox-clavier`, la saisie sécurisée tenue par un programme d'aide.
 
 use application::ports::{
-    DictationToggle, KeyboardEvents, KeyboardSignal, KeyboardUnavailable, TextWriter,
+    Clock, DictationToggle, KeyboardEvents, KeyboardSignal, KeyboardUnavailable, TextWriter,
 };
+use application::watch_shortcut::{WatchEnded, WatchShortcut};
 use domain::keyboard::KeyboardEvent;
 use domain::writing::{TextToWrite, WriteOutcome};
 use infrastructure::keyboard::swift_keyboard::SwiftKeyboard;
@@ -271,6 +272,18 @@ impl KeyboardEvents for SignalingKeyboard {
             .expect("test à l'écoute");
         Ok(signals)
     }
+}
+
+/// Fait tourner `watch`, écoute du clavier mise en route d'abord. La réponse à la mise en route n'est pas lue ici :
+/// le test voit la réussite au premier démarrage signalé par `SignalingKeyboard`, et l'échec à l'absence de ce
+/// démarrage dans son attente bornée.
+pub(crate) fn run_listening<T: DictationToggle, C: Clock>(
+    watch: WatchShortcut<SignalingKeyboard, T, C>,
+) -> WatchEnded {
+    watch
+        .requests()
+        .start_listening(Box::new(|_outcome_seen_by_the_signaling_keyboard| {}));
+    watch.run()
 }
 
 /// Port de la dictée qui transmet chaque demande de bascule au test.

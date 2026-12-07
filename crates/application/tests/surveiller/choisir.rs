@@ -54,7 +54,9 @@ fn watch(mac: &Mac, settings: &Arc<AdjustSettings>, script: Script) -> usize {
     let choice = choice_of(mac, settings);
     let keyboard = ScriptedKeyboard::new(script.steps, choice.requests.clone());
     let (dictation, dictation_inputs) = DictationRequests::channel();
-    WatchShortcut::choosing(choice, keyboard, dictation, FakeClock::default()).run();
+    let watch = WatchShortcut::choosing(choice, keyboard, dictation, FakeClock::default());
+    watch.requests().start_listening(crate::started());
+    watch.run();
     dictation_inputs
         .try_iter()
         .filter(|input| *input == DictationInput::Request(Request::Toggle))

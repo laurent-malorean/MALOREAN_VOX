@@ -32,7 +32,12 @@ fn watch(rig: &mut Rig, mac: &Mac, settings: &Arc<AdjustSettings>, script: Scrip
         requests,
         inputs,
     };
-    WatchShortcut::choosing(choice, keyboard, rig.requests.clone(), FakeClock::default()).run();
+    let watch =
+        WatchShortcut::choosing(choice, keyboard, rig.requests.clone(), FakeClock::default());
+    watch.requests().start_listening(Box::new(|outcome| {
+        assert_eq!(outcome, Ok(()), "écoute du clavier mise en route");
+    }));
+    watch.run();
     rig.pump();
 }
 

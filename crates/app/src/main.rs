@@ -142,9 +142,14 @@ fn main() -> Result<(), Startup> {
     };
     let dictate = Dictate::new(ports, requests.feedback());
     thread::spawn(move || dictate.run(inputs));
-    thread::spawn(move || {
-        WatchShortcut::new(DEFAULT_SHORTCUT, keyboard, requests, SystemClock::new()).run()
-    });
+    let watch = WatchShortcut::new(DEFAULT_SHORTCUT, keyboard, requests, SystemClock::new());
+    // Provisoire, jusqu'à l'étape 8 du changement `accueil` (assemblage) : pas encore de fil de l'accueil, qui seul
+    // décide de la mise en route ; l'écoute du clavier est mise en route une fois au lancement, et une mise en route
+    // ratée n'est pas refaite (l'accueil la refera à chaque interrogation du suivi des autorisations).
+    watch
+        .requests()
+        .start_listening(Box::new(|_outcome_awaited_by_the_welcome| {}));
+    thread::spawn(move || watch.run());
     application.run();
     Ok(())
 }

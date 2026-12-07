@@ -1,14 +1,20 @@
 //! `ShortcutRequests` : la file d'entrée du cas d'usage `WatchShortcut`. Les événements du clavier et les demandes du
-//! contrôle « Raccourci » des Réglages (attendre un geste, annuler l'attente, rétablir le raccourci par défaut) y
-//! arrivent dans l'ordre, et un seul fil les traite.
+//! contrôle « Raccourci » des Réglages (attendre un geste, annuler l'attente, rétablir le raccourci par défaut) et
+//! les demandes de mise en route de l'écoute du clavier y arrivent dans l'ordre, et un seul fil les traite.
 
-use crate::ports::KeyboardSignal;
+use crate::ports::{KeyboardSignal, KeyboardUnavailable};
 use domain::keyboard::KeyTime;
+use std::fmt;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
+/// La réponse à une demande de mise en route de l'écoute du clavier, appelée une seule fois : `Ok(())` si l'écoute du
+/// clavier tourne après la demande, `Err(KeyboardUnavailable)` sinon.
+pub type ListeningDone = Box<dyn FnOnce(Result<(), KeyboardUnavailable>) + Send>;
+
 /// Une entrée du cas d'usage `WatchShortcut`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ShortcutInput {
+    /// Mettre en route l'écoute du clavier si elle ne tourne pas ; la réponse passe par `ListeningDone`.
+    StartListening(ListeningDone),
     /// Un signal de l'écoute du clavier.
     Keyboard(KeyboardSignal),
     /// Le contrôle « Raccourci » attend un geste, commencé à l'heure `since` (heure de l'événement qui l'a demandé,
@@ -21,6 +27,21 @@ pub enum ShortcutInput {
     CancelCapture,
     /// « Rétablir le raccourci par défaut ».
     RestoreDefault,
+}
+
+impl fmt::Debug for ShortcutInput {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::StartListening(_) => f.write_str("StartListening"),
+            Self::Keyboard(signal) => f.debug_tuple("Keyboard").field(signal).finish(),
+            Self::BeginCapture { since } => f
+                .debug_struct("BeginCapture")
+                .field("since", since)
+                .finish(),
+            Self::CancelCapture => f.write_str("CancelCapture"),
+            Self::RestoreDefault => f.write_str("RestoreDefault"),
+        }
+    }
 }
 
 /// Envoie les entrées dans la file du raccourci. Ne bloque jamais.
@@ -50,6 +71,11 @@ impl ShortcutRequests {
     /// « Rétablir le raccourci par défaut ».
     pub fn restore_default(&self) {
         self.post(ShortcutInput::RestoreDefault);
+    }
+
+    /// Mettre en route l'écoute du clavier si elle ne tourne pas ; `done` reçoit la réponse, une seule fois.
+    pub fn start_listening(&self, done: ListeningDone) {
+        self.post(ShortcutInput::StartListening(done));
     }
 
     /// Un signal de l'écoute du clavier, transmis dans l'ordre de son arrivée.

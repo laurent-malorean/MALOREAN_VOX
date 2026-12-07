@@ -122,13 +122,16 @@ fn key(key: Key, action: KeyAction, at_ms: u64, modifiers: PressedModifiers) -> 
 /// Fait passer `signals` par la surveillance du raccourci de dictée, reliée à la file de la dictée.
 fn watch(rig: &mut Rig, signals: Vec<KeyboardSignal>) {
     let keyboard = OneSession(Some(signals));
-    WatchShortcut::new(
+    let watch = WatchShortcut::new(
         DEFAULT_SHORTCUT,
         keyboard,
         rig.requests.clone(),
         FakeClock::default(),
-    )
-    .run();
+    );
+    watch.requests().start_listening(Box::new(|outcome| {
+        assert_eq!(outcome, Ok(()), "écoute du clavier mise en route");
+    }));
+    watch.run();
     rig.pump();
 }
 

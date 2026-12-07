@@ -6,6 +6,7 @@
 
 mod choisir;
 mod fakes;
+mod mise_en_route;
 #[path = "../regler/fakes.rs"]
 // exception: dead_code — faux des tests des réglages, repris tels quels : ces tests n'en emploient qu'une partie — revoir: 2027-03-01
 #[expect(
@@ -16,6 +17,7 @@ mod reglages;
 mod script;
 
 use application::ports::{Clock, KeyboardSignal};
+use application::shortcut_requests::ListeningDone;
 use application::watch_shortcut::{WatchEnded, WatchShortcut};
 use domain::keyboard::{
     Key, KeyAction, KeyTime, KeyboardEvent, Modifier, PressedModifiers, Side, SidedModifier,
@@ -28,7 +30,7 @@ const CMD_RIGHT: SidedModifier = SidedModifier {
     side: Side::Right,
 };
 
-fn cmd_right(action: KeyAction, at_ms: u64) -> KeyboardSignal {
+pub(crate) fn cmd_right(action: KeyAction, at_ms: u64) -> KeyboardSignal {
     let modifiers = if action == KeyAction::Release {
         PressedModifiers::NONE
     } else {
@@ -42,17 +44,24 @@ fn cmd_right(action: KeyAction, at_ms: u64) -> KeyboardSignal {
     })
 }
 
+/// Réponse attendue d'une demande de mise en route : l'écoute du clavier tourne.
+pub(crate) fn started() -> ListeningDone {
+    Box::new(|outcome| assert_eq!(outcome, Ok(()), "écoute du clavier mise en route"))
+}
+
+/// La surveillance du raccourci par défaut, écoute du clavier mise en route d'abord, jusqu'à l'abandon.
 fn watch(sessions: Vec<Session>) -> (WatchEnded, FakeToggle, FakeKeyboard, FakeClock) {
     let clock = FakeClock::default();
     let keyboard = FakeKeyboard::new(sessions, clock.clone());
     let toggle = FakeToggle::default();
-    let ended = WatchShortcut::new(
+    let watch = WatchShortcut::new(
         DEFAULT_SHORTCUT,
         keyboard.clone(),
         toggle.clone(),
         clock.clone(),
-    )
-    .run();
+    );
+    watch.requests().start_listening(started());
+    let ended = watch.run();
     (ended, toggle, keyboard, clock)
 }
 
@@ -81,8 +90,16 @@ fn restarts_older_than_sixty_seconds_no_longer_count() {
 }
 
 #[test]
-fn a_keyboard_listening_that_cannot_start_counts_as_a_stop() {
-    let (ended, _, keyboard, _) = watch(vec![Session::Unavailable, Session::Unavailable]);
+fn a_keyboard_listening_that_cannot_restart_counts_as_a_stop() {
+    let stops_at_once = Session::Runs {
+        signals: vec![KeyboardSignal::Stopped],
+        lasts_ms: 0,
+    };
+    let (ended, _, keyboard, _) = watch(vec![
+        stops_at_once,
+        Session::Unavailable,
+        Session::Unavailable,
+    ]);
     assert_eq!(ended, WatchEnded::GaveUp { restarts: 3 });
     assert_eq!(keyboard.started_at_ms(), vec![0, 1_000, 2_000, 3_000]);
 }

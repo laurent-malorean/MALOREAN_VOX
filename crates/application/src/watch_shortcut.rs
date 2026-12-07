@@ -8,11 +8,11 @@
 
 use crate::adjust_settings::AdjustSettings;
 use crate::ports::{
-    Clock, DictationToggle, KeyboardEvents, KeyboardSignal, Moment, SettingsDisplay,
-    SystemShortcutCatalog,
+    Clock, DictationToggle, KeyboardEvents, KeyboardSignal, KeyboardUnavailable, Moment,
+    SettingsDisplay, SystemShortcutCatalog,
 };
 use crate::ports::{ShortcutControlState, ShortcutControlView, ShortcutNotice};
-use crate::shortcut_requests::{ShortcutInput, ShortcutRequests};
+use crate::shortcut_requests::{ListeningDone, ShortcutInput, ShortcutRequests};
 use domain::keyboard::{KeyTime, KeyboardEvent};
 use domain::shortcut::{
     CaptureStep, DEFAULT_SHORTCUT, DictationShortcut, Recognition, ShortcutCapture,
@@ -40,6 +40,19 @@ pub enum WatchEnded {
         /// Relances dans la fenêtre au moment d'abandonner.
         restarts: usize,
     },
+    /// La file du raccourci est fermée : plus personne ne peut rien demander.
+    Closed,
+}
+
+/// L'état de l'écoute du clavier, tenu par `WatchShortcut`, son seul propriétaire.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ListeningState {
+    /// Arrêtée : jamais mise en route, ou mise en route ratée.
+    Off,
+    /// En route, relancée après chaque arrêt.
+    On,
+    /// Abandonnée après trop de relances.
+    GaveUp,
 }
 
 /// Ce qu'il faut pour choisir le raccourci de dictée dans les Réglages.
@@ -86,6 +99,7 @@ pub struct WatchShortcut<K, T, C> {
     shortcut: DictationShortcut,
     detector: ShortcutDetector,
     mode: WatchMode,
+    listening: ListeningState,
     keyboard: K,
     toggle: T,
     clock: C,
@@ -112,6 +126,7 @@ impl<K: KeyboardEvents, T: DictationToggle, C: Clock> WatchShortcut<K, T, C> {
             shortcut,
             detector: ShortcutDetector::new(shortcut),
             mode: WatchMode::Watching,
+            listening: ListeningState::Off,
             keyboard,
             toggle,
             clock,
@@ -136,6 +151,7 @@ impl<K: KeyboardEvents, T: DictationToggle, C: Clock> WatchShortcut<K, T, C> {
             shortcut,
             detector: ShortcutDetector::new(shortcut),
             mode: WatchMode::Watching,
+            listening: ListeningState::Off,
             keyboard,
             toggle,
             clock,
@@ -149,39 +165,70 @@ impl<K: KeyboardEvents, T: DictationToggle, C: Clock> WatchShortcut<K, T, C> {
         }
     }
 
-    /// Surveille jusqu'à l'abandon : chaque arrêt de l'écoute du clavier (ou échec de son démarrage) oublie la
-    /// pression en cours et relance l'écoute après `RESTART_DELAY`, au plus `MAX_RESTARTS_PER_WINDOW` fois par
-    /// `RESTART_WINDOW`.
+    /// L'envoyeur de la file du raccourci.
+    #[must_use]
+    pub fn requests(&self) -> ShortcutRequests {
+        self.requests.clone()
+    }
+
+    /// Surveille jusqu'à l'abandon. L'écoute du clavier n'est mise en route que sur `ShortcutInput::StartListening` ;
+    /// les demandes du contrôle « Raccourci » sont servies avec ou sans elle. Une fois mise en route, chaque arrêt de
+    /// l'écoute du clavier (ou échec de sa relance) oublie la pression en cours et la relance après `RESTART_DELAY`, au
+    /// plus `MAX_RESTARTS_PER_WINDOW` fois par `RESTART_WINDOW`.
     pub fn run(mut self) -> WatchEnded {
         let mut restarts: VecDeque<Moment> = VecDeque::new();
+        while let Ok(input) = self.inputs.recv() {
+            match input {
+                ShortcutInput::StartListening(done) => self.start_listening(done),
+                ShortcutInput::Keyboard(KeyboardSignal::Event(event)) => self.on_event(&event),
+                ShortcutInput::Keyboard(KeyboardSignal::Stopped) => {
+                    if let Some(ended) = self.restart(&mut restarts) {
+                        return ended;
+                    }
+                }
+                ShortcutInput::BeginCapture { since } => self.begin_capture(since),
+                ShortcutInput::CancelCapture => self.cancel_capture(),
+                ShortcutInput::RestoreDefault => self.accept(DEFAULT_SHORTCUT),
+            }
+        }
+        WatchEnded::Closed
+    }
+
+    /// Met en route l'écoute du clavier si elle est arrêtée ; en route ou abandonnée, ne fait rien.
+    fn start_listening(&mut self, done: ListeningDone) {
+        let outcome = match self.listening {
+            ListeningState::Off => self.start_keyboard(),
+            ListeningState::On | ListeningState::GaveUp => Ok(()),
+        };
+        done(outcome);
+    }
+
+    /// Démarre l'écoute du clavier et recopie ses signaux dans la file du raccourci par un fil court.
+    fn start_keyboard(&mut self) -> Result<(), KeyboardUnavailable> {
+        let signals = self.keyboard.start()?;
+        self.listening = ListeningState::On;
+        let requests = self.requests.clone();
+        thread::spawn(move || forward(&signals, &requests));
+        Ok(())
+    }
+
+    /// L'écoute du clavier s'est arrêtée : relance après `RESTART_DELAY`, un échec de relance valant un arrêt, ou
+    /// abandon quand les relances de la fenêtre sont épuisées.
+    fn restart(&mut self, restarts: &mut VecDeque<Moment>) -> Option<WatchEnded> {
         loop {
-            self.listen_until_stopped();
             self.detector.reset();
             let now = self.clock.now();
             restarts.retain(|at| now.since(*at) < RESTART_WINDOW);
             if restarts.len() >= MAX_RESTARTS_PER_WINDOW {
-                return WatchEnded::GaveUp {
+                self.listening = ListeningState::GaveUp;
+                return Some(WatchEnded::GaveUp {
                     restarts: restarts.len(),
-                };
+                });
             }
             self.clock.wait(RESTART_DELAY);
             restarts.push_back(self.clock.now());
-        }
-    }
-
-    fn listen_until_stopped(&mut self) {
-        let Ok(signals) = self.keyboard.start() else {
-            return;
-        };
-        let requests = self.requests.clone();
-        thread::spawn(move || forward(&signals, &requests));
-        while let Ok(input) = self.inputs.recv() {
-            match input {
-                ShortcutInput::Keyboard(KeyboardSignal::Event(event)) => self.on_event(&event),
-                ShortcutInput::Keyboard(KeyboardSignal::Stopped) => return,
-                ShortcutInput::BeginCapture { since } => self.begin_capture(since),
-                ShortcutInput::CancelCapture => self.cancel_capture(),
-                ShortcutInput::RestoreDefault => self.accept(DEFAULT_SHORTCUT),
+            if self.start_keyboard().is_ok() {
+                return None;
             }
         }
     }

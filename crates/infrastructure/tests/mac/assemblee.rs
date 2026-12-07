@@ -3,7 +3,7 @@
 //! qui suit le contrat de `vox-moteur` ; l'affichage est un faux qui transmet au test chaque vue du panneau d'écoute
 //! et chaque état de l'icône. L'écrivain et la saisie sécurisée sont choisis par le test : réels, ou faux.
 
-use crate::support::{ChannelToggle, SignalingKeyboard};
+use crate::support::{ChannelToggle, SignalingKeyboard, run_listening};
 use application::adjust_settings::{AdjustSettings, SettingsPorts};
 use application::dictate::{Dictate, DictationPorts};
 use application::dictation_requests::DictationRequests;
@@ -192,13 +192,12 @@ impl Assembled {
         let keyboard = SignalingKeyboard::new(keyboard, started);
         let shortcut_requests = requests.clone();
         thread::spawn(move || {
-            WatchShortcut::new(
+            run_listening(WatchShortcut::new(
                 DEFAULT_SHORTCUT,
                 keyboard,
                 ToggleBoth(shortcut_requests, toggle),
                 SystemClock::new(),
-            )
-            .run()
+            ))
         });
         let first = keyboard_started
             .recv_timeout(Duration::from_secs(10))
