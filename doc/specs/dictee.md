@@ -1,6 +1,6 @@
 # Dictée — spécification de la V1
 
-État : **brouillon, à valider par l'utilisateur**. Les points marqués « Proposé » reprennent MALOREAN_NOTES et attendent une validation.
+État : **validée par l'utilisateur le 07/12/2026**.
 
 ## 1. En une phrase
 
@@ -19,7 +19,7 @@ On tapote « ⌘ droite », on parle, on tapote de nouveau : le texte dicté s'�
   - l'**accessibilité**, pour écrire dans les autres applications.
 - Pour chaque autorisation : son état (accordée ou non), à quoi elle sert, un bouton qui la demande ou ouvre la bonne page des Réglages système.
 - L'écran se met à jour seul quand une autorisation est accordée. Quand les deux le sont, il le dit et rappelle le raccourci.
-- Proposé : l'accueil revient au lancement tant qu'une autorisation manque ; on peut aussi le rouvrir depuis les Réglages.
+- L'accueil revient au lancement tant qu'une autorisation manque ; on peut aussi le rouvrir depuis les Réglages.
 
 ## 4. L'icône de la barre des menus
 
@@ -59,16 +59,16 @@ On tapote « ⌘ droite », on parle, on tapote de nouveau : le texte dicté s'�
 - Micro : par défaut le micro de macOS.
 - Bips de début et de fin : désactivés par défaut.
 - Lancement à l'ouverture de session.
-- Proposé : chaque changement s'applique tout de suite, sans bouton « Enregistrer ».
+- Chaque changement s'applique tout de suite, sans bouton « Enregistrer ».
 
 ## 9. Langue de dictée
 
-- Proposé : au premier usage d'une langue, macOS peut devoir télécharger son modèle. Le panneau montre alors « Préparation de la langue… » jusqu'à la fin ; en cas d'échec (pas de réseau), un message le dit. Ensuite tout fonctionne hors connexion.
+- Au premier usage d'une langue, macOS peut devoir télécharger son modèle. Le panneau montre alors « Préparation de la langue… » jusqu'à la fin ; en cas d'échec (pas de réseau), un message le dit. Ensuite tout fonctionne hors connexion.
 - On ne change pas de langue pendant une dictée.
 
 ## 10. Erreurs
 
-- Proposé : les messages s'affichent quelques secondes dans le panneau flottant.
+- Les messages s'affichent quelques secondes dans le panneau flottant.
 - Autorisation micro ou accessibilité manquante au moment de dicter : message, et l'accueil s'ouvre.
 - Aucun micro disponible : « Aucun micro disponible. »
 - Le moteur s'arrête de lui-même : le texte déjà reconnu est écrit, puis un message dit que la dictée s'est arrêtée.
