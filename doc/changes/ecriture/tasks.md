@@ -301,7 +301,7 @@ Choix du développeur (détails tranchés) :
 
 **Écarts signalés :**
 - Les parties « message », « repos » et « écrivain jamais appelé » des tests de niveau 3 (`programme-du-clavier-absent`, `champ-reste-vide`, `tenue-par-une-autre-application`) et `dictee.arreter.tapotement-pendant-l-ecriture` (partie 3) ne sont pas encore écrites : hors des étapes demandées (2 et 3) ; à faire avec l'étape 6 maintenant que le cas d'usage est branché sur les ports.
-- Le `tmp/` du dossier de travail ne peut pas servir de `TMPDIR` à cargo-mutants (copie récursive) ; `scripts/ci.sh --livraison` lancé depuis un dossier de travail aura le même problème. Non corrigé ici (script de CI hors du périmètre demandé) ; à traiter par la session principale.
+- Le `tmp/` du dossier de travail ne peut pas servir de `TMPDIR` à cargo-mutants (copie récursive) ; `scripts/ci.sh --livraison` lancé depuis un dossier de travail emploie ce même dossier : même problème probable, non vérifié. Non corrigé ici (script de CI hors du périmètre demandé) ; à traiter par la session principale.
 
 ## Rapport de cohérence
 - Écarts trouvés : aucun.
