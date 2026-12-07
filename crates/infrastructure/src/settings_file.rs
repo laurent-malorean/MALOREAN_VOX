@@ -37,7 +37,14 @@ const BEEPS: &str = "beeps";
 const DICTATION_LANGUAGE: &str = "dictation_language";
 const MICROPHONE: &str = "microphone";
 const DICTATION_SHORTCUT: &str = "dictation_shortcut";
-const KNOWN_FIELDS: [&str; 4] = [BEEPS, DICTATION_LANGUAGE, MICROPHONE, DICTATION_SHORTCUT];
+const ACCESSIBILITY_GRANTED_BEFORE: &str = "accessibility_granted_before";
+const KNOWN_FIELDS: [&str; 5] = [
+    BEEPS,
+    DICTATION_LANGUAGE,
+    MICROPHONE,
+    DICTATION_SHORTCUT,
+    ACCESSIBILITY_GRANTED_BEFORE,
+];
 
 /// Les opérations qui changent le disque, une par étape de l'écriture et de la mise de côté.
 pub trait FileSteps {
@@ -143,13 +150,14 @@ impl JsonSettingsFile {
             dictation_language,
             microphone,
             dictation_shortcut,
-            accessibility_granted_before: _,
+            accessibility_granted_before,
         } = settings.stored_fields();
         for (name, value) in [
             (BEEPS, beeps),
             (DICTATION_LANGUAGE, dictation_language),
             (MICROPHONE, microphone),
             (DICTATION_SHORTCUT, dictation_shortcut),
+            (ACCESSIBILITY_GRANTED_BEFORE, accessibility_granted_before),
         ] {
             if let Some(value) = value.and_then(json_of) {
                 object.insert(name.to_owned(), value);
@@ -251,7 +259,7 @@ fn stored_fields(object: &Map<String, Value>) -> StoredFields {
         dictation_language: field(DICTATION_LANGUAGE),
         microphone: field(MICROPHONE),
         dictation_shortcut: field(DICTATION_SHORTCUT),
-        accessibility_granted_before: None,
+        accessibility_granted_before: field(ACCESSIBILITY_GRANTED_BEFORE),
     }
 }
 

@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-207 critères, 179 testés, 28 sans test.
+207 critères, 182 testés, 25 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -122,14 +122,14 @@ Le système doit enregistrer « déjà autorisé » dans le fichier des réglage
 - Quand l'autorisation accessibilité devient accordée pendant que l'application tourne
 - Alors le fichier des réglages garde « déjà autorisé », sans attendre une relance
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change) et 3 (adaptateur : fichier des réglages)
-- Test : ✅ crates/application/tests/accueil/nouvelle_version.rs, crates/domain/tests/accueil/suivi.rs
+- Test : ✅ crates/application/tests/accueil/nouvelle_version.rs, crates/domain/tests/accueil/suivi.rs, crates/infrastructure/tests/reglages/deja_autorise.rs
 
 ##### accueil.nouvelle-version.retenir-au-lancement
 - Étant donné un fichier des réglages sans « déjà autorisé », et l'autorisation accessibilité accordée alors que l'application était fermée
 - Quand l'application se lance
 - Alors le fichier des réglages garde « déjà autorisé »
 - Niveau : 2 (cas d'usage, faux état des autorisations) et 3 (adaptateur : fichier des réglages)
-- Test : ✅ crates/application/tests/accueil/nouvelle_version.rs, crates/domain/tests/accueil/suivi.rs
+- Test : ✅ crates/application/tests/accueil/nouvelle_version.rs, crates/domain/tests/accueil/suivi.rs, crates/infrastructure/tests/reglages/deja_autorise.rs
 
 ##### accueil.nouvelle-version.reautorisee
 - Étant donné l'accueil ouvert avec le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. »
@@ -166,14 +166,14 @@ Le système doit enregistrer « déjà autorisé » dans le fichier des réglage
 - Quand l'application se lance
 - Alors l'accueil s'ouvre sans le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. », les bips sont activés et le fichier n'est pas mis de côté
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations, faux d'interface)
-- Test : ✅ crates/application/tests/accueil/nouvelle_version.rs, crates/application/tests/regler/deja_autorise.rs, crates/domain/tests/reglages/lecture.rs
+- Test : ✅ crates/application/tests/accueil/nouvelle_version.rs, crates/application/tests/regler/deja_autorise.rs, crates/domain/tests/reglages/lecture.rs, crates/infrastructure/tests/reglages/deja_autorise.rs
 
 ##### accueil.nouvelle-version.retenir-garde-les-reglages
 - Étant donné un fichier des réglages sans « déjà autorisé », qui contient les bips activés, le raccourci de dictée « F5 », la langue de dictée `en-US` et le champ inconnu `"theme": "sombre"`, et l'autorisation accessibilité non accordée
 - Quand l'autorisation accessibilité devient accordée pendant que l'application tourne
 - Alors le fichier des réglages garde « déjà autorisé », les bips activés, « F5 », `en-US` et `"theme": "sombre"` inchangé
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations qui change) et 3 (adaptateur : fichier des réglages)
-- Test : ✅ crates/application/tests/accueil/nouvelle_version.rs, crates/application/tests/regler/deja_autorise.rs
+- Test : ✅ crates/application/tests/accueil/nouvelle_version.rs, crates/application/tests/regler/deja_autorise.rs, crates/infrastructure/tests/reglages/deja_autorise.rs
 
 ##### accueil.nouvelle-version.retenir-une-seule-fois
 - Étant donné un fichier des réglages sans « déjà autorisé » et l'autorisation accessibilité non accordée au lancement
@@ -202,14 +202,14 @@ Le système doit enregistrer « déjà autorisé » dans le fichier des réglage
 - Quand l'autorisation accessibilité devient accordée pendant que l'application tourne
 - Alors un nouveau fichier des réglages est écrit avec « déjà autorisé » et les valeurs par défaut, et le fichier mis de côté garde `{pas du json`, octet pour octet
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations qui change) et 3 (adaptateur : fichier des réglages)
-- Test : ✅ crates/application/tests/accueil/nouvelle_version.rs, crates/application/tests/regler/deja_autorise.rs
+- Test : ✅ crates/application/tests/accueil/nouvelle_version.rs, crates/application/tests/regler/deja_autorise.rs, crates/infrastructure/tests/reglages/deja_autorise.rs
 
 ##### accueil.nouvelle-version.retenir-arret-brutal
 - Étant donné un fichier des réglages sans « déjà autorisé » qui contient les bips activés
 - Quand l'application est arrêtée brutalement pendant l'écriture de « déjà autorisé »
 - Alors le fichier des réglages est entier : soit l'ancien (bips activés, sans « déjà autorisé »), soit le nouveau (bips activés et « déjà autorisé »), jamais un mélange ni un fichier vide
 - Niveau : 3 (adaptateur : fichier des réglages, arrêt brutal simulé)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/deja_autorise.rs
 
 ##### accueil.nouvelle-version.valeur-fausse
 - Étant donné un fichier des réglages lisible qui contient les bips activés et « déjà autorisé » à la valeur `false`, et l'autorisation accessibilité non accordée
@@ -224,7 +224,7 @@ Le système doit enregistrer « déjà autorisé » dans le fichier des réglage
 - Quand l'autorisation accessibilité devient accordée pendant que l'application tourne
 - Alors le fichier des réglages garde « déjà autorisé » à la valeur `true` : la valeur `"oui"` n'y figure plus
 - Niveau : 3 (adaptateur : fichier des réglages, cas d'usage réel)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/deja_autorise.rs
 
 ##### accueil.nouvelle-version.jamais-ecrit-a-faux
 - Étant donné aucun fichier des réglages, l'autorisation accessibilité non accordée pendant tout le lancement, et les Réglages ouverts
@@ -239,7 +239,7 @@ Le système doit enregistrer « déjà autorisé » dans le fichier des réglage
 - Alors l'accueil s'ouvre sans le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. » : ce champ est un champ inconnu, sans effet
 - Et au prochain enregistrement, il est gardé tel quel dans le fichier des réglages
 - Niveau : 3 (adaptateur : fichier des réglages, cas d'usage réel)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/deja_autorise.rs
 
 ### accueil.guider
 Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à quoi elle sert, et un bouton qui la demande ou ouvre la page des Réglages système où l'accorder.

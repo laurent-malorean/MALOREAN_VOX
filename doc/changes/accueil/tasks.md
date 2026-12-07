@@ -80,7 +80,8 @@
   - [x] Suivi (`suivre.rs`, `boucle.rs`) : accueil.suivre.accorde-dans-macos, .micro-accorde-dans-macos, .micro-accorde-a-la-demande, .limite-de-deux-secondes, .une-ligne-a-la-fois, .ferme-pendant-le-suivi, .rouvert-a-jour, .ecoute-du-clavier-une-seule-fois, .ecoute-du-clavier-reessayee, .arrete-quand-tout-est-accorde, .sans-interrogation-si-tout-accorde, .mise-a-jour-sans-premier-plan (partie 2) : rouge → vert → nettoyage
   - [x] Conclusion (`conclure.rs`) : accueil.conclure.pret, .reste-ouvert, .raccourci-choisi, .combinaison, .touche-seule, .deja-pret, .vide-tant-qu-il-manque, .raccourci-change-accueil-ouvert, .raccourci-le-plus-long, .raccourci-du-fichier-refuse, .raccourci-en-attente, .ferme-par-l-utilisateur, .pret-meme-si-l-ecoute-du-clavier-echoue (partie 2) : rouge → vert → nettoyage
   - [x] Réouverture (`rouvrir.rs`) : reglages.rouvrir-l-accueil.bouton, .pendant-la-dictee, .pendant-l-attente-d-un-geste, .sans-autorisation, .nouvelle-version-rouverte (partie 2) : rouge → vert → nettoyage
-- [ ] Étape 5 — Adaptateur : fichier des réglages, « déjà autorisé »
+- [x] Étape 5 — Adaptateur : fichier des réglages, « déjà autorisé »
+  - [x] Traduction du champ (`deja_autorise.rs`, sans disque : `true`, `false`, `"oui"`, absent) et accueil.nouvelle-version.retenir, .retenir-au-lancement, .retenir-garde-les-reglages, .retenir-apres-mise-de-cote, .retenir-arret-brutal, .valeur-mal-formee, .valeur-mal-formee-remplacee, .champ-casse-differente (partie 3) : rouge → vert → nettoyage
 - [x] Étape 6 — Adaptateurs macOS : demande d'accès au micro et ouvreur des Réglages système
   - [x] accueil.guider.accessibilite (partie 2 : adresse de la page Accessibilité) : rouge → vert → nettoyage
   - [x] accueil.guider.micro-refuse (partie 2 : adresse de la page Micro) : rouge → vert → nettoyage
@@ -93,13 +94,13 @@
 - [x] accueil.montrer-au-lancement.aucune-demande-au-lancement (étape 2 à 4) : rouge → vert → nettoyage
 - [x] accueil.montrer-au-lancement.fichier-illisible (étape 2 à 4) : rouge → vert → nettoyage
 - [x] accueil.montrer-au-lancement.demande-de-dictee-accueil-ouvert (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] accueil.nouvelle-version.retenir-garde-les-reglages (étape 2 à 4 / 5 ou 7) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.retenir-garde-les-reglages (étape 2 à 4 / 5 ou 7) : rouge → vert → nettoyage
 - [x] accueil.nouvelle-version.retenir-pendant-un-changement (étape 2 à 4) : rouge → vert → nettoyage
 - [x] accueil.nouvelle-version.retenir-fichier-verrouille (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] accueil.nouvelle-version.retenir-apres-mise-de-cote (étape 2 à 4 / 5 ou 7) : rouge → vert → nettoyage
-- [ ] accueil.nouvelle-version.retenir-arret-brutal (étape 5 ou 7) : rouge → vert → nettoyage
-- [ ] accueil.nouvelle-version.valeur-mal-formee-remplacee (étape 5 ou 7) : rouge → vert → nettoyage
-- [ ] accueil.nouvelle-version.champ-casse-differente (étape 5 ou 7) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.retenir-apres-mise-de-cote (étape 2 à 4 / 5 ou 7) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.retenir-arret-brutal (étape 5 ou 7) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.valeur-mal-formee-remplacee (étape 5 ou 7) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.champ-casse-differente (étape 5 ou 7) : rouge → vert → nettoyage
 - [ ] accueil.guider.sans-bouton-si-tout-accorde (étape 8) : rouge → vert → nettoyage
 - [ ] accueil.guider.titre (étape 8) : rouge → vert → nettoyage
 - [ ] accueil.guider.lu-par-l-accessibilite (étape 8) : rouge → vert → nettoyage
@@ -375,6 +376,23 @@ Points reportés et tranchés :
 - Noms à reporter dans l'ontologie (« Accueil ») : `WelcomePorts`, `WelcomeAtLaunch::{Opened, NotOpened}`, `LaunchReport`, `WelcomeFeedback::post`.
 
 Fusion de `origin/reglages` (étapes 8 et 9 des Réglages : `JsonSettingsFile`, catalogues Swift, frappe marquée) : conflits résolus en gardant les deux côtés (`main` : vrais catalogues et fichier des Réglages, plus la file de l'accueil fermée et la mise en route provisoire de l'écoute du clavier ; ontologie : noms des deux branches, définitions de l'accueil ; spécification : lignes « Test » et « Couverture » régénérées). Complété sans changer de comportement : `StoredValue::Microphone(Box<Microphone>)` dans `JsonSettingsFile`, champ `accessibility_granted_before` lu `None` et ignoré à l'écriture (sa traduction est l'étape 5), `SettingsPorts::welcome` et `Settings::accessibility_history` dans les tests du fichier.
+
+### Étape 5 — Adaptateur : fichier des réglages, « déjà autorisé »
+
+`JsonSettingsFile` lit et écrit le champ `accessibility_granted_before` comme les autres champs connus (forme de la valeur lue par `stored_value`, sens décidé par le domaine) ; il n'est plus gardé parmi les champs inconnus, si bien qu'une valeur mal formée est remplacée au prochain enregistrement. Tests : `crates/infrastructure/tests/reglages/deja_autorise.rs`, sur disque dans `tmp/tests-reglages/`, `AdjustSettings` réel. Test et code dans le même commit (la barrière refuse un test rouge) ; rouge vu avant le code, avec `cargo nextest run -p infrastructure --test reglages deja_autorise` : 8 échecs sur 10.
+
+| Critère | État | Prouvé par | Rouge vu |
+|---|---|---|---|
+| accueil.nouvelle-version.retenir | ✅ fait (partie 3 : écrit tout de suite, relu « déjà autorisé » au lancement suivant) | deja_autorise.rs | `left: {"beeps": true}`, `right: {"accessibility_granted_before": true, "beeps": true}` |
+| accueil.nouvelle-version.retenir-au-lancement | ✅ fait (partie 3) | deja_autorise.rs | `left: {"beeps": false}`, `right: {"accessibility_granted_before": true, "beeps": false}` |
+| accueil.nouvelle-version.retenir-garde-les-reglages | ✅ fait (partie 3 : bips, « F5 », `en-US`, `"theme": "sombre"`) | deja_autorise.rs | `"accessibility_granted_before"` absent du fichier relu |
+| accueil.nouvelle-version.retenir-apres-mise-de-cote | ✅ fait (partie 3 : nouveau fichier aux défauts, fichier mis de côté octet pour octet) | deja_autorise.rs | `left: {"beeps": false}`, `right: {"accessibility_granted_before": true, "beeps": false}` |
+| accueil.nouvelle-version.retenir-arret-brutal | ✅ fait (arrêt après chacune des opérations, 0 à 4 : ancien fichier jusqu'au renommage, nouveau ensuite) | deja_autorise.rs | assertion « fichier entier » en échec après le renommage (le nouveau fichier n'avait pas le champ) |
+| accueil.nouvelle-version.valeur-mal-formee | ✅ fait (partie 3 : `"oui"` lu sans mise de côté, bips activés, message de nouvelle version absent) | deja_autorise.rs | pas de rouge : déjà vrai avant le code, le champ étant ignoré ; la lecture du champ est prouvée rouge par la traduction sans disque (`left: None, right: Some(Bool(true))`) et par le message montré pour `true` (`left: Hidden, right: Shown`) |
+| accueil.nouvelle-version.valeur-mal-formee-remplacee | ✅ fait | deja_autorise.rs | `left: {"accessibility_granted_before": "oui", "beeps": false}`, `right: {"accessibility_granted_before": true, "beeps": false}` |
+| accueil.nouvelle-version.champ-casse-differente | ✅ fait (message absent ; champ gardé tel quel après un changement des bips) | deja_autorise.rs | pas de rouge : déjà vrai avant le code (champ inconnu) ; le test garde ce comportement maintenant que le nom exact est lu |
+
+Mutation : aucun code métier changé (seul l'adaptateur `crates/infrastructure`), pas de passage de mutation pour cette étape.
 
 ## Rapport de cohérence
 - Écarts trouvés :
