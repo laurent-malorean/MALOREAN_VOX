@@ -1,0 +1,125 @@
+# Spécification — Raccourci de dictée
+
+État : **brouillon, à valider par l'utilisateur** (07/12/2026).
+
+## Objet
+Le raccourci de dictée démarre et arrête la dictée depuis n'importe quelle application ; l'utilisateur le choisit dans les Réglages.
+
+## Concepts utilisés
+Raccourci de dictée, Touche seule, Tapotement, Application au premier plan, Réglages, Dictée.
+
+## Couverture
+0 critère testé (aucun code).
+
+## Exigences
+
+### raccourci.partout
+Le système doit reconnaître le raccourci de dictée quelle que soit l'application au premier plan.
+
+#### Critères d'acceptation
+
+##### raccourci.partout.autre-application
+- Étant donné Firefox au premier plan
+- Quand l'utilisateur tapote le raccourci de dictée
+- Alors la dictée bascule
+- Test : ❌ aucun (vérification manuelle)
+
+### raccourci.tapoter
+Règle appliquée : ontologie › tapotement.limite
+
+Quand l'utilisateur tapote la touche seule du raccourci de dictée, le système doit basculer la dictée.
+
+#### Critères d'acceptation
+
+##### raccourci.tapoter.rapide
+- Étant donné le raccourci de dictée « ⌘ droite »
+- Quand l'utilisateur presse et relâche ⌘ droite en 100 ms, sans autre touche
+- Alors la dictée bascule
+- Test : ❌ aucun
+
+##### raccourci.tapoter.trop-long
+- Étant donné le raccourci de dictée « ⌘ droite »
+- Quand l'utilisateur maintient ⌘ droite 600 ms puis relâche
+- Alors rien ne se déclenche
+- Test : ❌ aucun
+
+##### raccourci.tapoter.combinaison
+- Étant donné le raccourci de dictée « ⌘ droite »
+- Quand l'utilisateur fait ⌘ droite + C
+- Alors rien ne se déclenche
+- Test : ❌ aucun
+
+##### raccourci.tapoter.autre-cote
+- Étant donné le raccourci de dictée « ⌘ droite »
+- Quand l'utilisateur tapote ⌘ gauche
+- Alors rien ne se déclenche
+- Test : ❌ aucun
+
+### raccourci.ignorer-la-repetition
+Règle appliquée : ontologie › raccourci.une-pression-une-bascule
+
+Si une touche du raccourci de dictée reste enfoncée et se répète, alors le système doit ne basculer qu'une fois.
+
+#### Critères d'acceptation
+
+##### raccourci.ignorer-la-repetition.maintien
+- Étant donné le raccourci de dictée « F5 »
+- Quand l'utilisateur maintient F5 deux secondes
+- Alors la dictée bascule une seule fois
+- Test : ❌ aucun
+
+### raccourci.choisir
+Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Réglages, le système doit en faire le raccourci de dictée.
+
+#### Critères d'acceptation
+
+##### raccourci.choisir.combinaison
+- Étant donné le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur presse Ctrl+Maj+D
+- Alors le raccourci de dictée devient « ⌃⇧D » et s'applique tout de suite
+- Test : ❌ aucun
+
+##### raccourci.choisir.touche-de-fonction
+- Étant donné le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur presse F5
+- Alors le raccourci de dictée devient « F5 »
+- Test : ❌ aucun
+
+##### raccourci.choisir.touche-seule
+- Étant donné le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur tapote ⌥ gauche
+- Alors le raccourci de dictée devient « ⌥ gauche »
+- Test : ❌ aucun
+
+### raccourci.refuser-une-touche-de-texte
+Si l'utilisateur choisit une touche qui tape du texte, seule ou avec seulement Maj ou Option, alors le système doit refuser ce raccourci et montrer « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. ».
+
+#### Critères d'acceptation
+
+##### raccourci.refuser-une-touche-de-texte.lettre
+- Étant donné le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur presse Maj+A
+- Alors le raccourci de dictée ne change pas
+- Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît
+- Test : ❌ aucun
+
+### raccourci.retablir
+Quand l'utilisateur choisit « Rétablir le raccourci par défaut », le système doit remettre le raccourci de dictée à « ⌘ droite ».
+
+#### Critères d'acceptation
+
+##### raccourci.retablir.defaut
+- Étant donné le raccourci de dictée « F5 »
+- Quand l'utilisateur choisit « Rétablir le raccourci par défaut »
+- Alors le raccourci de dictée redevient « ⌘ droite »
+- Test : ❌ aucun
+
+## Critères de succès
+- Le tapotement est reconnu dans toutes les applications de l'essai du 07/12/2026 (VS Code, Slack, Notes, Firefox).
+
+## Hypothèses
+- ⚠ À clarifier : un raccourci déjà pris par macOS ou par une autre application n'est pas détecté en V1 ; les deux réagissent.
+
+## Hors périmètre
+- Mode « maintenir pour parler ».
+- Touche Fn / Globe.

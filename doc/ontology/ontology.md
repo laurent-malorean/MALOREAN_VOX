@@ -91,6 +91,7 @@ Sans objet : l'application ne range aucun objet de l'utilisateur.
 | `tapotement.limite` | Un tapotement dure 500 ms au plus, sans autre touche entre la pression et le relâchement. | Oui | — |
 | `langue-de-dictee.fixe-pendant-la-dictee` | La langue de dictée d'une dictée ne change pas pendant celle-ci. | Oui | — |
 | `panneau-d-ecoute.sans-focus` | Le panneau d'écoute ne prend jamais le focus. | Non (dépend de macOS : vérification manuelle) | — |
+| `reglages.illisibles-mis-de-cote` | Un fichier des réglages illisible n'est jamais réécrit : il est mis de côté et les valeurs par défaut s'appliquent. | Oui | — |
 | `autorisation.requise-pour-dicter` | Une dictée ne démarre que si les autorisations micro et accessibilité sont accordées. | Oui | — |
 
 ## États et transitions
@@ -104,7 +105,7 @@ Sans objet : l'application ne range aucun objet de l'utilisateur.
 
 | Concept | Modifications simultanées | Données anciennes ou abîmées | Valeurs par défaut |
 |---|---|---|---|
-| Réglages | Sans objet : une seule fenêtre de Réglages | ⚠ À clarifier : fichier des réglages illisible → valeurs par défaut utilisées et fichier mis de côté, jamais réécrit ? | Raccourci « ⌘ droite » tapoté ; langue de dictée : celle du Mac ; micro : celui de macOS ; bips désactivés ; lancement à l'ouverture de session : ⚠ À clarifier (activé ou désactivé ?). Un choix de l'utilisateur n'est jamais remplacé par un défaut. |
+| Réglages | Sans objet : une seule fenêtre de Réglages | Fichier des réglages illisible : les valeurs par défaut sont utilisées et le fichier est mis de côté, jamais réécrit (règle : `reglages.illisibles-mis-de-cote`). | Raccourci « ⌘ droite » tapoté ; langue de dictée : celle du Mac ; micro : celui de macOS ; bips désactivés ; lancement à l'ouverture de session désactivé. Un choix de l'utilisateur n'est jamais remplacé par un défaut. |
 | Dictée | Sans objet (règle `dictee.une-seule-a-la-fois`) | Sans objet : rien n'est gardé | Sans objet |
 
 ## Écarts

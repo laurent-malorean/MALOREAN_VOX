@@ -1,89 +1,266 @@
-# Dictée — spécification de la V1
+# Spécification — Dictée
 
-État : **validée par l'utilisateur le 07/12/2026**.
+État : **brouillon, à valider par l'utilisateur** (07/12/2026). Remplace la version en texte libre du même jour.
 
-## 1. En une phrase
+## Objet
+L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit d'un bloc dans le champ actif de l'application au premier plan.
 
-On tapote « ⌘ droite », on parle, on tapote de nouveau : le texte dicté s'écrit dans le champ actif de l'application au premier plan.
+## Concepts utilisés
+Dictée, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Message, Autorisation, Accueil, Micro, Bip.
 
-## 2. L'application
+## Couverture
+0 critère testé (aucun code).
 
-- Application macOS native, sans fenêtre principale : elle vit dans la barre des menus.
-- macOS 26 minimum (moteur de reconnaissance vocale de macOS).
-- Interface en six langues : allemand, anglais, espagnol, français, italien, portugais du Brésil. Elle suit la langue du Mac, l'anglais sinon.
+## Exigences
 
-## 3. Premier lancement : l'accueil
+### dictee.demarrer
+Règle appliquée : ontologie › raccourci.bascule, dictee.une-seule-a-la-fois
 
-- Un écran d'accueil guide l'utilisateur pour accorder les deux autorisations :
-  - le **micro**, pour entendre ;
-  - l'**accessibilité**, pour écrire dans les autres applications.
-- Pour chaque autorisation : son état (accordée ou non), à quoi elle sert, un bouton qui la demande ou ouvre la bonne page des Réglages système.
-- L'écran se met à jour seul quand une autorisation est accordée. Quand les deux le sont, il le dit et rappelle le raccourci.
-- L'accueil revient au lancement tant qu'une autorisation manque ; on peut aussi le rouvrir depuis les Réglages.
+Quand l'utilisateur tapote le raccourci de dictée ou choisit « Démarrer la dictée » alors qu'aucune dictée n'est en cours, le système doit démarrer une dictée.
 
-## 4. L'icône de la barre des menus
+#### Critères d'acceptation
 
-- Son aspect montre l'état : au repos, ou en écoute.
-- Son menu : « Démarrer la dictée » (ou « Arrêter la dictée » pendant l'écoute), « Réglages… », « Quitter ».
+##### dictee.demarrer.raccourci
+- Étant donné les autorisations accordées et aucune dictée en cours
+- Quand l'utilisateur tapote le raccourci de dictée
+- Alors une dictée démarre et le panneau d'écoute apparaît
+- Test : ❌ aucun
 
-## 5. Dicter
+##### dictee.demarrer.menu
+- Étant donné les autorisations accordées et aucune dictée en cours
+- Quand l'utilisateur choisit « Démarrer la dictée » dans le menu de l'icône
+- Alors une dictée démarre et le panneau d'écoute apparaît
+- Test : ❌ aucun
 
-- **Démarrer** : tapoter le raccourci, ou choisir « Démarrer la dictée » dans le menu.
-- **Pendant l'écoute** : un panneau flottant montre un voyant et le niveau du micro. Il ne prend jamais le focus : l'application au premier plan le reste. Le texte en cours n'est pas montré.
-- **Arrêter** : tapoter de nouveau le raccourci, ou choisir « Arrêter la dictée ». Le texte reconnu est alors écrit d'un bloc.
-- **Arrêt par silence** : après 30 s sans parole, la dictée s'arrête et le texte est écrit, comme pour un arrêt normal.
-- Il n'y a pas d'annulation : tout arrêt écrit le texte.
-- Ponctuation et majuscules viennent du moteur. Pas de commandes vocales.
-- Une seule dictée à la fois.
+### dictee.refuser-sans-autorisation
+Règle appliquée : ontologie › autorisation.requise-pour-dicter
 
-## 6. Où le texte s'écrit
+Si l'utilisateur demande une dictée alors qu'une autorisation n'est pas accordée, alors le système doit refuser de démarrer et ouvrir l'accueil.
 
-- Dans le **champ actif au moment de l'arrêt**, même si l'utilisateur a changé d'application pendant la dictée.
-- Le texte s'écrit à la position du curseur, comme une frappe. S'il y a une sélection, il la remplace.
-- Le presse-papiers n'est jamais utilisé.
-- Le texte est toujours envoyé, même si macOS ne signale aucun champ actif (macOS ne détecte pas les champs de certaines applications, comme Google Docs dans Firefox). Sans champ actif, il peut ne rien se passer, ou déclencher les raccourcis à une touche de l'application au premier plan.
-- Champ de mot de passe (saisie sécurisée de macOS) : rien n'est écrit, un message l'indique.
-- Rien n'a été reconnu : rien n'est écrit.
+#### Critères d'acceptation
 
-## 7. Le raccourci
+##### dictee.refuser-sans-autorisation.micro
+- Étant donné l'autorisation micro non accordée
+- Quand l'utilisateur tapote le raccourci de dictée
+- Alors aucune dictée ne démarre
+- Et l'accueil s'ouvre
+- Test : ❌ aucun
 
-- En bascule : un tapotement démarre, le suivant arrête.
-- Par défaut : « ⌘ droite » tapoté (pressé puis relâché sans autre touche entre les deux).
-- Se règle comme dans MALOREAN_NOTES : une combinaison de touches, une touche F1 à F12, ou un modificateur seul tapoté.
-- Il fonctionne quelle que soit l'application au premier plan.
+##### dictee.refuser-sans-autorisation.accessibilite
+- Étant donné l'autorisation accessibilité non accordée
+- Quand l'utilisateur choisit « Démarrer la dictée » dans le menu de l'icône
+- Alors aucune dictée ne démarre
+- Et l'accueil s'ouvre
+- Test : ❌ aucun
 
-## 8. Réglages
+### dictee.montrer-l-ecoute
+Règle appliquée : ontologie › panneau-d-ecoute.sans-focus
 
-- Raccourci.
-- Langue de dictée : par défaut la langue du Mac ; la liste propose les langues que macOS sait transcrire.
-- Micro : par défaut le micro de macOS.
-- Bips de début et de fin : désactivés par défaut.
-- Lancement à l'ouverture de session.
-- Chaque changement s'applique tout de suite, sans bouton « Enregistrer ».
+Tant qu'une dictée est en écoute, le système doit montrer le panneau d'écoute avec un voyant et le niveau du micro.
 
-## 9. Langue de dictée
+#### Critères d'acceptation
 
-- Au premier usage d'une langue, macOS peut devoir télécharger son modèle. Le panneau montre alors « Préparation de la langue… » jusqu'à la fin ; en cas d'échec (pas de réseau), un message le dit. Ensuite tout fonctionne hors connexion.
-- On ne change pas de langue pendant une dictée.
+##### dictee.montrer-l-ecoute.niveau
+- Étant donné une dictée en écoute
+- Quand le moteur de dictée envoie un niveau du micro
+- Alors le panneau d'écoute montre ce niveau
+- Et il ne montre aucun texte
+- Test : ❌ aucun
 
-## 10. Erreurs
+##### dictee.montrer-l-ecoute.focus-garde
+- Étant donné l'utilisateur dans un champ de texte d'une autre application
+- Quand une dictée démarre
+- Alors cette application reste au premier plan et le curseur reste dans son champ
+- Test : ❌ aucun (vérification manuelle)
 
-- Les messages s'affichent quelques secondes dans le panneau flottant.
-- Autorisation micro ou accessibilité manquante au moment de dicter : message, et l'accueil s'ouvre.
-- Aucun micro disponible : « Aucun micro disponible. »
-- Le moteur s'arrête de lui-même : le texte déjà reconnu est écrit, puis un message dit que la dictée s'est arrêtée.
-- Aucune erreur n'est silencieuse.
+### dictee.montrer-la-preparation
+Tant que la préparation de la langue est en cours, le système doit montrer le message « Préparation de la langue… » dans le panneau d'écoute.
 
-## 11. Vie privée
+#### Critères d'acceptation
 
-- Le son est traité sur le Mac, sans connexion, jamais envoyé ni enregistré sur le disque.
-- Aucun historique : rien n'est gardé après l'écriture.
+##### dictee.montrer-la-preparation.premier-usage
+- Étant donné une langue de dictée dont macOS n'a pas encore le modèle
+- Quand une dictée démarre
+- Alors le panneau d'écoute montre « Préparation de la langue… » jusqu'au début de l'écoute
+- Test : ❌ aucun
 
-## 12. Hors V1
+### dictee.echec-de-preparation
+Si la préparation de la langue échoue, alors le système doit montrer le message « Impossible de préparer la langue : vérifiez la connexion. » et revenir au repos.
 
-- Retouche du texte par une IA.
-- Vocabulaire personnalisé.
-- Plusieurs langues dans une même dictée.
-- Historique des dictées.
+#### Critères d'acceptation
+
+##### dictee.echec-de-preparation.sans-reseau
+- Étant donné une langue de dictée à préparer et aucune connexion
+- Quand une dictée démarre
+- Alors le message « Impossible de préparer la langue : vérifiez la connexion. » apparaît dans le panneau d'écoute
+- Et la dictée revient au repos sans rien écrire
+- Test : ❌ aucun
+
+### dictee.arreter
+Règle appliquée : ontologie › raccourci.bascule, dictee.tout-arret-ecrit, dictee.pas-d-annulation
+
+Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dictée » pendant une dictée, le système doit arrêter la dictée et écrire le texte reconnu.
+
+#### Critères d'acceptation
+
+##### dictee.arreter.raccourci
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
+- Quand l'utilisateur tapote le raccourci de dictée
+- Alors « Bonjour. » est écrit et le panneau d'écoute disparaît
+- Test : ❌ aucun
+
+##### dictee.arreter.menu
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
+- Quand l'utilisateur choisit « Arrêter la dictée » dans le menu de l'icône
+- Alors « Bonjour. » est écrit
+- Test : ❌ aucun
+
+##### dictee.arreter.provisoire-fixe
+- Étant donné une dictée en écoute avec le texte fixé « Bonjour. » et le texte provisoire « à tous »
+- Quand l'utilisateur arrête la dictée
+- Alors « Bonjour. à tous » est écrit
+- Test : ❌ aucun
+
+### dictee.arreter-au-silence
+Règle appliquée : ontologie › dictee.silence-arrete, dictee.tout-arret-ecrit
+
+Quand le silence dure trente secondes pendant l'écoute, le système doit arrêter la dictée et écrire le texte reconnu.
+
+#### Critères d'acceptation
+
+##### dictee.arreter-au-silence.trente-secondes
+- Étant donné une dictée en écoute dont le dernier texte est arrivé il y a 30 s
+- Quand le délai expire
+- Alors la dictée s'arrête et le texte reconnu est écrit
+- Test : ❌ aucun
+
+##### dictee.arreter-au-silence.niveau-ne-compte-pas
+- Étant donné une dictée en écoute qui ne reçoit que des niveaux du micro depuis 30 s
+- Quand le délai expire
+- Alors la dictée s'arrête
+- Test : ❌ aucun
+
+### dictee.arret-du-moteur
+Règle appliquée : ontologie › dictee.tout-arret-ecrit
+
+Si le moteur de dictée s'arrête de lui-même pendant l'écoute, alors le système doit écrire le texte reconnu puis montrer le message « La dictée s'est arrêtée. ».
+
+#### Critères d'acceptation
+
+##### dictee.arret-du-moteur.texte-garde
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
+- Quand le moteur de dictée envoie un échec
+- Alors « Bonjour. » est écrit
+- Et le message « La dictée s'est arrêtée. » apparaît
+- Test : ❌ aucun
+
+### dictee.aucun-micro
+Si aucun micro n'est disponible au démarrage, alors le système doit montrer le message « Aucun micro disponible. » et revenir au repos.
+
+#### Critères d'acceptation
+
+##### dictee.aucun-micro.debranche
+- Étant donné aucun micro disponible
+- Quand une dictée démarre
+- Alors le message « Aucun micro disponible. » apparaît
+- Et la dictée revient au repos
+- Test : ❌ aucun
+
+### dictee.ecrire
+Règle appliquée : ontologie › ecriture.sans-presse-papiers, ecriture.toujours-envoyee, ecriture.vers-le-champ-actif-a-l-arret
+
+Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc, à la position du curseur du champ actif.
+
+#### Critères d'acceptation
+
+##### dictee.ecrire.caracteres
+- Étant donné le texte reconnu « Déjà là : « œuvre » — ok 😀 »
+- Quand la dictée s'arrête
+- Alors exactement ce texte est écrit, accents, guillemets et émoji compris
+- Test : ❌ aucun
+
+##### dictee.ecrire.presse-papiers-intact
+- Étant donné le presse-papiers contenant « avant »
+- Quand une dictée s'arrête et que son texte est écrit
+- Alors le presse-papiers contient toujours « avant »
+- Test : ❌ aucun
+
+##### dictee.ecrire.sans-champ-detecte
+- Étant donné macOS ne signalant aucun champ actif
+- Quand une dictée s'arrête avec un texte reconnu non vide
+- Alors le texte reconnu est envoyé quand même
+- Test : ❌ aucun
+
+##### dictee.ecrire.autre-application
+- Étant donné une dictée démarrée dans Notes
+- Quand l'utilisateur passe à Mail, place le curseur dans un message, puis arrête la dictée
+- Alors le texte reconnu s'écrit dans Mail
+- Test : ❌ aucun (vérification manuelle)
+
+### dictee.rien-si-vide
+Règle appliquée : ontologie › ecriture.rien-si-texte-vide
+
+Si le texte reconnu est vide à l'arrêt, alors le système ne doit rien écrire.
+
+#### Critères d'acceptation
+
+##### dictee.rien-si-vide.aucune-parole
+- Étant donné une dictée sans aucun texte reconnu
+- Quand l'utilisateur l'arrête
+- Alors rien n'est écrit et aucun message n'apparaît
+- Test : ❌ aucun
+
+### dictee.refuser-en-saisie-securisee
+Règle appliquée : ontologie › ecriture.refusee-en-saisie-securisee
+
+Si la saisie sécurisée est active à l'arrêt, alors le système ne doit rien écrire et doit montrer le message « Champ de mot de passe : rien n'a été écrit. ».
+
+#### Critères d'acceptation
+
+##### dictee.refuser-en-saisie-securisee.mot-de-passe
+- Étant donné la saisie sécurisée active
+- Quand une dictée s'arrête avec un texte reconnu non vide
+- Alors rien n'est écrit
+- Et le message « Champ de mot de passe : rien n'a été écrit. » apparaît
+- Test : ❌ aucun
+
+### dictee.biper
+Là où les bips sont activés, le système doit jouer un bip au début de l'écoute et un bip à la fin de la dictée.
+
+#### Critères d'acceptation
+
+##### dictee.biper.actives
+- Étant donné les bips activés
+- Quand une dictée démarre puis s'arrête
+- Alors un bip est joué au début de l'écoute et un à la fin
+- Test : ❌ aucun
+
+##### dictee.biper.desactives
+- Étant donné les bips désactivés
+- Quand une dictée démarre puis s'arrête
+- Alors aucun bip n'est joué
+- Test : ❌ aucun
+
+### dictee.montrer-l-etat-dans-l-icone
+Tant qu'une dictée est en cours, le système doit montrer l'icône de la barre des menus dans son aspect « dictée en cours » et proposer « Arrêter la dictée » dans le menu de l'icône.
+
+#### Critères d'acceptation
+
+##### dictee.montrer-l-etat-dans-l-icone.en-cours
+- Étant donné une dictée en cours
+- Quand l'utilisateur ouvre le menu de l'icône
+- Alors l'icône a l'aspect « dictée en cours » et le menu propose « Arrêter la dictée »
+- Test : ❌ aucun
+
+## Critères de succès
+- Au calme, l'écoute commence moins de 500 ms après le tapotement (mesuré dans MALOREAN_NOTES : 376 à 443 ms).
+- L'écriture fonctionne dans Safari, Chrome, Firefox, Notes, Mail, VS Code, Terminal, Slack et Word.
+
+## Hypothèses
+- ⚠ À clarifier : choisir « Quitter » pendant une dictée écrit d'abord le texte reconnu, puis quitte (cohérent avec `dictee.tout-arret-ecrit`).
+
+## Hors périmètre
+- Retouche du texte par une IA, vocabulaire personnalisé, plusieurs langues dans une même dictée.
+- Historique des dictées ; texte montré pendant l'écoute.
 - Mode « maintenir pour parler ».
-- Signature Apple et notarisation.
+- Commandes vocales.
