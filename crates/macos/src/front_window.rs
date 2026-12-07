@@ -28,23 +28,47 @@ pub fn front_window_frame(screens: &[ScreenFrame]) -> Option<Rect> {
     // dictionnaires de description de fenêtre.
     let windows: &NSArray<NSDictionary<NSString, AnyObject>> =
         unsafe { &*std::ptr::from_ref::<CFArray>(&windows).cast() };
+    let windows: Vec<WindowInfo> = windows.iter().filter_map(|window| info(&window)).collect();
+    front_window_of(&windows, pid).map(|frame| from_top_left(frame, main_height))
+}
+
+/// La description d'une fenêtre ; `None` si un champ manque.
+fn info(window: &NSDictionary<NSString, AnyObject>) -> Option<WindowInfo> {
+    Some(WindowInfo {
+        pid: number(window, ns_string!("kCGWindowOwnerPID"))?.intValue(),
+        layer: number(window, ns_string!("kCGWindowLayer"))?.longLongValue(),
+        bounds: bounds(window)?,
+    })
+}
+
+/// Une fenêtre de la liste de macOS : son processus, sa couche (0 pour une fenêtre ordinaire) et son cadre, mesuré
+/// depuis le coin haut gauche de l'écran principal.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct WindowInfo {
+    /// Numéro du processus propriétaire.
+    pub pid: i32,
+    /// Couche de la fenêtre.
+    pub layer: i64,
+    /// Cadre.
+    pub bounds: Rect,
+}
+
+/// Le cadre de la première fenêtre ordinaire du processus `pid` dans `windows` (de l'avant vers l'arrière).
+#[must_use]
+pub fn front_window_of(windows: &[WindowInfo], pid: i32) -> Option<Rect> {
     windows
         .iter()
-        .find(|window| {
-            number(window, ns_string!("kCGWindowOwnerPID")) == Some(f64::from(pid))
-                && number(window, ns_string!("kCGWindowLayer")) == Some(0.0)
-        })
-        .and_then(|window| bounds(&window))
-        .map(|frame| from_top_left(frame, main_height))
+        .find(|window| window.pid == pid && window.layer == 0)
+        .map(|window| window.bounds)
 }
 
 /// Le nombre rangé sous `key`.
-fn number(dictionary: &NSDictionary<NSString, AnyObject>, key: &NSString) -> Option<f64> {
+fn number(
+    dictionary: &NSDictionary<NSString, AnyObject>,
+    key: &NSString,
+) -> Option<Retained<NSNumber>> {
     let value: Retained<AnyObject> = dictionary.objectForKey(key)?;
-    value
-        .downcast::<NSNumber>()
-        .ok()
-        .map(|number| number.doubleValue())
+    value.downcast::<NSNumber>().ok()
 }
 
 /// Le cadre de la fenêtre, mesuré depuis le coin haut gauche de l'écran principal.
@@ -56,9 +80,9 @@ fn bounds(window: &NSDictionary<NSString, AnyObject>) -> Option<Rect> {
     // SAFETY : le dictionnaire du cadre a des clés texte et des valeurs nombre (CGRectCreateDictionaryRepresentation).
     let bounds: &NSDictionary<NSString, AnyObject> = unsafe { bounds.cast_unchecked() };
     Some(Rect {
-        x: number(bounds, ns_string!("X"))?,
-        y: number(bounds, ns_string!("Y"))?,
-        width: number(bounds, ns_string!("Width"))?,
-        height: number(bounds, ns_string!("Height"))?,
+        x: number(bounds, ns_string!("X"))?.doubleValue(),
+        y: number(bounds, ns_string!("Y"))?.doubleValue(),
+        width: number(bounds, ns_string!("Width"))?.doubleValue(),
+        height: number(bounds, ns_string!("Height"))?.doubleValue(),
     })
 }
