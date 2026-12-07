@@ -67,26 +67,26 @@
 - [x] « Ouvrir l'accueil » ne change aucun état et est ignoré après « Quitter » : rouge → vert → nettoyage
 
 ### Étape 4 — Cas d'usage AdjustSettings
-- [ ] reglages.appliquer.fichier-verrouille (partie 2) : rouge → vert → nettoyage
-- [ ] placement des messages (show_save_failed / show_saved par contrôle) : rouge → vert → nettoyage
-- [ ] reglages.choisir-la-langue-de-dictee.defaut : rouge → vert → nettoyage
-- [ ] reglages.choisir-la-langue-de-dictee.liste : rouge → vert → nettoyage
-- [ ] reglages.choisir-la-langue-de-dictee.ordre-alphabetique : rouge → vert → nettoyage
-- [ ] reglages.choisir-la-langue-de-dictee.variante : rouge → vert → nettoyage
-- [ ] reglages.choisir-la-langue-de-dictee.choix-garde : rouge → vert → nettoyage
-- [ ] reglages.choisir-la-langue-de-dictee.premiere-langue-transcrite : rouge → vert → nettoyage
-- [ ] reglages.choisir-la-langue-de-dictee.anglais-a-defaut : rouge → vert → nettoyage
-- [ ] reglages.choisir-la-langue-de-dictee.choix-plus-transcrit-garde (partie 2) : rouge → vert → nettoyage
-- [ ] reglages.choisir-la-langue-de-dictee.catalogue-vide : rouge → vert → nettoyage
-- [ ] reglages.choisir-le-micro.liste : rouge → vert → nettoyage
-- [ ] reglages.choisir-le-micro.choisi-debranche (affichage) : rouge → vert → nettoyage
-- [ ] reglages.choisir-le-micro.aucun-micro-branche : rouge → vert → nettoyage
-- [ ] reglages.choisir-le-micro.noms-identiques (affichage) : rouge → vert → nettoyage
-- [ ] reglages.choisir-le-micro.nom-unicode : rouge → vert → nettoyage
-- [ ] reglages.choisir-le-micro.rebranche (affichage) : rouge → vert → nettoyage
-- [ ] reglages.choisir-le-micro.liste-relue-a-l-ouverture : rouge → vert → nettoyage
-- [ ] reglages.choisir-le-micro.retour-au-micro-de-macos (partie 2, affichage) : rouge → vert → nettoyage
-- [ ] raccourci.refuser-un-raccourci-de-macos.dans-le-fichier : rouge → vert → nettoyage
+- [x] reglages.appliquer.fichier-verrouille (partie 2) : rouge → vert → nettoyage
+- [x] placement des messages (show_save_failed / show_saved par contrôle) : rouge → vert → nettoyage
+- [x] reglages.choisir-la-langue-de-dictee.defaut : rouge → vert → nettoyage
+- [x] reglages.choisir-la-langue-de-dictee.liste : rouge → vert → nettoyage
+- [x] reglages.choisir-la-langue-de-dictee.ordre-alphabetique : rouge → vert → nettoyage
+- [x] reglages.choisir-la-langue-de-dictee.variante : rouge → vert → nettoyage
+- [x] reglages.choisir-la-langue-de-dictee.choix-garde : rouge → vert → nettoyage
+- [x] reglages.choisir-la-langue-de-dictee.premiere-langue-transcrite : rouge → vert → nettoyage
+- [x] reglages.choisir-la-langue-de-dictee.anglais-a-defaut : rouge → vert → nettoyage
+- [x] reglages.choisir-la-langue-de-dictee.choix-plus-transcrit-garde (partie 2) : rouge → vert → nettoyage
+- [x] reglages.choisir-la-langue-de-dictee.catalogue-vide : rouge → vert → nettoyage
+- [x] reglages.choisir-le-micro.liste : rouge → vert → nettoyage
+- [x] reglages.choisir-le-micro.choisi-debranche (affichage) : rouge → vert → nettoyage
+- [x] reglages.choisir-le-micro.aucun-micro-branche : rouge → vert → nettoyage
+- [x] reglages.choisir-le-micro.noms-identiques (affichage) : rouge → vert → nettoyage
+- [x] reglages.choisir-le-micro.nom-unicode : rouge → vert → nettoyage
+- [x] reglages.choisir-le-micro.rebranche (affichage) : rouge → vert → nettoyage
+- [x] reglages.choisir-le-micro.liste-relue-a-l-ouverture : rouge → vert → nettoyage
+- [x] reglages.choisir-le-micro.retour-au-micro-de-macos (partie 2, affichage) : rouge → vert → nettoyage
+- [x] raccourci.refuser-un-raccourci-de-macos.dans-le-fichier : rouge → vert → nettoyage
 
 ### Étape 5 — Cas d'usage WatchShortcut : choisir le raccourci
 - [ ] raccourci.choisir.pas-de-bascule-pendant-l-attente (partie 2) : rouge → vert → nettoyage
@@ -204,7 +204,7 @@
 
 ### Critères que le plan technique n'attribue à aucune étape
 - [ ] reglages.appliquer.fichier-verrouille-sous-le-controle-change : rouge → vert → nettoyage
-- [ ] reglages.recevoir-la-dictee.essai-jamais-enregistre : rouge → vert → nettoyage
+- [ ] reglages.recevoir-la-dictee.essai-jamais-enregistre : rouge → vert → nettoyage (partie 2 faite à l'étape 4 ; parties 3 aux étapes 8 et 10)
 - [ ] reglages.recevoir-la-dictee.raccourcis-d-edition : rouge → vert → nettoyage
 - [ ] reglages.recevoir-la-dictee.raccourcis-d-edition-champ-vide : rouge → vert → nettoyage
 - [ ] reglages.lancer-a-l-ouverture-de-session.approbation-demandee-a-l-ouverture : rouge → vert → nettoyage
@@ -331,6 +331,56 @@ Mutation des lignes changées (`cargo mutants --package domain --package applica
 | reglages.choisir-la-langue-de-dictee.pendant-la-dictee | ✅ fait | `langue::a_language_chosen_during_a_dictation_waits_for_the_next_one` |
 | règle langue-de-dictee.fixe-pendant-la-dictee | ✅ fait (domaine) | `langue::a_request_that_starts_nothing_does_not_change_the_language_of_the_dictation`, propriété `whatever_the_inputs_one_dictation_at_most_and_one_writing_per_dictation` (langue du lancement = langue de la demande, inchangée pendant la dictée) |
 | « Ouvrir l'accueil » (appui de `reglages.rouvrir-l-accueil.bouton` et `.pendant-la-dictee`, prouvés à l'étape 7) | ✅ fait (domaine) | `accueil::open_welcome_at_rest_asks_for_the_welcome_and_changes_nothing_else`, `…_during_a_dictation_or_the_writing_leaves_the_dictation_unchanged`, `open_welcome_twice_asks_twice_and_the_dictation_goes_on`, `quitter::every_request_after_quit_is_ignored`, propriété `after_quit_…` (aucun `OpenWelcome` après « Quitter ») |
+
+Étape 4 (cas d'usage `AdjustSettings`), faite par le développeur le 07/12/2026. Tests : `crates/application/tests/regler/` (`chargement.rs`, `enregistrer.rs`, `langue.rs`, `micros.rs`, `raccourci.rs`, `ouvrir.rs`, faux `fakes.rs` : `FakeSettingsStore`, `FakeClock`, `FakeLanguageCatalog`, `FakeMicrophoneCatalog`, `FakeSystemShortcuts`, `FakeSettingsDisplay`, et `Mac`, dont chaque `launch` est une relance sur le même faux fichier). Code : `crates/application/src/adjust_settings.rs` (`AdjustSettings::{load, current, beeps, effective_shortcut, set_beeps, choose_language, choose_microphone, opened, settings_view, microphone_options}`, `SettingsPorts`, `FileAccess`, `LoadReport`, `SaveOutcome`), `crates/application/src/ports.rs` (`SettingsStore` redéfini, `SettingsFileError`, `Clock::local_now`, `MicrophoneCatalog::connected` avec les noms, `DictationLanguageCatalog`, `SystemShortcutCatalog`, `CatalogUnavailable`, `SettingsDisplay`, `SettingsView`, `SettingsControl`, `ShortcutControlView`, `ShortcutControlState`, `ShortcutNotice`), `crates/domain/src/settings.rs` (`DictationLanguage::FALLBACK_NAME`).
+
+Rouge vu : la barrière de commit refuse un test rouge ; test et code sont donc commités ensemble (commit `0ab6c68`, « feat(application): load, apply and save the settings and show their content »). Le rouge a été vu avant le code sur une ébauche qui compilait (chargement qui rendait toujours « fichier absent, non inscriptible », changements toujours `Unchanged`, contenu des Réglages aux listes vides et à la langue vide) : les 35 tests en échec d'assertion, par exemple :
+- `reglages.appliquer.fichier-verrouille` : `left: Unchanged, right: NotSaved` ;
+- placement des messages : `left: Unchanged, right: NotSaved` ;
+- `reglages.choisir-la-langue-de-dictee.defaut`, `.variante` : `left: DictationLanguage(""), right: DictationLanguage("fr-FR")` ; `.premiere-langue-transcrite` : `right: DictationLanguage("de-DE")` ; `.anglais-a-defaut`, `.catalogue-vide` : `right: DictationLanguage("en-US")` ; `.choix-plus-transcrit-garde` : `right: DictationLanguage("fr-FR")` ;
+- `.liste` : `left: [], right: ["de-DE", "en-US", "fr-FR"]` ; `.ordre-alphabetique` : `left: [], right: ["Deutsch (Deutschland)", "English (United States)", "Français (France)"]` ; `.choix-garde` : `left: Unchanged, right: Saved` ;
+- `reglages.choisir-le-micro.liste` : `left: [], right: [MacDefault, Named("Micro USB"), Named("Casque Bluetooth")]` ; `.aucun-micro-branche` : `left: [], right: [MacDefault]` ; `.noms-identiques` : `right: [MacDefault, Named("Micro USB"), Numbered("Micro USB", 2)]` ; `.nom-unicode` : `right: [MacDefault, Named("Micro de Léa 🎙")]` ; `.rebranche` : `right: [MacDefault, Named("Micro USB")]` ; `.liste-relue-a-l-ouverture` : `right: [MacDefault, Named("Casque Bluetooth")]` ; `.choisi-debranche`, `.retour-au-micro-de-macos` : `left: Unchanged, right: Saved` ;
+- `raccourci.refuser-un-raccourci-de-macos.dans-le-fichier` : `left: Off, right: On` (bips du fichier non lus) ; voisins sans étiquette : `left: Tap(… Command, Right), right: Combination { key: Named(Space), … }` ;
+- `reglages.recevoir-la-dictee.essai-jamais-enregistre` : `left: Off, right: On` ;
+- règle `reglages.illisibles-mis-de-cote` : `left: [], right: [LocalDateTime { year: 2026, month: 12, day: 7, hour: 14, minute: 3, second: 5 }]` (aucune mise de côté), `left: Missing, right: SetAside`.
+Un test sans étiquette avait une donnée fausse (`the_list_is_read_again_at_each_opening` : un catalogue sans langue du Mac donne l'anglais par défaut, ajouté à la liste) ; corrigé en un catalogue `fr-FR`, `de-DE`.
+
+Mutation des lignes changées (`cargo mutants --package domain --package application --in-diff`, diff de `crates/domain/src` et `crates/application/src`) : premier passage 31 mutants, 3 survivants (les deux `Debug` écrits à la main, `&&` → `||` dans `offered_languages`), tués par deux tests ajoutés (`chargement::the_ports_and_the_use_case_can_be_printed_for_a_diagnosis`, `langue::english_by_default_appears_once_when_macos_offers_it`) ; second passage : 31 mutants, 15 détectés, 16 non compilables, aucun survivant.
+
+Couverture mesurée (`cargo llvm-cov nextest --branch`, mêmes options que la barrière) : `adjust_settings.rs` lignes 100 %, branches 9/10 (la branche non prise est la reprise d'un verrou empoisonné) ; tout le dépôt : lignes 98,05 %, branches 94,16 %.
+
+Écarts signalés :
+- Ports redéfinis dès cette étape, comme le plan les décrit (`SettingsStore`, `Clock::local_now`, `MicrophoneCatalog::connected` avec les noms) ; leurs autres utilisateurs suivent de façon provisoire, avec un commentaire « Provisoire » : `Dictate` relit le fichier à chaque démarrage par `LoadedSettings::from_read` (jusqu'à l'étape 7) ; `DefaultSettings` dit « aucun fichier » et refuse l'écriture et la mise de côté (jusqu'à l'étape 8) ; `SystemClock::local_now` rend `None` (jusqu'à l'étape 8 ; sans effet, l'application n'a pas encore de fichier). `parse_microphones` rend déjà les noms (prévu à l'étape 9), parce que le port les demande ; tests de l'adaptateur mis à jour.
+- Reportés aux étapes qui les prouvent : `next_dictation` et la lecture du catalogue des langues au lancement sur un fil à part (étape 7) ; `shortcut_chosen` et `closed` (étape 5) ; `open_welcome` (étape 7) ; `refresh` du lancement à l'ouverture de session dans `opened`, le champ `SettingsView::launch_at_login`, `LaunchAtLoginView` et `SettingsDisplay::show_launch_at_login` (étape 6). D'ici l'étape 7, le contenu des Réglages avant la première ouverture a des listes vides (langue en vigueur : anglais par défaut).
+- Ordre des langues : fait dans le cas d'usage (`offered_languages`, nom en minuscules) et non dans `macos::settings_presentation` comme le plan le dit, parce que `ordre-alphabetique` est un critère de niveau 2 avec un faux d'interface. La fenêtre (étape 10) ne doit pas retrier. Le plan d'interface demande aussi d'ignorer les accents selon la langue de l'interface : non fait ici (sans effet sur les noms du catalogue, qui commencent par leur lettre de base, sauf rares exceptions comme « Ελληνικά ») ; à trancher par l'architecte.
+- Nom nouveau, à reporter dans l'ontologie : `DictationLanguage::FALLBACK_NAME` (« English (United States) »), nom de l'anglais par défaut quand macOS ne le propose pas (`catalogue-vide`) : il est ajouté à la liste dans ce seul cas. Aussi à reporter (noms du plan) : `SettingsPorts`, `SettingsFileError`, `CatalogUnavailable`.
+- Hypothèses de détail : un changement à valeur égale n'écrit ni ne montre rien (un message d'échec précédent reste) ; le raccourci en vigueur au lancement est jugé contre le catalogue des raccourcis de macOS lu une fois au chargement.
+
+| Exigence / critère / règle | État | Prouvé par |
+|---|---|---|
+| reglages.appliquer.fichier-verrouille | ✅ fait (partie 2, hors bip : étape 7) | `enregistrer::beeps_turned_on_in_a_locked_file_apply_now_show_a_message_under_the_beeps_and_leave_the_file` |
+| placement des messages | ✅ fait | `enregistrer::each_message_goes_under_the_control_whose_change_caused_it_and_only_its_success_removes_it` |
+| reglages.choisir-la-langue-de-dictee.defaut | ✅ fait | `langue::without_a_choice_the_mac_language_is_the_dictation_language` |
+| reglages.choisir-la-langue-de-dictee.liste | ✅ fait | `langue::the_list_offers_exactly_the_languages_macos_can_transcribe` |
+| reglages.choisir-la-langue-de-dictee.ordre-alphabetique | ✅ fait (casse ignorée ; accents : voir écarts) | `langue::the_list_is_in_alphabetical_order_of_the_names` |
+| reglages.choisir-la-langue-de-dictee.variante | ✅ fait | `langue::a_variant_of_the_mac_language_gives_the_closest_transcribed_language` |
+| reglages.choisir-la-langue-de-dictee.choix-garde | ✅ fait | `langue::a_chosen_language_stays_when_the_mac_language_changes` |
+| reglages.choisir-la-langue-de-dictee.premiere-langue-transcrite | ✅ fait | `langue::the_first_preferred_language_that_macos_transcribes_is_taken` |
+| reglages.choisir-la-langue-de-dictee.anglais-a-defaut | ✅ fait | `langue::without_any_transcribed_preferred_language_english_is_taken` |
+| reglages.choisir-la-langue-de-dictee.choix-plus-transcrit-garde | ✅ fait (partie 2) | `langue::a_chosen_language_macos_no_longer_transcribes_is_kept_in_the_file` |
+| reglages.choisir-la-langue-de-dictee.catalogue-vide | ✅ fait | `langue::an_empty_catalog_offers_english_alone` |
+| reglages.choisir-le-micro.liste | ✅ fait | `micros::the_list_offers_the_mac_microphone_chosen_by_default_then_the_connected_ones` |
+| reglages.choisir-le-micro.choisi-debranche | ✅ fait (affichage ; moteur : étape 7) | `micros::a_chosen_microphone_unplugged_is_shown_as_unplugged` |
+| reglages.choisir-le-micro.aucun-micro-branche | ✅ fait | `micros::without_any_microphone_the_list_offers_the_mac_microphone_alone_chosen` |
+| reglages.choisir-le-micro.noms-identiques | ✅ fait (affichage ; moteur : étape 7) | `micros::two_microphones_of_the_same_name_get_distinct_labels_and_the_second_can_be_chosen` |
+| reglages.choisir-le-micro.nom-unicode | ✅ fait | `micros::a_name_with_accents_and_emoji_is_offered_exactly` |
+| reglages.choisir-le-micro.rebranche | ✅ fait (affichage ; moteur : étape 7) | `micros::a_chosen_microphone_plugged_again_is_shown_without_the_unplugged_mention` |
+| reglages.choisir-le-micro.liste-relue-a-l-ouverture | ✅ fait | `micros::the_list_is_read_again_each_time_it_opens` |
+| reglages.choisir-le-micro.retour-au-micro-de-macos | ✅ fait (partie 2, affichage ; moteur : étape 7 ; fichier : étape 8) | `micros::going_back_to_the_mac_microphone_is_kept_after_a_relaunch` |
+| raccourci.refuser-un-raccourci-de-macos.dans-le-fichier | ✅ fait | `raccourci::a_shortcut_of_the_file_taken_by_macos_gives_way_to_right_command_and_stays_in_the_file` |
+| reglages.recevoir-la-dictee.essai-jamais-enregistre | ✅ fait (partie 2 ; fichier : étape 8 ; fenêtre : étape 10) | `ouvrir::opening_closing_and_reopening_the_settings_never_writes_the_file` |
+| règle reglages.illisibles-mis-de-cote | ✅ fait (cas d'usage : `FileAccess`) | `chargement::an_unreadable_file_is_set_aside_under_the_launch_time_and_a_new_file_is_written_later`, `…_that_cannot_be_set_aside_is_never_rewritten_during_this_launch`, `…_is_left_in_place_when_the_local_time_cannot_be_read` |
+| règle raccourci.pas-celui-de-macos | ✅ fait (au chargement) | `raccourci::a_shortcut_of_the_file_taken_by_macos_…`, `…_that_macos_does_not_take_is_the_shortcut`, `an_unreadable_catalog_of_macos_takes_no_shortcut` |
 
 ## Rapport de cohérence
 - Écarts trouvés :
