@@ -11,6 +11,7 @@ mod affichage;
 mod icone;
 mod niveau3;
 mod panneau;
+mod raccourci;
 mod support;
 
 use objc2::MainThreadMarker;
@@ -45,6 +46,7 @@ fn cases() -> Vec<Case> {
     cases.extend(panneau::cases());
     cases.extend(icone::cases());
     cases.extend(affichage::cases());
+    cases.extend(raccourci::cases());
     cases.extend(niveau3::cases());
     cases
 }
