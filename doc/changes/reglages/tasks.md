@@ -676,7 +676,7 @@ Mutation : aucun code métier changé à cette étape (domaine et cas d'usage in
 | raccourci.choisir.ordre-des-modificateurs | ✅ fait (partie affichage ; partie 1 : étape 2) | `presentation::reglages::the_four_modifiers_read_in_the_order_of_apple` |
 | raccourci.choisir.cmd-w-pendant-l-attente | ✅ fait (fenêtre restée ouverte ; partie 1 : étape 2 ; partie 2 : étape 5 ; partie 4 : étape 11) | `appkit::reglages_clavier::command_w_while_waiting_leaves_the_window_open` |
 | reglages.recevoir-la-dictee.essai-jamais-enregistre | ✅ fait (partie fenêtre ; parties 2 et 3 : étapes 4 et 8) | `appkit::reglages::the_try_field_is_empty_at_each_reopening_and_never_saved` |
-| Textes, identifiants, libellés, zones des messages, raccourcis d'édition (sans fenêtre) | ✅ fait (sans étiquette) | `presentation/reglages.rs` (20 tests) |
+| Textes, identifiants, libellés, zones des messages, raccourcis d'édition (sans fenêtre) | ✅ fait (sans étiquette) | `presentation/reglages.rs` (18 tests) |
 | Contrôle « Raccourci » (clic, second clic, Espace, touches avalées, focus, accessibilité) | ✅ fait (sans étiquette ; parties 4 des critères : étape 11) | `appkit/raccourci.rs` (7 tests) |
 | Fenêtre des Réglages (taille, identifiants, focus, tabulations, contenu, choix, messages, fermeture, fils) | ✅ fait (sans étiquette ; critères de bout en bout : étape 11) | `appkit/reglages.rs`, `appkit/reglages_clavier.rs` |
 | Lancement à l'ouverture de session (`SystemLaunchAtLogin`) | ✅ lecture de l'état prouvée ; ⏳ inscription et retrait jamais appelés par un test | `systeme/lancement.rs` (3 tests) |
