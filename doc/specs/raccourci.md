@@ -1,6 +1,6 @@
 # Spécification — Raccourci de dictée
 
-État : **brouillon, à valider par l'utilisateur** (07/12/2026).
+État : **validé par l'utilisateur** (07/12/2026).
 
 ## Objet
 Le raccourci de dictée démarre et arrête la dictée depuis n'importe quelle application ; l'utilisateur le choisit dans les Réglages.

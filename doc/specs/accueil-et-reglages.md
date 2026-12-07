@@ -1,6 +1,6 @@
 # Spécification — Accueil, Réglages et menu de l'icône
 
-État : **brouillon, à valider par l'utilisateur** (07/12/2026).
+État : **validé par l'utilisateur** (07/12/2026).
 
 ## Objet
 Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dictée, et donner accès à tout par l'icône de la barre des menus.

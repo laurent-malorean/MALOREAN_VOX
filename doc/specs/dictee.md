@@ -1,6 +1,6 @@
 # Spécification — Dictée
 
-État : **brouillon, à valider par l'utilisateur** (07/12/2026). Remplace la version en texte libre du même jour.
+État : **validé par l'utilisateur** (07/12/2026). Remplace la version en texte libre du même jour.
 
 ## Objet
 L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit d'un bloc dans le champ actif de l'application au premier plan.

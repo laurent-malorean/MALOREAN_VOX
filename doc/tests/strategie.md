@@ -1,6 +1,6 @@
 # Stratégie de test — MALOREAN_VOX
 
-État : **brouillon, à valider par l'utilisateur** (07/12/2026).
+État : **validé par l'utilisateur** (07/12/2026).
 
 Développement en TDD : chaque critère d'acceptation est prouvé par un test automatique écrit avant le code. Aucun critère n'est « vérification manuelle ».
 

@@ -1,6 +1,6 @@
 # Ontologie — MALOREAN_VOX
 
-État : **brouillon, à valider par l'utilisateur** (07/12/2026). Aucun code n'existe encore : la colonne « Code » donne les noms à employer, repris de MALOREAN_NOTES quand la notion y existe.
+État : **validé par l'utilisateur** (07/12/2026). Aucun code n'existe encore : la colonne « Code » donne les noms à employer, repris de MALOREAN_NOTES quand la notion y existe.
 
 ## Concepts
 
