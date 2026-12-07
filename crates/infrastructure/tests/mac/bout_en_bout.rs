@@ -7,13 +7,11 @@
 //! exécutés hors de lui, jamais réussis en silence. Ce qui est écrit est lu dans le relevé de l'application cible, une
 //! fois l'écriture finie (icône de la barre des menus revenue au repos).
 
-use crate::moteur::{
-    SETTINGS_DIR, SPEECH, changed, open_files, snapshot, voice_file, voice_file_saying,
-};
+use crate::moteur::{SPEECH, changed, open_files, snapshot, voice_file, voice_file_saying};
 use crate::pilote::{
     App, Frame, LISTENING_INDICATOR, LISTENING_PANEL, LISTENING_TIMEOUT_MS, MESSAGE, MIC_LEVEL,
-    SCREEN_TIMEOUT_MS, STATUS_ICON, Seams, essais_app, frontmost, main_screen, pilot,
-    window_levels,
+    SCREEN_TIMEOUT_MS, STATUS_ICON, Seams, essais_app, fresh_settings_dir, frontmost, main_screen,
+    pilot, window_levels,
 };
 use crate::support::{Line, Simulator};
 use crate::tap;
@@ -45,6 +43,7 @@ fn app_on_voice(name: &str) -> App {
     App::launch(Seams {
         audio_file: Some(voice_file(name)),
         engine: None,
+        ..Seams::default()
     })
 }
 
@@ -53,6 +52,7 @@ pub(crate) fn app_on_file(file: PathBuf) -> App {
     App::launch(Seams {
         audio_file: Some(file),
         engine: None,
+        ..Seams::default()
     })
 }
 
@@ -329,6 +329,7 @@ fn the_preparation_failure_message_is_whole_inside_the_panel_and_the_screen() {
     let app = App::launch(Seams {
         audio_file: None,
         engine: Some("vox-moteur-echec"),
+        ..Seams::default()
     });
     let mut simulator = Simulator::start();
 
@@ -364,6 +365,7 @@ fn the_message_is_the_first_announcement_of_the_dictation() {
     let app = App::launch(Seams {
         audio_file: None,
         engine: Some("vox-moteur-echec"),
+        ..Seams::default()
     });
     let mut simulator = Simulator::start();
     let watch = app.listen_for_announcement(SCREEN_TIMEOUT_MS);
@@ -451,16 +453,21 @@ fn the_text_is_written_in_the_target_in_front_at_the_stop_and_never_in_the_first
 #[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
 fn a_dictation_written_end_to_end_keeps_no_file_and_its_engine_opens_no_connection() {
     let file = voice_file_saying("rien-garde", GREETING);
+    let settings_dir = fresh_settings_dir("rien-garde");
     let watched = [
         (
-            "dossier des réglages",
-            Path::new(&std::env::var("HOME").expect("dossier personnel")).join(SETTINGS_DIR),
+            "dossier des réglages de l'application",
+            settings_dir.clone(),
         ),
         ("dossier de l'application installée", essais_app()),
         ("dossier temporaire de l'utilisateur", std::env::temp_dir()),
     ];
     let before: Vec<_> = watched.iter().map(|(_, dir)| snapshot(dir)).collect();
-    let app = app_on_file(file);
+    let app = App::launch(Seams {
+        audio_file: Some(file),
+        settings_dir: Some(settings_dir),
+        ..Seams::default()
+    });
     let mut simulator = Simulator::with_target("texte");
     start_listening(&app, &mut simulator);
     let engine = engine_pid(&app);

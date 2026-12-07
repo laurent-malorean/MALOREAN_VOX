@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-148 critères, 110 testés, 38 sans test.
+148 critères, 120 testés, 28 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -269,7 +269,7 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Quand l'utilisateur ouvre les Réglages
 - Alors la fenêtre « Réglages », lue par l'accessibilité, contient les contrôles nommés « Raccourci », « Rétablir le raccourci par défaut », « Langue de dictée », « Micro », « Essai de la dictée », « Bips au début et à la fin de la dictée », « Lancer à l'ouverture de session » et « Ouvrir l'accueil »
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ##### reglages.appliquer.enregistrement-entier
 - Étant donné un fichier des réglages avec les bips désactivés
@@ -354,7 +354,7 @@ Origine : critère `dictee.ecrire.reglages-de-vox`, déplacé de la spécificati
 - Quand une dictée s'arrête avec le texte reconnu « Bonjour. »
 - Alors « Bonjour. » est écrit dans ce champ des Réglages
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ##### reglages.recevoir-la-dictee.aucun-reglage-change
 - Étant donné les Réglages de MALOREAN_VOX au premier plan, les bips et le lancement à l'ouverture de session décochés, et le focus sur un contrôle qui n'est pas un champ de texte : un cas par essai, la case « Bips au début et à la fin de la dictée », la case « Lancer à l'ouverture de session », le bouton « Rétablir le raccourci par défaut » avec le raccourci de dictée « ⌘ droite », le menu « Langue de dictée », le menu « Micro », le bouton « Ouvrir l'accueil »
@@ -362,14 +362,14 @@ Origine : critère `dictee.ecrire.reglages-de-vox`, déplacé de la spécificati
 - Alors aucun réglage ne change (cases toujours décochées, raccourci, langue de dictée et micro inchangés), aucune liste ne s'ouvre et l'accueil ne s'ouvre pas
 - Et le fichier des réglages est inchangé, octet pour octet
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés, fichier audio)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ##### reglages.recevoir-la-dictee.controle-raccourci-en-attente
 - Étant donné les Réglages de MALOREAN_VOX au premier plan, le raccourci de dictée « ⌘ droite », une dictée en écoute, et le contrôle « Raccourci » en attente d'un geste
 - Quand la dictée s'arrête par le silence avec le texte reconnu « Bonjour. »
 - Alors la frappe du texte n'est pas prise pour un geste : le raccourci de dictée reste « ⌘ droite », aucun message n'apparaît sous le contrôle « Raccourci », et le contrôle reste en attente d'un geste
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité, fichier audio suivi de silence)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ##### reglages.recevoir-la-dictee.essai-jamais-enregistre
 - Étant donné les Réglages ouverts et « Bonjour. » écrit dans le champ « Essai de la dictée »
@@ -389,14 +389,14 @@ Origine : critère `dictee.ecrire.reglages-de-vox`, déplacé de la spécificati
 - ⌘A puis ⌘X puis ⌘Z : le champ contient de nouveau « Bonjour le monde »
 - Et aucun réglage ne change, et le fichier des réglages est inchangé, octet pour octet
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ##### reglages.recevoir-la-dictee.raccourcis-d-edition-champ-vide
 - Étant donné les Réglages au premier plan, le curseur dans le champ « Essai de la dictée » vide, le presse-papiers qui contient « Salut »
 - Quand l'utilisateur fait ⌘A, ⌘X, ⌘C, puis ⌘V
 - Alors ⌘A, ⌘X et ⌘C ne changent rien (champ vide, presse-papiers toujours « Salut »), puis ⌘V écrit « Salut » ; le champ garde le focus
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ### reglages.choisir-la-langue-de-dictee
 Règle appliquée : ontologie › langue-de-dictee.fixe-pendant-la-dictee
@@ -784,7 +784,7 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Quand l'application se lance
 - Alors le fichier est mis de côté, non réécrit, les valeurs par défaut s'appliquent, et l'icône de la barre des menus apparaît en 2 s au plus après le lancement
 - Niveau : 3 (adaptateur : fichier des réglages)
-- Test : ✅ crates/infrastructure/tests/reglages/lecture.rs
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs, crates/infrastructure/tests/reglages/lecture.rs
 
 ##### reglages.lire-un-fichier-illisible.taille-limite
 - Étant donné un fichier des réglages au contenu valide (bips activés) complété par des espaces, un cas par essai : 1 000 000 octets exactement ; 1 000 001 octets
@@ -864,14 +864,14 @@ Origine : critère `menu.proposer.reglages-une-seule-fenetre`, déplacé de l'ex
 - Quand l'utilisateur choisit de nouveau « Réglages… » dans le menu de l'icône
 - Alors une seule fenêtre de Réglages est ouverte
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ##### reglages.ouvrir-une-seule-fenetre.ramenee-au-premier-plan
 - Étant donné les Réglages ouverts, cachés derrière la fenêtre d'une autre application au premier plan
 - Quand l'utilisateur choisit « Réglages… » dans le menu de l'icône
 - Alors MALOREAN_VOX passe au premier plan avec la fenêtre des Réglages devant, et une seule fenêtre de Réglages est ouverte
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ##### reglages.ouvrir-une-seule-fenetre.rouverte-a-jour
 - Étant donné les Réglages ouverts, le raccourci de dictée « ⌘ droite », Maj+A refusé dans le contrôle « Raccourci » avec son message
@@ -885,14 +885,14 @@ Origine : critère `menu.proposer.reglages-une-seule-fenetre`, déplacé de l'ex
 - Quand l'utilisateur ouvre les Réglages par « Réglages… », presse Espace, puis presse Tab
 - Alors à l'ouverture aucun contrôle n'a le focus ; Espace ne met pas le contrôle « Raccourci » en attente d'un geste et ne change aucun réglage ; Tab donne le focus au contrôle « Raccourci »
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ##### reglages.ouvrir-une-seule-fenetre.cmd-w-ferme
 - Étant donné les Réglages au premier plan, le contrôle « Raccourci » qui n'est pas en attente d'un geste, un cas par essai : aucun focus ; le curseur dans le champ « Essai de la dictée » qui contient « Bonjour. »
 - Quand l'utilisateur presse Cmd+W, puis rouvre les Réglages par « Réglages… »
 - Alors les Réglages se ferment, sans changer aucun réglage ; rouverts, une seule fenêtre de Réglages est ouverte et le champ « Essai de la dictée » est vide
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ### menu.proposer
 Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (ou « Arrêter la dictée » pendant une dictée), « Réglages… » et « Quitter ».

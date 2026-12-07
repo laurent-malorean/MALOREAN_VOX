@@ -22,6 +22,14 @@
 //                                               (rôle, ou « separateur » ; titre ; identifiant ; équivalent
 //                                               clavier), puis referme le menu
 //   cliquer <x> <y>                             clic gauche simulé
+//   fenetres <pid>                              fenêtres de l'application (identifiant, titre, principale) et
+//                                               l'identifiant de celle qui a le focus
+//   focus <pid>                                 identifiant et rôle de l'élément de l'application qui a le focus
+//   focaliser <pid> <identifiant>               donne le focus à l'élément, comme un clic dans un champ
+//   ecrire-valeur <pid> <identifiant> <texte>   remplace la valeur de l'élément (contenu d'un champ de texte)
+//   selection <pid> <identifiant>               texte sélectionné et plage de la sélection (début, longueur)
+//   liste-ouverte <pid> <identifiant>           vrai si la liste (menu) de l'élément est ouverte
+//   fermer <pid> <identifiant-fenetre>          appuie sur le bouton de fermeture de la fenêtre
 //   ecouter-annonce <pid> <ms>                  suit les annonces d'accessibilité de l'application : écrit
 //                                               {"pret":true} une fois à l'écoute, puis la première annonce entendue
 //                                               (ou null au bout de <ms>)
@@ -296,6 +304,66 @@ func announcement(_ process: pid_t, _ ms: Double) {
     emit(["annonce": heard ?? NSNull(), "apres_ms": elapsed ?? NSNull()])
 }
 
+func windows(_ process: pid_t) {
+    let app = application(process)
+    let list = (attribute(app, kAXWindowsAttribute) as? [AXUIElement]) ?? []
+    // swiftlint:disable:next force_cast
+    let focused = attribute(app, kAXFocusedWindowAttribute).map { $0 as! AXUIElement }
+    emit([
+        "fenetres": list.map { window -> [String: Any] in
+            [
+                "identifiant": text(window, "AXIdentifier") ?? NSNull(),
+                "titre": text(window, kAXTitleAttribute) ?? NSNull(),
+                "principale": (attribute(window, kAXMainAttribute) as? Bool) ?? false,
+            ]
+        },
+        "fenetre_au_focus": focused.flatMap { text($0, "AXIdentifier") } ?? NSNull(),
+    ])
+}
+
+func focus(_ process: pid_t) {
+    // swiftlint:disable:next force_cast
+    let focused = attribute(application(process), kAXFocusedUIElementAttribute).map { $0 as! AXUIElement }
+    emit([
+        "identifiant": focused.flatMap { text($0, "AXIdentifier") } ?? NSNull(),
+        "role": focused.flatMap { text($0, kAXRoleAttribute) } ?? NSNull(),
+    ])
+}
+
+func set(_ process: pid_t, _ identifier: String, _ name: String, _ newValue: CFTypeRef) {
+    guard let found = element(process, identifier) else { emit(["trouve": false, "fait": false]); return }
+    let status = AXUIElementSetAttributeValue(found, name as CFString, newValue)
+    emit(["trouve": true, "fait": status == .success])
+}
+
+func selection(_ process: pid_t, _ identifier: String) {
+    guard let found = element(process, identifier) else { emit(["trouve": false]); return }
+    var range = CFRange(location: 0, length: 0)
+    // swiftlint:disable:next force_cast
+    let read = attribute(found, kAXSelectedTextRangeAttribute).map { AXValueGetValue($0 as! AXValue, .cfRange, &range) }
+    emit([
+        "trouve": true,
+        "texte_selectionne": text(found, kAXSelectedTextAttribute) ?? NSNull(),
+        "debut": read == true ? range.location : NSNull(),
+        "longueur": read == true ? range.length : NSNull(),
+    ])
+}
+
+func listOpen(_ process: pid_t, _ identifier: String) {
+    guard let found = element(process, identifier) else { emit(["trouve": false, "ouverte": false]); return }
+    let open = children(found).contains { text($0, kAXRoleAttribute) == kAXMenuRole }
+    emit(["trouve": true, "ouverte": open])
+}
+
+func close(_ process: pid_t, _ identifier: String) {
+    guard let window = element(process, identifier) else { emit(["trouve": false, "fait": false]); return }
+    // swiftlint:disable:next force_cast
+    guard let button = attribute(window, kAXCloseButtonAttribute).map({ $0 as! AXUIElement }) else {
+        emit(["trouve": true, "fait": false]); return
+    }
+    emit(["trouve": true, "fait": AXUIElementPerformAction(button, kAXPressAction as CFString) == .success])
+}
+
 func waited(_ elapsed: Double?) -> [String: Any] {
     ["atteint": elapsed != nil, "apres_ms": elapsed ?? NSNull()]
 }
@@ -333,6 +401,13 @@ case ("menu", 4), ("menu", 5):
 case ("menu-elements", 3): menuEntries(pid(args[1]), icon: args[2])
 case ("ecouter-annonce", 3): announcement(pid(args[1]), number(args[2], "durée"))
 case ("cliquer", 3): click(number(args[1], "x"), number(args[2], "y"))
+case ("fenetres", 2): windows(pid(args[1]))
+case ("focus", 2): focus(pid(args[1]))
+case ("focaliser", 3): set(pid(args[1]), args[2], kAXFocusedAttribute, kCFBooleanTrue)
+case ("ecrire-valeur", 4): set(pid(args[1]), args[2], kAXValueAttribute, args[3] as CFString)
+case ("selection", 3): selection(pid(args[1]), args[2])
+case ("liste-ouverte", 3): listOpen(pid(args[1]), args[2])
+case ("fermer", 3): close(pid(args[1]), args[2])
 default: fail("commande inconnue ou arguments en trop : \(args.joined(separator: " "))")
 }
 exit(0)

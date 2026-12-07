@@ -10,7 +10,10 @@
 // Autres lignes : « releve » (touche F19, code 80 : la cible écrit son relevé), « presse-papiers-texte <texte> »,
 // « presse-papiers-vide », « presse-papiers-riche » (image PNG puis texte riche RTF « avant »), « presse-papiers-releve »
 // (écrit une ligne « pp <compteur de changements>|<type>=<octets en hexadécimal>|… », types dans l'ordre),
-// « disposition <identifiant> » (disposition du clavier, par exemple com.apple.keylayout.French).
+// « disposition <identifiant> » (disposition du clavier, par exemple com.apple.keylayout.French),
+// « premier-plan-attendu <pid>|cible » (les frappes ne partent ensuite que si le processus <pid> est au premier plan,
+// par exemple les Réglages de l'application d'essai ; « cible » revient à l'application cible ; attend 10 s au plus
+// que ce processus soit au premier plan).
 // Les modificateurs restés enfoncés sont relâchés à la fin, même après un refus ; le presse-papiers et la disposition
 // du clavier relevés au lancement sont remis.
 import AppKit
@@ -145,7 +148,14 @@ func parseCode(_ word: String) -> Int64? {
     word.hasPrefix("car:") ? codeFor(String(word.dropFirst(4))) : Int64(word)
 }
 
-func frontmostIsTarget() -> Bool { NSWorkspace.shared.frontmostApplication?.bundleIdentifier == targetBundle }
+/// Le processus qui doit être au premier plan pour qu'une frappe parte ; aucun : l'application cible.
+var expectedFront: pid_t?
+
+func frontmostIsTarget() -> Bool {
+    guard let front = NSWorkspace.shared.frontmostApplication else { return false }
+    if let expectedFront { return front.processIdentifier == expectedFront }
+    return front.bundleIdentifier == targetBundle
+}
 
 // Sans l'autorisation accessibilité, macOS jette les événements simulés sans rien dire : refus explicite.
 guard AXIsProcessTrusted() else { fail("autorisation accessibilité absente : lancer par scripts/lanceur-de-tests.sh") }
@@ -207,7 +217,7 @@ while let line = readLine() {
     case "synchro":
         say("fait")
     case "releve":
-        guard frontmostIsTarget() else { fail("l'application cible a quitté le premier plan : envoi arrêté") }
+        guard frontmostIsTarget() else { fail("l'application attendue au premier plan l'a quitté : envoi arrêté") }
         post(80, down: true, repeating: false, flags: 0)
         post(80, down: false, repeating: false, flags: 0)
     case "presse-papiers-texte":
@@ -224,6 +234,18 @@ while let line = readLine() {
         selectLayout(words[1])
     case "ouvrir-cible":
         openTarget(Array(words.dropFirst()))
+    case "premier-plan-attendu":
+        guard words.count == 2 else { fail("ligne illisible : \(line)") }
+        if words[1] == "cible" {
+            expectedFront = nil
+        } else {
+            guard let process = Int32(words[1]) else { fail("ligne illisible : \(line)") }
+            expectedFront = process
+        }
+        let deadline = Date().addingTimeInterval(10)
+        while Date() < deadline && !frontmostIsTarget() { wait(0.05) }
+        guard frontmostIsTarget() else { fail("le processus attendu n'est pas au premier plan : rien n'est envoyé") }
+        wait(0.3)
     case "activer-cible":
         guard words.count == 2, let index = Int(words[1]), cibles.indices.contains(index) else {
             fail("ligne illisible : \(line)")
@@ -236,7 +258,7 @@ while let line = readLine() {
             guard let bits = flagBits[name] else { fail("indicateur inconnu : \(name)") }
             flags |= bits
         }
-        guard frontmostIsTarget() else { fail("l'application cible a quitté le premier plan : envoi arrêté") }
+        guard frontmostIsTarget() else { fail("l'application attendue au premier plan l'a quitté : envoi arrêté") }
         post(code, down: verb != "relacher", repeating: verb == "repeter", flags: flags)
         if modifierCodes.contains(code) {
             if verb == "relacher" { pressedModifiers.remove(code) } else { pressedModifiers.insert(code) }
