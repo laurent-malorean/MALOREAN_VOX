@@ -1,0 +1,20 @@
+//! Lecture du moteur de dictée, sans Mac : lignes de `vox-moteur` écrites d'avance, lues par le contrat et le lecteur,
+//! puis passées au cas d'usage `Dictate` avec le banc d'essai du niveau 2 (`crates/application/tests/dicter`), repris
+//! tel quel et non recopié.
+// Code de test d'un bout à l'autre : `unwrap`, `expect` et `panic` y sont permis comme dans un test (clippy.toml).
+#![cfg(test)]
+
+mod contrat;
+#[path = "../../../application/tests/dicter/fakes.rs"]
+#[expect(
+    dead_code,
+    reason = "banc d'essai partagé avec les tests du cas d'usage : seule une partie de ses faux sert ici"
+)]
+mod fakes;
+mod lignes;
+#[path = "../../../application/tests/dicter/support.rs"]
+#[expect(
+    dead_code,
+    reason = "banc d'essai partagé avec les tests du cas d'usage : seule une partie de ses gestes sert ici"
+)]
+mod support;
