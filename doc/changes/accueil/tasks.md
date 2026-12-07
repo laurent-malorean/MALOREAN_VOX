@@ -86,7 +86,10 @@
   - [x] accueil.guider.accessibilite (partie 2 : adresse de la page Accessibilité) : rouge → vert → nettoyage
   - [x] accueil.guider.micro-refuse (partie 2 : adresse de la page Micro) : rouge → vert → nettoyage
   - [x] accueil.nouvelle-version.bouton (partie 2 : adresse de la page Accessibilité) : rouge → vert → nettoyage
-- [ ] Étape 7 — Interface AppKit de l'accueil (dont `welcome_announcements`, rangée par le plan dans `macos::welcome_presentation`)
+- [x] Étape 7 — Interface AppKit de l'accueil (dont `welcome_announcements`, rangée par le plan dans `macos::welcome_presentation`)
+  - [x] Textes : douze clés de l'accueil et titres de fenêtre des six langues, phrases à paramètres (interface.parler-la-langue-du-mac.accueil-dans-les-six-langues) : rouge → vert → nettoyage
+  - [x] Présentation sans fenêtre : `welcome_texts`, conclusion avec `shortcut_label` (interface.parler-la-langue-du-mac.conclusion-avec-le-raccourci, .conclusion-comme-les-reglages), `welcome_announcements`, `focus_after_show`, frappes de la dictée, ⌘W, huit identifiants : rouge → vert → nettoyage
+  - [x] Fenêtre et affichage AppKit (partie 3) : accueil.guider.sans-bouton-par-defaut, .sans-bouton-si-tout-accorde, .micro-refuse-a-la-demande, .frappe-de-la-dictee, .cmd-w-ferme, .focus-apres-mise-a-jour, .lu-par-l-accessibilite, .premier-plan-a-l-ouverture, accueil.suivre.ferme-pendant-le-suivi, .mise-a-jour-sans-premier-plan, accueil.conclure.ferme-par-l-utilisateur, reglages.rouvrir-l-accueil.double-clic, .deja-ouvert : rouge → vert → nettoyage
 - [ ] Étape 8 — Assemblage et bout en bout
 
 ### Critères restants (un par critère, étape prévue)
@@ -108,13 +111,13 @@
 - [ ] accueil.guider.cmd-w-ferme (étape 8) : rouge → vert → nettoyage
 - [x] accueil.guider.accessibilite-sans-autre-demande (étape 2 à 4) : rouge → vert → nettoyage
 - [x] accueil.guider.reponse-micro-accueil-ferme (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] accueil.guider.frappe-de-la-dictee (étape 5 ou 7) : rouge → vert → nettoyage
-- [ ] accueil.guider.focus-apres-mise-a-jour (étape 5 ou 7) : rouge → vert → nettoyage
-- [ ] accueil.guider.premier-plan-a-l-ouverture (étape 5 ou 7) : rouge → vert → nettoyage
+- [x] accueil.guider.frappe-de-la-dictee (étape 5 ou 7) : rouge → vert → nettoyage
+- [x] accueil.guider.focus-apres-mise-a-jour (étape 5 ou 7) : rouge → vert → nettoyage
+- [x] accueil.guider.premier-plan-a-l-ouverture (étape 5 ou 7) : rouge → vert → nettoyage
 - [x] accueil.suivre.micro-accorde-dans-macos (étape 2 à 4) : rouge → vert → nettoyage
 - [x] accueil.suivre.ferme-pendant-le-suivi (étape 2 à 4) : rouge → vert → nettoyage
 - [x] accueil.suivre.rouvert-a-jour (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] accueil.suivre.mise-a-jour-sans-premier-plan (étape 2 à 4 / 5 ou 7) : rouge → vert → nettoyage
+- [x] accueil.suivre.mise-a-jour-sans-premier-plan (étape 2 à 4 / 5 ou 7) : rouge → vert → nettoyage
 - [x] accueil.conclure.reste-ouvert (étape 2 à 4) : rouge → vert → nettoyage
 - [ ] accueil.conclure.deja-pret-bout-en-bout (étape 8) : rouge → vert → nettoyage
 - [x] accueil.conclure.raccourci-change-accueil-ouvert (étape 2 à 4) : rouge → vert → nettoyage
@@ -129,10 +132,10 @@
 - [x] reglages.rouvrir-l-accueil.pendant-l-attente-d-un-geste (étape 2 à 4) : rouge → vert → nettoyage
 - [x] reglages.rouvrir-l-accueil.sans-autorisation (étape 2 à 4) : rouge → vert → nettoyage
 - [x] reglages.rouvrir-l-accueil.nouvelle-version-rouverte (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] interface.parler-la-langue-du-mac.accueil-dans-les-six-langues (étape 7) : rouge → vert → nettoyage
-- [ ] interface.parler-la-langue-du-mac.conclusion-avec-le-raccourci (étape 7) : rouge → vert → nettoyage
+- [x] interface.parler-la-langue-du-mac.accueil-dans-les-six-langues (étape 7) : rouge → vert → nettoyage
+- [x] interface.parler-la-langue-du-mac.conclusion-avec-le-raccourci (étape 7) : rouge → vert → nettoyage
 - [ ] interface.parler-la-langue-du-mac.accueil-en-italien (étape 8) : rouge → vert → nettoyage
-- [ ] interface.parler-la-langue-du-mac.conclusion-comme-les-reglages (étape 7) : rouge → vert → nettoyage
+- [x] interface.parler-la-langue-du-mac.conclusion-comme-les-reglages (étape 7) : rouge → vert → nettoyage
 - [ ] Suite complète, couverture, mutation au-dessus des seuils (fin de fonction)
 
 
@@ -395,6 +398,52 @@ Fusion de `origin/reglages` (étapes 8 et 9 des Réglages : `JsonSettingsFile`, 
 Mutation : aucun code métier changé (seul l'adaptateur `crates/infrastructure`), pas de passage de mutation pour cette étape.
 
 Commits : fusion `422da02` ; étape 5 `6f30033` (`feat(infrastructure): read and write accessibility_granted_before in the settings file`, tests et code ensemble). Couverture (barrière) : code métier, lignes 99,4 %, branches 96,8 % ; reste du code, lignes 96,1 %, branches 84,5 %.
+
+### Étape 7 — Interface AppKit de l'accueil
+
+Faite le 07/12/2026, en trois commits, chacun avec ses tests (la barrière refuse un test rouge : le rouge a été vu avant le code, sur un faux). Textes : faux = les textes français recopiés dans les six catalogues. Présentation : faux = fonctions vides (`welcome_texts` aux phrases vides, aucun bouton, aucune annonce, focus toujours retiré, aucune frappe jetée, ⌘W sans effet) et identifiants absents de `ALL`. Fenêtre : faux = `WelcomeWindow::open` et `show` vides (construit à part, avertissements non bloquants, dossier `tmp/target-rouge`). Fichiers : `crates/macos/tests/presentation/accueil.rs` (textes), `accueil_vue.rs` (présentation), `identifiants.rs`, `crates/macos/tests/appkit/accueil.rs` (fenêtre réelle).
+
+| Critère | État | Prouvé par | Rouge vu |
+|---|---|---|---|
+| interface.parler-la-langue-du-mac.accueil-dans-les-six-langues | ✅ fait (douze textes de l'accueil ; la part « bouton Ouvrir l'accueil des Réglages » est prouvée après la fusion par le test qui exige chaque texte non vide dans les six catalogues, la clé venant de `reglages`) | presentation/accueil.rs | `left: "Accueil"`, `right: "Willkommen"` |
+| interface.parler-la-langue-du-mac.conclusion-avec-le-raccourci | ✅ fait | presentation/accueil_vue.rs | conclusion vide (faux) : « ⌃⌥⇧⌘F5 » trouvé 0 fois au lieu de 1 |
+| interface.parler-la-langue-du-mac.conclusion-comme-les-reglages | ✅ fait (« All set: tap Right ⌘ to dictate. », « Tutto pronto: premi brevemente ⌘ destro per dettare. ») | presentation/accueil_vue.rs | libellé du raccourci trouvé 0 fois (conclusion vide) |
+| accueil.montrer-au-lancement.les-deux-manquantes | ✅ fait (partie présentation : phrases et boutons exacts) | presentation/accueil_vue.rs | phrases vides : `left: ""` |
+| accueil.guider.etats, .etats-inverses, .micro-refuse | ✅ fait (partie présentation : phrases exactes) | presentation/accueil_vue.rs | `left: ""`, `right: "Micro : accordée. Pour entendre votre voix."` |
+| accueil.nouvelle-version.message | ✅ fait (partie présentation) | presentation/accueil_vue.rs | `left: None` |
+| accueil.conclure.pret, .raccourci-choisi, .combinaison, .touche-seule, .raccourci-le-plus-long | ✅ fait (partie présentation : phrases exactes en français) | presentation/accueil_vue.rs | `left: None`, `right: Some("Tout est prêt : tapotez ⌘ droite pour dicter.")` |
+| accueil.guider.sans-bouton-par-defaut | ✅ fait (partie 3 : `keyEquivalent` vide, aucun bouton par défaut, aucun focus à l'ouverture et à la réouverture, Retour sans effet) | appkit/accueil.rs | `left: Some("vox.accueil.micro.bouton")`, `right: None` (focus gardé à la réouverture) |
+| accueil.guider.sans-bouton-si-tout-accorde | ✅ fait (partie 3 : boutons et encadré masqués, conclusion montrée) | appkit/accueil.rs | `assertion failed: !visible(&element(&window, WELCOME_MICROPHONE_BUTTON))` |
+| accueil.guider.micro-refuse-a-la-demande | ✅ fait (partie 3 : même `NSButton`, même identifiant, titre changé) | appkit/accueil.rs | `left: "Button"`, `right: "Autoriser le micro"` |
+| accueil.guider.frappe-de-la-dictee | ✅ fait (partie 3 : Espace, Retour, « a » marqués `SYNTHETIC_KEY_TAG` envoyés à la fenêtre, focus sur « Autoriser le micro » : aucune demande, focus gardé ; témoin : la même Espace sans marque actionne le bouton) ; fonction pure `is_dictation_keystroke` au niveau 1 | appkit/accueil.rs, presentation/accueil_vue.rs | fenêtre : témoin sans effet sur le faux (`assertion failed: pump_until(|| !presses(&inputs).is_empty())`) ; pure : `assertion failed: is_dictation_keystroke(SYNTHETIC_KEY_TAG)` |
+| accueil.guider.cmd-w-ferme | ✅ fait (partie 3 : ⌘W ferme, ⌘Q sans effet) ; partie 4 à l'étape 8 | appkit/accueil.rs | `assertion failed: window.isVisible()` (fenêtre jamais montrée par le faux) |
+| accueil.guider.focus-apres-mise-a-jour | ✅ fait (les cinq cas du critère, plus un titre inchangé qui garde le focus ; jamais un bouton masqué avec le focus) | appkit/accueil.rs, presentation/accueil_vue.rs | `left: Some("vox.accueil.micro.bouton")`, `right: Some("vox.accueil.accessibilite.bouton")` |
+| accueil.guider.lu-par-l-accessibilite | ✅ fait (partie 3 : éléments nommés dans l'ordre titre, phrase du micro, bouton, phrase de l'accessibilité, encadré, bouton, conclusion ; aucun nom vide ; pictogrammes et cadres cachés) ; partie 4 à l'étape 8 | appkit/accueil.rs | `left: []` |
+| accueil.guider.premier-plan-a-l-ouverture | ✅ fait (niveau 3, `mac:` : jamais ouvert, ouvert puis fermé, caché derrière le Finder ; une fenêtre ordinaire titrée « Réglages » tient la place des Réglages, absents de cette branche) | appkit/accueil.rs | avec `NSApplication::activate` : MALOREAN_VOX jamais au premier plan (`pump_until(front_is_this_application)` faux), d'où `activateIgnoringOtherApps` |
+| accueil.suivre.mise-a-jour-sans-premier-plan | ✅ fait (partie 3, `mac:` : deux mises à jour, Finder devant, l'application reste inactive et la fenêtre non clé) | appkit/accueil.rs | test d'ouverture du même fichier rouge d'abord (activation absente) ; la partie « ne passe pas devant » était vraie dès l'écriture |
+| accueil.suivre.ferme-pendant-le-suivi, accueil.conclure.ferme-par-l-utilisateur | ✅ fait (partie 3 : une mise à jour d'un accueil fermé ou jamais ouvert ne montre rien, ne crée aucune fenêtre ; rouvert, la vue de l'ouverture) | appkit/accueil.rs | `assertion failed: !visible(&element(&window, WELCOME_CONCLUSION))` |
+| reglages.rouvrir-l-accueil.double-clic, .deja-ouvert | ✅ fait (partie 3 : deux ouvertures, une seule fenêtre, contenu 560 × 460, titre « Accueil ») ; partie 4 à l'étape 8 | appkit/accueil.rs | fenêtre jamais visible (faux) |
+
+Non-régression de l'étape (sans critère) : ordre de tabulation (bouton du micro, puis bouton de l'accessibilité), grille mesurée (colonne de texte x 64 pt, 460 pt ; texte de l'encadré 428 pt ; boutons d'au moins 24 pt alignés à gauche ; conclusion 520 × 32 pt à 20 pt du bas, inchangée quand une ligne raccourcit ; titre 520 pt), titre sur une ligne et tout au-dessus de la conclusion dans les six langues au pire cas (encadré et deux boutons), annonces (aucune à l'ouverture, ligne qui change puis conclusion qui apparaît ou change, rien pour un bouton seul renommé), appels de l'affichage postés sur le fil principal dans l'ordre.
+
+Niveau 3 : les deux tests `mac:` (premier plan) ont été lancés une fois le 07/12, hors du lanceur (ils ne demandent aucune autorisation, seulement de faire passer le Finder devant) : 2 réussis sur 2, l'un après l'autre. Ils sont rangés dans le groupe `mac` de nextest (un seul test à la fois), avec les tests de bout en bout. Les autres tests de la fenêtre tournent dans la barrière : la fenêtre s'y montre sans jamais activer le processus de test (politique « interdite » par défaut d'un exécutable sans paquet).
+
+Mutation : aucun code métier changé (seul `crates/macos`), pas de passage. Couverture (barrière) : code métier, lignes 99,4 %, branches 96,8 % ; reste du code, lignes 96,8 %, branches 84,6 %.
+
+Commits : textes `6d1668c` (`feat(macos): add the twelve welcome texts and parameterized phrases in the six catalogues`) ; présentation `bed934b` (`feat(macos): present the welcome view: texts, conclusion with the settings shortcut label, announcements, focus`) ; fenêtre `12b70e9` (`feat(macos): add the welcome window and its AppKit display`).
+
+Écarts et points pour la fusion avec `reglages` :
+- `shortcut_label` n'existait pas ici : créé dans `macos::settings_presentation` (avec `modifier_symbol`), à l'identique de la version de `reglages`, ainsi que ce qu'il demande dans `texts` (`TextKey::parameters`, `Texts::phrase`, `Phrase::Tap`, `TapSide`, `formatted`, `Texts` sur un `FluentBundle` partagé) et les sept clés `raccourci-touche-seule-gauche|droite`, `touche-espace|retour|suppr|tab|echap` des six catalogues, recopiées de `reglages`. Conflit mécanique attendu (fichier ajouté des deux côtés, `TextKey`, `ALL`, catalogues) : garder la version de `reglages` et y ajouter les douze clés de l'accueil, `Phrase::ConclusionTap` et `Phrase::ConclusionPress` (paramètre `raccourci`).
+- ⌘W : `welcome_presentation::is_close_key`, propre à l'accueil, faute de `settings_presentation::standard_key_action` ici ; à remplacer par `standard_key_action(…) == Some(StandardKeyAction::Close)` après la fusion.
+- Frappes de la dictée : filtre propre à la fenêtre de l'accueil (`sendEvent:` et `performKeyEquivalent:` jettent un événement clavier marqué `SYNTHETIC_KEY_TAG`, décision `is_dictation_keystroke`). Mise en commun avec le filtre des Réglages à faire plus tard.
+- Activation : `activateIgnoringOtherApps(true)` (déprécié, exception motivée sur la ligne) au lieu de `activate()` : vu au niveau 3, l'activation coopérative ne fait pas passer MALOREAN_VOX devant l'application active (cas de la demande de dictée refusée faite depuis une autre application).
+- Titre « rôle titre de niveau 1 » non posé : AppKit n'offre pas de rôle public de titre pour un libellé ; le titre est lu comme texte statique, premier élément de la fenêtre. Écart au plan d'interface, à revoir avec la vérification manuelle « VoiceOver et clavier ».
+- Arbre d'accessibilité au niveau 3 : dans le processus de test, AppKit n'active pas son accessibilité (rôles « inconnus »), si bien que le test lit les éléments par leur identifiant et vérifie que pictogrammes et cadres ne sont pas des éléments ; la lecture réelle par l'accessibilité est celle de l'étape 8 (`lu-par-l-accessibilite`, partie 4).
+- La fenêtre est créée par `AppKitWelcomeDisplay` à la première ouverture ; une mise à jour avant toute ouverture ne crée rien. `AppKitDisplay::open_welcome` n'est pas encore relié à `WelcomeRequests::open` (étape 8, assemblage).
+- Annonces VoiceOver (« valeur changée », « titre changé », annonce de priorité moyenne) posées par `WelcomeWindow::show` ; seul le choix est prouvé (`welcome_announcements`), comme prévu.
+- `.config/nextest.toml` : les deux tests de premier plan rejoignent le groupe `mac` (un seul à la fois), comme les tests de bout en bout.
+- Le test « mise à jour d'un accueil jamais ouvert » attend 5 s qu'aucune fenêtre n'apparaisse (attente bornée).
+- Noms à reporter dans l'ontologie (« Accueil ») : `WelcomeTexts`, `welcome_texts`, `button_text`, `conclusion_text`, `ButtonRow`, `FocusChange`, `focus_after_show`, `Announcement`, `welcome_announcements`, `is_dictation_keystroke`, `is_close_key`, `Phrase::{ConclusionTap, ConclusionPress}`, `WelcomeWindow::element`, `AppKitWelcomeDisplay::window`.
 
 ## Rapport de cohérence
 - Écarts trouvés :
