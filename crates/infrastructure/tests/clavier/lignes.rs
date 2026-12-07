@@ -146,3 +146,33 @@ fn reading_stops_when_nobody_listens() {
         "la lecture s'arrête après le premier envoi"
     );
 }
+
+#[test]
+fn a_huge_line_is_skipped_and_the_following_tap_still_toggles() {
+    let huge = "x".repeat(4 * 1_024 * 1_024);
+    let text = format!("{huge}\n{PRESS_CMD_RIGHT}\n{RELEASE_CMD_RIGHT}\n{huge}");
+    let signals = signals_of(&text);
+    assert_eq!(signals.len(), 3, "deux événements puis l'arrêt");
+    let mut detector = ShortcutDetector::new(DEFAULT_SHORTCUT);
+    let toggles = signals
+        .iter()
+        .filter(|s| matches!(s, KeyboardSignal::Event(e) if detector.on_event(e) == Recognition::Toggle))
+        .count();
+    assert_eq!(toggles, 1);
+}
+
+#[test]
+fn a_line_of_exactly_the_limit_is_read_and_one_byte_more_is_not() {
+    let padded = |length: usize| {
+        let mut line = PRESS_CMD_RIGHT.to_owned();
+        line.insert_str(line.len() - 1, &" ".repeat(length - PRESS_CMD_RIGHT.len()));
+        assert_eq!(line.len(), length);
+        format!("{line}\n")
+    };
+    assert_eq!(signals_of(&padded(1_024)).len(), 2, "1 024 octets : lue");
+    assert_eq!(
+        signals_of(&padded(1_025)),
+        vec![KeyboardSignal::Stopped],
+        "1 025 octets : ignorée"
+    );
+}
