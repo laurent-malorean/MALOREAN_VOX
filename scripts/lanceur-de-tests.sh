@@ -20,7 +20,7 @@ DIR=${VOX_LANCEUR_DOSSIER:-$MAIN/tmp/lanceur-de-tests}
 APP=${VOX_LANCEUR_APP:-$DIR/LanceurDeTests.app}
 OPEN=${VOX_LANCEUR_OUVRIR:-open}
 MAX_WAIT=${VOX_LANCEUR_ATTENTE_MAX:-1800}
-readonly ROOT MAIN DIR APP OPEN MAX_WAIT LOCK="$DIR/verrou"
+readonly ROOT MAIN DIR APP OPEN MAX_WAIT LOCK="$DIR/verrou" RECOVERY="$DIR/reprise"
 
 fail() { printf '✗ %s\n' "$1" >&2; exit 1; }
 
@@ -38,17 +38,23 @@ install() {
 }
 
 # Verrou entre dossiers de travail : un dossier créé atomiquement, avec le numéro du processus qui le tient.
-# Verrou d'un processus disparu : repris. Attente bornée par MAX_WAIT.
+# Verrou d'un processus disparu : repris sous un second verrou (RECOVERY), qui rend atomiques la vérification et la
+# suppression : deux lancements qui voient le même verrou périmé n'en suppriment qu'un, jamais celui qui vient d'être
+# pris. Attente bornée par MAX_WAIT, annoncée une fois.
 take_lock() {
   local waited=0 holder
   mkdir -p "$DIR"
   until mkdir "$LOCK" 2>/dev/null; do
     holder=$(cat "$LOCK/pid" 2>/dev/null || printf '')
-    if [ -n "$holder" ] && ! kill -0 "$holder" 2>/dev/null; then
-      rm -rf -- "$LOCK"
+    if [ -n "$holder" ] && ! kill -0 "$holder" 2>/dev/null && mkdir "$RECOVERY" 2>/dev/null; then
+      if [ "$(cat "$LOCK/pid" 2>/dev/null || printf '')" = "$holder" ]; then
+        rm -rf -- "$LOCK"
+      fi
+      rmdir -- "$RECOVERY"
       continue
     fi
-    [ "$waited" -lt "$MAX_WAIT" ] || fail "verrou tenu par le processus ${holder:-?} depuis plus de $MAX_WAIT s ($LOCK)"
+    [ "$waited" -lt "$MAX_WAIT" ] || fail "verrou tenu par le processus ${holder:-?} depuis plus de $MAX_WAIT s ($LOCK ; reprise en cours si $RECOVERY existe)"
+    [ "$waited" -gt 0 ] || printf 'verrou tenu par le processus %s : attente (au plus %s s)\n' "${holder:-?}" "$MAX_WAIT" >&2
     sleep 1
     waited=$((waited + 1))
   done
