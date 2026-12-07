@@ -47,3 +47,22 @@ Réserve maintenue (non imputable au développeur) : les tests du niveau 4 du me
 
 ### Points
 - [mineur] Les 11 lignes `exception:` (par exemple crates/macos/src/status_item.rs:4, crates/macos/tests/appkit/support.rs:110, crates/infrastructure/src/system_clock.rs:16) — le second séparateur est un tiret long mal encodé (octets `c3 a2 c2 80 c2 94`, affiché « â »), pas « — » : le contrôle des exceptions ne voit que deux parties, la date `revoir: 2027-03-01` reste dans le motif et n'est jamais lue ni vérifiée. — Remplacer ce caractère par « — » sur les 11 lignes, pour que la date de revue soit réellement contrôlée.
+
+## Passage 3
+Verdict : Accepté
+Révision : cedb287a953921beb48dc5ceb596af6334d86aed
+
+Mesures relevées par le juge sur cette révision (arbre propre, branche contenant `origin/main`) :
+- Diff de code depuis c874434 : les 11 commentaires `exception:` seulement ; seul le second séparateur change (octets mal encodés remplacés par « — »). Rien d'autre ; plus aucune trace de ces octets dans le dépôt.
+- Contrôle des exceptions : OK, 11 exceptions (unsafe_code 7, dead_code 2, clippy::expect_used 1, clippy::disallowed_methods 1). Preuve que la date est lue : le même contrôle, joué avec la date du 2027-03-02, refuse les 11 lignes (« date de réexamen dépassée (2027-03-01) ») ; avec la date du jour, aucun refus. Sur c874434, ces lignes n'avaient que deux parties.
+- `scripts/ci.sh` : sauté (« code inchangé ») au premier lancement ; rejoué en entier après retrait de l'empreinte : vert. Mise en forme, lints, dépendances, sens des dépendances, preuves des scripts, 535 tests passés et 66 ignorés (`mac:`).
+- Couverture : code métier lignes 99,3 %, branches 98,2 % (seuil 90 %) ; reste lignes 97,0 %, branches 88,3 % (seuil 80 %). Aucun recul.
+- Mutation : non rejouée. Le diff ne touche ni `domain` ni `application`, et ne change que des commentaires ; le résultat du passage 2 tient.
+- `toolbox_checks.py release doc/changes/icone-et-menu` : restent les refus attendus (verdict à jour, quatre vérifications manuelles de la passe finale du QA, tâche du lanceur autorisé). Les avertissements « rouge non prouvé » sont ceux déjà lus et justifiés aux passages 1 et 2.
+
+Reprise vérifiée : point mineur du passage 2 (séparateur mal encodé, date de revue jamais lue). Levé.
+
+Réserve maintenue (non imputable au développeur) : les tests du niveau 4 du menu et la passe finale du plan de test attendent les autorisations du Mac, données au test final de l'application.
+
+### Points
+Aucun.

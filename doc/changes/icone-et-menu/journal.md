@@ -14,7 +14,12 @@ Tenu par la session principale (`/change`) : une ligne à la fin de chaque étap
 | Développeur, étape 4 (Quitter et Réglages… dans le domaine) | developer | 18:07 | 18:13 | 0 | 2 commits, 16 rouges puis verts, mutation sans survivant |
 | Développeur, étape 5 (cas d'usage) | developer | 18:14 | 18:20 | 0 | 2 commits, 19 critères, 14 rouges puis verts, 5 mutants détectés sur 5 |
 | Développeur, étape 6 (interface AppKit) | developer | 18:20 | 18:25 | 0 | 2 commits, menu à cinq lignes, fin par AppKit, mutation sans survivant |
-| Développeur, étape 7 (bout en bout) | developer | 18:25 | — | 0 | en cours |
+| Développeur, étape 7 (bout en bout) | developer | 18:25 | 18:33 | 0 | 9 tests de niveau 4 écrits, non joués (autorisations du Mac) |
+| Juge, passage 1 | judge | 18:33 | 18:40 | 0 | à reprendre : hypothèses de la spécification non validées ; 5 points mineurs |
+| Reprise | session principale et developer | 18:40 | 18:44 | 0 | hypothèses validées par délégation ; 5 points mineurs repris |
+| Juge, passage 2 | judge | 18:44 | 18:48 | 0 | accepté ; tiret mal encodé dans les exceptions |
+| Juge, passage 3 | judge | 18:49 | 18:51 | 0 | accepté sur cedb287 |
+| QA, passe finale | qa | 18:51 | — | 0 | en cours |
 
 ## Totaux
 - Durée totale : <min> ; dont attente de l'humain : <min>
