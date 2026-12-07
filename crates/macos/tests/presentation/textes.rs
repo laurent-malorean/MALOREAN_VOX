@@ -239,6 +239,14 @@ fn the_first_preferred_language_of_the_mac_is_taken() {
 }
 
 #[test]
+fn english_first_wins_over_a_later_language() {
+    assert_eq!(
+        pick_language(&["en-US", "fr-FR"]),
+        InterfaceLanguage::English
+    );
+}
+
+#[test]
 fn an_unavailable_language_is_skipped_for_the_next_preferred_one() {
     assert_eq!(
         pick_language(&["zh-Hans-CN", "ja-JP", "it-IT"]),

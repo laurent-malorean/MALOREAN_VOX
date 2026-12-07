@@ -318,8 +318,8 @@ fn new_background(mtm: MainThreadMarker) -> Retained<NSVisualEffectView> {
     background.setState(NSVisualEffectState::Active);
     background.setWantsLayer(true);
     if let Some(layer) = background.layer() {
+        // Coins arrondis à la moitié de la hauteur, posés à chaque placement (`place`).
         layer.setMasksToBounds(true);
-        layer.setCornerRadius(panel_layout::ONE_LINE_HEIGHT / 2.0);
     }
     background
 }

@@ -28,12 +28,16 @@ pub fn front_window_frame(screens: &[ScreenFrame]) -> Option<Rect> {
     // dictionnaires de description de fenêtre.
     let windows: &NSArray<NSDictionary<NSString, AnyObject>> =
         unsafe { &*std::ptr::from_ref::<CFArray>(&windows).cast() };
-    let windows: Vec<WindowInfo> = windows.iter().filter_map(|window| info(&window)).collect();
+    let windows: Vec<WindowInfo> = windows
+        .iter()
+        .filter_map(|window| window_info(&window))
+        .collect();
     front_window_of(&windows, pid).map(|frame| from_top_left(frame, main_height))
 }
 
-/// La description d'une fenêtre ; `None` si un champ manque.
-fn info(window: &NSDictionary<NSString, AnyObject>) -> Option<WindowInfo> {
+/// Une description de fenêtre de la liste de macOS, lue ; `None` si un champ manque.
+#[must_use]
+pub fn window_info(window: &NSDictionary<NSString, AnyObject>) -> Option<WindowInfo> {
     Some(WindowInfo {
         pid: number(window, ns_string!("kCGWindowOwnerPID"))?.intValue(),
         layer: number(window, ns_string!("kCGWindowLayer"))?.longLongValue(),

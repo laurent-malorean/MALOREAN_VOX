@@ -17,6 +17,14 @@ use objc2_foundation::NSString;
 pub(crate) fn cases() -> Vec<Case> {
     vec![
         test(
+            "panneau::a_test_message_is_shown_whole",
+            a_test_message_is_shown_whole,
+        ),
+        test(
+            "panneau::the_capsule_corners_are_half_its_height",
+            the_capsule_corners_are_half_its_height,
+        ),
+        test(
             "panneau::listening_shows_the_indicator_and_the_level",
             listening_shows_the_indicator_and_the_level,
         ),
@@ -222,4 +230,36 @@ fn the_window_is_named_listening_panel(mtm: MainThreadMarker) {
             .unwrap_or_default(),
         LISTENING_PANEL
     );
+}
+
+fn a_test_message_is_shown_whole(mtm: MainThreadMarker) {
+    let panel = ListeningPanel::new(mtm, french());
+
+    panel.show_message("Message d'essai.");
+
+    assert!(panel.window().isVisible());
+    let message = element(&panel, MESSAGE).expect("message présent");
+    assert_eq!(value(&message), "Message d'essai.");
+    assert_eq!(label(&message), "Message");
+}
+
+fn corner_radius(panel: &ListeningPanel) -> f64 {
+    panel
+        .window()
+        .contentView()
+        .and_then(|view| view.layer())
+        .map(|layer| layer.cornerRadius())
+        .expect("fond à calque")
+}
+
+fn the_capsule_corners_are_half_its_height(mtm: MainThreadMarker) {
+    let panel = ListeningPanel::new(mtm, french());
+
+    panel.show(PanelView::Listening);
+    assert_eq!(corner_radius(&panel), 20.0);
+
+    let long = "Un message d'essai assez long pour passer sur deux lignes dans le panneau d'écoute, sans troncature.";
+    panel.show_message(long);
+    assert_eq!(panel.window().frame().size.height, 58.0);
+    assert_eq!(corner_radius(&panel), 29.0);
 }

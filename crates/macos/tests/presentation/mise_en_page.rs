@@ -165,6 +165,65 @@ fn a_window_across_two_screens_picks_the_one_holding_most_of_it() {
 }
 
 #[test]
+fn a_window_within_the_width_of_one_screen_is_not_on_its_neighbour() {
+    let front = rect(1600.0, 400.0, 100.0, 900.0);
+
+    assert_eq!(
+        placed(&two_screens(), None, Some(front), size(168.0, 40.0)).screen,
+        MAIN
+    );
+}
+
+#[test]
+fn the_shared_area_decides_not_the_sides() {
+    // Sur l'écran principal : 220 × 880 pt ; sur le second : 180 × 1 000 pt.
+    let front = rect(1700.0, 200.0, 400.0, 1000.0);
+
+    assert_eq!(
+        placed(&two_screens(), None, Some(front), size(168.0, 40.0)).screen,
+        MAIN
+    );
+}
+
+#[test]
+fn a_tall_window_mostly_on_the_second_screen_goes_there() {
+    // Sur l'écran principal : 20 × 1 080 pt ; sur le second : 380 × 1 440 pt.
+    let front = rect(1900.0, -200.0, 400.0, 1800.0);
+
+    assert_eq!(
+        placed(&two_screens(), None, Some(front), size(168.0, 40.0)).screen,
+        SECOND
+    );
+}
+
+#[test]
+fn with_stacked_screens_the_window_goes_to_the_one_holding_most_of_its_height() {
+    let stacked = [
+        ScreenFrame {
+            id: MAIN,
+            frame: rect(0.0, 0.0, 1920.0, 1080.0),
+            visible: rect(0.0, 0.0, 1920.0, 1055.0),
+        },
+        ScreenFrame {
+            id: SECOND,
+            frame: rect(0.0, 1080.0, 1920.0, 1080.0),
+            visible: rect(0.0, 1080.0, 1920.0, 1080.0),
+        },
+    ];
+    let mostly_main = rect(100.0, 800.0, 600.0, 400.0);
+    let mostly_second = rect(100.0, 950.0, 600.0, 400.0);
+
+    assert_eq!(
+        placed(&stacked, None, Some(mostly_main), size(168.0, 40.0)).screen,
+        MAIN
+    );
+    assert_eq!(
+        placed(&stacked, None, Some(mostly_second), size(168.0, 40.0)).screen,
+        SECOND
+    );
+}
+
+#[test]
 fn the_kept_screen_stays_even_when_the_front_window_moves_to_another_screen() {
     let front_on_main = rect(100.0, 100.0, 800.0, 600.0);
 
