@@ -5,6 +5,7 @@
 
 mod fenetre;
 mod identifiants;
+mod menu;
 mod mise_en_page;
 mod textes;
 mod vues;

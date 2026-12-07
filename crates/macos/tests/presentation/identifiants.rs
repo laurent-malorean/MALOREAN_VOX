@@ -13,6 +13,8 @@ fn the_accessibility_identifiers_are_the_fixed_ones_of_the_plan() {
     assert_eq!(accessibility_ids::MESSAGE, "vox.message");
     assert_eq!(accessibility_ids::STATUS_ICON, "vox.icone");
     assert_eq!(accessibility_ids::MENU_DICTATE, "vox.menu.dicter");
+    assert_eq!(accessibility_ids::MENU_SETTINGS, "vox.menu.reglages");
+    assert_eq!(accessibility_ids::MENU_QUIT, "vox.menu.quitter");
 }
 
 #[test]

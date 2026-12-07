@@ -136,6 +136,10 @@ pub enum Request {
     Start,
     /// « Arrêter la dictée » dans le menu de l'icône.
     Stop,
+    /// « Réglages… » dans le menu de l'icône.
+    OpenSettings,
+    /// « Quitter » dans le menu de l'icône.
+    Quit,
 }
 
 /// L'état de la dictée.

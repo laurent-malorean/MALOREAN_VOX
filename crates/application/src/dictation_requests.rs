@@ -52,6 +52,16 @@ impl DictationRequests {
         post(&self.sender, DictationInput::Request(Request::Stop));
     }
 
+    /// « Réglages… » dans le menu de l'icône.
+    pub fn open_settings(&self) {
+        post(&self.sender, DictationInput::Request(Request::OpenSettings));
+    }
+
+    /// « Quitter » dans le menu de l'icône.
+    pub fn quit(&self) {
+        post(&self.sender, DictationInput::Request(Request::Quit));
+    }
+
     /// Le retour vers la file, donné à `Dictate` pour les signaux du moteur de dictée et la fin de l'écriture. Il ne
     /// garde pas la file ouverte.
     #[must_use]

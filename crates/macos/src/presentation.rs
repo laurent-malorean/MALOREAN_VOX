@@ -1,6 +1,7 @@
 //! Ce que montrent le panneau d'écoute, l'icône et le menu pour chaque vue décidée par le domaine. Aucune règle ici :
 //! une simple correspondance, prouvée sans fenêtre.
 
+use crate::accessibility_ids;
 use crate::texts::TextKey;
 use application::dictation_requests::DictationRequests;
 use domain::dictation::{IconState, Notice, PanelView};
@@ -67,13 +68,17 @@ pub const fn notice_text(notice: Notice) -> TextKey {
     }
 }
 
-/// Ce qu'envoie l'élément du menu de l'icône quand il est choisi.
+/// Ce qu'envoie un élément du menu de l'icône quand il est choisi.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MenuAction {
     /// « Démarrer la dictée »
     Start,
     /// « Arrêter la dictée »
     Stop,
+    /// « Réglages… »
+    OpenSettings,
+    /// « Quitter »
+    Quit,
 }
 
 impl MenuAction {
@@ -82,8 +87,52 @@ impl MenuAction {
         match self {
             Self::Start => requests.start(),
             Self::Stop => requests.stop(),
+            Self::OpenSettings => requests.open_settings(),
+            Self::Quit => requests.quit(),
         }
     }
+}
+
+/// Une ligne du menu de l'icône.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StatusMenuEntry {
+    /// Un élément qu'on choisit.
+    Item {
+        /// Identifiant d'accessibilité (`accessibility_ids`).
+        id: &'static str,
+        /// Libellé.
+        label: TextKey,
+        /// Ce qu'il envoie.
+        action: MenuAction,
+    },
+    /// Un séparateur.
+    Separator,
+}
+
+/// Le menu de l'icône pour `state`, dans l'ordre : l'élément de la dictée, séparateur, « Réglages… », séparateur,
+/// « Quitter ». Seule description du menu ; seul le premier élément dépend de l'état.
+#[must_use]
+pub const fn status_menu_entries(state: IconState) -> [StatusMenuEntry; 5] {
+    let look = IconLook::of(state);
+    [
+        StatusMenuEntry::Item {
+            id: accessibility_ids::MENU_DICTATE,
+            label: look.menu_label,
+            action: look.menu_action,
+        },
+        StatusMenuEntry::Separator,
+        StatusMenuEntry::Item {
+            id: accessibility_ids::MENU_SETTINGS,
+            label: TextKey::MenuSettings,
+            action: MenuAction::OpenSettings,
+        },
+        StatusMenuEntry::Separator,
+        StatusMenuEntry::Item {
+            id: accessibility_ids::MENU_QUIT,
+            label: TextKey::MenuQuit,
+            action: MenuAction::Quit,
+        },
+    ]
 }
 
 /// L'aspect de l'icône et de l'élément du menu pour un état de l'icône.

@@ -13,13 +13,19 @@ pub const MESSAGE: &str = "vox.message";
 pub const STATUS_ICON: &str = "vox.icone";
 /// L'élément « Démarrer la dictée » / « Arrêter la dictée » du menu de l'icône.
 pub const MENU_DICTATE: &str = "vox.menu.dicter";
+/// L'élément « Réglages… » du menu de l'icône.
+pub const MENU_SETTINGS: &str = "vox.menu.reglages";
+/// L'élément « Quitter » du menu de l'icône.
+pub const MENU_QUIT: &str = "vox.menu.quitter";
 
 /// Tous les identifiants, pour vérifier qu'ils sont distincts.
-pub const ALL: [&str; 6] = [
+pub const ALL: [&str; 8] = [
     LISTENING_PANEL,
     LISTENING_INDICATOR,
     MIC_LEVEL,
     MESSAGE,
     STATUS_ICON,
     MENU_DICTATE,
+    MENU_SETTINGS,
+    MENU_QUIT,
 ];
