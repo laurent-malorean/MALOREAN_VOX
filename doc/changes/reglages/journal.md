@@ -9,8 +9,9 @@ Tenu par la session principale (`/change`) : une ligne à la fin de chaque étap
 | Architecte | architect | 18:14 | 18:25 | 0 | 11 étapes ; champ d'essai ajouté, approbation de macOS comptée comme refus, dépendance objc2-service-management à vérifier |
 | Designer | designer | 18:26 | 18:32 | 0 | fenêtre 560 × 580 pt, champ d'essai sur trois lignes, ordre ⌃⌥⇧⌘ d'Apple, raccourcis d'édition à trancher |
 | Ontologie | session principale | 18:26 | 18:29 | 0 | fichier des réglages, lancement à l'ouverture de session, attente d'un geste ; limite du fichier alignée sur 1 Mo |
-| QA, critères demandés par l'architecte et le designer | qa | 18:32 | — | 0 | en cours |
-| Architecte, passe légère | architect | 18:32 | — | 0 | en cours |
+| QA, critères demandés par l'architecte et le designer | qa | 18:32 | 18:35 | 0 | 13 critères ajoutés ; 3 points tranchés par la session principale |
+| Architecte, passe légère | architect | 18:32 | 18:36 | 0 | cohérent ; raccourcis d'édition interceptés dans la fenêtre |
+| Validation de la préparation | session principale (droit donné par l'humain) | 18:36 | 18:36 | 0 | validée ; étapes du domaine sans lien avec le menu commencées avant sa fusion |
 
 ## Totaux
 - Durée totale : <min> ; dont attente de l'humain : <min>
