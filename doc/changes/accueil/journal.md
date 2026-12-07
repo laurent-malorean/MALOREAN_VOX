@@ -8,7 +8,7 @@ Tenu par la session principale (`/change`) : une ligne à la fin de chaque étap
 | QA, préparation | qa | 18:54 | 18:59 | 0 | 46 critères ajoutés, plan de test ; format de « déjà autorisé » et inscription dans la liste Accessibilité à trancher |
 | Architecte | architect | 18:59 | 19:09 | 0 | 8 étapes ; « déjà autorisé » booléen, inscription Accessibilité au clic, dépendance block2 à vérifier |
 | Designer | designer | 19:09 | — | 0 | en cours |
-| Ontologie | general-purpose (pour la session principale) | 19:09 | — | 0 | en cours |
+| Ontologie | general-purpose (pour la session principale) | 19:09 | 19:13 | 0 | suivi des autorisations, écoute du clavier, nouvelle version ; écarts avec le code corrigés |
 
 ## Totaux
 - Durée totale : <min> ; dont attente de l'humain : <min>
