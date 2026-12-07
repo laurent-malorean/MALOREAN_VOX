@@ -24,6 +24,10 @@ pub(crate) fn cases() -> Vec<Case> {
             "icone::the_menu_item_sends_the_request_of_its_label",
             the_menu_item_sends_the_request_of_its_label,
         ),
+        test(
+            "icone::a_dropped_icon_leaves_the_menu_bar",
+            a_dropped_icon_leaves_the_menu_bar,
+        ),
     ]
 }
 
@@ -108,4 +112,19 @@ fn the_menu_item_sends_the_request_of_its_label(mtm: MainThreadMarker) {
             DictationInput::Request(Request::Stop)
         ]
     );
+}
+
+fn a_dropped_icon_leaves_the_menu_bar(mtm: MainThreadMarker) {
+    let (requests, _inputs) = DictationRequests::channel();
+    let icon = StatusIcon::new(mtm, french(), requests);
+    let window = icon
+        .item()
+        .button(mtm)
+        .and_then(|button| button.window())
+        .expect("fenêtre de l'icône dans la barre des menus");
+    assert!(window.isVisible(), "icône montrée dans la barre des menus");
+
+    drop(icon);
+
+    assert!(!window.isVisible(), "icône retirée de la barre des menus");
 }

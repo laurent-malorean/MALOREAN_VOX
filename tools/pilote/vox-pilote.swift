@@ -19,6 +19,9 @@
 //                                               ouvre le menu de l'icône, lit sa description et le libellé de
 //                                               l'élément, puis le choisit ou referme le menu
 //   cliquer <x> <y>                             clic gauche simulé
+//   ecouter-annonce <pid> <ms>                  suit les annonces d'accessibilité de l'application : écrit
+//                                               {"pret":true} une fois à l'écoute, puis la première annonce entendue
+//                                               (ou null au bout de <ms>)
 import AppKit
 import ApplicationServices
 import AVFoundation
@@ -239,6 +242,25 @@ func click(_ x: Double, _ y: Double) {
     emit(["fait": true])
 }
 
+/// La première annonce d'accessibilité reçue (texte de la clé `AXAnnouncementKey`), posée par le rappel de
+/// l'observateur ; `nil` tant qu'aucune n'est arrivée.
+var heard: String?
+
+func announcement(_ process: pid_t, _ ms: Double) {
+    var created: AXObserver?
+    let made = AXObserverCreateWithInfoCallback(process, { _, _, _, info, _ in
+        heard = (info as NSDictionary)[kAXAnnouncementKey as String] as? String ?? ""
+    }, &created)
+    guard made == .success, let observer = created else { fail("observateur d'accessibilité impossible à créer") }
+    let followed = AXObserverAddNotification(
+        observer, application(process), kAXAnnouncementRequestedNotification as CFString, nil)
+    guard followed == .success else { fail("annonces de l'application impossibles à suivre : \(followed.rawValue)") }
+    CFRunLoopAddSource(CFRunLoopGetCurrent(), AXObserverGetRunLoopSource(observer), .defaultMode)
+    emit(["pret": true])
+    let elapsed = poll(ms) { heard != nil }
+    emit(["annonce": heard ?? NSNull(), "apres_ms": elapsed ?? NSNull()])
+}
+
 func waited(_ elapsed: Double?) -> [String: Any] {
     ["atteint": elapsed != nil, "apres_ms": elapsed ?? NSNull()]
 }
@@ -273,6 +295,7 @@ case ("attendre-ecoute-clavier", 3):
 case ("menu", 4), ("menu", 5):
     guard args.count == 4 || args[4] == "choisir" else { fail("choisir attendu : \(args[4])") }
     menu(pid(args[1]), icon: args[2], item: args[3], choose: args.count == 5)
+case ("ecouter-annonce", 3): announcement(pid(args[1]), number(args[2], "durée"))
 case ("cliquer", 3): click(number(args[1], "x"), number(args[2], "y"))
 default: fail("commande inconnue ou arguments en trop : \(args.joined(separator: " "))")
 }
