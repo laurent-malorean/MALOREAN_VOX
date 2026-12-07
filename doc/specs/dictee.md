@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-0 critère testé (aucun code).
+Stratégie : `doc/tests/strategie.md`. 0 critère testé (aucun code).
 
 ## Exigences
 
@@ -24,12 +24,14 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Démarrer la di
 - Étant donné les autorisations accordées et aucune dictée en cours
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors une dictée démarre et le panneau d'écoute apparaît
+- Niveau : 2 (cas d'usage) et 4 (bout en bout)
 - Test : ❌ aucun
 
 ##### dictee.demarrer.menu
 - Étant donné les autorisations accordées et aucune dictée en cours
 - Quand l'utilisateur choisit « Démarrer la dictée » dans le menu de l'icône
 - Alors une dictée démarre et le panneau d'écoute apparaît
+- Niveau : 2 (cas d'usage) et 4 (bout en bout)
 - Test : ❌ aucun
 
 ### dictee.refuser-sans-autorisation
@@ -44,6 +46,7 @@ Si l'utilisateur demande une dictée alors qu'une autorisation n'est pas accord�
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors aucune dictée ne démarre
 - Et l'accueil s'ouvre
+- Niveau : 2 (cas d'usage)
 - Test : ❌ aucun
 
 ##### dictee.refuser-sans-autorisation.accessibilite
@@ -51,6 +54,7 @@ Si l'utilisateur demande une dictée alors qu'une autorisation n'est pas accord�
 - Quand l'utilisateur choisit « Démarrer la dictée » dans le menu de l'icône
 - Alors aucune dictée ne démarre
 - Et l'accueil s'ouvre
+- Niveau : 2 (cas d'usage)
 - Test : ❌ aucun
 
 ### dictee.montrer-l-ecoute
@@ -65,13 +69,15 @@ Tant qu'une dictée est en écoute, le système doit montrer le panneau d'écout
 - Quand le moteur de dictée envoie un niveau du micro
 - Alors le panneau d'écoute montre ce niveau
 - Et il ne montre aucun texte
+- Niveau : 2 (cas d'usage) et 4 (bout en bout)
 - Test : ❌ aucun
 
 ##### dictee.montrer-l-ecoute.focus-garde
 - Étant donné l'utilisateur dans un champ de texte d'une autre application
 - Quand une dictée démarre
 - Alors cette application reste au premier plan et le curseur reste dans son champ
-- Test : ❌ aucun (vérification manuelle)
+- Niveau : 4 (bout en bout : l'application cible reste au premier plan)
+- Test : ❌ aucun
 
 ### dictee.montrer-la-preparation
 Tant que la préparation de la langue est en cours, le système doit montrer le message « Préparation de la langue… » dans le panneau d'écoute.
@@ -82,6 +88,7 @@ Tant que la préparation de la langue est en cours, le système doit montrer le 
 - Étant donné une langue de dictée dont macOS n'a pas encore le modèle
 - Quand une dictée démarre
 - Alors le panneau d'écoute montre « Préparation de la langue… » jusqu'au début de l'écoute
+- Niveau : 2 (cas d'usage, faux moteur qui envoie « préparation »)
 - Test : ❌ aucun
 
 ### dictee.echec-de-preparation
@@ -94,6 +101,7 @@ Si la préparation de la langue échoue, alors le système doit montrer le messa
 - Quand une dictée démarre
 - Alors le message « Impossible de préparer la langue : vérifiez la connexion. » apparaît dans le panneau d'écoute
 - Et la dictée revient au repos sans rien écrire
+- Niveau : 2 (cas d'usage, faux moteur qui échoue)
 - Test : ❌ aucun
 
 ### dictee.arreter
@@ -107,18 +115,21 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors « Bonjour. » est écrit et le panneau d'écoute disparaît
+- Niveau : 2 (cas d'usage) et 4 (bout en bout)
 - Test : ❌ aucun
 
 ##### dictee.arreter.menu
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
 - Quand l'utilisateur choisit « Arrêter la dictée » dans le menu de l'icône
 - Alors « Bonjour. » est écrit
+- Niveau : 2 (cas d'usage)
 - Test : ❌ aucun
 
 ##### dictee.arreter.provisoire-fixe
 - Étant donné une dictée en écoute avec le texte fixé « Bonjour. » et le texte provisoire « à tous »
 - Quand l'utilisateur arrête la dictée
 - Alors « Bonjour. à tous » est écrit
+- Niveau : 1 (domaine)
 - Test : ❌ aucun
 
 ### dictee.arreter-au-silence
@@ -132,12 +143,14 @@ Quand le silence dure trente secondes pendant l'écoute, le système doit arrêt
 - Étant donné une dictée en écoute dont le dernier texte est arrivé il y a 30 s
 - Quand le délai expire
 - Alors la dictée s'arrête et le texte reconnu est écrit
+- Niveau : 1 (domaine, horloge de test)
 - Test : ❌ aucun
 
 ##### dictee.arreter-au-silence.niveau-ne-compte-pas
 - Étant donné une dictée en écoute qui ne reçoit que des niveaux du micro depuis 30 s
 - Quand le délai expire
 - Alors la dictée s'arrête
+- Niveau : 1 (domaine, horloge de test)
 - Test : ❌ aucun
 
 ### dictee.arret-du-moteur
@@ -152,6 +165,7 @@ Si le moteur de dictée s'arrête de lui-même pendant l'écoute, alors le syst�
 - Quand le moteur de dictée envoie un échec
 - Alors « Bonjour. » est écrit
 - Et le message « La dictée s'est arrêtée. » apparaît
+- Niveau : 2 (cas d'usage, faux moteur)
 - Test : ❌ aucun
 
 ### dictee.aucun-micro
@@ -164,6 +178,7 @@ Si aucun micro n'est disponible au démarrage, alors le système doit montrer le
 - Quand une dictée démarre
 - Alors le message « Aucun micro disponible. » apparaît
 - Et la dictée revient au repos
+- Niveau : 2 (cas d'usage, faux moteur)
 - Test : ❌ aucun
 
 ### dictee.ecrire
@@ -177,25 +192,29 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Étant donné le texte reconnu « Déjà là : « œuvre » — ok 😀 »
 - Quand la dictée s'arrête
 - Alors exactement ce texte est écrit, accents, guillemets et émoji compris
+- Niveau : 3 (adaptateur : frappe vers l'application cible)
 - Test : ❌ aucun
 
 ##### dictee.ecrire.presse-papiers-intact
 - Étant donné le presse-papiers contenant « avant »
 - Quand une dictée s'arrête et que son texte est écrit
 - Alors le presse-papiers contient toujours « avant »
+- Niveau : 3 (adaptateur)
 - Test : ❌ aucun
 
 ##### dictee.ecrire.sans-champ-detecte
 - Étant donné macOS ne signalant aucun champ actif
 - Quand une dictée s'arrête avec un texte reconnu non vide
 - Alors le texte reconnu est envoyé quand même
+- Niveau : 2 (cas d'usage)
 - Test : ❌ aucun
 
 ##### dictee.ecrire.autre-application
 - Étant donné une dictée démarrée dans Notes
 - Quand l'utilisateur passe à Mail, place le curseur dans un message, puis arrête la dictée
 - Alors le texte reconnu s'écrit dans Mail
-- Test : ❌ aucun (vérification manuelle)
+- Niveau : 4 (bout en bout : deux applications cibles)
+- Test : ❌ aucun
 
 ### dictee.rien-si-vide
 Règle appliquée : ontologie › ecriture.rien-si-texte-vide
@@ -208,6 +227,7 @@ Si le texte reconnu est vide à l'arrêt, alors le système ne doit rien écrire
 - Étant donné une dictée sans aucun texte reconnu
 - Quand l'utilisateur l'arrête
 - Alors rien n'est écrit et aucun message n'apparaît
+- Niveau : 1 (domaine)
 - Test : ❌ aucun
 
 ### dictee.refuser-en-saisie-securisee
@@ -222,6 +242,7 @@ Si la saisie sécurisée est active à l'arrêt, alors le système ne doit rien 
 - Quand une dictée s'arrête avec un texte reconnu non vide
 - Alors rien n'est écrit
 - Et le message « Champ de mot de passe : rien n'a été écrit. » apparaît
+- Niveau : 2 (cas d'usage) et 3 (adaptateur : champ sécurisé dans l'application cible)
 - Test : ❌ aucun
 
 ### dictee.biper
@@ -233,12 +254,14 @@ Là où les bips sont activés, le système doit jouer un bip au début de l'éc
 - Étant donné les bips activés
 - Quand une dictée démarre puis s'arrête
 - Alors un bip est joué au début de l'écoute et un à la fin
+- Niveau : 2 (cas d'usage, faux lecteur de sons)
 - Test : ❌ aucun
 
 ##### dictee.biper.desactives
 - Étant donné les bips désactivés
 - Quand une dictée démarre puis s'arrête
 - Alors aucun bip n'est joué
+- Niveau : 2 (cas d'usage, faux lecteur de sons)
 - Test : ❌ aucun
 
 ### dictee.montrer-l-etat-dans-l-icone
@@ -250,6 +273,7 @@ Tant qu'une dictée est en cours, le système doit montrer l'icône de la barre 
 - Étant donné une dictée en cours
 - Quand l'utilisateur ouvre le menu de l'icône
 - Alors l'icône a l'aspect « dictée en cours » et le menu propose « Arrêter la dictée »
+- Niveau : 4 (bout en bout, lecture du menu par l'accessibilité)
 - Test : ❌ aucun
 
 ## Critères de succès
