@@ -376,7 +376,7 @@ Origine : critère `dictee.ecrire.reglages-de-vox`, déplacé de la spécificati
 - Quand l'utilisateur ferme les Réglages puis les rouvre, puis relance l'application et rouvre les Réglages
 - Alors à chaque réouverture le champ « Essai de la dictée » est vide
 - Et le fichier des réglages est inchangé, octet pour octet, et ne contient pas « Bonjour. »
-- Niveau : 2 (cas d'usage, faux d'interface) et 3 (adaptateur : fichier des réglages)
+- Niveau : 2 (cas d'usage, faux d'interface : rien n'est enregistré), 3 (adaptateur : fichier des réglages) et 3 (fenêtre : champ vide à la réouverture)
 - Test : ❌ aucun
 
 ##### reglages.recevoir-la-dictee.raccourcis-d-edition
@@ -791,7 +791,7 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Quand l'application se lance
 - Alors à 1 000 000 octets le fichier est lu, les bips sont activés et le fichier n'est pas mis de côté
 - Et à 1 000 001 octets le fichier est mis de côté, non réécrit, et les bips sont désactivés (valeur par défaut)
-- Niveau : 1 (domaine) et 3 (adaptateur : fichier des réglages)
+- Niveau : 1 (fonction pure de l'adaptateur qui classe le fichier, sans disque) et 3 (adaptateur : fichier des réglages)
 - Test : ❌ aucun
 
 ##### reglages.lire-un-fichier-illisible.meme-seconde

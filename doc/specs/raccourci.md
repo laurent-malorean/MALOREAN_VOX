@@ -475,7 +475,7 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse ⌘, puis ⇧, puis ⌥, puis ⌃, puis F5
 - Alors le raccourci de dictée devient « ⌃⌥⇧⌘F5 » : les modificateurs s'affichent dans l'ordre ⌃⌥⇧⌘, quel que soit l'ordre de leur pression
-- Niveau : 1 (domaine)
+- Niveau : 1 (domaine : même raccourci quel que soit l'ordre de pression, ordre gardé dans le fichier) et 1 (présentation : libellé « ⌃⌥⇧⌘F5 »)
 - Test : ✅ crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.cmd-w-pendant-l-attente
