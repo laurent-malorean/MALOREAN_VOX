@@ -19,6 +19,7 @@ mod fakes;
     reason = "banc d'essai partagé avec les tests du cas d'usage : seule une partie des faux des réglages sert ici"
 )]
 mod faux_reglages;
+mod langues;
 mod lignes;
 mod lignes_bornees;
 mod micros;

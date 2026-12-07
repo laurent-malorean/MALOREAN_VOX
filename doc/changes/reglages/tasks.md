@@ -155,41 +155,41 @@
 - [x] Reportés ici par les étapes 3, 4 et 6 : `next_dictation`, lecture des langues au lancement sur un fil à part, `open_welcome`, retrait des adaptations « Provisoire » de `Dictate`, refus de macOS sans message quand l'état relu est déjà celui voulu : rouge → vert → nettoyage
 
 ### Étape 8 — Adaptateur : fichier des réglages
-- [ ] reglages.appliquer.relance : rouge → vert → nettoyage
-- [ ] reglages.appliquer.valeurs-par-defaut (partie 3) : rouge → vert → nettoyage
-- [ ] reglages.appliquer.enregistrement-entier : rouge → vert → nettoyage
-- [ ] reglages.appliquer.premier-enregistrement : rouge → vert → nettoyage
-- [ ] reglages.appliquer.changements-rapproches : rouge → vert → nettoyage
-- [ ] reglages.appliquer.fichier-verrouille (partie 3) : rouge → vert → nettoyage
-- [ ] reglages.appliquer.modification-externe : rouge → vert → nettoyage
-- [ ] reglages.appliquer.modification-externe-puis-changement : rouge → vert → nettoyage
-- [ ] reglages.appliquer.champ-inconnu-garde (partie 3) : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.abime (partie 3) : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.vide (classement et partie 3) : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.tronque (classement et partie 3) : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.pas-un-objet (classement) : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.mis-de-cote-intact : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.deux-fois : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.valeur-invalide (partie 3) : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.encodage-invalide (classement et partie 3) : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.trop-gros (partie fichier) : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.meme-seconde : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.mise-de-cote-impossible : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.lecture-refusee : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.arret-brutal-pendant-la-mise-de-cote : rouge → vert → nettoyage
-- [ ] raccourci.choisir.garde-apres-relance : rouge → vert → nettoyage
-- [ ] raccourci.refuser-une-touche-de-texte.non-garde : rouge → vert → nettoyage
-- [ ] raccourci.retablir.s-applique-et-se-garde (partie 3) : rouge → vert → nettoyage
-- [ ] reglages.choisir-la-langue-de-dictee.choix-plus-transcrit-garde (partie 3) : rouge → vert → nettoyage
-- [ ] reglages.choisir-le-micro.retour-au-micro-de-macos (partie 3) : rouge → vert → nettoyage
+- [x] reglages.appliquer.relance : rouge → vert → nettoyage
+- [x] reglages.appliquer.valeurs-par-defaut (partie 3) : rouge → vert → nettoyage
+- [x] reglages.appliquer.enregistrement-entier : rouge → vert → nettoyage
+- [x] reglages.appliquer.premier-enregistrement : rouge → vert → nettoyage
+- [x] reglages.appliquer.changements-rapproches : rouge → vert → nettoyage
+- [x] reglages.appliquer.fichier-verrouille (partie 3) : rouge → vert → nettoyage
+- [x] reglages.appliquer.modification-externe : rouge → vert → nettoyage
+- [x] reglages.appliquer.modification-externe-puis-changement : rouge → vert → nettoyage
+- [x] reglages.appliquer.champ-inconnu-garde (partie 3) : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.abime (partie 3) : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.vide (classement et partie 3) : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.tronque (classement et partie 3) : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.pas-un-objet (classement) : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.mis-de-cote-intact : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.deux-fois : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.valeur-invalide (partie 3) : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.encodage-invalide (classement et partie 3) : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.trop-gros (partie fichier) : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.meme-seconde : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.mise-de-cote-impossible : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.lecture-refusee : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.arret-brutal-pendant-la-mise-de-cote : rouge → vert → nettoyage
+- [x] raccourci.choisir.garde-apres-relance : rouge → vert → nettoyage
+- [x] raccourci.refuser-une-touche-de-texte.non-garde : rouge → vert → nettoyage
+- [x] raccourci.retablir.s-applique-et-se-garde (partie 3) : rouge → vert → nettoyage
+- [x] reglages.choisir-la-langue-de-dictee.choix-plus-transcrit-garde (partie 3) : rouge → vert → nettoyage
+- [x] reglages.choisir-le-micro.retour-au-micro-de-macos (partie 3) : rouge → vert → nettoyage
 
 ### Étape 9 — Adaptateurs Swift
-- [ ] reglages.choisir-la-langue-de-dictee.catalogue-de-macos : rouge → vert → nettoyage
-- [ ] reglages.choisir-le-micro.micro-ouvert-par-le-moteur : rouge → vert → nettoyage
-- [ ] reglages.choisir-le-micro.micro-de-macos-ouvert-par-le-moteur : rouge → vert → nettoyage
-- [ ] raccourci.refuser-un-raccourci-de-macos.spotlight (partie 3) : rouge → vert → nettoyage
-- [ ] raccourci.choisir.s-applique-tout-de-suite (partie 3) : rouge → vert → nettoyage
-- [ ] Marque des frappes simulées (SYNTHETIC_KEY_TAG) : rouge → vert → nettoyage
+- [x] reglages.choisir-la-langue-de-dictee.catalogue-de-macos : rouge → vert → nettoyage
+- [x] reglages.choisir-le-micro.micro-ouvert-par-le-moteur : rouge → vert → nettoyage
+- [x] reglages.choisir-le-micro.micro-de-macos-ouvert-par-le-moteur : rouge → vert → nettoyage
+- [x] raccourci.refuser-un-raccourci-de-macos.spotlight (partie 3) : rouge → vert → nettoyage
+- [x] raccourci.choisir.s-applique-tout-de-suite (partie 3) : rouge → vert → nettoyage
+- [x] Marque des frappes simulées (SYNTHETIC_KEY_TAG) : rouge → vert → nettoyage
 
 ### Étape 10 — Interface AppKit des Réglages
 - [ ] Libellés du raccourci et des micros, zones des messages, standard_key_action, textes et identifiants (sans fenêtre) : rouge → vert → nettoyage
@@ -213,12 +213,12 @@
 
 ### Critères que le plan technique n'attribue à aucune étape
 - [x] reglages.appliquer.fichier-verrouille-sous-le-controle-change : rouge → vert → nettoyage (cas « Raccourci » fait à l'étape 5 ; cas « Micro » fait à l'étape 7)
-- [ ] reglages.recevoir-la-dictee.essai-jamais-enregistre : rouge → vert → nettoyage (partie 2 faite à l'étape 4 ; parties 3 aux étapes 8 et 10)
+- [ ] reglages.recevoir-la-dictee.essai-jamais-enregistre : rouge → vert → nettoyage (partie 2 faite à l'étape 4 ; partie 3 fichier faite à l'étape 8 ; partie 3 fenêtre : étape 10)
 - [ ] reglages.recevoir-la-dictee.raccourcis-d-edition : rouge → vert → nettoyage
 - [ ] reglages.recevoir-la-dictee.raccourcis-d-edition-champ-vide : rouge → vert → nettoyage
 - [x] reglages.lancer-a-l-ouverture-de-session.approbation-demandee-a-l-ouverture : rouge → vert → nettoyage (fait à l'étape 6)
-- [ ] reglages.lancer-a-l-ouverture-de-session.fichier-sans-effet : rouge → vert → nettoyage (partie 2 faite à l'étape 6 ; partie 3 : étape 8)
-- [ ] reglages.lire-un-fichier-illisible.taille-limite : rouge → vert → nettoyage
+- [x] reglages.lancer-a-l-ouverture-de-session.fichier-sans-effet : rouge → vert → nettoyage (partie 2 faite à l'étape 6 ; partie 3 faite à l'étape 8)
+- [x] reglages.lire-un-fichier-illisible.taille-limite : rouge → vert → nettoyage (fait à l'étape 8)
 - [ ] reglages.ouvrir-une-seule-fenetre.sans-focus-a-l-ouverture : rouge → vert → nettoyage
 - [ ] reglages.ouvrir-une-seule-fenetre.cmd-w-ferme : rouge → vert → nettoyage
 
@@ -536,6 +536,106 @@ Couverture mesurée (`cargo llvm-cov nextest --branch`, comme la barrière) : co
 | Langues lues au lancement sur un fil à part, attendues par une dictée qui démarre avant | ✅ fait (sans étiquette) | `prochaine_dictee::a_dictation_starting_before_the_languages_are_read_waits_for_the_launch_reading`, `…_serve_every_dictation_until_the_settings_open` |
 | Micros lus seulement si un micro est choisi | ✅ fait (sans étiquette) | `prochaine_dictee::the_microphones_are_read_only_when_one_is_chosen`, `demarrer::the_mac_default_microphone_does_not_ask_the_catalog` |
 | Refus de macOS alors que l'état relu est déjà celui voulu : aucun message (décision de la session principale) | ✅ fait (sans étiquette) | `basculer::a_registration_refused_while_macos_already_says_registered_shows_checked_without_a_message`, `…_removal_refused_while_macos_already_says_not_registered_…` |
+
+Étape 8 (adaptateur : fichier des réglages), faite par le développeur le 07/12/2026. Code : `crates/infrastructure/src/settings_file.rs` (nouveau : `JsonSettingsFile` avec `user`, `under_home`, `in_dir`, `with_steps`, `path` ; `parse_settings` ; `FileSteps`, `SystemFileSteps` ; `SETTINGS_FILE_NAME`), `crates/infrastructure/src/system_clock.rs` (`SystemClock::local_now` par `/bin/date +%Y%m%d%H%M%S`, attente maximale 2 s ; `local_time_from`, `parse_local_date_time`), `default_settings.rs` supprimé avec son test (`tests/assemblage/reglages.rs`), le comportement qu'il protégeait (aucun fichier) n'existant plus ; `crates/app/src/main.rs` prend `JsonSettingsFile::user()` (le commentaire « Provisoire » ne garde que la fenêtre et le fil du lancement) ; `tests/mac/assemblee.rs` prend un fichier absent dans `tmp/tests-assemblee/` du projet. Tests : `crates/infrastructure/tests/reglages/` (`lecture.rs`, `mise_de_cote.rs`, `enregistrer.rs`, `horloge.rs`, aides `support.rs` : dossier neuf par test dans `tmp/tests-reglages/`, droits rendus et dossier retiré à la fin ; `Mac::launch` = `AdjustSettings` réel sur un `JsonSettingsFile` neuf, faux catalogues ; `StopAfter` = opérations réelles arrêtées net après n opérations, l'écriture en cours n'en laissant que la moitié). Ils tournent dans la barrière (aucune autorisation du Mac). Commit `6e70689` (test et code ensemble, la barrière refusant un test rouge), puis le commit de ce bilan (survivants de mutation traités).
+
+Rouge vu (ébauche qui compilait : `read` rendant toujours « aucun fichier », `write` et `set_aside` toujours refusés, `parse_settings` rendant toujours « illisible », `local_now` et ses aides rendant toujours `None`), sortie relevée dans `tmp/rouge-etape8.txt` : 36 tests rouges sur 48, dont :
+- `relance`, `changements-rapproches`, `modification-externe` : `left: Off, right: On` ; `modification-externe-puis-changement` : `left: DictationLanguage("fr-FR"), right: DictationLanguage("en-US")` ; `premier-enregistrement` : `assertion failed: dir.join(SETTINGS_FILE_NAME).is_file()` ;
+- `enregistrement-entier`, `champ-inconnu-garde`, `fichier-sans-effet` : `arrêt après 0 | left: Missing, right: Kept` ;
+- `abime`, `vide`, `tronque`, `encodage-invalide`, `trop-gros` (sur disque), `mise-de-cote-impossible` : `left: Missing, right: SetAside` ; `taille-limite` : sans disque `left: Unreadable, right: Readable(StoredFields { beeps: Some(Bool(true)), … })`, sur disque `left: Missing, right: Kept` ; `valeur-invalide` : `left: Off, right: On` ; `lecture-refusee` : `left: Missing, right: Untouchable` ;
+- `mis-de-cote-intact` : `fichier mis de côté: … NotFound` ; `deux-fois` : `left: None, right: Some(SetAsideName("reglages.illisible-20261208-091500"))` ; `meme-seconde` : `left: None, right: Some("reglages.illisible-20261207-140305-2")` ; `arret-brutal-pendant-la-mise-de-cote` : `["settings.json"]` (contenu jamais mis de côté) ;
+- `garde-apres-relance`, `retablir.s-applique-et-se-garde` : `left: Tap(… Command, Right …), right: FunctionKey(5)` ; `choix-plus-transcrit-garde` : `left: DictationLanguage("fr-FR"), right: DictationLanguage("it-IT")` ; `retour-au-micro-de-macos` : `left: None, right: Some(MicrophoneId("micro-usb-1"))` (le micro choisi n'était même pas lu) ;
+- sans étiquette : forme des champs lus et écrits, emplacement sous le dossier de l'utilisateur, sans dossier de l'utilisateur, dossier à la place du fichier, 99 noms, heure locale lue et texte de `/bin/date` : rouges.
+- Pas de rouge possible contre cette ébauche (attendu « rien d'écrit », « illisible » ou « aucune heure », ce qu'elle donnait déjà) : `fichier-verrouille` (partie 3), `refuser-une-touche-de-texte.non-garde`, `essai-jamais-enregistre` (partie 3), `valeurs-par-defaut` (partie 3) ; classement sans disque de `vide`, `tronque`, `abime`, `pas-un-objet`, `encodage-invalide` ; heure locale d'un programme absent, d'une autre réponse, d'un programme muet. Chacun vérifie aussi ce qui reste vrai après le code (fichier inchangé octet pour octet, droits, aucun fichier mis de côté).
+
+Mutation des fichiers modifiés (`settings_file.rs`, `system_clock.rs`, `--test-package infrastructure`, `TMPDIR` dans `tmp/mutants-copie` du dépôt principal, `--test-tool nextest`) : 61 mutants, 46 détectés, 13 non compilables, 2 survivants, traités :
+- `Debug` de `JsonSettingsFile` remplacé par `Ok(())` : test ajouté (`enregistrer::the_file_shows_its_folder_for_debugging`) ; repassé : détecté.
+- Garde « nom absent » de la mise de côté remplacée par `true` : mutant équivalent (un nom qui ne peut pas être vérifié, dossier sans droit de parcours, ne peut pas non plus recevoir le renommage) ; la garde est retirée, le code tente le renommage dès que le nom n'est pas vu, avec ce motif en commentaire ; repassé : non compilable. Aucun code métier changé : pas de mutation du domaine ni des cas d'usage.
+
+Couverture mesurée (barrière, `cargo llvm-cov nextest --branch`) : code métier lignes 99,4 %, branches 96,1 % ; reste lignes 97,2 %, branches 89,6 % (lignes 96,8 % et branches 88,3 % à l’étape 7).
+
+Écarts et décisions de détail :
+- Mise de côté sans écrasement : macOS n'offre pas de renommage exclusif dans la bibliothèque standard ; le nom est vérifié puis le fichier renommé. Seule l'application écrit des noms `reglages.illisible-…`, une fois par lancement, sous le verrou d'`AdjustSettings` : pas de course. Un lien dur puis un retrait aurait laissé le contenu sous deux noms après un arrêt brutal (`arret-brutal-pendant-la-mise-de-cote`).
+- Sans dossier de l'utilisateur (`HOME` absent), le fichier se lit comme « lecture refusée » : valeurs par défaut, jamais écrit, message « Impossible d'enregistrer les réglages. » à chaque changement. Un chemin à la place du fichier qui est un dossier, ou une lecture qui échoue après l'ouverture, se classe de même (`Inaccessible`).
+- Lecture d'un micro : un objet avec `id` et `name` textes est un micro, même avec d'autres clés (perdues à la réécriture) ; toute autre forme est `Other`.
+- Fichier écrit en JSON indenté, clés par ordre alphabétique, fin de ligne finale.
+- `essai-jamais-enregistre` (partie 3 fichier) : prouvé ici sans fenêtre ; la partie fenêtre (champ vide à la réouverture) reste à l'étape 10.
+- `raccourci.refuser-une-touche-de-texte.non-garde` : le refus de Maj+A est décidé par le domaine avant tout enregistrement ; le test de niveau 3 vérifie le refus, puis la relance (« ⌘ droite ») et le fichier inchangé octet pour octet.
+- Noms nouveaux, à reporter dans l'ontologie : `FileSteps`, `SystemFileSteps`, `SETTINGS_FILE_NAME`, `JsonSettingsFile::{user, under_home, in_dir, with_steps, path}`, `local_time_from`, `parse_local_date_time`. `DefaultSettings` disparaît du code.
+
+| Exigence / critère / règle | État | Prouvé par |
+|---|---|---|
+| reglages.appliquer.relance | ✅ fait | `enregistrer::beeps_turned_on_are_still_on_after_a_relaunch` |
+| reglages.appliquer.valeurs-par-defaut | ✅ fait (partie 3) | `lecture::without_a_file_the_defaults_apply_and_nothing_is_written_or_set_aside` |
+| reglages.appliquer.enregistrement-entier | ✅ fait | `enregistrer::a_crash_at_any_step_of_a_save_leaves_a_whole_readable_file` |
+| reglages.appliquer.premier-enregistrement | ✅ fait | `enregistrer::the_first_save_creates_the_folder_and_the_file` |
+| reglages.appliquer.changements-rapproches | ✅ fait | `enregistrer::two_changes_made_together_are_both_kept` |
+| reglages.appliquer.fichier-verrouille | ✅ fait (partie 3) | `enregistrer::a_read_only_file_and_folder_keep_their_bytes_and_the_beeps_are_off_after_a_relaunch` |
+| reglages.appliquer.modification-externe | ✅ fait | `enregistrer::the_file_written_by_another_program_is_read_only_at_the_next_launch` |
+| reglages.appliquer.modification-externe-puis-changement | ✅ fait | `enregistrer::the_last_save_of_the_application_wins_over_the_other_program` |
+| reglages.appliquer.champ-inconnu-garde | ✅ fait (partie 3) | `enregistrer::an_unknown_field_is_written_back_as_it_was` |
+| reglages.lire-un-fichier-illisible.abime | ✅ fait (classement et partie 3) | `lecture::a_file_that_is_not_json_is_unreadable`, `lecture::a_damaged_file_is_set_aside_under_the_launch_time_with_its_content` |
+| reglages.lire-un-fichier-illisible.vide | ✅ fait (classement et partie 3) | `lecture::an_empty_file_is_unreadable`, `lecture::an_empty_file_is_set_aside_and_not_rewritten` |
+| reglages.lire-un-fichier-illisible.tronque | ✅ fait (classement et partie 3) | `lecture::a_truncated_file_is_unreadable`, `lecture::a_truncated_file_is_set_aside_and_the_beeps_are_off` |
+| reglages.lire-un-fichier-illisible.pas-un-objet | ✅ fait (classement) | `lecture::valid_json_that_is_not_an_object_is_unreadable` |
+| reglages.lire-un-fichier-illisible.mis-de-cote-intact | ✅ fait | `mise_de_cote::the_set_aside_file_keeps_its_bytes_when_the_beeps_are_turned_on` |
+| reglages.lire-un-fichier-illisible.deux-fois | ✅ fait | `mise_de_cote::two_unreadable_files_found_on_two_days_are_kept_side_by_side` |
+| reglages.lire-un-fichier-illisible.valeur-invalide | ✅ fait (partie 3) | `lecture::a_refused_shortcut_in_the_file_gives_the_default_shortcut_and_keeps_the_other_values` |
+| reglages.lire-un-fichier-illisible.encodage-invalide | ✅ fait (classement et partie 3) | `lecture::bytes_that_are_not_utf8_are_unreadable`, `lecture::a_file_that_is_not_utf8_is_set_aside_with_its_bytes` |
+| reglages.lire-un-fichier-illisible.trop-gros | ✅ fait (partie fichier ; icône en 2 s : étape 11) | `lecture::a_file_of_two_megabytes_is_set_aside_and_not_rewritten` |
+| reglages.lire-un-fichier-illisible.taille-limite | ✅ fait | `lecture::a_file_of_exactly_the_limit_is_read_and_one_byte_more_is_unreadable`, `lecture::on_disk_a_file_of_the_limit_is_kept_and_one_byte_more_is_set_aside` |
+| reglages.lire-un-fichier-illisible.meme-seconde | ✅ fait | `mise_de_cote::a_set_aside_name_already_taken_in_the_same_second_gets_a_number` |
+| reglages.lire-un-fichier-illisible.mise-de-cote-impossible | ✅ fait | `mise_de_cote::an_unreadable_file_in_a_read_only_folder_stays_and_is_never_rewritten` |
+| reglages.lire-un-fichier-illisible.lecture-refusee | ✅ fait | `lecture::a_file_the_application_may_not_read_is_never_touched` |
+| reglages.lire-un-fichier-illisible.arret-brutal-pendant-la-mise-de-cote | ✅ fait | `mise_de_cote::a_crash_at_any_step_of_the_set_aside_neither_loses_nor_duplicates_the_content` |
+| raccourci.choisir.garde-apres-relance | ✅ fait | `enregistrer::the_f5_shortcut_is_still_f5_after_a_relaunch` |
+| raccourci.refuser-une-touche-de-texte.non-garde | ✅ fait | `enregistrer::a_refused_shift_a_is_not_kept_after_a_relaunch` |
+| raccourci.retablir.s-applique-et-se-garde | ✅ fait (partie 3) | `enregistrer::the_restored_default_shortcut_is_kept_after_a_relaunch` |
+| reglages.choisir-la-langue-de-dictee.choix-plus-transcrit-garde | ✅ fait (partie 3) | `enregistrer::a_language_macos_no_longer_transcribes_stays_in_the_file_and_serves_again_later` |
+| reglages.choisir-le-micro.retour-au-micro-de-macos | ✅ fait (partie 3) | `enregistrer::going_back_to_the_mac_microphone_is_kept_while_usb_is_plugged` |
+| reglages.recevoir-la-dictee.essai-jamais-enregistre | ✅ fait (partie 3 fichier ; fenêtre : étape 10) | `enregistrer::opening_closing_and_reopening_the_settings_leave_the_file_byte_for_byte` |
+| reglages.lancer-a-l-ouverture-de-session.fichier-sans-effet | ✅ fait (partie 3 ; partie 2 : étape 6) | `enregistrer::the_launch_at_login_field_of_the_file_is_written_back_as_it_was` |
+| règle reglages.illisibles-mis-de-cote | ✅ exécutée par l'adaptateur (renommage sans écrasement, jamais de réécriture) ; décidée par le domaine et le cas d'usage | `lecture.rs`, `mise_de_cote.rs` |
+| Heure locale (`SystemClock::local_now`) | ✅ fait (sans étiquette) | `horloge::the_local_time_of_the_mac_is_read`, `…_the_text_of_date_is_read_digit_by_digit`, `…_a_text_that_is_not_a_local_time_gives_none`, `…_a_missing_program_…`, `…_answers_something_else_…`, `…_a_silent_program_is_given_up_after_the_wait` |
+| Forme du fichier, emplacement, dossier de l'utilisateur absent, dossier à la place du fichier, 99 noms | ✅ fait (sans étiquette) | `lecture::every_known_field_is_read_by_the_form_of_its_value`, `…_a_value_of_another_form_…`, `…_a_settings_path_that_is_a_folder_is_untouchable`, `enregistrer::every_choice_is_written_under_its_name_and_no_choice_is_absent`, `…_the_user_file_is_in_the_application_support_folder_of_the_home`, `…_without_a_home_the_file_cannot_be_read_nor_written`, `mise_de_cote::the_last_of_the_ninety_nine_names_is_tried_and_none_after_it` |
+
+Étape 9 (adaptateurs Swift : langues, micros, raccourcis de macOS, frappe marquée), faite par le développeur le 07/12/2026. Code : `crates/domain/src/keyboard.rs` (`SYNTHETIC_KEY_TAG`, « VOXC » en ASCII) ; `crates/infrastructure/swift/vox-clavier.swift` (option `--tag <n>` : chaque événement tapé porte `n` dans `eventSourceUserData`, l'écoute tait les événements qui le portent ; commande `system-shortcuts` d'après `CopySymbolicHotKeys` ; argument illisible ou commande inconnue : code 2, rien d'écrit) ; `crates/infrastructure/swift/vox-moteur.swift` (commande `languages`) ; `crates/infrastructure/src/keyboard/swift_keyboard.rs` (`vox_clavier()` passe la marque, `tag_arguments`) ; `crates/infrastructure/src/keyboard/swift_system_shortcuts.rs` (nouveau, `SwiftSystemShortcutCatalog`) ; `crates/infrastructure/src/keyboard/contract.rs` (`SystemShortcutsMessage`, `SystemShortcutFields`, `ShortcutFlag`) et `translate.rs` (`parse_system_shortcuts`) ; `crates/infrastructure/src/engine/swift_languages.rs` (nouveau, `SwiftLanguageCatalog`) et `contract.rs` (`LanguagesReply`, `LanguageEntry`, `parse_languages`) ; `crates/infrastructure/src/programs.rs` (`first_line_of`, réponse d'une ligne d'un programme court, reprise de `SwiftMicrophoneCatalog`, qui l'emploie désormais) ; `crates/app/src/main.rs` (catalogue des langues et catalogue des raccourcis de macOS branchés ; les deux adaptations « Provisoire » de l'étape 7 qui les remplaçaient sont retirées). Appuis de test : `swift/tests/vox-releve-macos.swift` (nouveau, construit par `build.rs`, `VOX_RELEVE_MACOS` : langues de `SpeechTranscriber.supportedLocales` et appareil d'entrée par défaut, lus auprès de macOS par le test) ; `swift/tests/cible.swift` relève la marque de chaque frappe reçue (`marques`). Commits `0e85859` (marque), `402700f` (langues), `1e0fc1d` (raccourcis de macOS, tests de niveau 3), puis ce bilan.
+
+Rouge vu (test et code dans le même commit, la barrière refusant un test rouge) :
+- Marque, sans autorisation (`tests/clavier/marque.rs`), sur l'ancien `vox-clavier` et l'ancien `vox_clavier()` remis le temps du passage : `an_illegible_tag_or_an_unknown_command_stops_vox_clavier_before_listening` : `arguments ["--tag", "abc"] | left: Some(0), right: Some(2)` (l'ancien programme ignorait l'argument et installait l'écoute) ; `vox_clavier_reads_the_tag_option_before_its_command` : sortie `""` (l'ancien programme prenait `--tag` pour une écoute) ; `the_keyboard_of_the_application_gives_vox_clavier_the_mark` : `SwiftKeyboard { … args: [] … }`. Puis, sur le nouveau programme sans refus des commandes inconnues : `arguments ["ecouter"] | left: Some(0), right: Some(2)`.
+- Langues (`tests/moteur/langues.rs`, ébauche de `SwiftLanguageCatalog` qui ne lisait rien ; sortie relevée dans `tmp/rouge-etape9-langues.txt`) : `catalogue-de-macos` : `left: [], right: ["de-AT", "de-CH", "de-DE", "en-AU", … "zh-TW"]` (30 langues) ; réponse lue : `left: [], right: [… "Français (France)" …, … "English (United States)" …]` ; accents, émoji et 80 caractères : `left: [], right: [… "Português (Brasil) 🇧🇷" …, … "ÑÑÑ…" …]`.
+- Raccourcis de macOS (`tests/clavier/raccourcis_de_macos.rs`, ébauche qui rendait toujours `CatalogUnavailable` ; `tmp/rouge-etape9-raccourcis.txt`) : 5 tests rouges, `left: Err(CatalogUnavailable)`, `right: Ok([SystemShortcut { key: Named(Space), modifiers: Modifiers(1), enabled: true }, …])`, et de même pour la liste vide, le raccourci sans touche et le vrai programme. Pas de rouge possible contre cette ébauche : programme absent, muet, réponse illisible, échec dit par le programme (attendu `CatalogUnavailable`, ce qu'elle donnait déjà).
+- Niveau 3 (`#[ignore = "mac: …"]`, `tests/mac/`), lancés une fois :
+  - `micro::the_engine_opens_the_microphone_given_by_its_identifier_and_says_so` et `micro::without_an_identifier_the_engine_opens_the_microphone_of_macos_and_says_which` : verts, lancés directement (l'autorisation du micro est déjà donnée à ce terminal) ; le lanceur de tests, non autorisé pour l'accessibilité, refuse de les lancer (« autorisation accessibilité non accordée »). Pas de rouge possible : l'événement « micro ouvert » existait déjà (fonction de dictée), le test le prouve contre l'appareil d'entrée lu auprès de macOS.
+  - `marque::a_typed_text_carries_the_mark_up_to_appkit_and_is_not_heard_while_an_unmarked_key_is`, `raccourci_choisi::f5_chosen_in_the_settings_toggles_at_once_and_right_command_no_longer_does`, `raccourci_choisi::an_active_shortcut_of_macos_pressed_while_waiting_is_refused_and_nothing_changes` : compilent ; lancés, ils échouent avant toute vérification, faute d'autorisation accessibilité (`vox-simulateur : autorisation accessibilité absente`) ; le lanceur de tests n'est pas autorisé. À jouer au test final de l'application, par `scripts/ci.sh --fonction`. **Le risque « la marque survit jusqu'à l'écoute du clavier et jusqu'à AppKit » n'est donc pas encore levé** : si ce test est rouge au passage autorisé, le repli du plan (code de touche 0 et chaîne Unicode pendant une écriture en cours) est à décider alors.
+
+Mutation des lignes changées (diff des `src` depuis `cb3ad5a`, `-p infrastructure`, `TMPDIR` dans `tmp/mutants-copie` du dépôt principal, `--test-tool nextest`) : 28 mutants, 14 détectés, 14 non compilables, aucun survivant. Code métier : seule la constante `SYNTHETIC_KEY_TAG` est ajoutée (aucun mutant possible).
+
+Couverture mesurée (barrière, `cargo llvm-cov nextest --branch`) : code métier lignes 99,4 %, branches 96,1 % (inchangé) ; reste lignes 97,8 %, branches 89,6 % (97,2 % et 89,6 % à l'étape 8).
+
+Mesures (Mac de développement, 07/12/2026, programme construit, lancé 50 fois de suite) :
+- `vox-moteur microphones` : médiane 85 ms, 9 sur 10 sous 100 ms, maximum 525 ms (une fois sur 50 ; un autre passage de 20 : maximum 276 ms). Le seuil de 200 ms du plan (« Risques », liste des micros à l'ouverture du menu local) est tenu en général mais pas toujours : **décision de performance à prendre avant l'étape 10** (lire la liste sur le fil principal comme prévu, ou sur un autre fil dès l'ouverture des Réglages et du menu local). Non tranché ici.
+- `vox-moteur languages` : médiane 62 ms, maximum 71 ms (20 lancements). `vox-clavier system-shortcuts` : médiane 43 ms, maximum 196 ms (20 lancements ; 229 raccourcis sur ce Mac, dont ⌘Espace actif).
+
+Écarts et décisions de détail :
+- Indicateurs des raccourcis de macOS : `cmd`, `option`, `control`, `shift`, sans côté (le catalogue de macOS n'en a pas), comme l'exemple `["cmd"]` du contrat ; les noms des événements de touche (`cmd-left`…) ne s'y appliquent pas. Un indicateur inconnu rend la réponse illisible. Fn et les autres bits de Carbon sont ignorés (jamais modificateurs du raccourci de dictée).
+- Un raccourci de macOS sans touche (code au-delà de 127, 65535 dans le catalogue) est laissé de côté ; un caractère de plusieurs points de code donne `Key::Unknown`, comme pour les événements de touche (même traduction, `key_of`).
+- `vox-clavier` refuse désormais un argument illisible et une commande inconnue (code 2, rien d'écrit) : avant, ils étaient ignorés et l'écoute s'installait ; une marque mal transmise aurait laissé l'écoute entendre ses propres frappes.
+- Le test de niveau 3 existant `dictee.ecrire.frappe-pendant-l-ecriture` (`tests/mac/ecriture.rs`) attendait que l'écoute de l'application voie la frappe commencer ; elle ne la voit plus (marque). Il prend désormais une écoute sans marque propre au test (`TypingObserver`, `tests/mac/support.rs`) ; son attendu ne change pas.
+- `catalogue-de-macos` tourne dans la barrière : la lecture des langues par `vox-moteur languages` et par le programme d'essai ne demande aucune autorisation (0,4 s). Les noms de langue sans casse (chinois, japonais, coréen) sont admis : le test vérifie qu'aucun nom ne commence par une minuscule.
+- Assemblage (`crates/app/src/main.rs`) : restent provisoires jusqu'aux étapes 10 et 11 la fenêtre des Réglages, le fil du lancement à l'ouverture de session et `WatchShortcut::new(DEFAULT_SHORTCUT, …)` (le raccourci choisi n'est pas encore lu au lancement).
+- Noms nouveaux, à reporter dans l'ontologie : `SwiftSystemShortcutCatalog`, `SYSTEM_SHORTCUTS_TIMEOUT`, `SystemShortcutsMessage`, `SystemShortcutFields`, `ShortcutFlag`, `parse_system_shortcuts`, `LanguagesReply`, `LanguageEntry`, `parse_languages`, `LANGUAGES_TIMEOUT`, `first_line_of`, `tag_arguments`, commande `vox-clavier system-shortcuts`, option `vox-clavier --tag`, commande `vox-moteur languages` (`SwiftLanguageCatalog` et `SYNTHETIC_KEY_TAG` y sont déjà).
+
+| Exigence / critère / règle | État | Prouvé par |
+|---|---|---|
+| reglages.choisir-la-langue-de-dictee.catalogue-de-macos | ✅ fait (barrière, sans autorisation) | `langues::the_catalog_of_the_application_gives_exactly_the_languages_macos_transcribes` |
+| reglages.choisir-le-micro.micro-ouvert-par-le-moteur | ✅ écrit, vert lancé une fois (autorisation du micro) | `micro::the_engine_opens_the_microphone_given_by_its_identifier_and_says_so` |
+| reglages.choisir-le-micro.micro-de-macos-ouvert-par-le-moteur | ✅ écrit, vert lancé une fois (autorisation du micro) | `micro::without_an_identifier_the_engine_opens_the_microphone_of_macos_and_says_which` |
+| raccourci.refuser-un-raccourci-de-macos.spotlight | ⏳ partie 3 écrite, non exécutée (autorisation accessibilité absente) ; partie 2 : étape 5 | `raccourci_choisi::an_active_shortcut_of_macos_pressed_while_waiting_is_refused_and_nothing_changes` |
+| raccourci.choisir.s-applique-tout-de-suite | ⏳ partie 3 écrite, non exécutée (autorisation accessibilité absente) ; partie 2 : étape 5 | `raccourci_choisi::f5_chosen_in_the_settings_toggles_at_once_and_right_command_no_longer_does` |
+| Marque des frappes simulées (`SYNTHETIC_KEY_TAG`) | ✅ option et refus prouvés dans la barrière ; ⏳ survie jusqu'à l'écoute et AppKit écrite, non exécutée | `clavier/marque.rs` (3 tests), `mac/marque::a_typed_text_carries_the_mark_up_to_appkit_and_is_not_heard_while_an_unmarked_key_is` |
+| Contrat de `vox-moteur languages` (aller-retour JSON, accents, émoji, 80 caractères, illisible, absent, muet) | ✅ fait (sans étiquette) | `langues::the_transcribable_languages_are_read_from_the_reply`, `…_names_with_accents_emoji_and_eighty_characters_are_read_whole`, `…_an_empty_catalog_…`, `…_a_missing_program_…`, `…_an_illegible_reply_…`, `…_never_answers_…`, `…_tolerates_unknown_fields` |
+| Contrat de `vox-clavier system-shortcuts` (aller-retour JSON, accents, émoji, sans touche, échec dit, illisible, absent, muet, vrai programme) | ✅ fait (sans étiquette) | `raccourcis_de_macos.rs` (9 tests) |
 
 ## Rapport de cohérence
 - Écarts trouvés :

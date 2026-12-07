@@ -9,7 +9,7 @@ Le raccourci de dictée démarre et arrête la dictée depuis n'importe quelle a
 Raccourci de dictée, Touche seule, Tapotement, Application au premier plan, Réglages, Message, Dictée, Panneau d'écoute.
 
 ## Couverture
-104 critères, 102 testés, 2 sans test.
+104 critères, 104 testés, 0 sans test.
 
 Sauf mention contraire, les messages de cette spécification sont des messages des Réglages : ils s'affichent sous le contrôle « Raccourci » et y restent jusqu'au geste suivant dans ce contrôle ou à la fermeture des Réglages. Textes attendus pour un Mac dont la langue préférée est `fr-FR`.
 
@@ -399,14 +399,14 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur tapote ⌘ droite, puis presse F5, sans relancer l'application
 - Alors ⌘ droite ne déclenche rien et F5 bascule la dictée
 - Niveau : 2 (cas d'usage) et 3 (adaptateur : événements simulés)
-- Test : ✅ crates/application/tests/surveiller/choisir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/infrastructure/tests/mac/raccourci_choisi.rs
 
 ##### raccourci.choisir.garde-apres-relance
 - Étant donné le raccourci de dictée « F5 » choisi dans les Réglages
 - Quand l'utilisateur relance l'application
 - Alors le raccourci de dictée est toujours « F5 »
 - Niveau : 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/enregistrer.rs
 
 ##### raccourci.choisir.touche-de-fonction-avec-maj-et-option
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -564,7 +564,7 @@ Si l'utilisateur choisit une lettre ou un chiffre sans ⌘ ni ⌃ (seul, ou avec
 - Quand l'utilisateur relance l'application
 - Alors le raccourci de dictée est toujours « ⌘ droite »
 - Niveau : 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/enregistrer.rs
 
 ##### raccourci.refuser-une-touche-de-texte.chiffre
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -717,7 +717,7 @@ Si l'utilisateur choisit un raccourci déjà pris par macOS, alors le système d
 - Alors le raccourci de dictée ne change pas
 - Et le message « Ce raccourci est déjà pris par macOS. » apparaît sous le contrôle « Raccourci »
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS) et 3 (adaptateur : le test lit d'abord le vrai catalogue des raccourcis de macOS du Mac de test et presse un raccourci qui y figure, ⌘Espace s'il y est actif)
-- Test : ✅ crates/application/tests/surveiller/choisir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/infrastructure/tests/mac/raccourci_choisi.rs
 
 ##### raccourci.refuser-un-raccourci-de-macos.autre-application
 - Étant donné « ⌃⇧D » pris par une autre application, et absent du faux catalogue des raccourcis de macOS
@@ -837,7 +837,7 @@ Quand l'utilisateur choisit « Rétablir le raccourci par défaut », le systèm
 - Quand l'utilisateur choisit « Rétablir le raccourci par défaut », presse F5, tapote ⌘ droite, puis relance l'application
 - Alors F5 ne déclenche rien, le tapotement de ⌘ droite démarre une dictée, et après la relance le raccourci de dictée est toujours « ⌘ droite »
 - Niveau : 2 (cas d'usage) et 3 (adaptateur : fichier des réglages)
-- Test : ✅ crates/application/tests/surveiller/choisir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/infrastructure/tests/reglages/enregistrer.rs
 
 ## Critères de succès
 - Le tapotement est reconnu dans toutes les applications de l'essai du 07/12/2026 (VS Code, Slack, Notes, Firefox).

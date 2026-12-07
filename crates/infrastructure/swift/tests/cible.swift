@@ -4,9 +4,10 @@
 // (seconde instance nommée), « --plein-ecran » (la fenêtre passe en plein écran une fois montrée).
 //   Formes : « texte » (champ de plusieurs lignes, par défaut), « selection » (le même, contenant « abc def » avec
 //   « def » sélectionné), « sans-focus » (aucun champ qui a le focus), « mot-de-passe » (champ de mot de passe vide).
-// Relève toutes les frappes reçues par la fenêtre : caractères, touches Entrée, frappes portant ⌘, ⌃ ou ⌥ (raccourcis).
+// Relève toutes les frappes reçues par la fenêtre : caractères, touches Entrée, frappes portant ⌘, ⌃ ou ⌥ (raccourcis),
+// et la marque de la source (`eventSourceUserData` de l'événement de macOS, 0 sans marque) de chaque frappe.
 // À la touche F19 (code 80, jamais relevée), écrit le relevé en une ligne JSON dans le fifo :
-//   {"texte":…,"mot_de_passe":…,"recues":…,"entree":…,"raccourcis":[…]}
+//   {"texte":…,"mot_de_passe":…,"recues":…,"entree":…,"raccourcis":[…],"marques":[…]}
 import AppKit
 
 let releveCode: UInt16 = 80
@@ -25,6 +26,7 @@ final class Cible: NSObject, NSApplicationDelegate {
     var received = ""
     var returns = 0
     var shortcuts: [String] = []
+    var marks: [Int64] = []
     var monitor: Any?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -66,6 +68,7 @@ final class Cible: NSObject, NSApplicationDelegate {
                 return nil
             }
             self.received += event.characters ?? ""
+            self.marks.append(event.cgEvent?.getIntegerValueField(.eventSourceUserData) ?? 0)
             if event.keyCode == returnCode { self.returns += 1 }
             if !event.modifierFlags.intersection([.command, .control, .option]).isEmpty {
                 self.shortcuts.append(event.charactersIgnoringModifiers ?? "")
@@ -88,6 +91,7 @@ final class Cible: NSObject, NSApplicationDelegate {
             "recues": received,
             "entree": returns,
             "raccourcis": shortcuts,
+            "marques": marks,
         ]
         guard let data = try? JSONSerialization.data(withJSONObject: message, options: [.sortedKeys]),
               let fifo = FileHandle(forWritingAtPath: path) else { return }

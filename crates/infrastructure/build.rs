@@ -3,6 +3,8 @@
 //! - `vox-moteur` (moteur de dictée, macOS 26), chemin dans `VOX_MOTEUR` ;
 //! - `vox-simulateur` (événements simulés du clavier), chemin dans `VOX_SIMULATEUR` ;
 //! - `vox-saisie-securisee` (saisie sécurisée tenue par un programme d'aide), chemin dans `VOX_SAISIE_SECURISEE` ;
+//! - `vox-releve-macos` (langues transcrites et micro par défaut, lus auprès de macOS par les tests, macOS 26), chemin
+//!   dans `VOX_RELEVE_MACOS` ;
 //! - `Cible.app` (application cible de test, signée localement), chemin dans `VOX_CIBLE` ;
 //! - `vox-pilote` (pilote des tests du niveau 4, `tools/pilote/vox-pilote.swift`), chemin dans `VOX_PILOTE`.
 //!
@@ -86,6 +88,14 @@ fn main() -> Result<(), Box<dyn Error>> {
         "cargo:rustc-env=VOX_SAISIE_SECURISEE={}",
         saisie_securisee.display()
     );
+
+    let releve = out.join("vox-releve-macos");
+    swift_with(
+        "swift/tests/vox-releve-macos.swift",
+        &releve,
+        &["-parse-as-library", "-target", &target],
+    )?;
+    println!("cargo:rustc-env=VOX_RELEVE_MACOS={}", releve.display());
 
     let pilote = out.join("vox-pilote");
     swift("../../tools/pilote/vox-pilote.swift", &pilote)?;

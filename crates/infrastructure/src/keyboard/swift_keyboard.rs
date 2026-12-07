@@ -7,6 +7,7 @@ use crate::keyboard::reader::{read_signals, wait_ready};
 use crate::keyboard::swift_text_writer::SwiftTextWriter;
 use crate::programs::installed_program;
 use application::ports::{KeyboardEvents, KeyboardSignal, KeyboardUnavailable};
+use domain::keyboard::SYNTHETIC_KEY_TAG;
 use std::ffi::OsString;
 use std::io::BufReader;
 use std::path::{Path, PathBuf};
@@ -48,12 +49,13 @@ impl SwiftKeyboard {
         }
     }
 
-    /// Écoute du clavier par le programme `vox-clavier` de l'application : celui du paquet `.app`, sinon celui construit par `cargo`.
+    /// Écoute du clavier par le programme `vox-clavier` de l'application : celui du paquet `.app`, sinon celui construit
+    /// par `cargo`. Ses frappes portent `SYNTHETIC_KEY_TAG`, et son écoute ne les rapporte pas.
     #[must_use]
     pub fn vox_clavier() -> Self {
         Self::with_program(
             installed_program("vox-clavier", Path::new(env!("VOX_CLAVIER"))),
-            Vec::<OsString>::new(),
+            tag_arguments(),
         )
     }
 
@@ -94,6 +96,12 @@ impl SwiftKeyboard {
         }
         kill(&mut child);
     }
+}
+
+/// Les arguments qui donnent à `vox-clavier` la marque de ses frappes.
+#[must_use]
+pub fn tag_arguments() -> [OsString; 2] {
+    ["--tag".into(), SYNTHETIC_KEY_TAG.to_string().into()]
 }
 
 /// Arrête le programme de force et attend sa fin. Un programme déjà terminé ne peut plus être arrêté : rien à faire.

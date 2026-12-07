@@ -3,7 +3,7 @@
 
 use crate::bounded_lines::json_message;
 use domain::dictation::{EngineEvent, MicLevel};
-use domain::settings::{Microphone, MicrophoneId};
+use domain::settings::{DictationLanguage, Microphone, MicrophoneId, TranscribableLanguage};
 use serde::{Deserialize, Serialize};
 
 /// Un message de `vox-moteur`.
@@ -103,6 +103,38 @@ pub fn parse_microphones(line: &[u8]) -> Option<Vec<Microphone>> {
             .into_iter()
             .map(|entry| Microphone {
                 id: MicrophoneId(entry.id),
+                name: entry.name,
+            })
+            .collect(),
+    )
+}
+
+/// Réponse de `vox-moteur languages` : une ligne, puis fin.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LanguagesReply {
+    /// Les langues que macOS sait transcrire.
+    pub languages: Vec<LanguageEntry>,
+}
+
+/// Une langue que macOS sait transcrire, dans la réponse de `vox-moteur languages`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LanguageEntry {
+    /// Identifiant BCP 47 de la langue (`fr-FR`).
+    pub id: String,
+    /// Nom de la langue dans sa propre langue, première lettre en capitale (« Français (France) »).
+    pub name: String,
+}
+
+/// Les langues d'une réponse de `vox-moteur languages` ; `None` pour une réponse illisible.
+#[must_use]
+pub fn parse_languages(line: &[u8]) -> Option<Vec<TranscribableLanguage>> {
+    let reply = json_message::<LanguagesReply>(line)?;
+    Some(
+        reply
+            .languages
+            .into_iter()
+            .map(|entry| TranscribableLanguage {
+                language: DictationLanguage(entry.id),
                 name: entry.name,
             })
             .collect(),

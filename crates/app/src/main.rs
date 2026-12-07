@@ -10,18 +10,18 @@ use application::dictate::{Dictate, DictationPorts};
 use application::dictation_requests::DictationRequests;
 use application::launch_at_login::LaunchAtLoginRequests;
 use application::ports::{
-    CatalogUnavailable, DictationLanguageCatalog, LaunchAtLoginView, SettingsControl,
-    SettingsDisplay, SettingsView, ShortcutControlView, SystemShortcutCatalog,
+    LaunchAtLoginView, SettingsControl, SettingsDisplay, SettingsView, ShortcutControlView,
 };
 use application::watch_shortcut::WatchShortcut;
 use application::welcome_requests::WelcomeRequests;
-use domain::settings::{DictationLanguage, TranscribableLanguage};
-use domain::shortcut::{DEFAULT_SHORTCUT, SystemShortcut};
-use infrastructure::default_settings::DefaultSettings;
+use domain::shortcut::DEFAULT_SHORTCUT;
+use infrastructure::engine::swift_languages::SwiftLanguageCatalog;
 use infrastructure::engine::swift_microphones::SwiftMicrophoneCatalog;
 use infrastructure::engine::swift_transcriber::SwiftTranscriber;
 use infrastructure::keyboard::swift_keyboard::SwiftKeyboard;
 use infrastructure::keyboard::swift_secure_input::SwiftSecureInput;
+use infrastructure::keyboard::swift_system_shortcuts::SwiftSystemShortcutCatalog;
+use infrastructure::settings_file::JsonSettingsFile;
 use infrastructure::system_clock::SystemClock;
 use macos::application::{accessory_application, interface_language, preferred_languages};
 use macos::beep_player::SystemBeepPlayer;
@@ -56,33 +56,6 @@ fn transcriber() -> SwiftTranscriber {
     }
 }
 
-/// Provisoire, jusqu'à l'étape 9 du changement `reglages` (`SwiftLanguageCatalog`, `vox-moteur languages`) : les
-/// langues préférées du Mac tiennent lieu de langues que macOS sait transcrire, comme le faisait `vox-moteur` sans
-/// langue donnée.
-struct PreferredLanguagesAsTranscribable(Vec<String>);
-
-impl DictationLanguageCatalog for PreferredLanguagesAsTranscribable {
-    fn transcribable(&self) -> Vec<TranscribableLanguage> {
-        self.0
-            .iter()
-            .map(|id| TranscribableLanguage {
-                language: DictationLanguage(id.clone()),
-                name: id.clone(),
-            })
-            .collect()
-    }
-}
-
-/// Provisoire, jusqu'à l'étape 9 du changement `reglages` (`vox-clavier system-shortcuts`) : catalogue des raccourcis
-/// de macOS non lu, rien n'est refusé pour cette raison.
-struct SystemShortcutsNotRead;
-
-impl SystemShortcutCatalog for SystemShortcutsNotRead {
-    fn read(&self) -> Result<Vec<SystemShortcut>, CatalogUnavailable> {
-        Err(CatalogUnavailable)
-    }
-}
-
 /// Provisoire, jusqu'à l'étape 10 du changement `reglages` (`AppKitSettingsDisplay`) : la fenêtre des Réglages
 /// n'existe pas encore, il n'y a rien à montrer.
 struct SettingsWindowNotBuilt;
@@ -112,23 +85,22 @@ fn main() -> Result<(), Startup> {
     let (requests, inputs) = DictationRequests::channel();
     let display = AppKitDisplay::new(mtm, &texts, requests.clone());
     let keyboard = SwiftKeyboard::vox_clavier();
-    let preferred = preferred_languages();
-    // Provisoire, jusqu'à l'étape 11 du changement `reglages` (assemblage) : pas encore de fichier des réglages, de
-    // fenêtre des Réglages ni de fil du lancement à l'ouverture de session.
+    // Provisoire, jusqu'à l'étape 11 du changement `reglages` (assemblage) : pas encore de fenêtre des Réglages ni de
+    // fil du lancement à l'ouverture de session.
     let (settings, _) = AdjustSettings::load(
         SettingsPorts {
-            store: Box::new(DefaultSettings),
+            store: Box::new(JsonSettingsFile::user()),
             clock: Box::new(SystemClock::new()),
-            languages: Box::new(PreferredLanguagesAsTranscribable(preferred.clone())),
+            languages: Box::new(SwiftLanguageCatalog::vox_moteur()),
             microphones: Box::new(SwiftMicrophoneCatalog::vox_moteur()),
-            system_shortcuts: Box::new(SystemShortcutsNotRead),
+            system_shortcuts: Box::new(SwiftSystemShortcutCatalog::vox_clavier()),
             display: Box::new(SettingsWindowNotBuilt),
             launch_at_login: LaunchAtLoginRequests::channel().0,
             dictation: requests.feedback(),
             // Provisoire, jusqu'à l'étape 8 du changement `accueil` (assemblage) : pas encore de fil de l'accueil.
             welcome: WelcomeRequests::channel().0.feedback(),
         },
-        preferred,
+        preferred_languages(),
     );
     let ports = DictationPorts {
         transcriber: Box::new(transcriber()),

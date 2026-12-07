@@ -20,13 +20,27 @@ use domain::dictation::{Beep, IconState, MicLevel, PanelView};
 use domain::permission::{AccessibilityState, PermissionState, Permissions};
 use domain::settings::{DictationLanguage, Microphone, TranscribableLanguage};
 use domain::shortcut::{DEFAULT_SHORTCUT, SystemShortcut};
-use infrastructure::default_settings::DefaultSettings;
 use infrastructure::engine::swift_transcriber::SwiftTranscriber;
 use infrastructure::keyboard::swift_keyboard::SwiftKeyboard;
+use infrastructure::settings_file::JsonSettingsFile;
 use infrastructure::system_clock::SystemClock;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread;
 use std::time::Duration;
+
+/// Un fichier des réglages absent, dans un dossier de `tmp/` du projet propre à ce processus (jamais celui de
+/// l'utilisateur) : les réglages par défaut s'appliquent.
+fn no_settings_file() -> JsonSettingsFile {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../tmp/tests-assemblee")
+        .join(format!("reglages-{}", std::process::id()));
+    assert!(
+        !dir.exists(),
+        "dossier des réglages déjà présent : {}",
+        dir.display()
+    );
+    JsonSettingsFile::in_dir(dir)
+}
 
 /// Attente maximale d'un changement montré après une demande.
 pub(crate) const ON_SCREEN: Duration = Duration::from_secs(5);
@@ -163,7 +177,7 @@ impl Assembled {
         let (requests, inputs) = DictationRequests::channel();
         let (settings, _) = AdjustSettings::load(
             SettingsPorts {
-                store: Box::new(DefaultSettings),
+                store: Box::new(no_settings_file()),
                 clock: Box::new(SystemClock::new()),
                 languages: Box::new(FrenchOnly),
                 microphones: Box::new(NoMicrophone),

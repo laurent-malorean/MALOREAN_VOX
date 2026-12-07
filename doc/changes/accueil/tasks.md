@@ -374,6 +374,8 @@ Points reportés et tranchés :
 - `crates/app` non touché : `main` garde la file de l'accueil fermée posée à l'étape 2 et le `StartListening` provisoire de l'étape 3 ; le quatrième fil est à l'étape 8.
 - Noms à reporter dans l'ontologie (« Accueil ») : `WelcomePorts`, `WelcomeAtLaunch::{Opened, NotOpened}`, `LaunchReport`, `WelcomeFeedback::post`.
 
+Fusion de `origin/reglages` (étapes 8 et 9 des Réglages : `JsonSettingsFile`, catalogues Swift, frappe marquée) : conflits résolus en gardant les deux côtés (`main` : vrais catalogues et fichier des Réglages, plus la file de l'accueil fermée et la mise en route provisoire de l'écoute du clavier ; ontologie : noms des deux branches, définitions de l'accueil ; spécification : lignes « Test » et « Couverture » régénérées). Complété sans changer de comportement : `StoredValue::Microphone(Box<Microphone>)` dans `JsonSettingsFile`, champ `accessibility_granted_before` lu `None` et ignoré à l'écriture (sa traduction est l'étape 5), `SettingsPorts::welcome` et `Settings::accessibility_history` dans les tests du fichier.
+
 ## Rapport de cohérence
 - Écarts trouvés :
   - `PermissionWatch::keyboard_outcome` ne rend rien (le plan dit `Vec<WatchEffect>`) : aucune issue de mise en route ne produit d'effet (« Tout est prêt » ne dépend que des autorisations ; une mise en route ratée est refaite à l'échéance par `tick`). Rendre une liste toujours vide laisserait un mutant équivalent. Doute mineur, à reprendre par l'étape 4 si elle tient à la signature du plan.

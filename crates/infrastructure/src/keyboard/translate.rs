@@ -1,10 +1,16 @@
 //! Seul endroit où un code de touche devient une `Key`, et où le verrouillage des majuscules et Fn sont écartés.
 
-use crate::keyboard::contract::{KeyFlag, KeyMessage, KeyMessageAction};
-use domain::keyboard::{
-    FunctionKey, Key, KeyAction, KeyCharacter, KeyTime, KeyboardEvent, Modifier, NamedKey,
-    PressedModifiers, Side, SidedModifier,
+use crate::bounded_lines::json_message;
+use crate::keyboard::contract::{
+    KeyFlag, KeyMessage, KeyMessageAction, ShortcutFlag, SystemShortcutFields,
+    SystemShortcutsMessage,
 };
+use application::ports::CatalogUnavailable;
+use domain::keyboard::{
+    FunctionKey, Key, KeyAction, KeyCharacter, KeyTime, KeyboardEvent, Modifier, Modifiers,
+    NamedKey, PressedModifiers, Side, SidedModifier,
+};
+use domain::shortcut::SystemShortcut;
 
 /// Plus grand code de touche virtuel de macOS.
 const MAX_CODE: u8 = 127;
@@ -41,6 +47,43 @@ pub fn event_of(message: &KeyMessage) -> Option<KeyboardEvent> {
         action,
         modifiers,
         at: KeyTime::from_nanos(fields.time_ns),
+    })
+}
+
+/// Les raccourcis de macOS d'une réponse de `vox-clavier system-shortcuts`. Un raccourci sans touche (code au-delà de
+/// 127) est laissé de côté. Réponse illisible, ou échec de lecture dit par le programme : `CatalogUnavailable`.
+///
+/// # Errors
+/// `CatalogUnavailable` si la réponse ne donne pas le catalogue.
+pub fn parse_system_shortcuts(line: &[u8]) -> Result<Vec<SystemShortcut>, CatalogUnavailable> {
+    let Some(SystemShortcutsMessage::SystemShortcuts {
+        shortcuts: Some(shortcuts),
+        error: None | Some(false),
+    }) = json_message(line)
+    else {
+        return Err(CatalogUnavailable);
+    };
+    Ok(shortcuts.iter().filter_map(system_shortcut_of).collect())
+}
+
+fn system_shortcut_of(fields: &SystemShortcutFields) -> Option<SystemShortcut> {
+    let code = u8::try_from(fields.code)
+        .ok()
+        .filter(|code| *code <= MAX_CODE)?;
+    let modifiers = fields
+        .flags
+        .iter()
+        .map(|flag| match flag {
+            ShortcutFlag::Cmd => Modifier::Command,
+            ShortcutFlag::Option => Modifier::Option,
+            ShortcutFlag::Control => Modifier::Control,
+            ShortcutFlag::Shift => Modifier::Shift,
+        })
+        .fold(Modifiers::NONE, Modifiers::with);
+    Some(SystemShortcut {
+        key: key_of(code, single_character(fields.character.as_deref())),
+        modifiers,
+        enabled: fields.enabled,
     })
 }
 
