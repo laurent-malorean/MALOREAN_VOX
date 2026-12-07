@@ -69,3 +69,34 @@ Révision : a747f0e8d7ad5476e5dc3ce37df17acb7056eac6
 - [mineur] `doc/changes/raccourci-de-dictee/proposal.md`, « Décision prise en cours de développement » — La décision d'accepter les 42 avertissements « rouge non prouvé » touche à l'application d'un contrôle. Le texte ne dit pas qui l'a prise. Chaque rouge est bien noté au bilan avec son message. — Attendu : noter la validation de l'humain, avec sa date.
 - [mineur] `tools/lanceur-de-tests/lanceur.swift` — Le risque du lanceur (tout programme reçu obtient le droit d'écouter le clavier) n'est toujours écrit nulle part : `doc/security.md` n'existe pas. — Attendu : l'écrire dans `doc/security.md`, hors de ce changement comme prévu.
 - [mineur] Niveau 3 (`crates/infrastructure/tests/mac/main.rs`) — Les 9 tests n'ont jamais tourné. `chaque-touche-seule` et `evenements-transmis` n'ont donc aucune preuve jouée. Le contrôle de livraison le refuse par les tâches non cochées. — Attendu : autoriser le lanceur, jouer `scripts/ci.sh --fonction`, noter au bilan le rouge vu ou sa justification, avant la livraison.
+
+## Passage 3
+Verdict : Accepté
+Révision : 132955bbd02ed48930e74842bc7acc4a14d9fdb1
+
+### Périmètre jugé
+Modifications depuis le passage 2 (`a747f0e..132955b`) : fusion de la branche `squelette` (détecteur de secrets dans `scripts/ci.sh`, preuve `scripts/tests/test-secrets.sh`, `doc/security.md`, `CLAUDE.md`), puis passe finale du QA (documentation seule). Aucun fichier de `crates/`, `tools/`, `Cargo.toml` ni `Cargo.lock` n'a changé.
+
+### Mesures refaites par le juge (07/12/2026, sur cette révision)
+- Code commité : `git status` vide.
+- Branche à jour : elle contient `main`, `origin/main` et `origin/squelette`.
+- Barrière complète (`scripts/ci.sh`, empreinte du code nouvelle, donc rejouée en entier) : verte, dont l'étape « Secrets dans le contenu indexé », la mise en forme, les lints, `cargo deny`, le sens des dépendances, les preuves des scripts et la couverture au-dessus des seuils.
+- Preuve du détecteur (`scripts/tests/test-secrets.sh`, gitleaks 8.30.1) : 3 cas sur 3 réussis en 0,4 s. Le contenu propre passe ; un jeton GitHub fabriqué à l'exécution est refusé dans un fichier de configuration et dans un fichier Markdown. Le test échouerait si le détecteur ne faisait rien (les deux refus attendus passeraient à 0) et s'il manquait (le cas propre échouerait). Aucun dossier jetable laissé dans `tmp/`.
+- Historique complet du dépôt passé à gitleaks : aucun secret.
+- Le fichier de test ne contient aucun jeton : il est assemblé à l'exécution (`"gh""p_"` + `openssl rand`), et le détecteur s'exécute avec `--redact`.
+- Mutation : le code muté (`domain`, `application`) est identique à celui du passage 2 ; le résultat mesuré alors (53 viables, 53 détectés, aucun survivant) reste valable.
+- `doc/security.md` vérifié contre le code : le refus de `std::net` hors de l'infrastructure est bien appliqué par `scripts/controle-graphe.sh`, et aucun usage réseau n'existe dans `crates/`.
+- Livraison (`toolbox_checks.py release`, sans `--archive`) : 7 erreurs, 42 avertissements. Ces erreurs sont les 4 tâches non cochées et la vérification non cochée du plan de test (tous liés au niveau 3 non joué), plus les 2 fichiers modifiés après la révision a747f0e : ce passage lève ces deux derniers.
+
+### Points du passage 2 levés
+- Niveau des critères du verrouillage des majuscules et de Fn : « 1 (traduction de l'adaptateur, fonction pure) » dans la spécification et dans l'extrait.
+- Décision sur les avertissements « rouge non prouvé » : validation de l'humain notée avec sa date dans la proposition.
+- Risque du lanceur de tests : écrit dans `doc/security.md`, section « Risques acceptés ».
+
+### Points
+- [mineur] `scripts/tests/test-secrets.sh:11` (`scan`) — La preuve recopie la commande gitleaks au lieu de jouer l'étape `secrets` de `scripts/ci.sh`. Si la commande de `ci.sh` change (option `--staged` retirée, autre dossier visé), la preuve reste verte. — Attendu : faire appeler la même commande des deux côtés, par exemple une fonction ou un script partagé, ou un test qui vérifie que les deux commandes sont identiques.
+- [mineur] `scripts/tests/test-secrets.sh:23` (`expect`) — Tout code non nul compte comme un refus. Une erreur de gitleaks (configuration illisible, option inconnue) passerait donc pour « jeton refusé ». Le cas du contenu propre limite le risque, sans l'exclure. — Attendu : exiger le code 1 pour un refus.
+- [mineur] `crates/application/tests/surveiller/main.rs` (`a_tap_received_700_ms_after_its_press_still_toggles`) — Point du passage 2 toujours ouvert : la pression et le relâchement sont reçus au même instant, donc le test ne distingue pas une mesure sur l'heure de réception. — Attendu : avancer l'horloge entre la pression et le relâchement.
+- [mineur] `scripts/ci.sh`, étape `mutation` — Point du passage 2 toujours ouvert : `--cap-lints true` absent, 9 mutants non joués à la livraison. — Attendu : ajout par l'humain (changement de contrôle).
+- [mineur] `scripts/lanceur-de-tests.sh` — Point du passage 2 toujours ouvert : un lancement tué pendant la reprise laisse `reprise`, et les suivants échouent après 1 800 s. — Attendu : reprendre ce verrou s'il est périmé, ou échouer aussitôt en nommant le dossier.
+- [mineur] Niveau 3 (`crates/infrastructure/tests/mac/main.rs`) — Les 9 tests n'ont jamais tourné ; `chaque-touche-seule` et `evenements-transmis` n'ont aucune preuve jouée. Le contrôle de livraison le refuse. — Attendu : autoriser le lanceur, jouer `scripts/ci.sh --fonction`, noter le résultat au bilan avant la livraison.
