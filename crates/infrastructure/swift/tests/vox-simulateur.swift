@@ -1,11 +1,16 @@
 // Appui de test : envoie des événements simulés du clavier (CGEvent), écrits d'avance, ligne par ligne sur l'entrée
-// standard. Usage : vox-simulateur <Cible.app>
+// standard. Usage : vox-simulateur <Cible.app> [arguments de la cible…]
 // Met d'abord l'application cible au premier plan et refuse d'envoyer quoi que ce soit si elle n'y est pas.
 // Écrit « pret » quand la cible est au premier plan, puis « fait » après chaque ligne « synchro ».
 // Lignes : « presser <code> [indicateurs…] », « relacher <code> [indicateurs…] », « repeter <code> [indicateurs…] »,
 // « attendre <ms> », « synchro ». Le code peut s'écrire « car:<caractère> » : la touche qui donne ce caractère sans
 // modificateur dans la disposition du clavier en cours. Indicateurs : cmd-left, cmd-right, option-left, …, shift-right, caps-lock, fn.
-// Les modificateurs restés enfoncés sont relâchés à la fin, même après un refus.
+// Autres lignes : « releve » (touche F19, code 80 : la cible écrit son relevé), « presse-papiers-texte <texte> »,
+// « presse-papiers-vide », « presse-papiers-riche » (image PNG puis texte riche RTF « avant »), « presse-papiers-releve »
+// (écrit une ligne « pp <compteur de changements>|<type>=<octets en hexadécimal>|… », types dans l'ordre),
+// « disposition <identifiant> » (disposition du clavier, par exemple com.apple.keylayout.French).
+// Les modificateurs restés enfoncés sont relâchés à la fin, même après un refus ; le presse-papiers et la disposition
+// du clavier relevés au lancement sont remis.
 import AppKit
 import ApplicationServices
 import Carbon.HIToolbox
@@ -29,7 +34,7 @@ let flagBits: [String: UInt64] = [
 func say(_ text: String) { print(text); fflush(stdout) }
 func fail(_ text: String) -> Never {
     FileHandle.standardError.write("vox-simulateur : \(text)\n".data(using: .utf8)!)
-    releaseAll()
+    restoreAll()
     exit(3)
 }
 func wait(_ seconds: Double) { RunLoop.current.run(until: Date().addingTimeInterval(seconds)) }
@@ -51,6 +56,68 @@ func post(_ code: Int64, down: Bool, repeating: Bool, flags: UInt64) {
 func releaseAll() {
     for code in pressedModifiers { post(code, down: false, repeating: false, flags: 0) }
     pressedModifiers.removeAll()
+}
+
+// Presse-papiers et disposition du clavier d'avant le test, remis à la fin, même après un refus.
+let pasteboard = NSPasteboard.general
+let savedPasteboard: [[(NSPasteboard.PasteboardType, Data)]] = (pasteboard.pasteboardItems ?? []).map { item in
+    item.types.compactMap { type in item.data(forType: type).map { (type, $0) } }
+}
+let savedLayout = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue()
+var enabledLayouts: [TISInputSource] = []
+
+func restoreAll() {
+    releaseAll()
+    pasteboard.clearContents()
+    let items = savedPasteboard.map { pairs -> NSPasteboardItem in
+        let item = NSPasteboardItem()
+        for (type, data) in pairs { item.setData(data, forType: type) }
+        return item
+    }
+    if !items.isEmpty { pasteboard.writeObjects(items) }
+    if let savedLayout { TISSelectInputSource(savedLayout) }
+    for layout in enabledLayouts { TISDisableInputSource(layout) }
+    enabledLayouts.removeAll()
+}
+
+func pasteboardSnapshot() -> String {
+    var parts = ["\(pasteboard.changeCount)"]
+    for item in pasteboard.pasteboardItems ?? [] {
+        for type in item.types {
+            let bytes = item.data(forType: type) ?? Data()
+            parts.append("\(type.rawValue)=" + bytes.map { String(format: "%02x", $0) }.joined())
+        }
+    }
+    return parts.joined(separator: "|")
+}
+
+/// Image PNG d'un point, puis texte riche « avant ».
+func setRichPasteboard() {
+    guard let image = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1, pixelsHigh: 1, bitsPerSample: 8,
+                                       samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                       colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
+          let png = image.representation(using: .png, properties: [:]),
+          let rtf = NSAttributedString(string: "avant").rtf(from: NSRange(location: 0, length: 5),
+                                                             documentAttributes: [:]) else {
+        fail("presse-papiers riche impossible à préparer")
+    }
+    let item = NSPasteboardItem()
+    item.setData(png, forType: .png)
+    item.setData(rtf, forType: .rtf)
+    pasteboard.clearContents()
+    pasteboard.writeObjects([item])
+}
+
+func selectLayout(_ identifier: String) {
+    let filter = [kTISPropertyInputSourceID as String: identifier] as CFDictionary
+    guard let list = TISCreateInputSourceList(filter, true)?.takeRetainedValue() as? [TISInputSource],
+          let layout = list.first else { fail("disposition du clavier inconnue : \(identifier)") }
+    if TISSelectInputSource(layout) != noErr {
+        guard TISEnableInputSource(layout) == noErr else { fail("disposition impossible à activer : \(identifier)") }
+        enabledLayouts.append(layout)
+        guard TISSelectInputSource(layout) == noErr else { fail("disposition impossible à choisir : \(identifier)") }
+    }
+    wait(0.3)
 }
 
 /// Le code de la touche qui donne `character` sans modificateur dans la disposition du clavier en cours.
@@ -82,9 +149,10 @@ func frontmostIsTarget() -> Bool { NSWorkspace.shared.frontmostApplication?.bund
 guard AXIsProcessTrusted() else { fail("autorisation accessibilité absente : lancer par scripts/lanceur-de-tests.sh") }
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
-guard CommandLine.arguments.count == 2 else { fail("usage : vox-simulateur <Cible.app>") }
+guard CommandLine.arguments.count >= 2 else { fail("usage : vox-simulateur <Cible.app> [arguments de la cible…]") }
 let configuration = NSWorkspace.OpenConfiguration()
 configuration.createsNewApplicationInstance = true
+configuration.arguments = Array(CommandLine.arguments.dropFirst(2))
 NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: CommandLine.arguments[1]), configuration: configuration) {
     running, error in
     cible = running
@@ -105,6 +173,22 @@ while let line = readLine() {
         Thread.sleep(forTimeInterval: ms / 1000)
     case "synchro":
         say("fait")
+    case "releve":
+        guard frontmostIsTarget() else { fail("l'application cible a quitté le premier plan : envoi arrêté") }
+        post(80, down: true, repeating: false, flags: 0)
+        post(80, down: false, repeating: false, flags: 0)
+    case "presse-papiers-texte":
+        pasteboard.clearContents()
+        pasteboard.setString(String(line.dropFirst(verb.count + 1)), forType: .string)
+    case "presse-papiers-vide":
+        pasteboard.clearContents()
+    case "presse-papiers-riche":
+        setRichPasteboard()
+    case "presse-papiers-releve":
+        say("pp " + pasteboardSnapshot())
+    case "disposition":
+        guard words.count == 2 else { fail("ligne illisible : \(line)") }
+        selectLayout(words[1])
     case "presser", "relacher", "repeter":
         guard words.count >= 2, let code = parseCode(words[1]) else { fail("ligne illisible : \(line)") }
         var flags: UInt64 = 0
@@ -121,6 +205,6 @@ while let line = readLine() {
         fail("ligne illisible : \(line)")
     }
 }
-releaseAll()
+restoreAll()
 cible?.terminate()
 exit(0)

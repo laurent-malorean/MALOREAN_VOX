@@ -1,20 +1,90 @@
-// Appui de test : application cible. Une fenêtre avec un champ de texte, mise au premier plan : les événements
-// simulés du clavier y arrivent, jamais dans une autre application.
+// Appui de test : application cible. Une fenêtre mise au premier plan : les événements simulés du clavier y arrivent,
+// jamais dans une autre application.
+// Arguments (donnés par vox-simulateur) : « --forme <forme> » et « --releve <fifo> ».
+//   Formes : « texte » (champ de plusieurs lignes, par défaut), « selection » (le même, contenant « abc def » avec
+//   « def » sélectionné), « sans-focus » (aucun champ qui a le focus), « mot-de-passe » (champ de mot de passe vide).
+// Relève toutes les frappes reçues par la fenêtre : caractères, touches Entrée, frappes portant ⌘, ⌃ ou ⌥ (raccourcis).
+// À la touche F19 (code 80, jamais relevée), écrit le relevé en une ligne JSON dans le fifo :
+//   {"texte":…,"mot_de_passe":…,"recues":…,"entree":…,"raccourcis":[…]}
 import AppKit
+
+let releveCode: UInt16 = 80
+let returnCode: UInt16 = 36
+
+func argument(_ name: String) -> String? {
+    let arguments = CommandLine.arguments
+    guard let index = arguments.firstIndex(of: name), index + 1 < arguments.count else { return nil }
+    return arguments[index + 1]
+}
 
 final class Cible: NSObject, NSApplicationDelegate {
     var window: NSWindow?
+    var textView: NSTextView?
+    var password: NSSecureTextField?
+    var received = ""
+    var returns = 0
+    var shortcuts: [String] = []
+    var monitor: Any?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let window = NSWindow(contentRect: NSRect(x: 200, y: 200, width: 400, height: 200),
                               styleMask: [.titled], backing: .buffered, defer: false)
         window.title = "Cible VOX"
-        let view = NSTextView(frame: window.contentView?.bounds ?? .zero)
-        window.contentView = view
-        window.makeKeyAndOrderFront(nil)
-        window.makeFirstResponder(view)
+        let bounds = window.contentView?.bounds ?? .zero
+        switch argument("--forme") ?? "texte" {
+        case "sans-focus":
+            window.contentView = NSView(frame: bounds)
+            window.makeKeyAndOrderFront(nil)
+            window.makeFirstResponder(nil)
+        case "mot-de-passe":
+            let field = NSSecureTextField(frame: NSRect(x: 20, y: 80, width: 360, height: 24))
+            window.contentView = NSView(frame: bounds)
+            window.contentView?.addSubview(field)
+            window.makeKeyAndOrderFront(nil)
+            window.makeFirstResponder(field)
+            password = field
+        case let forme:
+            let view = NSTextView(frame: bounds)
+            window.contentView = view
+            window.makeKeyAndOrderFront(nil)
+            window.makeFirstResponder(view)
+            if forme == "selection" {
+                view.string = "abc def"
+                view.setSelectedRange(NSRange(location: 4, length: 3))
+            }
+            textView = view
+        }
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self else { return event }
+            if event.keyCode == releveCode {
+                self.report()
+                return nil
+            }
+            self.received += event.characters ?? ""
+            if event.keyCode == returnCode { self.returns += 1 }
+            if !event.modifierFlags.intersection([.command, .control, .option]).isEmpty {
+                self.shortcuts.append(event.charactersIgnoringModifiers ?? "")
+            }
+            return event
+        }
         NSApp.activate()
         self.window = window
+    }
+
+    func report() {
+        guard let path = argument("--releve") else { return }
+        let message: [String: Any] = [
+            "texte": textView?.string ?? "",
+            "mot_de_passe": password?.stringValue ?? "",
+            "recues": received,
+            "entree": returns,
+            "raccourcis": shortcuts,
+        ]
+        guard let data = try? JSONSerialization.data(withJSONObject: message, options: [.sortedKeys]),
+              let fifo = FileHandle(forWritingAtPath: path) else { return }
+        fifo.write(data)
+        fifo.write(Data("\n".utf8))
+        fifo.closeFile()
     }
 }
 

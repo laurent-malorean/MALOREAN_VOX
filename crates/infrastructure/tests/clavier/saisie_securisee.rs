@@ -92,3 +92,27 @@ fn a_silent_program_is_killed_after_one_second_and_unreadable() {
         "le programme {pid} a été tué avant que `read` ne rende la main"
     );
 }
+
+/// Le vrai `vox-clavier secure-input` répond selon le contrat, sans autorisation : il n'installe pas l'écoute du
+/// clavier. L'état lui-même (actif ou non) dépend du Mac ; il est prouvé au niveau 3.
+#[test]
+fn the_real_vox_clavier_answers_the_secure_input_state_by_the_contract() {
+    let output = std::process::Command::new(env!("VOX_CLAVIER"))
+        .arg("secure-input")
+        .stdin(std::process::Stdio::null())
+        .output()
+        .expect("vox-clavier lancé");
+    assert!(output.status.success(), "{:?}", output.status);
+    let text = String::from_utf8(output.stdout).expect("sortie UTF-8");
+    let lines: Vec<&str> = text.lines().collect();
+    assert_eq!(lines.len(), 1, "une ligne, puis fin : {text:?}");
+    assert!(
+        lines[0] == r#"{"active":false,"type":"secure-input"}"#
+            || lines[0] == r#"{"active":true,"type":"secure-input"}"#,
+        "{text:?}"
+    );
+    assert_ne!(
+        SwiftSecureInput::vox_clavier().read(),
+        SecureInput::Unreadable
+    );
+}

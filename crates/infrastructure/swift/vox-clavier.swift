@@ -1,8 +1,15 @@
-// vox-clavier : écoute du clavier de tout le Mac pour MALOREAN_VOX.
-// Écrit sur sa sortie standard une ligne JSON par message (contrat : crates/infrastructure/src/keyboard/contract.rs) :
+// vox-clavier : écoute du clavier de tout le Mac et frappe du texte pour MALOREAN_VOX.
+// Contrat : crates/infrastructure/src/keyboard/contract.rs.
+// Écrit sur sa sortie standard une ligne JSON par message :
 //   {"type":"ready"} une fois, quand l'écoute est installée et active ;
-//   {"type":"key","action":"down"|"up"|"repeat","code":…,"character":…|null,"flags":[…],"time_ns":…} par événement.
-// Ne mesure aucune durée et ne décide rien : il transmet chaque événement avec son heure.
+//   {"type":"key","action":"down"|"up"|"repeat","code":…,"character":…|null,"flags":[…],"time_ns":…} par événement ;
+//   {"type":"typed","id":…,"outcome":"written"|"secure-input"|"failed"} une fois par commande « type », dans l'ordre.
+// Lit sur son entrée standard une commande JSON par ligne : {"type":"type","id":…,"text":…} tape « text » tel quel.
+// Ligne illisible ou de plus de 1 Mio : ignorée.
+// Ne mesure aucune durée et ne décide rien : il transmet chaque événement avec son heure, tape ce qu'il reçoit, et
+// s'arrête de taper si la saisie sécurisée est active. Ne touche jamais au presse-papiers ; le texte ne va que dans
+// les événements tapés, jamais dans un journal ni une erreur.
+// « vox-clavier secure-input » : écrit {"type":"secure-input","active":true|false} et quitte (code 0), sans écoute.
 // Quitte à la fin de son entrée standard (code 0) ; code 2 si l'écoute ne peut pas être installée.
 import Carbon.HIToolbox
 import CoreGraphics
@@ -71,11 +78,90 @@ func nanoseconds(_ timestamp: CGEventTimestamp) -> UInt64 {
     return overflow ? timestamp / UInt64(timebase.denom) * UInt64(timebase.numer) : product / UInt64(timebase.denom)
 }
 
+/// Les messages viennent de deux fils (écoute et frappe) : une ligne à la fois.
+let outputLock = NSLock()
+
 func write(_ message: [String: Any]) {
     guard let data = try? JSONSerialization.data(withJSONObject: message, options: [.sortedKeys]),
           let line = String(data: data, encoding: .utf8) else { return }
+    outputLock.lock()
     print(line)
     fflush(stdout)
+    outputLock.unlock()
+}
+
+// Saisie sécurisée : lue, écrite, puis fin, avant toute écoute du clavier.
+if CommandLine.arguments.dropFirst().first == "secure-input" {
+    write(["type": "secure-input", "active": IsSecureEventInputEnabled()])
+    exit(0)
+}
+
+/// Longueur maximale d'une commande, en octets.
+let maxCommandBytes = 1 << 20
+/// Unités UTF-16 au plus par événement tapé (limite de keyboardSetUnicodeString).
+let chunkUnits = 20
+/// Pause entre deux morceaux tapés (CHUNK_PAUSE), en secondes.
+let chunkPause: TimeInterval = 0.01
+
+/// Le texte en morceaux de `chunkUnits` unités UTF-16 au plus, sans couper un graphème ; un graphème plus long est
+/// coupé entre deux points de code, jamais au milieu d'une paire de substitution.
+func chunks(of text: String) -> [String] {
+    var result: [String] = []
+    var current = ""
+    var units = 0
+    func add(_ piece: String) {
+        let count = piece.utf16.count
+        if units + count > chunkUnits, !current.isEmpty {
+            result.append(current)
+            current = ""
+            units = 0
+        }
+        current += piece
+        units += count
+    }
+    for character in text {
+        let piece = String(character)
+        if piece.utf16.count > chunkUnits {
+            for scalar in piece.unicodeScalars { add(String(scalar)) }
+        } else {
+            add(piece)
+        }
+    }
+    if !current.isEmpty { result.append(current) }
+    return result
+}
+
+/// Tape `text` par morceaux : touche enfoncée puis relâchée, code de touche 0, aucune touche de modification portée,
+/// source d'événements privée (l'état du clavier réel ne s'y mêle pas). Saisie sécurisée relue avant chaque morceau.
+func typeText(_ text: String) -> String {
+    guard let source = CGEventSource(stateID: .privateState) else { return "failed" }
+    for chunk in chunks(of: text) {
+        if IsSecureEventInputEnabled() { return "secure-input" }
+        let units = Array(chunk.utf16)
+        guard let down = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: true),
+              let up = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: false) else { return "failed" }
+        for event in [down, up] {
+            event.flags = []
+            event.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
+            event.post(tap: .cghidEventTap)
+        }
+        Thread.sleep(forTimeInterval: chunkPause)
+    }
+    return "written"
+}
+
+/// Une écriture à la fois, dans l'ordre reçu ; la lecture de l'entrée continue pendant la frappe.
+let typingQueue = DispatchQueue(label: "vox-clavier.frappe")
+
+func handle(_ line: String) {
+    guard line.utf8.count <= maxCommandBytes,
+          let object = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any],
+          object["type"] as? String == "type",
+          let id = object["id"] as? Int, id >= 1,
+          let text = object["text"] as? String else { return }
+    typingQueue.async {
+        write(["type": "typed", "id": id, "outcome": typeText(text)])
+    }
 }
 
 func action(of type: CGEventType, _ event: CGEvent, code: Int64) -> String {
@@ -123,9 +209,10 @@ machTap = tap
 CFRunLoopAddSource(CFRunLoopGetMain(), CFMachPortCreateRunLoopSource(nil, tap, 0), .commonModes)
 CGEvent.tapEnable(tap: tap, enable: true)
 
-// La fin de l'entrée standard (application arrêtée ou plantée) fait quitter : jamais d'écoute orpheline.
+// Commandes lues ligne par ligne. La fin de l'entrée standard (application arrêtée ou plantée) fait quitter : jamais
+// d'écoute orpheline.
 Thread.detachNewThread {
-    _ = FileHandle.standardInput.readDataToEndOfFile()
+    while let line = readLine(strippingNewline: true) { handle(line) }
     exit(0)
 }
 

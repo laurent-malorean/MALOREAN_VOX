@@ -2,6 +2,7 @@
 //! - `vox-clavier` (écoute du clavier), chemin dans `VOX_CLAVIER` ;
 //! - `vox-moteur` (moteur de dictée, macOS 26), chemin dans `VOX_MOTEUR` ;
 //! - `vox-simulateur` (événements simulés du clavier), chemin dans `VOX_SIMULATEUR` ;
+//! - `vox-saisie-securisee` (saisie sécurisée tenue par un programme d'aide), chemin dans `VOX_SAISIE_SECURISEE` ;
 //! - `Cible.app` (application cible de test, signée localement), chemin dans `VOX_CIBLE`.
 //!
 //! Un programme n'est reconstruit que si sa source change. Un échec de `swiftc` fait échouer la construction.
@@ -77,6 +78,13 @@ fn main() -> Result<(), Box<dyn Error>> {
     let simulateur = out.join("vox-simulateur");
     swift("swift/tests/vox-simulateur.swift", &simulateur)?;
     println!("cargo:rustc-env=VOX_SIMULATEUR={}", simulateur.display());
+
+    let saisie_securisee = out.join("vox-saisie-securisee");
+    swift("swift/tests/vox-saisie-securisee.swift", &saisie_securisee)?;
+    println!(
+        "cargo:rustc-env=VOX_SAISIE_SECURISEE={}",
+        saisie_securisee.display()
+    );
 
     let cible = out.join("Cible.app");
     let contents = cible.join("Contents");

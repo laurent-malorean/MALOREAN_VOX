@@ -53,29 +53,34 @@ Une tâche par critère de `spec-extract.md`, rangée par étape du découpage d
 - [x] `SwiftTextWriter` (méthode propre ; branchement au port à l'étape 3)
 - [x] `SwiftSecureInput` (méthode propre ; branchement au port à l'étape 3)
 - [x] Garde statique de `ecriture.sans-presse-papiers` sur `vox-clavier.swift`
-- [ ] Commande `type` et argument `secure-input` dans `vox-clavier.swift` : reportés à l'étape 6 (voir le bilan)
+- [x] Commande `type` et argument `secure-input` dans `vox-clavier.swift` : faits à l'étape 6
 
 ### Étape 5 — mesure préalable (niveau 3)
 - [ ] dictee.refuser-en-saisie-securisee.etat-lu : rouge → vert → nettoyage
 
 ### Étape 6 — frappe réelle (niveau 3)
-- [ ] Partie de niveau 3 de dictee.ecrire.retour-a-la-ligne
-- [ ] dictee.ecrire.caracteres : rouge → vert → nettoyage
-- [ ] dictee.ecrire.presse-papiers-intact : rouge → vert → nettoyage
-- [ ] dictee.ecrire.presse-papiers-temoin : rouge → vert → nettoyage
-- [ ] dictee.ecrire.sans-champ-qui-a-le-focus : rouge → vert → nettoyage
-- [ ] dictee.ecrire.selection-remplacee : rouge → vert → nettoyage
-- [ ] dictee.ecrire.long : rouge → vert → nettoyage
-- [ ] dictee.ecrire.frappe-pendant-l-ecriture : rouge → vert → nettoyage
-- [ ] dictee.ecrire.graphemes-composes : rouge → vert → nettoyage
-- [ ] dictee.ecrire.emoji-a-cheval : rouge → vert → nettoyage
-- [ ] dictee.ecrire.disposition-du-clavier : rouge → vert → nettoyage
-- [ ] dictee.ecrire.touche-de-modification-tenue : rouge → vert → nettoyage
-- [ ] dictee.ecrire.presse-papiers-riche : rouge → vert → nettoyage
-- [ ] dictee.ecrire.presse-papiers-vide : rouge → vert → nettoyage
-- [ ] dictee.ecrire.programme-du-clavier-absent : rouge → vert → nettoyage
-- [ ] dictee.refuser-en-saisie-securisee.champ-reste-vide : rouge → vert → nettoyage
-- [ ] dictee.refuser-en-saisie-securisee.tenue-par-une-autre-application : rouge → vert → nettoyage
+Code fait (`vox-clavier` : commande `type`, frappe par morceaux, garde de la saisie sécurisée, argument `secure-input`) ; tests de niveau 3 **écrits, non joués** (lanceur de tests non autorisé) : aucune case n'est cochée avant leur premier passage vert.
+- [ ] Partie de niveau 3 de dictee.ecrire.retour-a-la-ligne — écrit, non joué
+- [ ] dictee.ecrire.caracteres — écrit, non joué
+- [ ] dictee.ecrire.espace-finale (partie 3) — écrit, non joué
+- [ ] dictee.ecrire.presse-papiers-intact — écrit, non joué
+- [ ] dictee.ecrire.presse-papiers-temoin — écrit, non joué
+- [ ] dictee.ecrire.sans-champ-qui-a-le-focus — écrit, non joué
+- [ ] dictee.ecrire.selection-remplacee — écrit, non joué
+- [ ] dictee.ecrire.long — écrit, non joué ; `CHUNK_PAUSE` et durée de 2 000 caractères à mesurer
+- [ ] dictee.ecrire.frappe-pendant-l-ecriture — écrit, non joué
+- [ ] dictee.ecrire.graphemes-composes — écrit, non joué
+- [ ] dictee.ecrire.emoji-a-cheval — écrit, non joué
+- [ ] dictee.ecrire.disposition-du-clavier — écrit, non joué
+- [ ] dictee.ecrire.touche-de-modification-tenue — écrit, non joué
+- [ ] dictee.ecrire.presse-papiers-riche — écrit, non joué
+- [ ] dictee.ecrire.presse-papiers-vide — écrit, non joué
+- [ ] dictee.ecrire.programme-du-clavier-absent — partie adaptateur écrite, non jouée ; message et repos après l'étape 3
+- [ ] dictee.refuser-en-saisie-securisee.mot-de-passe (partie 3) — partie adaptateur écrite, non jouée
+- [ ] dictee.refuser-en-saisie-securisee.champ-reste-vide — partie adaptateur écrite, non jouée ; message après l'étape 3
+- [ ] dictee.refuser-en-saisie-securisee.tenue-par-une-autre-application — partie adaptateur écrite, non jouée ; message après l'étape 3
+- [ ] dictee.arreter.tapotement-pendant-l-ecriture (partie 3) — non écrit : demande le cas d'usage branché sur l'écrivain réel (étape 3)
+- [x] `vox-clavier secure-input` répond selon le contrat (barrière, sans autorisation)
 
 ### Étape 7 — intégration (niveau 4)
 - [ ] dictee.ecrire.autre-application : rouge → vert → nettoyage
@@ -183,6 +188,53 @@ Choix du développeur (détails tranchés) :
 - `SwiftSecureInput` : programme toujours tué et attendu après la réponse (il n'a plus rien à dire) ; seule la première ligne compte ; ligne bornée à 1 024 octets ; code de sortie ignoré, seule la ligne fait foi.
 
 **Écart signalé — `vox-clavier.swift` non modifié à cette étape** : la commande `type`, la frappe par morceaux, la garde de la saisie sécurisée et l'argument `secure-input` ne se prouvent qu'au niveau 3 (événements réels, saisie sécurisée réelle) ; les écrire ici ferait du code sans test rouge. Ils sont faits à l'étape 6, avec leurs tests. D'ici là, le vrai `vox-clavier` ignore les commandes `type` (il lit son entrée jusqu'à la fin sans l'interpréter) : une écriture réelle resterait sans réponse jusqu'au délai de 30 s ; rien n'est branché dans `app` avant l'étape 7. `SwiftSecureInput::vox_clavier()` n'est pas testé à la barrière (le vrai programme installe l'écoute du clavier) : prouvé au niveau 3 (`etat-lu`).
+
+### Étape 6 — frappe réelle, 07/12/2026
+
+Commit `feat(infrastructure): type the text and read secure input in vox-clavier` (tests et code ensemble). Tests de niveau 3 dans `crates/infrastructure/tests/mac/ecriture.rs` (`#[ignore = "mac: …"]`) : **écrits, non joués** ; le lanceur de tests n'est pas autorisé pour l'accessibilité, et la consigne interdit toute demande d'autorisation à l'écran et toute frappe simulée. Aucun rouge n'a donc été vu pour eux.
+
+| Exigence / critère / règle | État | Prouvé par |
+|---|---|---|
+| dictee.ecrire.caracteres | écrit, non joué | `ecriture::accents_quotes_and_emoji_reach_the_target_exactly` |
+| dictee.ecrire.espace-finale (partie 3) | écrit, non joué | `ecriture::two_successive_writings_give_one_space_between_and_one_at_the_end` |
+| dictee.ecrire.retour-a-la-ligne (partie 3) | écrit, non joué | `ecriture::a_line_break_reaches_the_target_as_a_space_without_any_return_key` |
+| dictee.ecrire.presse-papiers-intact | écrit, non joué | `ecriture::the_clipboard_still_holds_its_text_after_a_writing` |
+| dictee.ecrire.presse-papiers-temoin | écrit, non joué | `ecriture::the_witness_text_stays_exactly_in_the_clipboard_after_each_of_three_writings` |
+| dictee.ecrire.sans-champ-qui-a-le-focus | écrit, non joué | `ecriture::the_typing_is_sent_even_without_a_focused_field` (résultat `Written` : aucun message côté domaine) |
+| dictee.ecrire.selection-remplacee | écrit, non joué | `ecriture::the_typing_replaces_the_selection` |
+| dictee.ecrire.long | écrit, non joué | `ecriture::two_thousand_characters_reach_the_target_in_order` (texte de 2 000 points de code produit par le test : le texte de l'essai du 07/12/2026 n'est pas dans le dépôt) |
+| dictee.ecrire.frappe-pendant-l-ecriture | écrit, non joué | `ecriture::a_key_typed_during_the_writing_is_not_blocked` (« x » simulé dès que l'écoute voit la première touche tapée) |
+| dictee.ecrire.graphemes-composes | écrit, non joué | `ecriture::composed_graphemes_reach_the_target_unchanged` |
+| dictee.ecrire.emoji-a-cheval | écrit, non joué | `ecriture::emoji_at_every_chunk_position_are_never_cut` (second texte : « a » + le premier, 2 001 caractères) |
+| dictee.ecrire.disposition-du-clavier | écrit, non joué | `ecriture::the_typing_does_not_depend_on_the_keyboard_layout` |
+| dictee.ecrire.touche-de-modification-tenue | écrit, non joué | `ecriture::a_held_modifier_never_applies_to_the_typing` |
+| dictee.ecrire.presse-papiers-riche | écrit, non joué | `ecriture::a_rich_clipboard_keeps_its_types_order_bytes_and_change_count` |
+| dictee.ecrire.presse-papiers-vide | écrit, non joué | `ecriture::an_empty_clipboard_stays_empty_with_the_same_change_count` |
+| dictee.ecrire.programme-du-clavier-absent | partie adaptateur écrite, non jouée | `ecriture::a_killed_typing_program_fails_the_writing_and_types_nothing` ; repos, message et application qui tourne : après l'étape 3 |
+| dictee.refuser-en-saisie-securisee.mot-de-passe (partie 3), .champ-reste-vide | partie adaptateur écrite, non jouée | `ecriture::a_password_field_is_read_as_secure_input_and_nothing_is_typed_in_it` (état lu `Active`, garde de `vox-clavier`, champ vide, aucune frappe reçue, presse-papiers inchangé) ; écrivain jamais appelé et message : étape 3 |
+| dictee.refuser-en-saisie-securisee.tenue-par-une-autre-application | partie adaptateur écrite, non jouée | `ecriture::a_secure_input_held_by_another_program_blocks_the_typing` ; message : étape 3 |
+| Contrat `vox-clavier secure-input` (sans autorisation) | ✅ fait | `saisie_securisee::the_real_vox_clavier_answers_the_secure_input_state_by_the_contract` ; **rouge non joué** : avant le changement, le programme installait l'écoute du clavier pour tout argument, ce qui peut faire apparaître une demande d'autorisation ; vert vu après le code |
+| ecriture.sans-presse-papiers | garde statique verte ; preuves de niveau 3 écrites, non jouées | `presse_papiers::the_typing_program_never_names_the_clipboard` et les quatre tests `presse-papiers-*` |
+
+Appuis de test ajoutés : `cible.swift` (formes texte, sélection, sans focus, mot de passe ; relevé des frappes, des touches Entrée et des raccourcis, écrit dans un fifo à la touche F19), `vox-simulateur.swift` (arguments passés à la cible, touche de relevé, presse-papiers posé et relevé, disposition du clavier ; presse-papiers, disposition et touches tenues remis à la fin, même après un refus), `vox-saisie-securisee.swift` (saisie sécurisée tenue sans être au premier plan), construit par `build.rs` (`VOX_SAISIE_SECURISEE`). Les quatre programmes Swift compilent ; `vox-clavier secure-input` lancé à la main répond `{"active":false,"type":"secure-input"}`, code 0.
+
+Mesures (07/12/2026) :
+- Barrière `scripts/ci.sh` verte avant le commit ; `tests/clavier` : 62 tests verts ; `tests/mac` : 32 tests compilés, tous non exécutés (marqués `mac: …`).
+- Mutation : `cargo mutants --in-diff` sur le diff de l'étape : aucun mutant (le diff ne touche aucun code Rust de `src/` : programmes Swift, `build.rs`, tests). Aucun survivant.
+- Couverture : inchangée (aucun code Rust de `src/` modifié).
+
+Choix du développeur (détails tranchés) :
+- `CHUNK_PAUSE` = 10 ms, valeur de départ non mesurée (environ 100 morceaux pour 2 000 caractères, soit environ 1 s, proche de l'essai à 1,2 s) ; à fixer au premier passage des tests `long`, `emoji-a-cheval` et `frappe-pendant-l-ecriture`, avec la durée mesurée.
+- Fin de l'entrée de `vox-clavier` : sortie immédiate, comme avant ; une frappe en cours est abandonnée (l'application s'arrête). La ligne de plus de 1 Mio est lue en entier puis ignorée (l'application n'en envoie jamais).
+- Sorties de `vox-clavier` venues de deux fils (écoute, frappe) : une ligne à la fois (verrou).
+- Les événements tapés par `vox-clavier` passent aussi par sa propre écoute du clavier et arrivent à l'application comme des touches (code 0). Sans effet attendu : pendant l'écriture, la dictée ignore le raccourci. Non filtrés, pour garder le contrat « chaque événement transmis » ; à revoir si `dictee.arreter.tapotement-pendant-l-ecriture` (partie 3) montre un effet.
+- Relevé de la cible par un fifo dans le dossier temporaire des tests (`CARGO_TARGET_TMPDIR`, dans le projet), écrit quand la cible reçoit la touche F19 postée après la réponse `typed` : la cible a alors reçu tous les morceaux postés avant (même file d'événements), sans attente fixe ni boucle d'interrogation.
+- Niveau 3 au niveau des adaptateurs (`SwiftKeyboard`, `SwiftTextWriter`, `SwiftSecureInput`) et non du cas d'usage : le port `TextWriter` n'est pas encore branché sur `SwiftTextWriter` (étape 3). Les parties « message », « repos » et « écrivain jamais appelé » sont à ajouter à ces tests une fois l'étape 3 faite.
+
+**Écarts signalés :**
+- Étape 5 (mesure préalable, `etat-lu`) non faite : lanceur de tests non autorisé.
+- Tests de niveau 3 de l'étape 6 écrits, jamais joués : leur premier passage peut demander des corrections des appuis de test (forme sans focus, sélection, presse-papiers riche, disposition Dvorak à activer).
+- `dictee.arreter.tapotement-pendant-l-ecriture` (partie 3) non écrit : dépend de l'étape 3.
 
 ## Rapport de cohérence
 - Écarts trouvés : aucun.

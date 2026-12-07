@@ -1,12 +1,20 @@
-//! Appuis des tests de niveau 3 : le simulateur d'événements, une écoute du clavier qui signale chaque démarrage, un
-//! port de la dictée qui transmet chaque demande de bascule.
+//! Appuis des tests de niveau 3 : le simulateur d'événements et le relevé de l'application cible, une écoute du clavier
+//! qui signale chaque démarrage, un port de la dictée qui transmet chaque demande de bascule, la frappe réelle par
+//! `vox-clavier`, la saisie sécurisée tenue par un programme d'aide.
 
 use application::ports::{DictationToggle, KeyboardEvents, KeyboardSignal, KeyboardUnavailable};
 use domain::keyboard::KeyboardEvent;
+use domain::writing::{TextToWrite, WriteOutcome};
 use infrastructure::keyboard::swift_keyboard::SwiftKeyboard;
-use std::io::{BufRead, BufReader, Write};
+use infrastructure::keyboard::swift_text_writer::SwiftTextWriter;
+use serde::Deserialize;
+use std::fs;
+use std::io::{BufRead, BufReader, Read, Write};
+use std::path::PathBuf;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
+use std::thread;
 use std::time::Duration;
 
 /// Une ligne du scénario de `vox-simulateur`.
@@ -41,12 +49,52 @@ pub(crate) struct Simulator {
     child: Child,
     input: ChildStdin,
     output: BufReader<ChildStdout>,
+    report: Option<PathBuf>,
+}
+
+/// Ce que l'application cible a relevé.
+#[derive(Debug, Deserialize, PartialEq, Eq)]
+pub(crate) struct Report {
+    /// Le contenu du champ de plusieurs lignes (vide pour les autres formes).
+    pub(crate) texte: String,
+    /// Le contenu du champ de mot de passe (vide pour les autres formes).
+    pub(crate) mot_de_passe: String,
+    /// Les caractères de toutes les frappes reçues par la fenêtre, dans l'ordre.
+    pub(crate) recues: String,
+    /// Le nombre de frappes de la touche Entrée.
+    pub(crate) entree: u32,
+    /// Les frappes reçues avec ⌘, ⌃ ou ⌥.
+    pub(crate) raccourcis: Vec<String>,
+}
+
+/// Chemin unique d'un fifo de relevé, dans le dossier temporaire des tests (dans le projet).
+fn fifo_path() -> PathBuf {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let n = NEXT.fetch_add(1, Ordering::Relaxed);
+    let path = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("releve-{}-{n}", std::process::id()));
+    fs::remove_file(&path).ok();
+    let made = Command::new("mkfifo").arg(&path).status().expect("mkfifo");
+    assert!(made.success(), "fifo de relevé créé");
+    path
 }
 
 impl Simulator {
     pub(crate) fn start() -> Self {
+        Self::launch(&[], None)
+    }
+
+    /// L'application cible de forme `forme` (voir `cible.swift`), avec son relevé.
+    pub(crate) fn with_target(forme: &str) -> Self {
+        let fifo = fifo_path();
+        let releve = fifo.to_str().expect("chemin UTF-8").to_owned();
+        Self::launch(&["--forme", forme, "--releve", &releve], Some(fifo))
+    }
+
+    fn launch(target_args: &[&str], report: Option<PathBuf>) -> Self {
         let mut child = Command::new(env!("VOX_SIMULATEUR"))
             .arg(env!("VOX_CIBLE"))
+            .args(target_args)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()
@@ -57,6 +105,7 @@ impl Simulator {
             child,
             input,
             output,
+            report,
         };
         assert_eq!(
             simulator.next_line(),
@@ -81,11 +130,64 @@ impl Simulator {
         assert_eq!(self.next_line(), "fait", "scénario joué sans refus");
     }
 
-    /// Ferme le scénario : le simulateur relâche ce qui reste enfoncé, ferme la cible et se termine.
+    /// Le relevé de l'application cible, une fois reçus tous les événements postés avant cet appel.
+    pub(crate) fn report(&mut self) -> Report {
+        let fifo = self.report.clone().expect("cible lancée avec son relevé");
+        let (sender, received) = channel();
+        thread::spawn(move || {
+            let mut text = String::new();
+            let read = fs::File::open(&fifo).and_then(|mut f| f.read_to_string(&mut text));
+            sender.send(read.map(|_| text)).ok();
+        });
+        self.play(&[Line("releve".to_owned())]);
+        let line = received
+            .recv_timeout(Duration::from_secs(10))
+            .expect("relevé de la cible reçu")
+            .expect("relevé lu");
+        serde_json::from_str(line.trim_end()).expect("relevé lisible")
+    }
+
+    /// Met `text` seul dans le presse-papiers.
+    pub(crate) fn set_clipboard_text(&mut self, text: &str) {
+        self.play(&[Line(format!("presse-papiers-texte {text}"))]);
+    }
+
+    /// Vide le presse-papiers.
+    pub(crate) fn clear_clipboard(&mut self) {
+        self.play(&[Line("presse-papiers-vide".to_owned())]);
+    }
+
+    /// Met dans le presse-papiers une image PNG et le texte riche « avant ».
+    pub(crate) fn set_rich_clipboard(&mut self) {
+        self.play(&[Line("presse-papiers-riche".to_owned())]);
+    }
+
+    /// Le presse-papiers : compteur de changements, puis chaque type dans l'ordre avec ses octets.
+    pub(crate) fn clipboard(&mut self) -> String {
+        writeln!(self.input, "presse-papiers-releve").expect("écriture");
+        let line = self.next_line();
+        line.strip_prefix("pp ")
+            .expect("relevé du presse-papiers")
+            .to_owned()
+    }
+
+    /// Choisit la disposition du clavier `identifier` ; celle d'origine est remise à la fin du simulateur.
+    pub(crate) fn select_layout(&mut self, identifier: &str) {
+        self.play(&[Line(format!("disposition {identifier}"))]);
+    }
+
+    /// Ferme le scénario : le simulateur relâche ce qui reste enfoncé, remet le presse-papiers et la disposition du
+    /// clavier, ferme la cible et se termine.
     pub(crate) fn finish(self) {
         let Self {
-            mut child, input, ..
+            mut child,
+            input,
+            report,
+            ..
         } = self;
+        if let Some(fifo) = report {
+            fs::remove_file(fifo).ok();
+        }
         drop(input);
         assert!(
             child.wait().expect("fin").success(),
@@ -140,5 +242,101 @@ impl ChannelToggle {
 impl DictationToggle for ChannelToggle {
     fn toggle(&self) {
         self.0.send(()).ok();
+    }
+}
+
+/// Attente maximale d'une frappe réelle (délai de l'écriture du cas d'usage).
+const TYPING_LIMIT: Duration = Duration::from_secs(30);
+
+/// La frappe réelle : `vox-clavier` lancé (écoute du clavier et frappe), son écrivain.
+#[derive(Debug)]
+pub(crate) struct Typist {
+    keyboard: SwiftKeyboard,
+    signals: Receiver<KeyboardSignal>,
+    writer: SwiftTextWriter,
+}
+
+impl Typist {
+    pub(crate) fn start() -> Self {
+        let mut keyboard = SwiftKeyboard::vox_clavier();
+        let writer = keyboard.text_writer();
+        let signals = keyboard
+            .start()
+            .expect("vox-clavier prêt (autorisation accessibilité du lanceur de tests)");
+        Self {
+            keyboard,
+            signals,
+            writer,
+        }
+    }
+
+    /// Confie le texte reconnu `recognized`, prêt à être tapé, à `vox-clavier` ; le résultat arrive sur le canal rendu.
+    pub(crate) fn write(&self, recognized: &str) -> Receiver<WriteOutcome> {
+        let text = TextToWrite::from_recognized(recognized).expect("texte non vide");
+        let (sender, outcome) = channel();
+        self.writer.write(
+            text,
+            Box::new(move |result| {
+                sender.send(result).ok();
+            }),
+        );
+        outcome
+    }
+
+    /// Écrit le texte reconnu `recognized` et rend le résultat de la frappe.
+    pub(crate) fn type_text(&self, recognized: &str) -> WriteOutcome {
+        self.write(recognized)
+            .recv_timeout(TYPING_LIMIT)
+            .expect("réponse de vox-clavier")
+    }
+
+    /// Attend que l'écoute du clavier voie une première touche (la frappe a commencé).
+    pub(crate) fn wait_first_key(&self) {
+        let signal = self
+            .signals
+            .recv_timeout(Duration::from_secs(5))
+            .expect("une touche vue");
+        assert!(
+            matches!(signal, KeyboardSignal::Event(_)),
+            "touche attendue : {signal:?}"
+        );
+    }
+
+    /// L'identifiant du programme `vox-clavier` en cours.
+    pub(crate) fn process_id(&self) -> u32 {
+        self.keyboard.process_id().expect("programme lancé")
+    }
+}
+
+/// Programme d'aide qui tient la saisie sécurisée active sans être au premier plan ; il la relâche à sa fin, même si
+/// le test échoue (fin de son entrée, puis programme tué).
+#[derive(Debug)]
+pub(crate) struct SecureInputHolder {
+    child: Child,
+    input: Option<ChildStdin>,
+}
+
+impl SecureInputHolder {
+    pub(crate) fn start() -> Self {
+        let mut child = Command::new(env!("VOX_SAISIE_SECURISEE"))
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .expect("vox-saisie-securisee lancé");
+        let input = child.stdin.take();
+        let mut output = BufReader::new(child.stdout.take().expect("sortie"));
+        let mut line = String::new();
+        output.read_line(&mut line).expect("lecture");
+        assert_eq!(line.trim_end(), "pret", "saisie sécurisée active");
+        Self { child, input }
+    }
+}
+
+impl Drop for SecureInputHolder {
+    fn drop(&mut self) {
+        drop(self.input.take());
+        // Fin de l'entrée : le programme relâche la saisie sécurisée et se termine ; tué s'il est encore là.
+        self.child.kill().ok();
+        self.child.wait().ok();
     }
 }

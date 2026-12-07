@@ -17,21 +17,21 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Quand la dictée s'arrête
 - Alors l'application cible reçoit exactement « Déjà là : « œuvre » — ok 😀 » suivi d'une espace, accents, guillemets et émoji compris
 - Niveau : 3 (adaptateur : frappe vers l'application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.ecrire.presse-papiers-intact
 - Étant donné le presse-papiers contenant « avant »
 - Quand une dictée s'arrête et que son texte est écrit
 - Alors le presse-papiers contient toujours « avant »
 - Niveau : 3 (adaptateur)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.ecrire.presse-papiers-temoin
 - Étant donné le presse-papiers contenant exactement le texte témoin « témoin VOX 42 — œ 😀 », et l'application cible au premier plan
 - Quand trois dictées successives s'arrêtent avec les textes reconnus « Bonjour. », « Merci. » et « Au revoir. », et que chaque texte est écrit
 - Alors après chacune des trois écritures, le presse-papiers contient exactement « témoin VOX 42 — œ 😀 », ni plus ni moins
 - Niveau : 3 (adaptateur : frappe vers l'application cible, presse-papiers lu après chaque écriture)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.ecrire.sans-champ-qui-a-le-focus
 - Étant donné l'application cible au premier plan sans aucun champ de texte qui a le focus, et qui relève les frappes reçues par sa fenêtre
@@ -39,7 +39,7 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Alors la frappe de « Bonjour. » suivi d'une espace est quand même envoyée : l'application cible la relève
 - Et aucun message n'apparaît
 - Niveau : 3 (adaptateur : frappe vers l'application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.ecrire.autre-application
 - Étant donné une dictée démarrée alors que l'application cible A est au premier plan
@@ -62,7 +62,7 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Alors l'application cible reçoit « Bonjour. » suivi d'une espace ; deux dictées successives « Bonjour. » et « Merci. » donnent « Bonjour. Merci. » suivi d'une espace
 - Et dans les autres critères, « X est écrit » veut dire « X suivi de cette espace »
 - Niveau : 2 (cas d'usage, faux écrivain) et 3 (adaptateur : application cible)
-- Test : ✅ crates/domain/tests/ecriture/arret.rs
+- Test : ✅ crates/domain/tests/ecriture/arret.rs, crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.ecrire.sans-espace-au-debut
 - Étant donné une dictée dont le seul texte fixé est « Bonjour. » précédé de deux espaces
@@ -83,21 +83,21 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Quand une dictée s'arrête avec le texte reconnu « Bonjour. »
 - Alors l'application cible contient « abc Bonjour. » suivi d'une espace
 - Niveau : 3 (adaptateur : application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.ecrire.long
 - Étant donné un texte reconnu de 2 000 caractères avec accents, guillemets et émoji, comptés en points de code Unicode, avec des accents précomposés et des émoji d'un seul point de code, pour que points de code et graphèmes donnent le même compte (le texte de l'essai du 07/12/2026 fait 2 067 unités UTF-16), et aucune frappe de l'utilisateur
 - Quand la dictée s'arrête
 - Alors l'application cible reçoit exactement ces 2 000 caractères, dans l'ordre, suivis d'une espace : 2 001 caractères
 - Niveau : 3 (adaptateur : application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.ecrire.frappe-pendant-l-ecriture
 - Étant donné l'écriture en cours d'un texte reconnu de 2 000 caractères
 - Quand l'utilisateur tape « x »
 - Alors l'application cible reçoit les 2 000 caractères dans l'ordre, suivis d'une espace, et un seul « x » en plus, à une position quelconque : la frappe n'est pas bloquée
 - Niveau : 3 (adaptateur : application cible, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.ecrire.rien-garde
 - Étant donné une dictée alimentée par un fichier audio produit par `say`
@@ -113,7 +113,7 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Alors l'application cible reçoit « Ligne un. Ligne deux. » suivi d'une espace : le retour à la ligne est écrit comme une espace
 - Et le champ ne contient aucun retour à la ligne, et aucune frappe de la touche Entrée n'a été reçue
 - Niveau : 1 (domaine), 2 (cas d'usage, faux écrivain) et 3 (adaptateur : application cible)
-- Test : ✅ crates/domain/tests/ecriture/texte_a_ecrire.rs
+- Test : ✅ crates/domain/tests/ecriture/texte_a_ecrire.rs, crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.ecrire.retours-a-la-ligne-groupes
 - Étant donné, pour chaque cas, le texte reconnu « a », puis une suite de séparateurs, puis « b », la suite valant tour à tour : deux retours à la ligne (LF LF) ; un retour chariot suivi d'un retour à la ligne (CR LF) ; un retour chariot seul (CR) ; un séparateur de ligne Unicode (U+2028) ; un séparateur de paragraphe Unicode (U+2029) ; une espace, un retour à la ligne et une espace ; une tabulation
@@ -149,21 +149,21 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Quand la dictée s'arrête
 - Alors l'application cible reçoit exactement ces points de code, dans l'ordre, suivis d'une espace : rien n'est normalisé, coupé ni remplacé, et l'espace fine insécable reste une espace fine insécable
 - Niveau : 3 (adaptateur : application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.ecrire.emoji-a-cheval
 - Étant donné un texte reconnu de 2 000 caractères fait de motifs « aaaaaaaaaaaaaaaaaaa😀 » (19 « a » puis un émoji hors du plan de base), puis le même texte décalé d'un caractère par un « a » au début, pour que chaque émoji tombe à toutes les positions possibles d'un découpage de la frappe en morceaux
 - Quand la dictée s'arrête, une fois pour chacun des deux textes
 - Alors l'application cible reçoit exactement chaque texte suivi d'une espace : aucun émoji coupé en deux, aucun caractère de remplacement (U+FFFD), aucun caractère perdu ni doublé
 - Niveau : 3 (adaptateur : application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.ecrire.disposition-du-clavier
 - Étant donné la disposition du clavier de macOS réglée tour à tour sur « Français » (AZERTY), « ABC » (QWERTY) et « Dvorak »
 - Quand une dictée s'arrête avec le texte reconnu « azerty qwerty AZ 1234 @#&§ ;:!? »
 - Alors, pour chacune des trois dispositions, l'application cible reçoit exactement ce texte suivi d'une espace : la frappe ne dépend pas de la disposition du clavier
 - Niveau : 3 (adaptateur : application cible, disposition du clavier changée par le test puis remise)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.ecrire.touche-de-modification-tenue
 - Étant donné l'application cible au premier plan, avec le curseur dans son champ, qui relève les raccourcis reçus, et la touche ⌘ (puis, à un second essai, Maj, puis Option) tenue enfoncée par un événement simulé pendant toute l'écriture
@@ -171,21 +171,21 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Alors l'application cible reçoit exactement « Bonjour. » suivi d'une espace, sans majuscule ni caractère de remplacement en plus
 - Et aucun raccourci n'est déclenché dans l'application cible : la frappe simulée ne porte aucune touche de modification
 - Niveau : 3 (adaptateur : application cible, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.ecrire.presse-papiers-riche
 - Étant donné le presse-papiers contenant à la fois une image PNG et un texte riche (RTF) « avant », et son compteur de changements relevé
 - Quand une dictée s'arrête avec le texte reconnu « Bonjour. » et que ce texte est écrit
 - Alors le presse-papiers contient les mêmes types, dans le même ordre, avec les mêmes octets, et son compteur de changements n'a pas bougé
 - Niveau : 3 (adaptateur : application cible, presse-papiers relevé avant et après)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.ecrire.presse-papiers-vide
 - Étant donné le presse-papiers vide, et son compteur de changements relevé
 - Quand une dictée s'arrête avec le texte reconnu « Bonjour. » et que ce texte est écrit
 - Alors le presse-papiers est toujours vide et son compteur de changements n'a pas bougé
 - Niveau : 3 (adaptateur : application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.ecrire.echec-de-la-frappe
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. », et un faux écrivain qui échoue
@@ -209,7 +209,7 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Alors l'application cible ne reçoit rien, la dictée revient au repos et le message « Le texte n'a pas pu être écrit. » apparaît
 - Et l'application MALOREAN_VOX tourne toujours
 - Niveau : 3 (adaptateur : programme du clavier terminé par le test)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.ecrire.frappe-sans-reponse
 - Étant donné un faux écrivain qui ne répond pas, sur l'horloge de test
@@ -288,7 +288,7 @@ Si la saisie sécurisée est active à l'arrêt, alors le système ne doit rien 
 - Alors rien n'est écrit
 - Et le message « Champ de mot de passe : rien n'a été écrit. » apparaît
 - Niveau : 2 (cas d'usage) et 3 (adaptateur : champ sécurisé dans l'application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.refuser-en-saisie-securisee.levee-avant-l-arret
 - Étant donné la saisie sécurisée active au démarrage de la dictée, puis levée
@@ -326,7 +326,7 @@ Si la saisie sécurisée est active à l'arrêt, alors le système ne doit rien 
 - Et le message « Champ de mot de passe : rien n'a été écrit. » apparaît
 - Et le presse-papiers n'a pas changé
 - Niveau : 3 (adaptateur : saisie sécurisée, application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.refuser-en-saisie-securisee.tenue-par-une-autre-application
 - Étant donné la saisie sécurisée activée par un programme d'aide du test qui n'est pas au premier plan, et l'application cible au premier plan avec le curseur dans son champ ordinaire
@@ -334,7 +334,7 @@ Si la saisie sécurisée est active à l'arrêt, alors le système ne doit rien 
 - Alors l'application cible ne reçoit rien
 - Et le message « Champ de mot de passe : rien n'a été écrit. » apparaît
 - Niveau : 3 (adaptateur : saisie sécurisée tenue par un programme d'aide, application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.refuser-en-saisie-securisee.message-trois-secondes
 - Étant donné la saisie sécurisée active et l'horloge de test
