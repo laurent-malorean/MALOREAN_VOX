@@ -3,3 +3,4 @@
 pub mod dictation;
 pub mod keyboard;
 pub mod shortcut;
+pub mod time;

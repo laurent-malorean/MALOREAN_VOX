@@ -34,29 +34,7 @@ pub trait DictationToggle {
     fn toggle(&self);
 }
 
-/// Instant de l'horloge, en millisecondes monotones.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Moment(u64);
-
-impl Moment {
-    /// L'instant `millis`.
-    #[must_use]
-    pub const fn from_millis(millis: u64) -> Self {
-        Self(millis)
-    }
-
-    /// Le temps écoulé depuis `earlier` ; zéro si `earlier` est plus tard.
-    #[must_use]
-    pub const fn since(self, earlier: Self) -> Duration {
-        Duration::from_millis(self.0.saturating_sub(earlier.0))
-    }
-
-    /// L'instant en millisecondes.
-    #[must_use]
-    pub const fn as_millis(self) -> u64 {
-        self.0
-    }
-}
+pub use domain::time::Moment;
 
 /// Port de l'horloge : seul moyen de lire l'heure et d'attendre.
 pub trait Clock {
