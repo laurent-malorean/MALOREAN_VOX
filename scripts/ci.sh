@@ -44,8 +44,16 @@ code_fingerprint() {
 }
 
 common_checks() {
+  secrets
   step "Contrôles communs (vocabulaire, traçabilité, exceptions, décisions)"
   python3 tools/toolbox-checks/toolbox_checks.py commit
+}
+
+# Détecteur de secrets (doc/security.md) : contenu indexé, documentation comprise, à chaque commit.
+secrets() {
+  step "Secrets dans le contenu indexé"
+  command -v gitleaks >/dev/null || fail "gitleaks absent (brew install gitleaks)"
+  gitleaks git --pre-commit --staged --redact --no-banner --log-level warn . || fail "secret détecté dans le contenu indexé"
 }
 
 private_files() {

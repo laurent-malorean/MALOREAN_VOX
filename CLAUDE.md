@@ -36,7 +36,7 @@
 - Décisions : `doc/changes/archive/`
 - Changements : `doc/changes/` (en cours), `doc/changes/archive/` (livrés)
 - Architecture, volumes et budgets : `doc/architecture.md`
-- Sécurité : `doc/security.md` (à écrire)
+- Sécurité : `doc/security.md`
 - Démarrage : `doc/bootstrap.md`
 - Moteur de dictée repris de MALOREAN_NOTES (AGPL-3.0-or-later), lu depuis `tmp/ref/MALOREAN_NOTES`.
 

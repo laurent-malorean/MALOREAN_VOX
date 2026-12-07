@@ -1,0 +1,37 @@
+# Sécurité — MALOREAN_VOX
+
+État : écrite le 07/12/2026 avec le squelette. Règles de la boîte à outils : `doc/toolbox/developer/security/code-security.md`.
+
+## Données sensibles et où elles vivent
+
+- **Son du micro** : lu par le moteur de dictée de macOS, sur le Mac seulement ; jamais écrit sur disque ni envoyé (`dictee.son-reste-sur-le-mac`). Aucun accès réseau dans le code : `std::net` est refusé hors de l'infrastructure par `scripts/controle-graphe.sh`, et l'infrastructure n'en a pas l'usage.
+- **Texte reconnu** : passe en mémoire du moteur à l'application, puis est tapé dans le champ actif ; jamais écrit sur disque, jamais dans le presse-papiers (`ecriture.sans-presse-papiers`), jamais dans un journal.
+- **Frappes du clavier** : le programme `vox-clavier` écoute tout le clavier en écoute seule. Il ne transmet que les touches et modificateurs utiles à la reconnaissance du raccourci ; l'application n'en garde que l'état du tapotement en cours, jamais l'historique.
+- **Saisie sécurisée** (mot de passe) : l'application refuse d'écrire (`ecriture.refusee-en-saisie-securisee`) ; macOS n'y transmet aucune frappe à l'écoute.
+- **Réglages** : un fichier JSON local (raccourci, langue, micro, lancement à l'ouverture de session). Aucune donnée personnelle.
+- **Journaux** : aucun texte reconnu ni frappe dans les journaux.
+
+## Acteurs et droits
+
+- **Utilisateur du Mac** : accorde à l'application l'accès au micro, la reconnaissance vocale et l'accessibilité (écoute du clavier et frappe simulée). Les programmes Swift lancés par l'application héritent de ces droits ; ils n'en demandent aucun autre.
+- **Application** : pas de droit d'administrateur, pas de réseau, pas d'écriture hors de son dossier de réglages.
+- **Agents de développement** : lecture et écriture limitées au dossier du projet (`CLAUDE.md`), jamais de secret affiché ni commité.
+
+## Frontières de confiance
+
+- Messages des programmes Swift : une ligne JSON par message, lue par l'adaptateur Rust. Une ligne illisible ou trop longue est ignorée sans arrêter l'écoute ; la lecture d'une ligne est bornée en mémoire.
+- Fichier des réglages : illisible, il est mis de côté sans être réécrit (`reglages.illisibles-mis-de-cote`).
+
+## Actions irréversibles
+
+- Écrire le texte dans l'application au premier plan : sans annulation (décision « Cadrage de la V1 »). Le texte n'est écrit que dans le champ actif, jamais en saisie sécurisée.
+
+## Secrets
+
+- Jeton GitHub du projet : `_SECRET/` (ignoré par Git), jamais affiché ni copié.
+- Contrôle : `scripts/ci.sh` refuse un dossier privé suivi par Git (`_SECRET`, `CLAUDE.local.md`) et lance le détecteur de secrets `gitleaks` sur le contenu indexé à chaque commit, documentation comprise. Preuve sur un jeton volontaire : `scripts/tests/test-secrets.sh`.
+
+## Risques acceptés
+
+- **Application non signée** : décision « Cadrage de la V1 ». macOS demande d'accepter l'application au premier lancement, et une nouvelle version demande de réautoriser l'accessibilité (`accueil.nouvelle-version`).
+- **Lanceur de tests** (Mac de développement seulement) : application locale autorisée une fois pour l'accessibilité, qui lance la commande reçue. Tout programme qui peut écrire dans le dossier du projet peut donc agir avec ce droit. Limité au Mac de développement, jamais livré ; retirer son autorisation dans Réglages Système l'annule. Accepté par l'agent le 07/12/2026, droit donné par l'utilisateur.
