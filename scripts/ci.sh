@@ -118,7 +118,9 @@ mutation() {
   step "Mutation du code métier"
   local out=tmp/mutants status=0
   rm -rf "$out" && mkdir -p "$out"
-  cargo mutants --package domain --package application --output "$out" --no-shuffle || status=$?
+  # Copie de travail de cargo-mutants dans tmp/ du projet, jamais dans le dossier temporaire du système (CLAUDE.md).
+  mkdir -p "$PWD/tmp/mutants-copie"
+  TMPDIR="$PWD/tmp/mutants-copie" cargo mutants --package domain --package application --output "$out" --no-shuffle || status=$?
   local caught missed
   if [ ! -f "$out/mutants.out/outcomes.json" ]; then
     [ "$(jq length "$out/mutants.out/mutants.json")" -eq 0 ] || fail "mutation sans résultat (code $status)"
