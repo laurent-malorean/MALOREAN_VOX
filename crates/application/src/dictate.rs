@@ -164,7 +164,7 @@ impl Dictate {
                 Effect::Icon(icon) => self.ports.display.show_icon(icon),
                 Effect::Beep(beep) => self.beep(beep),
                 Effect::Write(session, text) => self.write(session, text, now),
-                Effect::Ended(_) => {}
+                Effect::Ended(_) | Effect::OpenSettings | Effect::QuitApplication => {}
             }
         }
     }

@@ -7,6 +7,7 @@ mod autorisations_et_micro;
 mod demarrer_et_arreter;
 mod niveau_du_micro;
 mod proprietes;
+mod quitter;
 mod silence;
 mod support;
 mod temps;

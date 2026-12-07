@@ -179,6 +179,18 @@ pub enum DictationState {
         /// Début de l'écriture.
         since: Moment,
     },
+    /// Écriture du texte reconnu, « Quitter » choisi entre-temps : la fin de l'écriture, ou son délai, mène à la fin
+    /// de l'application, sans message.
+    WritingBeforeQuit {
+        /// La dictée.
+        session: SessionId,
+        /// Début de l'écriture.
+        since: Moment,
+    },
+    /// « Quitter » choisi : l'application attend la fin des moteurs de dictée.
+    Quitting,
+    /// Fin de l'application demandée : plus rien ne se passe.
+    Quit,
 }
 
 impl DictationState {
@@ -186,11 +198,12 @@ impl DictationState {
     #[must_use]
     pub const fn session(&self) -> Option<SessionId> {
         match *self {
-            Self::Idle => None,
+            Self::Idle | Self::Quitting | Self::Quit => None,
             Self::Starting { session, .. }
             | Self::Preparing { session }
             | Self::Listening { session, .. }
-            | Self::Writing { session, .. } => Some(session),
+            | Self::Writing { session, .. }
+            | Self::WritingBeforeQuit { session, .. } => Some(session),
         }
     }
 }
@@ -296,6 +309,10 @@ pub enum Effect {
     Write(SessionId, TextToWrite),
     /// La dictée s'arrête, pour cette cause.
     Ended(EndCause),
+    /// Ouvrir les Réglages.
+    OpenSettings,
+    /// Terminer l'application : tous les moteurs de dictée sont finis.
+    QuitApplication,
 }
 
 /// Les effets d'une entrée, dans l'ordre.
@@ -338,22 +355,68 @@ impl Dictation {
     }
 
     /// Une demande de l'utilisateur. Au repos, `Toggle` et `Start` démarrent une dictée ; pendant une dictée, `Toggle`
-    /// et `Stop` l'arrêtent ; pendant l'écriture, tout est ignoré (règles `raccourci.bascule`,
-    /// `dictee.une-seule-a-la-fois`).
+    /// et `Stop` l'arrêtent ; pendant l'écriture, ils sont ignorés (règles `raccourci.bascule`,
+    /// `dictee.une-seule-a-la-fois`). `OpenSettings` demande les Réglages sans toucher la dictée ; `Quit` mène à la fin
+    /// de l'application. Après `Quit`, toute demande est ignorée.
     pub fn request(&mut self, request: Request, now: Moment) -> Step {
         let mut step = Vec::new();
-        if self.starts(request) {
-            self.start(now, &mut step);
-        } else if let (
-            DictationState::Starting { session, .. }
-            | DictationState::Preparing { session }
-            | DictationState::Listening { session, .. },
-            Request::Toggle | Request::Stop,
-        ) = (&self.state, request)
-        {
-            self.stop(*session, EndCause::Requested, now, &mut step);
+        if self.quit_chosen() {
+            return step;
+        }
+        match (&self.state, request) {
+            _ if self.starts(request) => self.start(now, &mut step),
+            (_, Request::OpenSettings) => step.push(Effect::OpenSettings),
+            (_, Request::Quit) => self.quit(&mut step),
+            (
+                DictationState::Starting { session, .. }
+                | DictationState::Preparing { session }
+                | DictationState::Listening { session, .. },
+                Request::Toggle | Request::Stop,
+            ) => self.stop(*session, EndCause::Requested, now, &mut step),
+            _ => {}
         }
         step
+    }
+
+    /// Vrai si « Quitter » a été choisi.
+    const fn quit_chosen(&self) -> bool {
+        matches!(
+            self.state,
+            DictationState::WritingBeforeQuit { .. }
+                | DictationState::Quitting
+                | DictationState::Quit
+        )
+    }
+
+    /// « Quitter » : pendant l'écriture, la laisser finir ; sinon ordre d'arrêt au moteur de dictée s'il y a une
+    /// dictée, panneau caché, sans bip, sans message, sans écriture et sans changer l'icône (exception « Quitter » de
+    /// la règle `dictee.tout-arret-ecrit`).
+    fn quit(&mut self, step: &mut Step) {
+        let state = std::mem::replace(&mut self.state, DictationState::Quitting);
+        match state {
+            DictationState::Writing { session, since, .. } => {
+                self.state = DictationState::WritingBeforeQuit { session, since };
+            }
+            DictationState::Starting { session, .. }
+            | DictationState::Preparing { session }
+            | DictationState::Listening { session, .. } => step.push(Effect::StopEngine(session)),
+            DictationState::Idle
+            | DictationState::WritingBeforeQuit { .. }
+            | DictationState::Quitting
+            | DictationState::Quit => {}
+        }
+        self.notice_until = None;
+        self.show(PanelView::Hidden, step);
+    }
+
+    /// Tous les moteurs de dictée sont finis : après « Quitter », la fin de l'application est demandée, une seule fois.
+    pub fn engines_finished(&mut self) -> Step {
+        if self.state == DictationState::Quitting {
+            self.state = DictationState::Quit;
+            vec![Effect::QuitApplication]
+        } else {
+            Vec::new()
+        }
     }
 
     /// Vrai si la demande démarre une dictée : `Toggle` ou `Start` au repos (règle `raccourci.bascule`). Le cas
@@ -370,7 +433,10 @@ impl Dictation {
     /// repos, est ignoré.
     pub fn engine(&mut self, session: SessionId, signal: EngineSignal, now: Moment) -> Step {
         let mut step = Vec::new();
-        let writing = matches!(self.state, DictationState::Writing { .. });
+        let writing = matches!(
+            self.state,
+            DictationState::Writing { .. } | DictationState::WritingBeforeQuit { .. }
+        );
         if writing || self.state.session() != Some(session) {
             return step;
         }
@@ -480,17 +546,22 @@ impl Dictation {
 
     /// L'écriture du texte reconnu de la dictée `session` est finie, avec ce résultat : retour au repos, puis le
     /// message s'il y en a un. Une réponse qui n'est pas celle de l'écriture en cours est ignorée.
+    /// Après « Quitter », la fin de l'écriture mène à la fin de l'application, sans message.
     pub fn written(&mut self, session: SessionId, outcome: WriteOutcome, now: Moment) -> Step {
         let mut step = Vec::new();
-        if let DictationState::Writing {
-            session: current,
-            after,
-            ..
-        } = self.state
-            && current == session
-        {
-            self.state = DictationState::Idle;
-            self.end_display(Self::after_writing(outcome, after), now, &mut step);
+        match self.state {
+            DictationState::Writing {
+                session: current,
+                after,
+                ..
+            } if current == session => {
+                self.state = DictationState::Idle;
+                self.end_display(Self::after_writing(outcome, after), now, &mut step);
+            }
+            DictationState::WritingBeforeQuit {
+                session: current, ..
+            } if current == session => self.state = DictationState::Quitting,
+            _ => {}
         }
         step
     }
@@ -520,7 +591,10 @@ impl Dictation {
             } if now >= last_speech.after(SILENCE_TIMEOUT) => {
                 self.stop(session, EndCause::Silence, now, &mut step);
             }
-            DictationState::Writing { session, since, .. } if now >= since.after(WRITE_TIMEOUT) => {
+            DictationState::Writing { session, since, .. }
+            | DictationState::WritingBeforeQuit { session, since }
+                if now >= since.after(WRITE_TIMEOUT) =>
+            {
                 step = self.written(session, WriteOutcome::Failed, now);
             }
             _ => {}
@@ -540,8 +614,12 @@ impl Dictation {
             DictationState::Listening { last_speech, .. } => {
                 Some(last_speech.after(SILENCE_TIMEOUT))
             }
-            DictationState::Writing { since, .. } => Some(since.after(WRITE_TIMEOUT)),
-            DictationState::Idle | DictationState::Preparing { .. } => None,
+            DictationState::Writing { since, .. }
+            | DictationState::WritingBeforeQuit { since, .. } => Some(since.after(WRITE_TIMEOUT)),
+            DictationState::Idle
+            | DictationState::Preparing { .. }
+            | DictationState::Quitting
+            | DictationState::Quit => None,
         };
         state_deadline.into_iter().chain(self.notice_until).min()
     }

@@ -36,7 +36,7 @@ Mutation de `crates/domain/src/interface_language.rs`
 - [x] menu.proposer.pendant-la-dictee (présentation) : rouge → vert → nettoyage
 
 ### Étape 4 — Domaine : « Quitter » et « Réglages… »
-- [ ] Transitions de « Quitter » et « Réglages… » dans `Dictation`, propriété après `Request::Quit` : rouge → vert → nettoyage
+- [x] Transitions de « Quitter » et « Réglages… » dans `Dictation`, propriété après `Request::Quit` : rouge → vert → nettoyage
 
 ### Étape 5 — Cas d'usage `Dictate`
 - [ ] menu.proposer.repos (partie 2) : rouge → vert → nettoyage
@@ -129,6 +129,12 @@ Rouge vu sur une fonction `from_preferred_languages` provisoire, jamais commité
 Mutation des fichiers modifiés aux étapes 2 et 3 : `crates/application/src/dictation_requests.rs`, premier passage 2 survivants (`DictationRequests::open_settings` et `quit` remplacés par `()` : seuls les tests de `macos` les appelaient) ; test `requests_reach_the_queue_in_order` (`crates/application/tests/dicter/boucle.rs`) complété ; second passage : 7 détectés, 9 non compilables, aucun survivant. `crates/macos/src/presentation.rs` et `crates/macos/src/texts.rs` : 25 détectés, 3 délais dépassés (comptés détectés), 6 non compilables, aucun survivant. `crates/domain/src/dictation.rs` : deux valeurs d'énumération ajoutées, aucun mutant nouveau.
 
 Mutation de `crates/domain/src/interface_language.rs` : premier passage 1 survivant (`||` remplacé par `&&` dans le contrôle « 2 ou 3 lettres ASCII ») ; contrôle redondant (seuls six identifiants exacts de deux lettres donnent une langue), donc mutant équivalent : contrôle retiré, comportement inchangé (mêmes tests verts). Second passage : 9 détectés sur 9 viables (5 non compilables), aucun survivant.
+
+Étape 4 : transitions de « Quitter » et « Réglages… » dans `Dictation` (`DictationState::{WritingBeforeQuit, Quitting, Quit}`, `Effect::{OpenSettings, QuitApplication}`, `Dictation::engines_finished`). Tests de niveau 1, appui des critères `menu.proposer.*` du niveau 2 (sans `@spec`, prouvés à l'étape 5) : `crates/domain/tests/dictee/quitter.rs` (17 tests : chaque état de départ, demandes ignorées après « Quitter », écriture laissée finir ou échue, signaux du moteur ignorés, une seule demande de fin, « Réglages… » sans toucher la dictée) ; propriété `after_quit_no_dictation_starts_nothing_is_written_and_the_end_is_asked_once` (`@rule dictee.tout-arret-ecrit`, `@rule dictee.une-seule-a-la-fois`) dans `crates/domain/tests/dictee/proprietes.rs`, dont la propriété existante reçoit aussi `OpenSettings`, `Quit` et `engines_finished`. Rouge vu sur une version provisoire (types ajoutés, aucune transition) : 16 échecs, dont `quit_while_listening_writes_nothing_and_plays_no_beep` (`left: []`, `right: [StopEngine(SessionId(1)), Show(Hidden)]`), `after_quit_while_listening_the_engine_signals_are_ignored` (`left: [StopEngine(SessionId(1)), Show(Hidden), Beep(End), Write(SessionId(1), TextToWrite("Bonjour. à tous ")), Ended(EngineStopped)]`), `engines_finished_while_quitting_asks_once_for_the_end_of_the_application` (`left: []`, `right: [QuitApplication]`), `open_settings_at_rest_…` (`left: []`, `right: [OpenSettings]`) ; la propriété a trouvé `before_quit = [], after_quit = [(Request(Toggle), 0)]` (graine gardée dans `crates/domain/tests/proptest-regressions/proprietes.txt`). Test et code dans le même commit (barrière).
+
+`Dictate::apply` (application) ignore pour l'instant `Effect::OpenSettings` et `Effect::QuitApplication` : branche vide ajoutée pour compiler, remplacée à l'étape 5 (ports `open_settings`, `quit_application`). Comportement de l'application inchangé : `engines_finished` n'est pas encore appelé, donc « Quitter » laisse l'application en `Quitting`, sans la terminer, jusqu'à l'étape 5.
+
+Mutation de `crates/domain/src/dictation.rs` (lignes changées, `--in-diff`) : premier passage 1 survivant (garde `current == session` de la fin d'écriture avant « Quitter » remplacée par `true`) ; test `the_end_of_the_writing_before_quit_leads_to_quitting_without_notice_nor_icon` complété (l'état ne change pas sur la réponse d'une autre écriture) ; second passage : 25 détectés, 2 non compilables, aucun survivant.
 
 ## Rapport de cohérence
 - Écarts trouvés :
