@@ -137,20 +137,22 @@
 - [x] Reportés ici par l'étape 4 : `refresh` dans `AdjustSettings::opened`, `SettingsView::launch_at_login`, `LaunchAtLoginView`, `SettingsDisplay::show_launch_at_login` : rouge → vert → nettoyage
 
 ### Étape 7 — Cas d'usage Dictate : réglages en vigueur
-- [ ] reglages.appliquer.tout-de-suite : rouge → vert → nettoyage
-- [ ] reglages.appliquer.bips-pendant-la-dictee : rouge → vert → nettoyage
-- [ ] reglages.appliquer.fichier-verrouille (partie 2, le bip) : rouge → vert → nettoyage
-- [ ] reglages.choisir-la-langue-de-dictee.transmise-au-moteur : rouge → vert → nettoyage
-- [ ] reglages.choisir-la-langue-de-dictee.choix-plus-transcrit : rouge → vert → nettoyage
-- [ ] reglages.choisir-le-micro.choisi-debranche (moteur) : rouge → vert → nettoyage
-- [ ] reglages.choisir-le-micro.choisi-branche : rouge → vert → nettoyage
-- [ ] reglages.choisir-le-micro.noms-identiques (moteur) : rouge → vert → nettoyage
-- [ ] reglages.choisir-le-micro.rebranche (moteur) : rouge → vert → nettoyage
-- [ ] reglages.choisir-le-micro.debranche-pendant-la-dictee : rouge → vert → nettoyage
-- [ ] reglages.choisir-le-micro.change-pendant-la-dictee : rouge → vert → nettoyage
-- [ ] reglages.choisir-le-micro.retour-au-micro-de-macos (moteur) : rouge → vert → nettoyage
-- [ ] reglages.rouvrir-l-accueil.bouton : rouge → vert → nettoyage
-- [ ] reglages.rouvrir-l-accueil.pendant-la-dictee : rouge → vert → nettoyage
+- [x] reglages.appliquer.tout-de-suite : rouge → vert → nettoyage
+- [x] reglages.appliquer.bips-pendant-la-dictee : rouge → vert → nettoyage
+- [x] reglages.appliquer.fichier-verrouille (partie 2, le bip) : rouge → vert → nettoyage
+- [x] reglages.choisir-la-langue-de-dictee.transmise-au-moteur : rouge → vert → nettoyage
+- [x] reglages.choisir-la-langue-de-dictee.choix-plus-transcrit : rouge → vert → nettoyage
+- [x] reglages.choisir-le-micro.choisi-debranche (moteur) : rouge → vert → nettoyage
+- [x] reglages.choisir-le-micro.choisi-branche : rouge → vert → nettoyage
+- [x] reglages.choisir-le-micro.noms-identiques (moteur) : rouge → vert → nettoyage
+- [x] reglages.choisir-le-micro.rebranche (moteur) : rouge → vert → nettoyage
+- [x] reglages.choisir-le-micro.debranche-pendant-la-dictee : rouge → vert → nettoyage
+- [x] reglages.choisir-le-micro.change-pendant-la-dictee : rouge → vert → nettoyage
+- [x] reglages.choisir-le-micro.retour-au-micro-de-macos (moteur) : rouge → vert → nettoyage
+- [x] reglages.rouvrir-l-accueil.bouton : rouge → vert → nettoyage
+- [x] reglages.rouvrir-l-accueil.pendant-la-dictee : rouge → vert → nettoyage
+- [x] reglages.appliquer.fichier-verrouille-sous-le-controle-change (cas « Micro ») : rouge → vert → nettoyage
+- [x] Reportés ici par les étapes 3, 4 et 6 : `next_dictation`, lecture des langues au lancement sur un fil à part, `open_welcome`, retrait des adaptations « Provisoire » de `Dictate`, refus de macOS sans message quand l'état relu est déjà celui voulu : rouge → vert → nettoyage
 
 ### Étape 8 — Adaptateur : fichier des réglages
 - [ ] reglages.appliquer.relance : rouge → vert → nettoyage
@@ -210,7 +212,7 @@
 - [ ] reglages.rouvrir-l-accueil.double-clic (attend la fonction Accueil) : rouge → vert → nettoyage
 
 ### Critères que le plan technique n'attribue à aucune étape
-- [ ] reglages.appliquer.fichier-verrouille-sous-le-controle-change : rouge → vert → nettoyage (cas « Raccourci » fait à l'étape 5 ; cas « Micro » : étape 7)
+- [x] reglages.appliquer.fichier-verrouille-sous-le-controle-change : rouge → vert → nettoyage (cas « Raccourci » fait à l'étape 5 ; cas « Micro » fait à l'étape 7)
 - [ ] reglages.recevoir-la-dictee.essai-jamais-enregistre : rouge → vert → nettoyage (partie 2 faite à l'étape 4 ; parties 3 aux étapes 8 et 10)
 - [ ] reglages.recevoir-la-dictee.raccourcis-d-edition : rouge → vert → nettoyage
 - [ ] reglages.recevoir-la-dictee.raccourcis-d-edition-champ-vide : rouge → vert → nettoyage
@@ -488,6 +490,52 @@ Couverture mesurée (`cargo llvm-cov nextest --branch`, comme la barrière) : co
 | reglages.lancer-a-l-ouverture-de-session.reponse-tardive | ✅ fait (réponse retenue, voir les écarts) | `basculer::an_answer_arriving_while_the_settings_are_closed_shows_at_the_next_opening` |
 | reglages.lancer-a-l-ouverture-de-session.deux-clics-rapides | ✅ fait | `basculer::checking_then_unchecking_quickly_registers_then_removes_and_shows_only_the_end` |
 | Contenu des Réglages : dernier état lu, sans message | ✅ fait (sans étiquette) | `etat::the_content_of_the_settings_shows_the_last_state_said_by_macos` |
+
+Étape 7 (cas d'usage `Dictate` : réglages en vigueur), faite par le développeur le 07/12/2026. Code : `crates/application/src/dictate.rs` (`DictationPorts::settings` devient `Arc<AdjustSettings>`, `DictationPorts::microphones` retiré ; langue et micro lus une fois par `next_dictation` quand une demande démarre une dictée, langue passée au domaine et reprise de `Effect::StartEngine` pour le moteur de dictée, toujours `Some` ; bips lus par `beeps()` au moment de chaque bip ; `Effect::OpenWelcome` → `DictationDisplay::open_welcome` ; les trois adaptations « Provisoire » retirées), `crates/application/src/adjust_settings.rs` (`NextDictation`, `next_dictation`, `open_welcome`, `SettingsPorts::dictation` ; catalogue des langues lu au chargement sur un fil à part, une lecture à la fois sous un verrou propre, pris avant celui des réglages ; une dictée qui démarre avant la fin de cette lecture l'attend sans relire ; les Réglages ouverts relisent toujours), `crates/application/src/launch_at_login.rs` (décision de la session principale, commit à part). Assemblage provisoire : `crates/app/src/main.rs` charge `AdjustSettings` (voir les écarts). Tests : `crates/application/tests/dicter/reglages.rs` (nouveau), `crates/application/tests/regler/prochaine_dictee.rs` (nouveau), `crates/application/tests/lancer/basculer.rs` (deux tests) ; banc d'essai de la dictée repris sur le faux Mac des réglages (`dicter/support.rs` : `Rig::on(Mac)`, champs `settings` et `mac` ; `dicter/fakes.rs` : `FakeSettings` et `FakeCatalog` retirés, remplacés par les faux de `regler/fakes.rs`, qui gagnent un compteur de lectures des micros et des langues, une lecture retenue du catalogue des langues, et `Mac::dictation`) ; tests existants adaptés sans changer leur attendu (`dicter/demarrer.rs`, `bips.rs`, `boucle.rs`, `menu.rs`, `raccourci.rs` ; `infrastructure/tests/moteur`, `infrastructure/tests/mac/assemblee.rs`).
+
+Rouge vu :
+- Décision « refus de macOS mais état déjà voulu » (commit du test et du correctif `1ba2e0a`, la barrière refusant un test rouge) : les deux tests nouveaux vus rouges avant le correctif, `left: [LaunchAtLoginView { state: On, notice: Some(EnableFailed) }]`, `right: [… notice: None }]`, et de même `Some(DisableFailed)` pour le retrait.
+- Étape 7 (commit `67c0e9e`, test et code ensemble pour la même raison) : rouge vu sur une ébauche qui compilait (ports en place ; `Dictate` lisant les bips une seule fois à sa construction, passant toujours `en-US`, aucun micro, ignorant `OpenWelcome` ; `next_dictation` rendant `en-US` sans micro, aucune lecture au lancement ; `open_welcome` sans effet) : 33 tests rouges dont, pour les critères de l'étape :
+  - `tout-de-suite`, `fichier-verrouille` (bip) : `left: [], right: [Start]` ; `bips-pendant-la-dictee` : `left: [], right: [End]` ;
+  - `choix-plus-transcrit` : `left: Some(DictationLanguage("en-US")), right: Some(DictationLanguage("fr-FR"))` ;
+  - `choisi-branche`, `rebranche`, `change-pendant-la-dictee`, `debranche-pendant-la-dictee`, `fichier-verrouille-sous-le-controle-change` (« Micro ») : `left: None, right: Some(MicrophoneId("micro-usb-1"))` ; `noms-identiques` : `right: Some(MicrophoneId("micro-usb-2"))` ;
+  - `rouvrir-l-accueil.bouton`, `.pendant-la-dictee` : `left: 0, right: 1` ;
+  - `prochaine_dictee` (lecture au lancement, langues gardées, micros lus seulement si choisis) : `left: DictationLanguage("en-US"), right: DictationLanguage("fr-FR")` et `left: None, right: Some(…)`.
+  - Pas de rouge possible contre cette ébauche : `choisi-debranche` (moteur) et `retour-au-micro-de-macos` (moteur) attendent « aucun micro », ce que l'ébauche donnait déjà ; leur partie affichage était déjà prouvée à l'étape 4. `transmise-au-moteur` passait sur l'ébauche, parce que la langue choisie (`en-US`) est aussi la langue de repli ; son assertion « sans choix : la langue du Mac `fr-FR` » a été ajoutée ensuite, sans nouveau passage sur l'ébauche ; le même chemin est vu rouge par `demarrer::the_dictation_language_of_the_settings_is_given_to_the_engine` (`left: en-US, right: de-DE`).
+
+Mutation des lignes changées (diff de `crates/application/src` et `crates/domain/src` depuis `b1f9c3d`, `TMPDIR` dans `tmp/mutants-copie` du dépôt principal, `--test-tool nextest`) : 15 mutants, 11 détectés, 4 non compilables, aucun survivant.
+
+Couverture mesurée (`cargo llvm-cov nextest --branch`, comme la barrière) : code métier lignes 99,4 %, branches 95,6 % ; reste lignes 96,8 %, branches 88,3 %. `adjust_settings.rs` : lignes 99,6 %, branches 87,5 % (non couverts : « Ouvrir l'accueil » quand la file de la dictée est déjà fermée, qui n'a rien d'observable ; lecture au lancement trouvée déjà faite, dont l'ordre dépend des fils).
+
+Écarts signalés :
+- `DictationRequests::open_welcome` n'est pas ajouté : `AdjustSettings` pose « Ouvrir l'accueil » par un `Feedback` (`SettingsPorts::dictation`), lien faible vers la file de la dictée. Un `DictationRequests` gardé par `AdjustSettings`, lui-même gardé par `Dictate`, tiendrait la file ouverte pour toujours (le fil de la dictée ne finirait plus quand la file se ferme, `boucle::…_s_arrete_quand_la_file_se_ferme`). Même chemin que prévu : file de la dictée → `Request::OpenWelcome` → `Effect::OpenWelcome`.
+- Une demande qui ne démarre pas de dictée passe au domaine une langue jamais lue (`en-US`) : `Dictation::request` exige une langue à chaque demande, et lire `next_dictation` pour un arrêt ou « Réglages… » lancerait le catalogue des micros pour rien.
+- Le micro est lu au démarrage avec la langue et gardé par `Dictate` jusqu'au lancement du moteur de dictée, dans le même pas ; le domaine ne le porte pas (le plan ne le demande pas).
+- `next_dictation` ne garde pas la liste des micros qu'il lit : le contenu des Réglages garde celle de la dernière ouverture (la liste est relue à chaque ouverture, `liste-relue-a-l-ouverture`).
+- Assemblage provisoire (`crates/app/src/main.rs`, avec commentaires « Provisoire ») jusqu'aux étapes 9 à 11 : catalogue des langues = langues préférées du Mac (comme `vox-moteur` sans langue donnée), catalogue des raccourcis de macOS non lu, affichage des Réglages sans fenêtre, file du lancement à l'ouverture de session que personne ne lit, fichier `DefaultSettings`. Conséquence à surveiller au niveau 4 : une application d'essai lancée avec `-AppleLanguages (it-IT)` dicte désormais en `it-IT`. Le test de niveau 3 `assemblee.rs` fixe le français (voix `say -v Thomas`).
+- `SettingsPorts::dictation`, `NextDictation`, `AdjustSettings::{next_dictation, open_welcome}` : noms à reporter dans l'ontologie (`NextDictation` et les deux méthodes sont déjà dans « Données » du plan ; `SettingsPorts::dictation` est nouveau).
+
+| Exigence / critère / règle | État | Prouvé par |
+|---|---|---|
+| reglages.appliquer.tout-de-suite | ✅ fait | `reglages::beeps_turned_on_in_the_settings_beep_at_the_next_listening_without_a_relaunch` |
+| reglages.appliquer.bips-pendant-la-dictee | ✅ fait | `reglages::beeps_turned_on_during_a_dictation_play_the_end_beep` |
+| reglages.appliquer.fichier-verrouille | ✅ fait (partie 2 complète, avec le bip ; partie 3 : étape 8) | `reglages::beeps_turned_on_in_a_locked_file_beep_at_once_but_are_off_after_a_relaunch` |
+| reglages.appliquer.fichier-verrouille-sous-le-controle-change | ✅ fait (cas « Micro » ; cas « Raccourci » : étape 5) | `reglages::usb_chosen_in_a_locked_file_serves_the_next_dictation_with_a_message_under_the_microphone_only` |
+| reglages.choisir-la-langue-de-dictee.transmise-au-moteur | ✅ fait | `reglages::the_dictation_language_chosen_in_the_settings_is_given_to_the_engine` |
+| reglages.choisir-la-langue-de-dictee.choix-plus-transcrit | ✅ fait | `reglages::a_saved_language_macos_no_longer_transcribes_gives_the_mac_language_and_keeps_the_file` |
+| reglages.choisir-le-micro.choisi-debranche | ✅ fait (moteur ; affichage : étape 4) | `reglages::a_chosen_microphone_unplugged_is_shown_unplugged_and_no_microphone_goes_to_the_engine` |
+| reglages.choisir-le-micro.choisi-branche | ✅ fait | `reglages::a_chosen_microphone_plugged_is_given_to_the_engine` |
+| reglages.choisir-le-micro.noms-identiques | ✅ fait (moteur ; affichage : étape 4) | `reglages::the_second_of_two_microphones_of_the_same_name_is_given_to_the_engine` |
+| reglages.choisir-le-micro.rebranche | ✅ fait (moteur ; affichage : étape 4) | `reglages::a_chosen_microphone_plugged_again_is_shown_and_given_to_the_engine` |
+| reglages.choisir-le-micro.debranche-pendant-la-dictee | ✅ fait | `reglages::a_microphone_unplugged_during_a_dictation_writes_the_text_and_the_next_dictation_opens_none` |
+| reglages.choisir-le-micro.change-pendant-la-dictee | ✅ fait | `reglages::a_microphone_chosen_during_a_dictation_serves_only_the_next_one` |
+| reglages.choisir-le-micro.retour-au-micro-de-macos | ✅ fait (moteur ; affichage : étape 4 ; fichier : étape 8) | `reglages::going_back_to_the_mac_microphone_opens_none_after_a_relaunch_while_usb_is_plugged` |
+| reglages.rouvrir-l-accueil.bouton | ✅ fait | `reglages::open_the_welcome_in_the_settings_opens_the_welcome` |
+| reglages.rouvrir-l-accueil.pendant-la-dictee | ✅ fait | `reglages::open_the_welcome_during_a_dictation_asks_once_and_the_dictation_keeps_listening` |
+| règle langue-de-dictee.fixe-pendant-la-dictee | ✅ appliquée (domaine, étape 3) ; `Dictate` passe au moteur la langue de `Effect::StartEngine` | `dictee/langue.rs` (étape 3), `reglages::the_dictation_language_chosen_in_the_settings_is_given_to_the_engine` |
+| Langues lues au lancement sur un fil à part, attendues par une dictée qui démarre avant | ✅ fait (sans étiquette) | `prochaine_dictee::a_dictation_starting_before_the_languages_are_read_waits_for_the_launch_reading`, `…_serve_every_dictation_until_the_settings_open` |
+| Micros lus seulement si un micro est choisi | ✅ fait (sans étiquette) | `prochaine_dictee::the_microphones_are_read_only_when_one_is_chosen`, `demarrer::the_mac_default_microphone_does_not_ask_the_catalog` |
+| Refus de macOS alors que l'état relu est déjà celui voulu : aucun message (décision de la session principale) | ✅ fait (sans étiquette) | `basculer::a_registration_refused_while_macos_already_says_registered_shows_checked_without_a_message`, `…_removal_refused_while_macos_already_says_not_registered_…` |
 
 ## Rapport de cohérence
 - Écarts trouvés :
