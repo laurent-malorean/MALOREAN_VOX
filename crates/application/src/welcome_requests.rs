@@ -1,14 +1,28 @@
-//! `WelcomeRequests` : la file d'entrée du cas d'usage `Welcome`. Les demandes qui touchent l'accueil y arrivent dans
-//! l'ordre, et un seul fil les traite.
+//! `WelcomeRequests` : la file d'entrée du cas d'usage `Welcome`. Les demandes qui touchent l'accueil (ouverture,
+//! clics sur ses boutons, raccourci de dictée changé) et les réponses qui lui reviennent (demande d'accès au micro,
+//! mise en route de l'écoute du clavier) y arrivent dans l'ordre, et un seul fil les traite.
 
+use crate::ports::KeyboardUnavailable;
+use domain::permission::PermissionState;
+use domain::welcome::WelcomeButton;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Weak};
 
 /// Une entrée du cas d'usage `Welcome`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WelcomeInput {
+    /// Ouvrir l'accueil (demande de dictée refusée, « Ouvrir l'accueil » des Réglages).
+    Open,
     /// Le raccourci de dictée en vigueur a changé : remettre à jour la conclusion de l'accueil.
     Refresh,
+    /// Un clic sur un bouton de l'accueil.
+    Press(WelcomeButton),
+    /// La réponse de macOS à la demande d'accès au micro.
+    MicrophoneAnswered(PermissionState),
+    /// La réponse à la demande de mise en route de l'écoute du clavier.
+    KeyboardOutcome(Result<(), KeyboardUnavailable>),
+    /// L'heure avance (échéance du suivi des autorisations).
+    Tick,
 }
 
 /// Envoie les demandes dans la file de l'accueil. Ne bloque jamais. La file se ferme quand la dernière copie
@@ -31,7 +45,18 @@ impl WelcomeRequests {
         )
     }
 
-    /// Le retour vers la file, qui ne la garde pas ouverte (donné aux réglages, que `Welcome` garde lui-même).
+    /// Ouvrir l'accueil.
+    pub fn open(&self) {
+        post(&self.sender, WelcomeInput::Open);
+    }
+
+    /// Un clic sur `button` dans l'accueil.
+    pub fn press(&self, button: WelcomeButton) {
+        post(&self.sender, WelcomeInput::Press(button));
+    }
+
+    /// Le retour vers la file, qui ne la garde pas ouverte (donné aux réglages, que `Welcome` garde lui-même, et aux
+    /// réponses attendues par `Welcome`).
     #[must_use]
     pub fn feedback(&self) -> WelcomeFeedback {
         WelcomeFeedback {
@@ -50,8 +75,13 @@ pub struct WelcomeFeedback {
 impl WelcomeFeedback {
     /// Le raccourci de dictée en vigueur a changé, tant qu'une copie de `WelcomeRequests` existe.
     pub fn refresh(&self) {
+        self.post(WelcomeInput::Refresh);
+    }
+
+    /// Pose `input` dans la file, tant qu'une copie de `WelcomeRequests` existe.
+    pub(crate) fn post(&self, input: WelcomeInput) {
         if let Some(sender) = self.sender.upgrade() {
-            post(&sender, WelcomeInput::Refresh);
+            post(&sender, input);
         }
     }
 }

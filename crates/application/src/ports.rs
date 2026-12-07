@@ -8,7 +8,7 @@ use domain::settings::{
     MicrophoneId, MicrophoneOptions, SetAsideName, Settings, SettingsRead, TranscribableLanguage,
 };
 use domain::shortcut::{DictationShortcut, ShortcutRefusal, SystemShortcut};
-use domain::welcome::SystemSettingsPage;
+use domain::welcome::{SystemSettingsPage, WelcomeView};
 use domain::writing::{SecureInput, TextToWrite, WriteOutcome};
 use std::sync::mpsc::Receiver;
 use std::time::Duration;
@@ -172,6 +172,16 @@ pub trait SystemSettingsOpener {
     /// # Errors
     /// `SystemSettingsUnavailable` si macOS refuse d'ouvrir la page.
     fn open(&self, page: SystemSettingsPage) -> Result<(), SystemSettingsUnavailable>;
+}
+
+/// Port de l'affichage de la fenêtre d'accueil. Ne bloque jamais ; l'ordre des appels est gardé.
+pub trait WelcomeDisplay {
+    /// Ouvre l'accueil (crée la fenêtre la première fois, sinon la ramène devant), active l'application et montre
+    /// `view`.
+    fn open(&self, view: WelcomeView);
+    /// Montre `view` dans l'accueil s'il est visible, sinon rien ; n'active jamais l'application et ne ramène jamais
+    /// la fenêtre devant.
+    fn show(&self, view: WelcomeView);
 }
 
 /// Le fichier des réglages n'a pas pu être écrit ou mis de côté (droits, disque, nom libre introuvable).

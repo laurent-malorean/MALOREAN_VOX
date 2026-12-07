@@ -605,14 +605,14 @@ Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages, le systè
 - Quand l'utilisateur choisit « Ouvrir l'accueil »
 - Alors l'accueil s'ouvre
 - Niveau : 2 (cas d'usage)
-- Test : ✅ crates/application/tests/dicter/reglages.rs
+- Test : ✅ crates/application/tests/accueil/rouvrir.rs, crates/application/tests/dicter/reglages.rs
 
 ##### reglages.rouvrir-l-accueil.pendant-la-dictee
 - Étant donné les Réglages ouverts et une dictée en écoute
 - Quand l'utilisateur choisit « Ouvrir l'accueil »
 - Alors le port d'affichage reçoit une seule demande d'ouverture de l'accueil, et la dictée reste en écoute : rien n'est écrit et le faux moteur de dictée ne reçoit aucun ordre d'arrêt
 - Niveau : 2 (cas d'usage, faux affichage, faux moteur)
-- Test : ✅ crates/application/tests/dicter/reglages.rs
+- Test : ✅ crates/application/tests/accueil/rouvrir.rs, crates/application/tests/dicter/reglages.rs
 
 ##### reglages.rouvrir-l-accueil.double-clic
 - Étant donné les Réglages ouverts et l'accueil fermé
@@ -640,21 +640,21 @@ Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages, le systè
 - Quand l'utilisateur clique sur « Ouvrir l'accueil »
 - Alors l'attente d'un geste prend fin sans changer le raccourci de dictée (« ⌘ droite », aucun message), et l'accueil s'ouvre
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ✅ crates/application/tests/surveiller/mise_en_route.rs
+- Test : ✅ crates/application/tests/accueil/rouvrir.rs, crates/application/tests/surveiller/mise_en_route.rs
 
 ##### reglages.rouvrir-l-accueil.sans-autorisation
 - Étant donné les Réglages ouverts, l'autorisation micro jamais demandée et l'autorisation accessibilité non accordée, l'accueil fermé par l'utilisateur après le lancement
 - Quand l'utilisateur choisit « Ouvrir l'accueil »
 - Alors l'accueil s'ouvre et montre les deux autorisations non accordées avec les boutons « Autoriser le micro » et « Ouvrir les réglages d'accessibilité », et aucune demande d'accès au micro n'est faite par ce choix
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux service des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/rouvrir.rs
 
 ##### reglages.rouvrir-l-accueil.nouvelle-version-rouverte
 - Étant donné un fichier des réglages qui garde « déjà autorisé », l'autorisation accessibilité non accordée, l'accueil ouvert au lancement avec le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. », puis fermé par l'utilisateur
 - Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages
 - Alors l'accueil montre de nouveau ce message, tant que l'autorisation accessibilité n'est pas accordée
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/rouvrir.rs
 
 ### reglages.ouvrir-une-seule-fenetre
 Quand l'utilisateur choisit « Réglages… » dans le menu de l'icône, le système doit montrer la fenêtre des Réglages, une seule à la fois.
