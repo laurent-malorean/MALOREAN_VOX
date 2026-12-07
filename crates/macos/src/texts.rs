@@ -278,3 +278,19 @@ pub fn lengthened(text: &str, target: usize) -> String {
 pub const fn lengthened_by_30_percent(chars: usize) -> usize {
     (chars * 13).div_ceil(10)
 }
+
+impl InterfaceLanguage {
+    /// La langue d'identifiant `tag` (exactement celui de `tag()`).
+    #[must_use]
+    pub fn from_tag(tag: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|language| language.tag() == tag)
+    }
+}
+
+impl TextKey {
+    /// Le texte d'identifiant `id` (exactement celui de `id()`).
+    #[must_use]
+    pub fn from_id(id: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|key| key.id() == id)
+    }
+}

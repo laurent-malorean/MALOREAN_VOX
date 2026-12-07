@@ -3,8 +3,8 @@
 
 use domain::dictation::MicLevel;
 use macos::panel_layout::{
-    Placement, Rect, ScreenFrame, ScreenId, Shape, Size, bar_frames, bar_heights, indicator_frame,
-    panel_frame, panel_size, text_layout,
+    Placement, Rect, ScreenFrame, ScreenId, Shape, Size, bar_frames, bar_heights, from_top_left,
+    indicator_frame, panel_frame, panel_size, text_layout,
 };
 
 const MAIN: ScreenId = ScreenId(1);
@@ -160,6 +160,76 @@ fn a_window_across_two_screens_picks_the_one_holding_most_of_it() {
     );
     assert_eq!(
         placed(&screens, None, Some(mostly_second), size(168.0, 40.0)).screen,
+        SECOND
+    );
+}
+
+#[test]
+fn a_window_within_the_width_of_one_screen_is_not_on_its_neighbour() {
+    let front = rect(1600.0, 400.0, 100.0, 900.0);
+
+    assert_eq!(
+        placed(&two_screens(), None, Some(front), size(168.0, 40.0)).screen,
+        MAIN
+    );
+}
+
+#[test]
+fn the_shared_area_decides_not_the_sides() {
+    // Sur l'écran principal : 220 × 880 pt ; sur le second : 180 × 1 000 pt.
+    let front = rect(1700.0, 200.0, 400.0, 1000.0);
+
+    assert_eq!(
+        placed(&two_screens(), None, Some(front), size(168.0, 40.0)).screen,
+        MAIN
+    );
+}
+
+#[test]
+fn a_tall_window_mostly_on_the_second_screen_goes_there() {
+    // Sur l'écran principal : 20 × 1 080 pt ; sur le second : 380 × 1 440 pt.
+    let front = rect(1900.0, -200.0, 400.0, 1800.0);
+
+    assert_eq!(
+        placed(&two_screens(), None, Some(front), size(168.0, 40.0)).screen,
+        SECOND
+    );
+}
+
+#[test]
+fn a_window_above_the_top_of_the_main_screen_goes_to_the_taller_second_screen() {
+    // Au-dessus des 1 080 pt de l'écran principal : seuls 180 × 240 pt sont sur le second écran.
+    let front = rect(1500.0, 1200.0, 600.0, 900.0);
+
+    assert_eq!(
+        placed(&two_screens(), None, Some(front), size(168.0, 40.0)).screen,
+        SECOND
+    );
+}
+
+#[test]
+fn with_stacked_screens_the_window_goes_to_the_one_holding_most_of_its_height() {
+    let stacked = [
+        ScreenFrame {
+            id: MAIN,
+            frame: rect(0.0, 0.0, 1920.0, 1080.0),
+            visible: rect(0.0, 0.0, 1920.0, 1055.0),
+        },
+        ScreenFrame {
+            id: SECOND,
+            frame: rect(0.0, 1080.0, 1920.0, 1080.0),
+            visible: rect(0.0, 1080.0, 1920.0, 1080.0),
+        },
+    ];
+    let mostly_main = rect(100.0, 800.0, 600.0, 400.0);
+    let mostly_second = rect(100.0, 950.0, 600.0, 400.0);
+
+    assert_eq!(
+        placed(&stacked, None, Some(mostly_main), size(168.0, 40.0)).screen,
+        MAIN
+    );
+    assert_eq!(
+        placed(&stacked, None, Some(mostly_second), size(168.0, 40.0)).screen,
         SECOND
     );
 }
@@ -345,4 +415,20 @@ proptest::proptest! {
         proptest::prop_assert!(frame.y >= visible.y);
         proptest::prop_assert!(frame.y + frame.height <= visible.y + visible.height / 2.0 + 1e-9);
     }
+}
+
+// --- Fenêtre de l'application au premier plan ---
+
+#[test]
+fn a_window_frame_measured_from_the_top_of_the_main_screen_is_turned_to_appkit_coordinates() {
+    // Écran principal de 1 080 pt de haut : une fenêtre à 100 pt du haut, de 300 pt de haut, a son bas à 680 pt.
+    assert_eq!(
+        from_top_left(rect(200.0, 100.0, 500.0, 300.0), 1080.0),
+        rect(200.0, 680.0, 500.0, 300.0)
+    );
+    // Second écran plus haut que le principal : au-dessous de son bas, l'ordonnée devient négative.
+    assert_eq!(
+        from_top_left(rect(2000.0, 1200.0, 400.0, 200.0), 1080.0),
+        rect(2000.0, -320.0, 400.0, 200.0)
+    );
 }

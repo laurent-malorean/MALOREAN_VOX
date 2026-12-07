@@ -239,6 +239,14 @@ fn the_first_preferred_language_of_the_mac_is_taken() {
 }
 
 #[test]
+fn english_first_wins_over_a_later_language() {
+    assert_eq!(
+        pick_language(&["en-US", "fr-FR"]),
+        InterfaceLanguage::English
+    );
+}
+
+#[test]
 fn an_unavailable_language_is_skipped_for_the_next_preferred_one() {
     assert_eq!(
         pick_language(&["zh-Hans-CN", "ja-JP", "it-IT"]),
@@ -270,4 +278,19 @@ fn only_brazilian_portuguese_is_available() {
         pick_language(&["pt-PT", "es-ES"]),
         InterfaceLanguage::Spanish
     );
+}
+
+// --- Panneau d'essai : langue et texte donnés par leur identifiant ---
+
+#[test]
+fn a_language_and_a_text_are_found_by_their_identifier() {
+    for language in InterfaceLanguage::ALL {
+        assert_eq!(InterfaceLanguage::from_tag(language.tag()), Some(language));
+    }
+    for key in TextKey::ALL {
+        assert_eq!(TextKey::from_id(key.id()), Some(key));
+    }
+    assert_eq!(InterfaceLanguage::from_tag("fr-FR"), None);
+    assert_eq!(InterfaceLanguage::from_tag(""), None);
+    assert_eq!(TextKey::from_id("inconnu"), None);
 }

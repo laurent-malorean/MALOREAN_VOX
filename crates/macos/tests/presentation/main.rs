@@ -3,6 +3,7 @@
 // Code de test d'un bout à l'autre : `unwrap`, `expect` et `panic` y sont permis comme dans un test (clippy.toml).
 #![cfg(test)]
 
+mod fenetre;
 mod identifiants;
 mod mise_en_page;
 mod textes;
