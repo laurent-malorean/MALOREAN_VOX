@@ -9,7 +9,7 @@ Le raccourci de dictée démarre et arrête la dictée depuis n'importe quelle a
 Raccourci de dictée, Touche seule, Tapotement, Application au premier plan, Réglages, Message, Dictée, Panneau d'écoute.
 
 ## Couverture
-104 critères, 78 testés, 26 sans test.
+104 critères, 79 testés, 25 sans test.
 
 Sauf mention contraire, les messages de cette spécification sont des messages des Réglages : ils s'affichent sous le contrôle « Raccourci » et y restent jusqu'au geste suivant dans ce contrôle ou à la fermeture des Réglages. Textes attendus pour un Mac dont la langue préférée est `fr-FR`.
 
@@ -754,7 +754,7 @@ Si l'utilisateur choisit un raccourci déjà pris par macOS, alors le système d
 - Alors le raccourci de dictée en vigueur est « ⌘ droite » (valeur par défaut), les bips sont activés, et le fichier n'est pas mis de côté
 - Et « ⌘Espace » reste dans le fichier des réglages, inchangé, tant que l'utilisateur ne choisit pas un autre raccourci
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/raccourci.rs
 
 ##### raccourci.refuser-un-raccourci-de-macos.catalogue-illisible
 - Étant donné un faux catalogue des raccourcis de macOS qui ne peut pas être lu

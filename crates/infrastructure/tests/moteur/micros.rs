@@ -2,7 +2,7 @@
 //! (micro de macOS) pour un programme absent, une réponse illisible ou un programme muet.
 
 use application::ports::MicrophoneCatalog;
-use domain::settings::MicrophoneId;
+use domain::settings::{Microphone, MicrophoneId};
 use infrastructure::engine::contract::parse_microphones;
 use infrastructure::engine::swift_microphones::SwiftMicrophoneCatalog;
 use std::time::Duration;
@@ -13,10 +13,13 @@ fn shell(script: &str) -> SwiftMicrophoneCatalog {
         .with_timeout(Duration::from_millis(500))
 }
 
-fn ids(names: &[&str]) -> Vec<MicrophoneId> {
-    names
+fn microphones(entries: &[(&str, &str)]) -> Vec<Microphone> {
+    entries
         .iter()
-        .map(|n| MicrophoneId((*n).to_owned()))
+        .map(|(id, name)| Microphone {
+            id: MicrophoneId((*id).to_owned()),
+            name: (*name).to_owned(),
+        })
         .collect()
 }
 
@@ -29,20 +32,26 @@ fn the_connected_microphones_are_read_from_the_reply() {
     ));
     assert_eq!(
         catalog.connected(),
-        ids(&["BuiltInMicrophoneDevice", "micro-usb-1"])
+        microphones(&[
+            ("BuiltInMicrophoneDevice", "Micro MacBook"),
+            ("micro-usb-1", "Micro USB")
+        ])
     );
 }
 
 #[test]
 fn no_microphone_connected_is_an_empty_list() {
-    assert_eq!(shell(r#"echo '{"microphones":[]}'"#).connected(), ids(&[]));
+    assert_eq!(
+        shell(r#"echo '{"microphones":[]}'"#).connected(),
+        microphones(&[])
+    );
 }
 
 #[test]
 fn a_missing_program_gives_an_empty_list() {
     let catalog =
         SwiftMicrophoneCatalog::with_program("/nonexistent/vox-moteur", Vec::<String>::new());
-    assert_eq!(catalog.connected(), ids(&[]));
+    assert_eq!(catalog.connected(), microphones(&[]));
 }
 
 #[test]
@@ -54,26 +63,26 @@ fn an_illegible_reply_gives_an_empty_list() {
         r#"[{"microphones":[]}]"#,
     ] {
         let catalog = shell(&format!("echo '{reply}'"));
-        assert_eq!(catalog.connected(), ids(&[]), "réponse : {reply}");
+        assert_eq!(catalog.connected(), microphones(&[]), "réponse : {reply}");
     }
 }
 
 #[test]
 fn a_program_that_never_answers_gives_an_empty_list_and_is_stopped() {
     // Le programme muet est arrêté à l'échéance : `connected` rend la main malgré `sleep 30`.
-    assert_eq!(shell("exec sleep 30").connected(), ids(&[]));
+    assert_eq!(shell("exec sleep 30").connected(), microphones(&[]));
 }
 
 #[test]
-fn the_reply_contract_reads_ids_and_tolerates_unknown_fields() {
+fn the_reply_contract_reads_ids_and_names_and_tolerates_unknown_fields() {
     assert_eq!(
         parse_microphones(br#"{"microphones":[{"id":"a","name":"A","transport":"usb"}],"v":1}"#),
-        Some(ids(&["a"]))
+        Some(microphones(&[("a", "A")]))
     );
     assert_eq!(
         parse_microphones(br#"{"microphones":[{"id":"a"}]}"#),
-        Some(ids(&["a"])),
-        "le nom ne sert pas à la dictée"
+        Some(microphones(&[("a", "")])),
+        "un nom absent est vide"
     );
     assert_eq!(parse_microphones(b"{}"), None);
 }

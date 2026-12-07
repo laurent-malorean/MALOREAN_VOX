@@ -7,7 +7,7 @@ use crate::engine::contract::parse_microphones;
 use crate::engine::reader::MAX_LINE_BYTES;
 use crate::programs::installed_program;
 use application::ports::MicrophoneCatalog;
-use domain::settings::MicrophoneId;
+use domain::settings::Microphone;
 use std::ffi::OsString;
 use std::io::BufReader;
 use std::path::{Path, PathBuf};
@@ -59,7 +59,7 @@ impl SwiftMicrophoneCatalog {
 }
 
 impl MicrophoneCatalog for SwiftMicrophoneCatalog {
-    fn connected(&self) -> Vec<MicrophoneId> {
+    fn connected(&self) -> Vec<Microphone> {
         let Ok(mut child) = Command::new(&self.program)
             .args(&self.args)
             .arg("microphones")

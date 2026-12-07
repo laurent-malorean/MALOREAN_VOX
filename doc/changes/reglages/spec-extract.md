@@ -70,7 +70,7 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Et le fichier des réglages garde exactement son contenu d'origine, octet pour octet, et aucun fichier n'est mis de côté
 - Et, après une relance, les bips sont désactivés
 - Niveau : 2 (cas d'usage, faux fichier des réglages qui refuse l'écriture) et 3 (adaptateur : fichier et dossier en lecture seule)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/enregistrer.rs
 
 ##### reglages.appliquer.fichier-verrouille-sous-le-controle-change
 - Étant donné un fichier des réglages lisible avec le raccourci de dictée « ⌘ droite » et le micro de macOS, que l'application ne peut pas réécrire (fichier et dossier en lecture seule), et le faux catalogue des micros avec « Micro USB » (`micro-usb-1`)
@@ -146,7 +146,7 @@ Origine : critère `dictee.ecrire.reglages-de-vox`, déplacé de la spécificati
 - Alors à chaque réouverture le champ « Essai de la dictée » est vide
 - Et le fichier des réglages est inchangé, octet pour octet, et ne contient pas « Bonjour. »
 - Niveau : 2 (cas d'usage, faux d'interface : rien n'est enregistré), 3 (adaptateur : fichier des réglages) et 3 (fenêtre : champ vide à la réouverture)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/ouvrir.rs
 
 ##### reglages.recevoir-la-dictee.raccourcis-d-edition
 - Étant donné les Réglages au premier plan, le curseur dans le champ « Essai de la dictée » qui contient « Bonjour le monde », le presse-papiers qui contient « Salut » (sauvegardé et rendu par le test)
@@ -179,21 +179,21 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Quand l'utilisateur ouvre les Réglages
 - Alors la langue de dictée est « Français (France) »
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/langue.rs
 
 ##### reglages.choisir-la-langue-de-dictee.liste
 - Étant donné un faux catalogue des langues de dictée qui sait transcrire exactement `fr-FR`, `de-DE` et `en-US`
 - Quand l'utilisateur ouvre la liste des langues de dictée dans les Réglages
 - Alors la liste proposée contient exactement `fr-FR`, `de-DE` et `en-US`, ni plus ni moins
 - Niveau : 2 (cas d'usage, faux catalogue des langues de dictée, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/langue.rs
 
 ##### reglages.choisir-la-langue-de-dictee.ordre-alphabetique
 - Étant donné un faux catalogue des langues de dictée qui rend, dans cet ordre, `fr-FR`, `en-US` et `de-DE`
 - Quand l'utilisateur ouvre la liste des langues de dictée dans les Réglages
 - Alors la liste montre, dans cet ordre, « Deutsch (Deutschland) », « English (United States) » et « Français (France) »
 - Niveau : 2 (cas d'usage, faux catalogue des langues de dictée, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/langue.rs
 
 ##### reglages.choisir-la-langue-de-dictee.catalogue-de-macos
 - Étant donné les langues que macOS sait transcrire sur ce Mac, lues directement auprès de macOS par le test
@@ -214,7 +214,7 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Quand l'utilisateur ouvre les Réglages
 - Alors la langue de dictée est `fr-FR`
 - Niveau : 2 (cas d'usage, faux catalogue des langues de dictée)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/langue.rs
 
 ##### reglages.choisir-la-langue-de-dictee.pendant-la-dictee
 - Étant donné une dictée en cours avec la langue de dictée `fr-FR`
@@ -228,21 +228,21 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Quand la langue du Mac passe à l'allemand et que l'application se relance
 - Alors la langue de dictée est toujours « English (United States) »
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/langue.rs
 
 ##### reglages.choisir-la-langue-de-dictee.premiere-langue-transcrite
 - Étant donné macOS qui sait transcrire `fr-FR`, `de-DE` et `en-US`, les langues préférées du Mac « breton » puis « allemand (Allemagne) », et aucun choix de l'utilisateur
 - Quand l'utilisateur ouvre les Réglages
 - Alors la langue de dictée est `de-DE`
 - Niveau : 2 (cas d'usage, faux catalogue des langues de dictée)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/langue.rs
 
 ##### reglages.choisir-la-langue-de-dictee.anglais-a-defaut
 - Étant donné macOS qui sait transcrire `fr-FR`, `de-DE` et `en-US`, la seule langue préférée du Mac « breton », et aucun choix de l'utilisateur
 - Quand l'utilisateur ouvre les Réglages
 - Alors la langue de dictée est `en-US`
 - Niveau : 2 (cas d'usage, faux catalogue des langues de dictée)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/langue.rs
 
 ##### reglages.choisir-la-langue-de-dictee.choix-plus-transcrit
 - Étant donné la langue de dictée `it-IT` enregistrée dans le fichier des réglages, la langue préférée du Mac `fr-FR`, et un faux catalogue des langues de dictée qui sait transcrire exactement `fr-FR`, `de-DE` et `en-US`
@@ -257,7 +257,7 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Quand l'utilisateur active seulement les bips, puis l'application se relance avec un faux catalogue qui sait de nouveau transcrire `it-IT`
 - Alors la langue de dictée est `it-IT` : un choix de l'utilisateur n'est jamais remplacé par un défaut dans le fichier des réglages
 - Niveau : 2 (cas d'usage, faux catalogue des langues de dictée) et 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/langue.rs
 
 ##### reglages.choisir-la-langue-de-dictee.identifiant-casse-differente
 - Étant donné un fichier des réglages lisible qui contient les bips activés et la langue de dictée `en-us` (casse différente de `en-US`), la langue préférée du Mac `fr-FR`, et macOS qui sait transcrire `fr-FR` et `en-US`
@@ -271,7 +271,7 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Quand l'utilisateur ouvre les Réglages, puis la liste des langues de dictée
 - Alors la langue de dictée est « English (United States) », seule dans la liste, et les Réglages s'ouvrent sans erreur
 - Niveau : 2 (cas d'usage, faux catalogue des langues de dictée, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/langue.rs
 
 ### reglages.choisir-le-micro
 Le système doit proposer les micros branchés, celui de macOS par défaut.
@@ -283,7 +283,7 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Quand l'utilisateur ouvre les Réglages
 - Alors la liste propose exactement « Micro de macOS », choisi par défaut, « Micro USB » et « Casque Bluetooth »
 - Niveau : 2 (cas d'usage, faux catalogue des micros)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/micros.rs
 
 ##### reglages.choisir-le-micro.choisi-debranche
 - Étant donné le micro « Micro USB » choisi dans les Réglages, puis débranché
@@ -291,7 +291,7 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Alors le micro choisi affiché est « Micro USB (débranché) »
 - Et une dictée qui démarre ne transmet aucun identifiant de micro au faux moteur de dictée, qui ouvrira le micro par défaut de macOS
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/micros.rs
 
 ##### reglages.choisir-le-micro.choisi-branche
 - Étant donné un faux catalogue des micros qui contient « Micro USB », d'identifiant `micro-usb-1`, branché, et ce micro choisi dans les Réglages
@@ -319,7 +319,7 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Quand l'utilisateur ouvre la liste des micros dans les Réglages
 - Alors la liste propose exactement « Micro de macOS », choisi
 - Niveau : 2 (cas d'usage, faux catalogue des micros)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/micros.rs
 
 ##### reglages.choisir-le-micro.noms-identiques
 - Étant donné un faux catalogue des micros qui contient, dans cet ordre, deux micros nommés « Micro USB », d'identifiants `micro-usb-1` et `micro-usb-2`
@@ -327,21 +327,21 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Alors la liste propose « Micro de macOS », « Micro USB » et « Micro USB (2) », trois noms distincts
 - Et le faux moteur de dictée reçoit l'identifiant de micro `micro-usb-2`
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/micros.rs
 
 ##### reglages.choisir-le-micro.nom-unicode
 - Étant donné un faux catalogue des micros qui contient « Micro de Léa 🎙 », d'identifiant `micro-lea`
 - Quand l'utilisateur ouvre la liste des micros
 - Alors la liste propose « Micro de Léa 🎙 », exactement
 - Niveau : 2 (cas d'usage, faux catalogue des micros)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/micros.rs
 
 ##### reglages.choisir-le-micro.rebranche
 - Étant donné le micro « Micro USB », d'identifiant `micro-usb-1`, choisi dans les Réglages, débranché puis rebranché
 - Quand l'utilisateur ouvre les Réglages, puis démarre une dictée
 - Alors le micro choisi affiché est « Micro USB », sans mention « (débranché) », et le faux moteur de dictée reçoit l'identifiant de micro `micro-usb-1`
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/micros.rs
 
 ##### reglages.choisir-le-micro.debranche-pendant-la-dictee
 - Étant donné le micro « Micro USB », d'identifiant `micro-usb-1`, choisi, et une dictée en écoute avec ce micro, avec le texte fixé « Bonjour. »
@@ -364,14 +364,14 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Quand « Casque Bluetooth » est branché (ajouté au faux catalogue), puis l'utilisateur ouvre la liste des micros
 - Alors la liste propose « Micro de macOS » et « Casque Bluetooth » : la liste est relue à chaque ouverture
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/micros.rs
 
 ##### reglages.choisir-le-micro.retour-au-micro-de-macos
 - Étant donné « Micro USB », d'identifiant `micro-usb-1`, branché et choisi
 - Quand l'utilisateur choisit « Micro de macOS », relance l'application, puis démarre une dictée
 - Alors le micro affiché est « Micro de macOS » et le faux moteur de dictée ne reçoit aucun identifiant de micro, alors que « Micro USB » est toujours branché
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur) et 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/micros.rs
 
 ### reglages.lancer-a-l-ouverture-de-session
 Là où le lancement à l'ouverture de session est activé, le système doit démarrer l'application à l'ouverture de la session macOS.
@@ -1077,7 +1077,7 @@ Si l'utilisateur choisit un raccourci déjà pris par macOS, alors le système d
 - Alors le raccourci de dictée en vigueur est « ⌘ droite » (valeur par défaut), les bips sont activés, et le fichier n'est pas mis de côté
 - Et « ⌘Espace » reste dans le fichier des réglages, inchangé, tant que l'utilisateur ne choisit pas un autre raccourci
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/raccourci.rs
 
 ##### raccourci.refuser-un-raccourci-de-macos.catalogue-illisible
 - Étant donné un faux catalogue des raccourcis de macOS qui ne peut pas être lu

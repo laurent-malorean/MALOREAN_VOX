@@ -4,11 +4,13 @@
 use application::ports::{
     BeepPlayer, BeepUnavailable, Clock, DictationDisplay, EngineRequest, EngineSession, EngineSink,
     EngineUnavailable, MicrophoneCatalog, Moment, PermissionsSource, SecureInputState,
-    SettingsStore, TextWriter, Transcriber, WriteDone,
+    SettingsFileError, SettingsStore, TextWriter, Transcriber, WriteDone,
 };
 use domain::dictation::{Beep, EngineSignal, IconState, MicLevel, PanelView, SessionId};
 use domain::permission::{AccessibilityState, PermissionState, Permissions};
-use domain::settings::{MicrophoneId, Settings};
+use domain::settings::{
+    LocalDateTime, Microphone, MicrophoneId, SetAsideName, Settings, SettingsRead,
+};
 use domain::writing::{SecureInput, TextToWrite, WriteOutcome};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
@@ -93,6 +95,10 @@ impl Clock for FakeClock {
     fn wait(&self, duration: Duration) {
         let ms = u64::try_from(duration.as_millis()).expect("durée raisonnable");
         self.state.with(|clock| clock.now_ms += ms);
+    }
+
+    fn local_now(&self) -> Option<LocalDateTime> {
+        panic!("la dictée ne lit jamais l'heure locale")
     }
 }
 
@@ -631,11 +637,23 @@ impl FakeSettings {
     pub(crate) fn change(&self, change: impl FnOnce(&mut Settings)) {
         self.state.with(change);
     }
+
+    pub(crate) fn current(&self) -> Settings {
+        self.state.with(|settings| settings.clone())
+    }
 }
 
 impl SettingsStore for FakeSettings {
-    fn load(&self) -> Settings {
-        self.state.with(|settings| settings.clone())
+    fn read(&mut self) -> SettingsRead {
+        SettingsRead::Readable(self.current().stored_fields())
+    }
+
+    fn set_aside(&mut self, _at: LocalDateTime) -> Result<SetAsideName, SettingsFileError> {
+        panic!("la dictée ne met jamais le fichier des réglages de côté")
+    }
+
+    fn write(&mut self, _settings: &Settings) -> Result<(), SettingsFileError> {
+        panic!("la dictée n'écrit jamais le fichier des réglages")
     }
 }
 
@@ -662,10 +680,17 @@ impl FakeCatalog {
 }
 
 impl MicrophoneCatalog for FakeCatalog {
-    fn connected(&self) -> Vec<MicrophoneId> {
+    fn connected(&self) -> Vec<Microphone> {
         self.state.with(|catalog| {
             catalog.asked += 1;
-            catalog.connected.clone()
+            catalog
+                .connected
+                .iter()
+                .map(|id| Microphone {
+                    id: id.clone(),
+                    name: id.0.clone(),
+                })
+                .collect()
         })
     }
 }

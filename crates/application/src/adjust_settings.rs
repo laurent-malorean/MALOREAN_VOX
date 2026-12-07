@@ -1,0 +1,301 @@
+//! Cas d'usage `AdjustSettings` : charge les réglages au lancement, les tient en mémoire, applique et enregistre chaque
+//! changement fait dans les Réglages, et donne le contenu des Réglages. Partagé (`Arc`) entre les fils qui l'appellent ;
+//! réglages, accès au fichier, port du fichier et affichage sont sous un seul verrou : un changement « lit l'état, le
+//! change, écrit le fichier entier, montre le résultat » sans interruption.
+
+use crate::ports::{
+    Clock, DictationLanguageCatalog, MicrophoneCatalog, SettingsControl, SettingsDisplay,
+    SettingsStore, SettingsView, ShortcutControlState, ShortcutControlView, SystemShortcutCatalog,
+};
+use domain::settings::{
+    Beeps, DictationLanguage, LoadedSettings, Microphone, MicrophoneChoice, MicrophoneOptions,
+    SetAsideName, Settings, SettingsFileFate, TranscribableLanguage, effective_dictation_language,
+    microphone_options,
+};
+use domain::shortcut::{DictationShortcut, SystemShortcut, effective_dictation_shortcut};
+use std::fmt;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+
+/// Les ports dont ont besoin les réglages.
+pub struct SettingsPorts {
+    /// Fichier des réglages.
+    pub store: Box<dyn SettingsStore + Send>,
+    /// Horloge (heure locale, pour mettre de côté un fichier illisible).
+    pub clock: Box<dyn Clock + Send>,
+    /// Catalogue des langues de dictée.
+    pub languages: Box<dyn DictationLanguageCatalog + Send + Sync>,
+    /// Catalogue des micros.
+    pub microphones: Box<dyn MicrophoneCatalog + Send + Sync>,
+    /// Catalogue des raccourcis de macOS.
+    pub system_shortcuts: Box<dyn SystemShortcutCatalog + Send>,
+    /// Affichage des Réglages.
+    pub display: Box<dyn SettingsDisplay + Send>,
+}
+
+impl fmt::Debug for SettingsPorts {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("SettingsPorts").finish_non_exhaustive()
+    }
+}
+
+/// Droit d'écrire le fichier des réglages pendant ce lancement.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FileAccess {
+    /// Chaque changement est écrit.
+    Writable,
+    /// Le fichier n'est jamais écrit pendant ce lancement (illisible et pas mis de côté, ou lecture refusée).
+    Blocked,
+}
+
+/// Ce qu'a fait le chargement des réglages.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LoadReport {
+    /// Le sort du fichier décidé à sa lecture.
+    pub file: SettingsFileFate,
+    /// Le nom sous lequel le fichier illisible a été mis de côté.
+    pub set_aside: Option<SetAsideName>,
+    /// Le droit d'écrire le fichier pendant ce lancement.
+    pub access: FileAccess,
+}
+
+/// Le sort d'un changement de réglage.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SaveOutcome {
+    /// Appliqué et enregistré.
+    Saved,
+    /// Valeur égale : rien n'a changé, rien n'est écrit.
+    Unchanged,
+    /// Appliqué pour ce lancement, mais pas enregistré.
+    NotSaved,
+}
+
+struct State {
+    settings: Settings,
+    access: FileAccess,
+    store: Box<dyn SettingsStore + Send>,
+    display: Box<dyn SettingsDisplay + Send>,
+    languages: Vec<TranscribableLanguage>,
+    microphones: Vec<Microphone>,
+}
+
+/// Le cas d'usage des réglages.
+pub struct AdjustSettings {
+    state: Mutex<State>,
+    language_catalog: Box<dyn DictationLanguageCatalog + Send + Sync>,
+    microphone_catalog: Box<dyn MicrophoneCatalog + Send + Sync>,
+    preferred_languages: Vec<String>,
+    taken: Vec<SystemShortcut>,
+}
+
+impl fmt::Debug for AdjustSettings {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("AdjustSettings")
+            .field("settings", &self.current())
+            .finish_non_exhaustive()
+    }
+}
+
+impl AdjustSettings {
+    /// Charge les réglages au lancement. `preferred_languages` : les langues préférées du Mac, dans l'ordre.
+    ///
+    /// Le fichier est lu une fois ; un fichier illisible est mis de côté sous l'heure locale (règle
+    /// `reglages.illisibles-mis-de-cote`) ; s'il ne peut pas l'être, ou si sa lecture est refusée, il n'est jamais
+    /// écrit pendant ce lancement. Le raccourci choisi ne s'applique que si macOS ne le prend pas (règle
+    /// `raccourci.pas-celui-de-macos`) ; un catalogue des raccourcis de macOS illisible ne prend rien.
+    #[must_use]
+    pub fn load(ports: SettingsPorts, preferred_languages: Vec<String>) -> (Arc<Self>, LoadReport) {
+        let SettingsPorts {
+            mut store,
+            clock,
+            languages,
+            microphones,
+            system_shortcuts,
+            display,
+        } = ports;
+        let LoadedSettings { settings, file } = LoadedSettings::from_read(store.read());
+        let set_aside = match file {
+            SettingsFileFate::SetAside => clock.local_now().and_then(|at| store.set_aside(at).ok()),
+            SettingsFileFate::Missing | SettingsFileFate::Kept | SettingsFileFate::Untouchable => {
+                None
+            }
+        };
+        let access = match file {
+            SettingsFileFate::Missing | SettingsFileFate::Kept => FileAccess::Writable,
+            SettingsFileFate::SetAside if set_aside.is_some() => FileAccess::Writable,
+            SettingsFileFate::SetAside | SettingsFileFate::Untouchable => FileAccess::Blocked,
+        };
+        let adjust = Self {
+            state: Mutex::new(State {
+                settings,
+                access,
+                store,
+                display,
+                languages: Vec::new(),
+                microphones: Vec::new(),
+            }),
+            language_catalog: languages,
+            microphone_catalog: microphones,
+            preferred_languages,
+            taken: system_shortcuts.read().unwrap_or_default(),
+        };
+        let report = LoadReport {
+            file,
+            set_aside,
+            access,
+        };
+        (Arc::new(adjust), report)
+    }
+
+    fn state(&self) -> MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Les réglages en mémoire : les choix de l'utilisateur, appliqués même s'ils n'ont pas pu être enregistrés.
+    #[must_use]
+    pub fn current(&self) -> Settings {
+        self.state().settings.clone()
+    }
+
+    /// Les bips en vigueur.
+    #[must_use]
+    pub fn beeps(&self) -> Beeps {
+        self.state().settings.beeps
+    }
+
+    /// Le raccourci de dictée en vigueur : le choix, sauf s'il manque ou si macOS le prend ; alors « ⌘ droite ».
+    #[must_use]
+    pub fn effective_shortcut(&self) -> DictationShortcut {
+        effective_dictation_shortcut(
+            self.state().settings.dictation_shortcut.as_ref(),
+            &self.taken,
+        )
+    }
+
+    /// Active ou désactive les bips.
+    pub fn set_beeps(&self, beeps: Beeps) -> SaveOutcome {
+        self.change(SettingsControl::Beeps, |settings| settings.beeps = beeps)
+    }
+
+    /// Choisit la langue de dictée ; elle vaut pour la prochaine dictée.
+    pub fn choose_language(&self, language: DictationLanguage) -> SaveOutcome {
+        self.change(SettingsControl::Language, |settings| {
+            settings.dictation_language = Some(language);
+        })
+    }
+
+    /// Choisit le micro ; il vaut pour la prochaine dictée.
+    pub fn choose_microphone(&self, microphone: MicrophoneChoice) -> SaveOutcome {
+        self.change(SettingsControl::Microphone, |settings| {
+            settings.microphone = microphone;
+        })
+    }
+
+    /// Applique un changement fait sous `control`, l'écrit si le fichier peut l'être, et montre le résultat sous ce
+    /// seul contrôle. Un changement à valeur égale n'écrit et ne montre rien.
+    fn change(&self, control: SettingsControl, edit: impl FnOnce(&mut Settings)) -> SaveOutcome {
+        let mut state = self.state();
+        let before = state.settings.clone();
+        edit(&mut state.settings);
+        if state.settings == before {
+            return SaveOutcome::Unchanged;
+        }
+        let state = &mut *state;
+        let saved = match state.access {
+            FileAccess::Writable => state.store.write(&state.settings).is_ok(),
+            FileAccess::Blocked => false,
+        };
+        if saved {
+            state.display.show_saved(control);
+            SaveOutcome::Saved
+        } else {
+            state.display.show_save_failed(control);
+            SaveOutcome::NotSaved
+        }
+    }
+
+    /// Les Réglages viennent de s'ouvrir : relit les langues de dictée et les micros, puis montre tout le contenu,
+    /// sans aucun message. Les catalogues sont lus hors du verrou : la dictée n'attend pas leur réponse.
+    pub fn opened(&self) {
+        let languages = self.language_catalog.transcribable();
+        let microphones = self.microphone_catalog.connected();
+        let mut state = self.state();
+        state.languages = languages;
+        state.microphones = microphones;
+        let view = self.view_of(&state);
+        state.display.show_settings(view);
+    }
+
+    /// Le contenu des Réglages, d'après les réglages en mémoire et les dernières listes lues.
+    #[must_use]
+    pub fn settings_view(&self) -> SettingsView {
+        self.view_of(&self.state())
+    }
+
+    /// La liste des micros, relue à chaque ouverture du menu local « Micro ».
+    #[must_use]
+    pub fn microphone_options(&self) -> MicrophoneOptions {
+        let microphones = self.microphone_catalog.connected();
+        let mut state = self.state();
+        state.microphones = microphones;
+        microphone_options(&state.settings.microphone, &state.microphones)
+    }
+
+    fn view_of(&self, state: &State) -> SettingsView {
+        let settings = &state.settings;
+        let language = self.dictation_language(settings, &state.languages);
+        SettingsView {
+            shortcut: ShortcutControlView {
+                shortcut: effective_dictation_shortcut(
+                    settings.dictation_shortcut.as_ref(),
+                    &self.taken,
+                ),
+                state: ShortcutControlState::Showing,
+                notice: None,
+            },
+            languages: offered_languages(&state.languages, &language),
+            language,
+            microphones: microphone_options(&settings.microphone, &state.microphones),
+            beeps: settings.beeps,
+        }
+    }
+
+    /// La langue de dictée en vigueur : le choix s'il est transcrit, sinon la langue par défaut du Mac.
+    fn dictation_language(
+        &self,
+        settings: &Settings,
+        transcribable: &[TranscribableLanguage],
+    ) -> DictationLanguage {
+        let preferred: Vec<&str> = self
+            .preferred_languages
+            .iter()
+            .map(String::as_str)
+            .collect();
+        let transcribable: Vec<DictationLanguage> = transcribable
+            .iter()
+            .map(|known| known.language.clone())
+            .collect();
+        effective_dictation_language(
+            settings.dictation_language.as_ref(),
+            &preferred,
+            &transcribable,
+        )
+    }
+}
+
+/// Les langues proposées, par ordre alphabétique de leur nom (casse ignorée) ; l'anglais par défaut y est ajouté
+/// quand il est en vigueur sans que macOS le propose (catalogue vide).
+fn offered_languages(
+    transcribable: &[TranscribableLanguage],
+    in_force: &DictationLanguage,
+) -> Vec<TranscribableLanguage> {
+    let mut offered = transcribable.to_vec();
+    let missing = !offered.iter().any(|known| &known.language == in_force);
+    if missing && in_force.0 == DictationLanguage::FALLBACK {
+        offered.push(TranscribableLanguage {
+            language: in_force.clone(),
+            name: DictationLanguage::FALLBACK_NAME.to_owned(),
+        });
+    }
+    offered.sort_by_key(|known| known.name.to_lowercase());
+    offered
+}

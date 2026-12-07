@@ -11,7 +11,8 @@ use crate::ports::{
 use domain::dictation::{Beep, Dictation, DictationState, Effect, Request, SessionId, Step};
 use domain::permission::may_dictate;
 use domain::settings::{
-    Beeps, DictationLanguage, MicrophoneChoice, MicrophoneId, Settings, microphone_to_open,
+    Beeps, DictationLanguage, LoadedSettings, MicrophoneChoice, MicrophoneId, Settings,
+    microphone_to_open,
 };
 use domain::writing::{TextToWrite, WriteOutcome};
 use std::fmt;
@@ -155,7 +156,9 @@ impl Dictate {
                 self.ports.display.open_welcome();
                 return;
             }
-            self.settings = self.ports.settings.load();
+            // Provisoire, jusqu'à l'étape 7 du changement `reglages` (`Arc<AdjustSettings>` à la place du port du
+            // fichier) : les réglages sont relus du fichier à chaque démarrage, sans rien mettre de côté ni écrire.
+            self.settings = LoadedSettings::from_read(self.ports.settings.read()).settings;
         }
         // Provisoire, jusqu'à l'étape 7 du changement `reglages` (`AdjustSettings::next_dictation`) : le moteur de
         // dictée reçoit encore la langue lue dans les réglages (`None` : macOS choisit), et celle que le domaine porte
@@ -217,7 +220,14 @@ impl Dictate {
         match &self.settings.microphone {
             MicrophoneChoice::MacDefault => None,
             chosen @ MicrophoneChoice::Chosen(_) => {
-                microphone_to_open(chosen, &self.ports.microphones.connected())
+                let connected: Vec<MicrophoneId> = self
+                    .ports
+                    .microphones
+                    .connected()
+                    .into_iter()
+                    .map(|microphone| microphone.id)
+                    .collect();
+                microphone_to_open(chosen, &connected)
             }
         }
     }

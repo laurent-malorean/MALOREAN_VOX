@@ -36,11 +36,11 @@ fn the_list_of_microphones_follows_the_contract() {
     assert!(output.status.success(), "{:?}", output.status);
     let lines = lines(&output);
     assert_eq!(lines.len(), 1, "une seule ligne : {lines:?}");
-    let ids = parse_microphones(lines[0].as_bytes())
+    let microphones = parse_microphones(lines[0].as_bytes())
         .unwrap_or_else(|| panic!("réponse lisible : {}", lines[0]));
     assert_eq!(
         SwiftMicrophoneCatalog::vox_moteur().connected(),
-        ids,
+        microphones,
         "le catalogue lit le vrai programme"
     );
 }

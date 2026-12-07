@@ -121,7 +121,7 @@ fn a_chosen_microphone_that_is_unplugged_gives_no_microphone_to_the_engine() {
     assert_eq!(rig.engine.requests()[0].microphone, None);
     assert_eq!(rig.catalog.asked(), 1);
     assert_eq!(
-        application::ports::SettingsStore::load(&rig.settings).microphone,
+        rig.settings.current().microphone,
         usb_choice(&usb),
         "le micro choisi reste dans les Réglages"
     );

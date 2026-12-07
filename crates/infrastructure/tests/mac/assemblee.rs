@@ -13,7 +13,7 @@ use application::ports::{
 use application::watch_shortcut::WatchShortcut;
 use domain::dictation::{Beep, IconState, MicLevel, PanelView};
 use domain::permission::{AccessibilityState, PermissionState, Permissions};
-use domain::settings::MicrophoneId;
+use domain::settings::Microphone;
 use domain::shortcut::DEFAULT_SHORTCUT;
 use infrastructure::default_settings::DefaultSettings;
 use infrastructure::engine::swift_transcriber::SwiftTranscriber;
@@ -83,7 +83,7 @@ impl PermissionsSource for Granted {
 struct NoMicrophone;
 
 impl MicrophoneCatalog for NoMicrophone {
-    fn connected(&self) -> Vec<MicrophoneId> {
+    fn connected(&self) -> Vec<Microphone> {
         Vec::new()
     }
 }

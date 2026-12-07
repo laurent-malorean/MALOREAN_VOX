@@ -3,7 +3,11 @@
 use domain::dictation::{Beep, EngineSignal, IconState, MicLevel, PanelView, SessionId};
 use domain::keyboard::KeyboardEvent;
 use domain::permission::Permissions;
-use domain::settings::{DictationLanguage, MicrophoneId, Settings};
+use domain::settings::{
+    Beeps, DictationLanguage, LocalDateTime, Microphone, MicrophoneId, MicrophoneOptions,
+    SetAsideName, Settings, SettingsRead, TranscribableLanguage,
+};
+use domain::shortcut::{DictationShortcut, ShortcutRefusal, SystemShortcut};
 use domain::writing::{SecureInput, TextToWrite, WriteOutcome};
 use std::sync::mpsc::Receiver;
 use std::time::Duration;
@@ -46,6 +50,8 @@ pub trait Clock {
     fn now(&self) -> Moment;
     /// Attend `duration`.
     fn wait(&self, duration: Duration);
+    /// L'heure locale du Mac, à la seconde ; `None` si elle ne peut pas être lue.
+    fn local_now(&self) -> Option<LocalDateTime>;
 }
 
 /// Ce que demande une dictée au moteur de dictée.
@@ -143,14 +149,117 @@ pub trait PermissionsSource {
     fn current(&self) -> Permissions;
 }
 
-/// Port des réglages (lecture seule ici).
+/// Le fichier des réglages n'a pas pu être écrit ou mis de côté (droits, disque, nom libre introuvable).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SettingsFileError;
+
+/// Port du fichier des réglages.
 pub trait SettingsStore {
-    /// Les réglages présents.
-    fn load(&self) -> Settings;
+    /// Lit le fichier des réglages.
+    fn read(&mut self) -> SettingsRead;
+    /// Met de côté le fichier lu illisible, sous un nom tiré de `at` qui n'existe pas encore.
+    ///
+    /// # Errors
+    /// `SettingsFileError` si le fichier ne peut pas être mis de côté : il reste alors à sa place, intact.
+    fn set_aside(&mut self, at: LocalDateTime) -> Result<SetAsideName, SettingsFileError>;
+    /// Écrit le fichier des réglages en entier.
+    ///
+    /// # Errors
+    /// `SettingsFileError` si le fichier ne peut pas être écrit : l'ancien fichier reste entier.
+    fn write(&mut self, settings: &Settings) -> Result<(), SettingsFileError>;
 }
 
 /// Port du catalogue des micros.
 pub trait MicrophoneCatalog {
-    /// Les micros branchés.
-    fn connected(&self) -> Vec<MicrophoneId>;
+    /// Les micros branchés, dans l'ordre de macOS.
+    fn connected(&self) -> Vec<Microphone>;
+}
+
+/// Port du catalogue des langues de dictée.
+pub trait DictationLanguageCatalog {
+    /// Les langues que macOS sait transcrire ; vide si le catalogue ne peut pas être lu.
+    fn transcribable(&self) -> Vec<TranscribableLanguage>;
+}
+
+/// Le catalogue des raccourcis de macOS n'a pas pu être lu.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CatalogUnavailable;
+
+/// Port du catalogue des raccourcis de macOS.
+pub trait SystemShortcutCatalog {
+    /// Les raccourcis de macOS, actifs ou non.
+    ///
+    /// # Errors
+    /// `CatalogUnavailable` si le catalogue ne peut pas être lu.
+    fn read(&self) -> Result<Vec<SystemShortcut>, CatalogUnavailable>;
+}
+
+/// Un contrôle des Réglages sous lequel s'affiche le message d'un enregistrement impossible.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum SettingsControl {
+    /// Le contrôle « Raccourci ».
+    Shortcut,
+    /// Le menu local « Langue de dictée ».
+    Language,
+    /// Le menu local « Micro ».
+    Microphone,
+    /// La case « Bips au début et à la fin de la dictée ».
+    Beeps,
+}
+
+/// État du contrôle « Raccourci ».
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ShortcutControlState {
+    /// Il montre le raccourci en vigueur.
+    Showing,
+    /// Il attend un geste.
+    Waiting,
+}
+
+/// Message sous le contrôle « Raccourci ».
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ShortcutNotice {
+    /// Le geste est refusé.
+    Refused(ShortcutRefusal),
+    /// « Impossible d'enregistrer les réglages. »
+    SaveFailed,
+}
+
+/// Ce que montre le contrôle « Raccourci ».
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ShortcutControlView {
+    /// Le raccourci de dictée en vigueur.
+    pub shortcut: DictationShortcut,
+    /// Attente d'un geste ou non.
+    pub state: ShortcutControlState,
+    /// Message dessous, s'il y en a un.
+    pub notice: Option<ShortcutNotice>,
+}
+
+/// Le contenu des Réglages, sans aucun message.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SettingsView {
+    /// Le contrôle « Raccourci », au repos.
+    pub shortcut: ShortcutControlView,
+    /// Les langues de dictée proposées, par ordre alphabétique de leur nom.
+    pub languages: Vec<TranscribableLanguage>,
+    /// La langue de dictée en vigueur.
+    pub language: DictationLanguage,
+    /// La liste des micros et le micro choisi.
+    pub microphones: MicrophoneOptions,
+    /// Les bips.
+    pub beeps: Beeps,
+}
+
+/// Port de l'affichage des Réglages. Ne bloque jamais ; l'ordre des appels est gardé ; sans effet si la fenêtre est
+/// fermée.
+pub trait SettingsDisplay {
+    /// Montre tout le contenu des Réglages, sans aucun message.
+    fn show_settings(&self, view: SettingsView);
+    /// Montre le contrôle « Raccourci ».
+    fn show_shortcut_control(&self, view: ShortcutControlView);
+    /// Montre « Impossible d'enregistrer les réglages. » sous `control`.
+    fn show_save_failed(&self, control: SettingsControl);
+    /// Retire le message sous `control`, et sous lui seul, après un changement enregistré.
+    fn show_saved(&self, control: SettingsControl);
 }
