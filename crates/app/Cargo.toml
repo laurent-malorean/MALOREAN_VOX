@@ -7,6 +7,17 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+domain.workspace = true
+application.workspace = true
+infrastructure = { path = "../infrastructure" }
+macos = { path = "../macos" }
+objc2 = "0.6"
+
+[features]
+# Couture des tests du niveau 4 (`scripts/construire-app.sh --essais`), absente du binaire livré : le moteur de dictée
+# écoute le fichier audio de `MALOREAN_VOX_FICHIER_AUDIO` à la place du micro, et `MALOREAN_VOX_MOTEUR` nomme un
+# autre programme du paquet à la place de `vox-moteur` (moteur d'essai).
+couture-audio = []
 
 [lints]
 workspace = true

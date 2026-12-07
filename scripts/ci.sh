@@ -4,8 +4,9 @@
 #                             failles), sens des dépendances, preuves des scripts, tests des niveaux 1 et 2 avec
 #                             couverture (lignes et branches : code métier ≥ 90 %, reste ≥ 80 %), contrôles communs.
 #                             Un changement de documentation seule (doc/, *.md) ne joue que les contrôles communs.
-#   scripts/ci.sh --fonction  FIN DE FONCTION : la barrière, puis les tests des niveaux 3 et 4 (marqués
-#                             `#[ignore = "mac: …"]`), qui exigent les autorisations du Mac de développement.
+#   scripts/ci.sh --fonction  FIN DE FONCTION : la barrière, puis l'application d'essai (scripts/construire-app.sh
+#                             --essais) et les tests des niveaux 3 et 4 (marqués `#[ignore = "mac: …"]`), qui exigent
+#                             les autorisations du Mac de développement.
 #   scripts/ci.sh --livraison LIVRAISON : la fin de fonction, puis la mutation du code métier (≥ 80 % détectés).
 # Rien ne se rejoue sur du code inchangé : l'empreinte du dernier code validé est gardée par mode.
 set -euo pipefail
@@ -112,6 +113,8 @@ rust_barrier() {
 mac_tests() {
   step "Tests des niveaux 3 et 4 (Mac de développement, par le lanceur de tests autorisé)"
   # Construits hors du lanceur ; le lanceur ne fait que les jouer, avec son autorisation accessibilité.
+  # L'application d'essai (niveau 4) est construite d'abord : les tests de bout en bout la lancent.
+  scripts/construire-app.sh --essais
   cargo nextest run --workspace --run-ignored only --no-run
   scripts/lanceur-de-tests.sh cargo nextest run --workspace --run-ignored only --no-tests=warn
 }

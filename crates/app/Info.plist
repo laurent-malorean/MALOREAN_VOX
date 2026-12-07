@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>com.malorean.vox</string>
+  <key>CFBundleName</key><string>MALOREAN_VOX</string>
+  <key>CFBundleDisplayName</key><string>MALOREAN_VOX</string>
+  <key>CFBundleExecutable</key><string>malorean-vox</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>@VERSION@</string>
+  <key>CFBundleVersion</key><string>@VERSION@</string>
+  <key>CFBundleDevelopmentRegion</key><string>fr</string>
+  <key>CFBundleLocalizations</key>
+  <array><string>de</string><string>en</string><string>es</string><string>fr</string><string>it</string><string>pt-BR</string></array>
+  <key>LSMinimumSystemVersion</key><string>26.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSMicrophoneUsageDescription</key><string>MALOREAN_VOX écoute le micro pour écrire ce que vous dictez. Le son reste sur votre Mac : il n'est ni envoyé ni enregistré.</string>
+  <key>NSSpeechRecognitionUsageDescription</key><string>MALOREAN_VOX transcrit votre voix en texte avec la reconnaissance vocale de votre Mac. Le son reste sur votre Mac : il n'est ni envoyé ni enregistré.</string>
+</dict>
+</plist>

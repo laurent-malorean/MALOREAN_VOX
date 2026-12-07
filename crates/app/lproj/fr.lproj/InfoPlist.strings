@@ -1,0 +1,2 @@
+"NSMicrophoneUsageDescription" = "MALOREAN_VOX écoute le micro pour écrire ce que vous dictez. Le son reste sur votre Mac : il n'est ni envoyé ni enregistré.";
+"NSSpeechRecognitionUsageDescription" = "MALOREAN_VOX transcrit votre voix en texte avec la reconnaissance vocale de votre Mac. Le son reste sur votre Mac : il n'est ni envoyé ni enregistré.";

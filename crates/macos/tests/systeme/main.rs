@@ -5,4 +5,5 @@
 #![cfg(test)]
 
 mod autorisations;
+mod langues;
 mod sons;
