@@ -448,31 +448,31 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 
 ##### dictee.arret-du-moteur.micro-debranche
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
-- Quand le micro utilisé est débranché
+- Quand le micro utilisé est débranché : le moteur de dictée envoie l'événement « échec »
 - Alors « Bonjour. » est écrit
 - Et le message « La dictée s'est arrêtée. » apparaît
-- Niveau : 2 (cas d'usage, faux moteur qui signale la perte du micro)
+- Niveau : 2 (cas d'usage, faux moteur qui envoie « échec » pendant l'écoute)
 - Test : ❌ aucun
 
 ### dictee.aucun-micro
-Si aucun micro n'est disponible au démarrage, alors le système doit montrer le message « Aucun micro disponible. » et revenir au repos.
+Si le moteur de dictée envoie l'événement « aucun micro » au démarrage, alors le système doit montrer le message « Aucun micro disponible. » et revenir au repos. C'est le moteur de dictée qui constate l'absence de micro, pas l'application.
 
 #### Critères d'acceptation
 
 ##### dictee.aucun-micro.debranche
-- Étant donné aucun micro disponible
+- Étant donné un faux moteur de dictée qui envoie l'événement « aucun micro » comme premier événement
 - Quand une dictée démarre
-- Alors le message « Aucun micro disponible. » apparaît
+- Alors le message « Aucun micro disponible. » apparaît, et non « La dictée s'est arrêtée. »
 - Et la dictée revient au repos depuis le démarrage, sans écoute et sans rien écrire
-- Niveau : 2 (cas d'usage, faux moteur)
+- Niveau : 2 (cas d'usage, faux moteur qui envoie « aucun micro »)
 - Test : ❌ aucun
 
 ##### dictee.aucun-micro.micro-choisi-debranche
-- Étant donné le micro « Micro USB » choisi dans les Réglages, débranché, et le micro de macOS disponible
+- Étant donné un faux catalogue des micros où « Micro USB », d'identifiant `micro-usb-1`, est absent (débranché), et ce micro choisi dans les Réglages
 - Quand une dictée démarre
-- Alors la dictée écoute le micro de macOS
+- Alors le faux moteur de dictée ne reçoit aucun identifiant de micro : il ouvrira le micro par défaut de macOS
 - Et les Réglages montrent toujours « Micro USB (débranché) » comme micro choisi
-- Niveau : 2 (cas d'usage, faux catalogue des micros)
+- Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
 - Test : ❌ aucun
 
 ### dictee.ecrire
@@ -556,7 +556,7 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Test : ❌ aucun
 
 ##### dictee.ecrire.long
-- Étant donné un texte reconnu de 2 000 caractères avec accents, guillemets et émoji, comptés en caractères Unicode (le texte de l'essai du 07/12/2026 fait 2 067 unités UTF-16), et aucune frappe de l'utilisateur
+- Étant donné un texte reconnu de 2 000 caractères avec accents, guillemets et émoji, comptés en points de code Unicode, avec des accents précomposés et des émoji d'un seul point de code, pour que points de code et graphèmes donnent le même compte (le texte de l'essai du 07/12/2026 fait 2 067 unités UTF-16), et aucune frappe de l'utilisateur
 - Quand la dictée s'arrête
 - Alors l'application cible reçoit exactement ces 2 000 caractères, dans l'ordre, suivis d'une espace : 2 001 caractères
 - Niveau : 3 (adaptateur : application cible)
@@ -689,10 +689,10 @@ Là où les bips sont activés, le système doit jouer un bip au début de l'éc
 - Test : ❌ aucun
 
 ##### dictee.biper.aucun-micro
-- Étant donné les bips activés et aucun micro disponible
+- Étant donné les bips activés et un faux moteur de dictée qui envoie l'événement « aucun micro » comme premier événement
 - Quand une dictée démarre et revient au repos avec le message « Aucun micro disponible. »
 - Alors un seul bip est joué : le bip de fin
-- Niveau : 2 (cas d'usage, faux moteur, faux lecteur de sons)
+- Niveau : 2 (cas d'usage, faux moteur qui envoie « aucun micro », faux lecteur de sons)
 - Test : ❌ aucun
 
 ##### dictee.biper.saisie-securisee
@@ -745,7 +745,7 @@ Choix par défaut faits par l'agent le 07/12/2026, à corriger à l'usage :
 - S'il y a une sélection dans le champ actif, le texte reconnu la remplace.
 - Un message reste 3 s dans le panneau d'écoute.
 - Le panneau d'écoute apparaît en bas au centre de l'écran de l'application au premier plan, y compris au-dessus d'une application en plein écran.
-- Si le micro choisi est débranché, la dictée utilise le micro de macOS.
+- Si le micro choisi est débranché, la dictée utilise le micro de macOS : le moteur de dictée ne reçoit aucun identifiant de micro et ouvre le micro par défaut de macOS.
 - Une frappe de l'utilisateur pendant l'écriture n'est pas bloquée.
 
 Choix par défaut retenus le 07/12/2026 (détails délégués par l'utilisateur) :
@@ -757,7 +757,7 @@ Choix par défaut retenus le 07/12/2026 (détails délégués par l'utilisateur)
 - Un arrêt pendant la préparation de la langue n'écrit rien et ne montre aucun message ; le bip de fin est joué si les bips sont activés.
 - Une ligne illisible envoyée par le moteur de dictée est ignorée.
 - Si le moteur de dictée n'envoie aucun événement pendant 10 s avant le début de l'écoute, hors préparation de la langue annoncée, c'est traité comme l'arrêt du moteur de dictée.
-- Un micro débranché pendant l'écoute est traité comme l'arrêt du moteur de dictée : le texte reconnu est écrit et le message « La dictée s'est arrêtée. » apparaît.
+- Un micro débranché pendant l'écoute est signalé par l'événement « échec » du moteur de dictée et traité comme l'arrêt du moteur de dictée : le texte reconnu est écrit et le message « La dictée s'est arrêtée. » apparaît.
 - Une nouvelle dictée efface le message visible dans le panneau d'écoute.
 - Un texte reconnu fait seulement d'espaces est vide.
 - Un texte provisoire fait seulement d'espaces ne compte pas comme parole pour le silence.
@@ -767,6 +767,8 @@ Choix par défaut retenus le 07/12/2026 (détails délégués par l'utilisateur)
 - La dictée écrit dans le champ actif quel qu'il soit, y compris un champ des Réglages de MALOREAN_VOX.
 
 Décidé le 07/12/2026 :
+- Absence de micro : c'est le moteur de dictée qui la constate, par l'événement « aucun micro » ; l'application montre alors « Aucun micro disponible. ».
+- Micro de macOS : le moteur de dictée ne reçoit aucun identifiant de micro et ouvre le micro par défaut de macOS.
 - « Quitter » pendant une dictée : l'application quitte sans écrire, le texte reconnu est perdu (critère `menu.proposer.quitter-pendant-la-dictee`).
 
 ## Hors périmètre

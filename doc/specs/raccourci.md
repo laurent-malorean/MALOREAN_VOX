@@ -206,13 +206,6 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
-##### raccourci.choisir.touche-de-fonction-f13
-- Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
-- Quand l'utilisateur presse F13
-- Alors le raccourci de dictée devient « F13 », sans message sous le contrôle « Raccourci »
-- Niveau : 1 (domaine)
-- Test : ❌ aucun
-
 ##### raccourci.choisir.ponctuation-avec-cmd
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse Cmd+virgule
@@ -222,7 +215,7 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 
 ##### raccourci.choisir.autre-touche-avec-ctrl
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
-- Quand l'utilisateur presse Ctrl+Suppr
+- Quand l'utilisateur presse Ctrl+Suppr (la touche d'effacement arrière, ⌫)
 - Alors le raccourci de dictée devient « ⌃Suppr », sans message sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
@@ -333,7 +326,7 @@ Si l'utilisateur choisit Échap, Espace, Retour, Tab ou une flèche sans ⌘ ni 
 - Test : ❌ aucun
 
 ### raccourci.refuser-un-geste-hors-des-formes
-Si l'utilisateur fait dans le contrôle « Raccourci » un geste qui n'est ni une touche seule, ni une touche de fonction, ni une combinaison, ni un des refus ci-dessus, alors le système doit refuser ce geste, montrer « Ce geste ne peut pas servir de raccourci. » et laisser le contrôle « Raccourci » en attente d'un geste.
+Si l'utilisateur fait dans le contrôle « Raccourci » un geste qui n'est ni une touche seule, ni une touche de fonction (F1 à F12), ni une combinaison, ni un des refus ci-dessus, alors le système doit refuser ce geste (F13 à F19 comprises, seules ou avec des modificateurs), montrer « Ce geste ne peut pas servir de raccourci. » et laisser le contrôle « Raccourci » en attente d'un geste.
 
 #### Critères d'acceptation
 
@@ -347,10 +340,19 @@ Si l'utilisateur fait dans le contrôle « Raccourci » un geste qui n'est ni un
 
 ##### raccourci.refuser-un-geste-hors-des-formes.suppr-seule
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
-- Quand l'utilisateur presse Suppr seule
+- Quand l'utilisateur presse Suppr seule (la touche d'effacement arrière, ⌫)
 - Alors le raccourci de dictée reste « ⌘ droite »
 - Et le message « Ce geste ne peut pas servir de raccourci. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### raccourci.refuser-un-geste-hors-des-formes.f13
+- Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur presse F13
+- Alors le raccourci de dictée reste « ⌘ droite »
+- Et le message « Ce geste ne peut pas servir de raccourci. » apparaît sous le contrôle « Raccourci »
+- Et le contrôle « Raccourci » reste en attente d'un geste : une pression de F5 qui suit, sans cliquer de nouveau sur le contrôle, fait du raccourci de dictée « F5 »
+- Niveau : 1 (domaine) et 2 (cas d'usage, pour l'attente)
 - Test : ❌ aucun
 
 ##### raccourci.refuser-un-geste-hors-des-formes.reste-en-attente
@@ -373,7 +375,7 @@ Si l'utilisateur choisit un raccourci déjà pris par macOS, alors le système d
 - Quand l'utilisateur presse ⌘Espace dans le contrôle « Raccourci »
 - Alors le raccourci de dictée ne change pas
 - Et le message « Ce raccourci est déjà pris par macOS. » apparaît sous le contrôle « Raccourci »
-- Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS) et 3 (adaptateur : lecture du vrai catalogue)
+- Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS) et 3 (adaptateur : le test lit d'abord le vrai catalogue des raccourcis de macOS du Mac de test et presse un raccourci qui y figure, ⌘Espace s'il y est actif)
 - Test : ❌ aucun
 
 ##### raccourci.refuser-un-raccourci-de-macos.autre-application
@@ -410,10 +412,12 @@ Quand l'utilisateur choisit « Rétablir le raccourci par défaut », le systèm
 Choix par défaut retenus le 07/12/2026 (détails délégués par l'utilisateur) :
 - Un geste pressé pendant que le contrôle « Raccourci » attend un geste ne bascule pas la dictée.
 - Une combinaison ne déclenche que sur ses modificateurs exacts : ⌃⇧⌘D ne déclenche pas « ⌃⇧D ».
-- Trois formes (ontologie, « Raccourci de dictée ») : une touche seule (un modificateur gauche ou droit tapoté seul) ; une touche de fonction (F1 à F19), seule ou avec des modificateurs, quels qu'ils soient ; une combinaison (toute autre touche, ponctuation comprise, avec ⌘ ou ⌃).
+- Trois formes (ontologie, « Raccourci de dictée ») : une touche seule (un modificateur gauche ou droit tapoté seul) ; une touche de fonction (F1 à F12, décision « Cadrage de la V1 »), seule ou avec des modificateurs, quels qu'ils soient ; une combinaison (toute autre touche, hors F13 à F19, ponctuation comprise, avec ⌘ ou ⌃).
 - Espace, Échap, Retour, Tab et les flèches sont acceptés dans une combinaison avec ⌘ ou ⌃ ; sans ⌘ ni ⌃ (seuls, ou avec Maj, Option ou les deux), ils sont refusés avec le message « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. ».
 - Une lettre ou un chiffre sans ⌘ ni ⌃ (seul, ou avec Maj, Option ou les deux) est refusé avec le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. ».
 - Une touche de fonction est acceptée seule ou avec n'importe quels modificateurs, Maj et Option ensemble compris : elle ne tape pas de texte.
+- F13 à F19, seules ou avec des modificateurs, sont refusées avec le message « Ce geste ne peut pas servir de raccourci. », et le contrôle « Raccourci » reste en attente d'un geste.
+- « Suppr » désigne la touche d'effacement arrière (⌫) ; l'effacement avant (⌦) donne le même résultat.
 - Tout autre geste (deux modificateurs tapotés ensemble, Suppr seule…) est refusé avec le message « Ce geste ne peut pas servir de raccourci. ».
 - Après un refus, le contrôle « Raccourci » reste en attente d'un geste. Échap seule étant refusée, seule la fermeture des Réglages fait sortir de cette attente sans choisir de raccourci.
 - L'écoute du clavier est en écoute seule (décision « Choix techniques de la V1 ») : le raccourci de dictée n'est pas retiré à l'application au premier plan, qui reçoit aussi une combinaison comme ⌃Retour ou une touche de fonction comme F5.

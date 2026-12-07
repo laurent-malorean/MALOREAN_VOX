@@ -95,3 +95,41 @@ Verdict : À reprendre
 - `dictee.ecrire.rien-garde` : nommer le dossier des réglages.
 - `ecriture.sans-presse-papiers` : la non-lecture du presse-papiers n'est toujours mise à l'épreuve par aucun critère (reconduit).
 - Critères de succès de `raccourci.md` et de `accueil-et-reglages.md` : aucune mesure indiquée ; celui de `dictee.md` sur les applications renvoie à un constat manuel passé.
+
+## Tour 3 — 07/12/2026
+
+Specs jugées : `doc/specs/dictee.md` (87 critères), `doc/specs/raccourci.md` (45 critères), `doc/specs/accueil-et-reglages.md` (59 critères).
+
+### Statut des points bloquants du tour 2
+
+1. `reglages.choisir-la-langue-de-dictee.liste` : corrigé. Le critère est au niveau 2 avec un faux catalogue de trois langues ; `reglages.choisir-la-langue-de-dictee.catalogue-de-macos` porte seul le niveau 3.
+2. Échec de la préparation contre arrêt du moteur : corrigé. L'événement « échec de la préparation » est distinct de « échec » dans l'ontologie ; `dictee.arret-du-moteur.echec-pendant-la-preparation` et `dictee.biper.arret-du-moteur-pendant-la-preparation` sont ajoutés.
+3. Maj et Option ensemble : corrigé (ontologie tranchée, critères pour ⇧⌥F5, ⇧⌥A et ⇧⌥Espace).
+4. Geste hors des trois formes : corrigé sur le fond (exigence `raccourci.refuser-un-geste-hors-des-formes`, message exact, ⌘, et ⌃Suppr acceptés). Mais l'extension des touches de fonction à F13–F19 contredit une décision (voir nouveau point 1).
+5. Textes de l'accueil conclu : corrigé (« pressez F5 », texte exact de `deja-pret`).
+6. « Déjà autorisé » : corrigé (règle d'enregistrement dans l'ontologie et l'exigence, critère `accueil.nouvelle-version.retenir-au-lancement`).
+7. Micro choisi et branché : corrigé (niveau 2 avec l'identifiant `micro-usb-1`, niveau 3 avec le micro intégré et l'événement « micro ouvert », stratégie mise à jour).
+
+Verdict : À reprendre
+
+### Points bloquants
+
+1. **Touches de fonction F13 à F19** (ontologie « Raccourci de dictée », hypothèse de `raccourci.md`, `raccourci.choisir.touche-de-fonction-f13`) : contradiction avec une décision. La décision de cadrage dit que le raccourci se règle avec « une touche F1 à F12 ». L'ontologie et la spec acceptent F1 à F19, et le critère exige que F13 soit accepté. Les décisions font foi. Correction attendue : soit faire acter par l'utilisateur l'extension à F19 dans la décision, soit revenir à F1–F12 et dire ce que donne F13 (par exemple « Ce geste ne peut pas servir de raccourci. »), avec un critère.
+2. **Aucun micro disponible** (`dictee.aucun-micro.debranche`, `dictee.biper.aucun-micro`, transition « démarrage → repos (aucun micro disponible) ») : la source de l'information n'est pas définie. Les critères demandent un « faux moteur » qui signale l'absence de micro, mais la liste des événements du moteur de dictée dans l'ontologie n'a aucun événement « aucun micro ». Le faux moteur ne sait pas quoi envoyer, et l'application ne peut pas distinguer ce cas (« Aucun micro disponible. ») d'un « échec » (« La dictée s'est arrêtée. »). Correction attendue : dire qui constate l'absence de micro, soit un événement du moteur de dictée à ajouter à l'ontologie, soit l'application elle-même avec un faux catalogue des micros vide, avant de lancer le moteur. Puis écrire les deux critères avec ce faux.
+3. **« Micro de macOS » transmis au moteur** (`dictee.aucun-micro.micro-choisi-debranche`, `reglages.choisir-le-micro.choisi-debranche`) : l'attendu « la dictée écoute le micro de macOS » n'a pas de valeur concrète au niveau 2. L'ontologie dit que le moteur de dictée reçoit « l'identifiant du micro à ouvrir ». Pour le micro de macOS, on peut lire deux choses : le faux moteur ne reçoit aucun identifiant, ou il reçoit l'identifiant de l'appareil par défaut lu dans le faux catalogue. Correction attendue : dire ce que le moteur reçoit pour « Micro de macOS », par exemple « aucun identifiant de micro », et l'écrire dans les deux critères.
+4. **Niveau 4 impossible pour une autorisation non accordée** (`accueil.guider.etats`, `accueil.conclure.pret`) : ces critères sont au mauvais niveau. La stratégie fait tourner le niveau 4 avec les autorisations accordées, héritées du lanceur de tests, et dit que l'accord ne s'automatise pas. Au niveau 4, on ne peut donc ni avoir « l'autorisation accessibilité non accordée » (`accueil.guider.etats`) ni voir « la seconde autorisation devenir accordée » (`accueil.conclure.pret`). Correction attendue : garder ces deux critères au niveau 2 seulement. Pour la lecture réelle par l'accessibilité, ajouter un critère de niveau 4 dont l'état de départ est accordé, par exemple « accueil ouvert depuis les Réglages, autorisations accordées : il montre « Micro : accordée. Pour entendre votre voix. » et « Tout est prêt : tapotez ⌘ droite pour dicter. » ».
+
+### Points non bloquants
+
+- `dictee.arret-du-moteur.micro-debranche` : « faux moteur qui signale la perte du micro » ne nomme aucun événement de l'ontologie. L'attendu est le même que pour « échec » : nommer l'événement, ou fusionner avec `dictee.arret-du-moteur.texte-garde`.
+- Démarrage : l'ontologie ne dit pas si « micro ouvert » ou « niveau du micro » font sortir de l'état « démarrage » et arrêtent le délai de 10 s. Seuls la préparation de la langue et le début de l'écoute sont nommés.
+- `reglages.appliquer.valeurs-par-defaut` et `reglages.lancer-a-l-ouverture-de-session.defaut` : le « Quand l'utilisateur ouvre les Réglages » ne se joue pas au niveau 1, et les libellés « Français (France) » et « Micro de macOS » relèvent de l'interface. Écrire au niveau 1 les valeurs du domaine (`fr-FR`, micro de macOS, bips désactivés…).
+- Ponctuation sans ⌘ ni ⌃ (« , » seule, Maj+,) : elle tape du texte, mais tombe dans « Ce geste ne peut pas servir de raccourci. » et non dans « Ce raccourci taperait du texte ». Aucun critère ne le montre ; dire si c'est voulu.
+- « Suppr » : sur un clavier de Mac, le mot désigne la touche d'effacement arrière ou l'effacement avant (⌦). Les deux donnent le même résultat, mais le test doit choisir une touche : la nommer.
+- `raccourci.refuser-un-raccourci-de-macos.spotlight`, niveau 3 : le résultat dépend des réglages du Mac de test (⌘Espace peut être désactivé ou réattribué). Dire que le test lit d'abord le catalogue de macOS, ou choisit un raccourci de macOS toujours actif.
+- Stratégie, micro choisi au niveau 3 : un Mac de test sans micro intégré (Mac mini, Mac Studio) ne peut pas jouer `reglages.choisir-le-micro.micro-ouvert-par-le-moteur`. Dire « l'appareil d'entrée par défaut du Mac de test ».
+- `dictee.ecrire.long` : « caractères Unicode » peut se lire en points de code ou en graphèmes (émoji composés). Préciser.
+- Autorisation micro : la transition « jamais demandée → accordée ou refusée » (réponse à la demande de macOS) n'a pas de critère sur ce que l'accueil montre ensuite.
+- `menu.proposer.quitter-pendant-la-dictee`, niveau 2 : « l'application se termine » ne s'observe pas avec des faux ; dire ce qui est vérifié (par exemple le faux moteur reçoit l'arrêt, le faux écrivain ne reçoit rien).
+- `reglages.choisir-le-micro.liste` : donner les noms des deux micros du faux catalogue.
+- Reconduits du tour 2 : non-lecture du presse-papiers sans critère qui la mette à l'épreuve ; critère de succès de `dictee.md` sur les applications mesuré par un constat manuel passé ; critères de succès de `raccourci.md` et `accueil-et-reglages.md` sans mesure.
