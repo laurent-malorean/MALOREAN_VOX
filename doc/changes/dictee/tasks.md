@@ -21,7 +21,7 @@
 - [ ] dictee.montrer-l-ecoute.focus-garde : rouge → vert → nettoyage
 - [ ] dictee.montrer-l-ecoute.position : rouge → vert → nettoyage
 - [ ] dictee.montrer-l-ecoute.clic-sans-focus : rouge → vert → nettoyage
-- [ ] dictee.montrer-l-ecoute.niveau-hors-bornes : rouge → vert → nettoyage
+- [ ] dictee.montrer-l-ecoute.niveau-hors-bornes : rouge → vert → nettoyage (niveau 1 fait ; niveau 2 à l'étape du cas d'usage)
 - [ ] dictee.montrer-l-ecoute.autre-ecran : rouge → vert → nettoyage
 - [ ] dictee.montrer-le-demarrage.sans-voyant : rouge → vert → nettoyage
 - [ ] dictee.montrer-la-preparation.premier-usage : rouge → vert → nettoyage
@@ -36,21 +36,21 @@
 - [ ] dictee.echec-de-preparation.message-allonge : rouge → vert → nettoyage
 - [ ] dictee.arreter.raccourci : rouge → vert → nettoyage
 - [ ] dictee.arreter.menu : rouge → vert → nettoyage
-- [ ] dictee.arreter.provisoire-fixe : rouge → vert → nettoyage
-- [ ] dictee.arreter.plusieurs-textes-fixes : rouge → vert → nettoyage
-- [ ] dictee.arreter.provisoire-corrige : rouge → vert → nettoyage
-- [ ] dictee.arreter.jonction-espace-ajoutee : rouge → vert → nettoyage
-- [ ] dictee.arreter.jonction-espace-deja-la : rouge → vert → nettoyage
-- [ ] dictee.arreter.jonction-tel-quel : rouge → vert → nettoyage
+- [x] dictee.arreter.provisoire-fixe : rouge → vert → nettoyage
+- [x] dictee.arreter.plusieurs-textes-fixes : rouge → vert → nettoyage
+- [x] dictee.arreter.provisoire-corrige : rouge → vert → nettoyage
+- [x] dictee.arreter.jonction-espace-ajoutee : rouge → vert → nettoyage
+- [x] dictee.arreter.jonction-espace-deja-la : rouge → vert → nettoyage
+- [x] dictee.arreter.jonction-tel-quel : rouge → vert → nettoyage
 - [ ] dictee.arreter.pendant-la-preparation : rouge → vert → nettoyage
 - [ ] dictee.arreter.pendant-la-preparation-sans-message : rouge → vert → nettoyage
 - [ ] dictee.arreter.echap-n-annule-pas : rouge → vert → nettoyage
 - [ ] dictee.arreter.arret-simultane : rouge → vert → nettoyage
 - [ ] dictee.arreter.tapotement-pendant-l-ecriture : rouge → vert → nettoyage
 - [ ] dictee.arreter.tapotement-pendant-l-ecriture-ignore : rouge → vert → nettoyage
-- [ ] dictee.arreter.provisoire-remplace-par-le-fixe : rouge → vert → nettoyage
-- [ ] dictee.arreter.provisoire-efface : rouge → vert → nettoyage
-- [ ] dictee.arreter.unicode-intact : rouge → vert → nettoyage
+- [x] dictee.arreter.provisoire-remplace-par-le-fixe : rouge → vert → nettoyage
+- [ ] dictee.arreter.provisoire-efface : rouge → vert → nettoyage (niveau 1 fait ; niveau 2 à l'étape du cas d'usage)
+- [ ] dictee.arreter.unicode-intact : rouge → vert → nettoyage (niveau 1 fait ; niveau 2 à l'étape du cas d'usage)
 - [ ] dictee.arreter.evenement-tardif : rouge → vert → nettoyage
 - [ ] dictee.arreter.moteur-arrete : rouge → vert → nettoyage
 - [ ] dictee.arreter.moteur-sans-reseau-ni-fichier : rouge → vert → nettoyage
@@ -110,3 +110,31 @@
 
 | Exigence / critère / règle | État | Prouvé par |
 |---|---|---|
+| dictee.arreter.provisoire-fixe | ✅ fait (niveau 1) | crates/domain/tests/dictee/texte_reconnu.rs |
+| dictee.arreter.plusieurs-textes-fixes | ✅ fait (niveau 1) | crates/domain/tests/dictee/texte_reconnu.rs |
+| dictee.arreter.provisoire-corrige | ✅ fait (niveau 1) | crates/domain/tests/dictee/texte_reconnu.rs |
+| dictee.arreter.jonction-espace-ajoutee | ✅ fait (niveau 1) | crates/domain/tests/dictee/texte_reconnu.rs |
+| dictee.arreter.jonction-espace-deja-la | ✅ fait (niveau 1) | crates/domain/tests/dictee/texte_reconnu.rs |
+| dictee.arreter.jonction-tel-quel | ✅ fait (niveau 1) | crates/domain/tests/dictee/texte_reconnu.rs |
+| dictee.arreter.provisoire-remplace-par-le-fixe | ✅ fait (niveau 1) | crates/domain/tests/dictee/texte_reconnu.rs |
+| dictee.arreter.provisoire-efface | ⚠ partiel : niveau 1 fait, niveau 2 (faux écrivain) à l'étape 4 | crates/domain/tests/dictee/texte_reconnu.rs |
+| dictee.arreter.unicode-intact | ⚠ partiel : niveau 1 fait, niveau 2 (faux écrivain) à l'étape 4 | crates/domain/tests/dictee/texte_reconnu.rs |
+| dictee.montrer-l-ecoute.niveau-hors-bornes | ⚠ partiel : niveau 1 fait, niveau 2 (faux panneau) à l'étape 4 | crates/domain/tests/dictee/niveau_du_micro.rs |
+| Propriété de la jonction (plan, étape 1) | ✅ fait | proptest dans crates/domain/tests/dictee/texte_reconnu.rs |
+| Autres critères (étapes 2 à 9 du plan) | ❌ non fait | rendu au coordinateur après l'étape 1, à reprendre par un nouvel agent |
+
+### Étape 1 du plan technique (domaine : texte reconnu, parole, niveau du micro)
+
+- Rouge : tests écrits avec un module à comportement vide (`text()` vide, `is_empty()` faux, niveau non borné), lancés et vus échouer : `left: ""` contre `right: "Bonjour. Merci."`, `"Bonjour. Comment ça va ? à tous"`, `"Bonjour."` ; `is_empty` faux pour un texte effacé ; `MicLevel::new(1.7)` gardé à 1,7. Le rouge n'est pas commité seul (la barrière refuse un test qui échoue), accepté par le coordinateur ; test et code dans le commit `535348d`.
+- Vert : `domain::dictation::{RecognizedText, is_speech, MicLevel}`, noms de l'ontologie et du plan.
+- Mutation de `crates/domain/src/dictation.rs` : 17 mutants, 13 détectés, 4 non viables, aucun survivant.
+- Choix de l'agent :
+  - « espace » lu comme tout blanc Unicode (`char::is_whitespace`), pour la jonction comme pour la parole : une espace insécable ou une tabulation à la jonction n'ajoute pas d'espace, et un texte fait seulement de blancs n'est pas de la parole.
+  - Les morceaux vides sont sautés à la jonction (un texte fixé vide n'ajoute pas d'espace).
+  - `MicLevel::new(NaN)` vaut 0 (nombre illisible), en plus des bornes.
+  - Le fichier `crates/domain/tests/proptest-regressions/texte_reconnu.txt` garde le cas trouvé pendant le rouge, rejoué à chaque passage.
+- Non fait dans cette étape, laissé à l'étape 2 : le déplacement de `Moment` dans `domain::time` (rien ne s'en sert encore dans le domaine).
+
+## Rapport de cohérence
+- Écarts trouvés : aucun avec la spécification, l'ontologie ou les plans pour cette étape.
+- Décisions à valider : aucune.
