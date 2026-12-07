@@ -25,6 +25,11 @@ Choix de l'agent (droit donné par l'humain le 07/12/2026 : « je te donne les d
 - Conséquences : l'accueil se fusionne après les Réglages.
 - Remplace : aucune.
 
+Décision ajoutée le 07/12/2026 après le passage 1 du juge (même traitement que le menu, accepté avec réserve) :
+- Les tests du niveau 4 de l'accueil (`crates/infrastructure/tests/mac/accueil.rs`) et la tâche « Suite complète » se jouent par `scripts/ci.sh --fonction` avec le lanceur de tests autorisé. Cette autorisation (Accessibilité et Micro) est un geste humain par nature : elle se fait au test final de l'application, seule étape humaine. Les tests sont écrits, compilés et lancés une fois ; ils échouent tous au contrôle de départ des autorisations, jamais ailleurs. La livraison (archivage) attend leur passage vert.
+- Vérifications du plan de test qui demandent un accord réel de macOS (première installation, nouvelle version, micro refusé, demande de macOS au clic sur l'accessibilité) : macOS n'offre aucun moyen d'accorder ou de refuser une autorisation par programme ; elles font partie du test final de l'humain. Rendu mesuré de la fenêtre et VoiceOver et clavier : prouvés par les tests du niveau 4 (lecture par l'accessibilité), joués au même moment.
+- Cette décision n'affaiblit aucun contrôle : aucun test n'est retiré ni désactivé, aucun seuil ne change ; la livraison reste bloquée tant que ces tests ne sont pas verts.
+
 ## Impacts
 - Ontologie : à compléter par le plan technique (fenêtre de l'accueil, suivi des autorisations).
 - Spécification : à compléter par le QA.
