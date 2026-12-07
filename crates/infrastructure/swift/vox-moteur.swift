@@ -19,6 +19,9 @@
 //     {"type":"ended"} (toujours le dernier, même après un échec).
 //   vox-moteur microphones
 //     Une ligne {"microphones":[{"id":"…","name":"…"}…]} : les micros branchés, puis fin.
+//   vox-moteur languages
+//     Une ligne {"languages":[{"id":"fr-FR","name":"Français (France)"}…]} : les langues que macOS sait transcrire
+//     (SpeechTranscriber.supportedLocales), nommées dans leur propre langue, première lettre en capitale, puis fin.
 //   Toute autre commande : rien sur la sortie, code 2.
 //
 // Ce programme ne décide de rien d'autre : texte provisoire à l'arrêt, silence de trente secondes, messages et
@@ -100,6 +103,19 @@ func defaultInputID() -> String? {
 
 func listMicrophones() {
     send(["microphones": inputDevices().map { ["id": $0.id, "name": $0.name] }])
+}
+
+// MARK: - Langues transcrites
+
+/// Le nom d'une langue dans sa propre langue, première lettre en capitale ; l'identifiant s'il n'a pas de nom.
+func ownName(_ id: String) -> String {
+    let name = Locale(identifier: id).localizedString(forIdentifier: id) ?? id
+    return name.prefix(1).uppercased() + name.dropFirst()
+}
+
+func listLanguages() async {
+    let ids = await SpeechTranscriber.supportedLocales.map(identifier)
+    send(["languages": ids.map { ["id": $0, "name": ownName($0)] }])
 }
 
 // MARK: - Options de `listen`
@@ -594,6 +610,8 @@ struct VoxMoteur {
         switch arguments.first {
         case "microphones":
             listMicrophones()
+        case "languages":
+            await listLanguages()
         case "listen":
             guard let options = ListenOptions(arguments.dropFirst()) else {
                 event("failed", ["reason": "unknownOption"])
@@ -610,7 +628,7 @@ struct VoxMoteur {
             }
             await listener.run()
         default:
-            FileHandle.standardError.write(Data("usage : vox-moteur listen [options] | vox-moteur microphones\n".utf8))
+            FileHandle.standardError.write(Data("usage : vox-moteur listen [options] | vox-moteur microphones | vox-moteur languages\n".utf8))
             exit(2)
         }
     }

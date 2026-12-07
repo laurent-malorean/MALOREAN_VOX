@@ -200,7 +200,7 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Quand le catalogue des langues de dictée de l'application est interrogé
 - Alors il rend exactement ces langues, ni plus ni moins
 - Niveau : 3 (adaptateur : vrai catalogue des langues de dictée de macOS)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/moteur/langues.rs
 
 ##### reglages.choisir-la-langue-de-dictee.transmise-au-moteur
 - Étant donné la langue de dictée `en-US` choisie dans les Réglages

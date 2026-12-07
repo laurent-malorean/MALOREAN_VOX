@@ -10,12 +10,12 @@ use application::dictate::{Dictate, DictationPorts};
 use application::dictation_requests::DictationRequests;
 use application::launch_at_login::LaunchAtLoginRequests;
 use application::ports::{
-    CatalogUnavailable, DictationLanguageCatalog, LaunchAtLoginView, SettingsControl,
-    SettingsDisplay, SettingsView, ShortcutControlView, SystemShortcutCatalog,
+    CatalogUnavailable, LaunchAtLoginView, SettingsControl, SettingsDisplay, SettingsView,
+    ShortcutControlView, SystemShortcutCatalog,
 };
 use application::watch_shortcut::WatchShortcut;
-use domain::settings::{DictationLanguage, TranscribableLanguage};
 use domain::shortcut::{DEFAULT_SHORTCUT, SystemShortcut};
+use infrastructure::engine::swift_languages::SwiftLanguageCatalog;
 use infrastructure::engine::swift_microphones::SwiftMicrophoneCatalog;
 use infrastructure::engine::swift_transcriber::SwiftTranscriber;
 use infrastructure::keyboard::swift_keyboard::SwiftKeyboard;
@@ -52,23 +52,6 @@ fn transcriber() -> SwiftTranscriber {
     match std::env::var_os("MALOREAN_VOX_FICHIER_AUDIO") {
         Some(file) => engine.with_audio_file(file),
         None => engine,
-    }
-}
-
-/// Provisoire, jusqu'à l'étape 9 du changement `reglages` (`SwiftLanguageCatalog`, `vox-moteur languages`) : les
-/// langues préférées du Mac tiennent lieu de langues que macOS sait transcrire, comme le faisait `vox-moteur` sans
-/// langue donnée.
-struct PreferredLanguagesAsTranscribable(Vec<String>);
-
-impl DictationLanguageCatalog for PreferredLanguagesAsTranscribable {
-    fn transcribable(&self) -> Vec<TranscribableLanguage> {
-        self.0
-            .iter()
-            .map(|id| TranscribableLanguage {
-                language: DictationLanguage(id.clone()),
-                name: id.clone(),
-            })
-            .collect()
     }
 }
 
@@ -111,21 +94,20 @@ fn main() -> Result<(), Startup> {
     let (requests, inputs) = DictationRequests::channel();
     let display = AppKitDisplay::new(mtm, &texts, requests.clone());
     let keyboard = SwiftKeyboard::vox_clavier();
-    let preferred = preferred_languages();
     // Provisoire, jusqu'à l'étape 11 du changement `reglages` (assemblage) : pas encore de fenêtre des Réglages ni de
     // fil du lancement à l'ouverture de session.
     let (settings, _) = AdjustSettings::load(
         SettingsPorts {
             store: Box::new(JsonSettingsFile::user()),
             clock: Box::new(SystemClock::new()),
-            languages: Box::new(PreferredLanguagesAsTranscribable(preferred.clone())),
+            languages: Box::new(SwiftLanguageCatalog::vox_moteur()),
             microphones: Box::new(SwiftMicrophoneCatalog::vox_moteur()),
             system_shortcuts: Box::new(SystemShortcutsNotRead),
             display: Box::new(SettingsWindowNotBuilt),
             launch_at_login: LaunchAtLoginRequests::channel().0,
             dictation: requests.feedback(),
         },
-        preferred,
+        preferred_languages(),
     );
     let ports = DictationPorts {
         transcriber: Box::new(transcriber()),

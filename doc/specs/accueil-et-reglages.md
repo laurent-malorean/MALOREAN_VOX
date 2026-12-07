@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-148 critères, 107 testés, 41 sans test.
+148 critères, 108 testés, 40 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -431,7 +431,7 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Quand le catalogue des langues de dictée de l'application est interrogé
 - Alors il rend exactement ces langues, ni plus ni moins
 - Niveau : 3 (adaptateur : vrai catalogue des langues de dictée de macOS)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/moteur/langues.rs
 
 ##### reglages.choisir-la-langue-de-dictee.transmise-au-moteur
 - Étant donné la langue de dictée `en-US` choisie dans les Réglages

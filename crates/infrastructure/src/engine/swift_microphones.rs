@@ -2,18 +2,13 @@
 //! (une ligne). Programme absent, muet ou réponse illisible : liste vide, et le micro de macOS est alors pris, comme
 //! pour un micro choisi débranché (plan technique).
 
-use crate::bounded_lines::{Line, next_line};
 use crate::engine::contract::parse_microphones;
 use crate::engine::reader::MAX_LINE_BYTES;
-use crate::programs::installed_program;
+use crate::programs::{first_line_of, installed_program};
 use application::ports::MicrophoneCatalog;
 use domain::settings::Microphone;
 use std::ffi::OsString;
-use std::io::BufReader;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
-use std::sync::mpsc::channel;
-use std::thread;
 use std::time::Duration;
 
 /// Attente maximale de la réponse de `vox-moteur microphones`.
@@ -60,34 +55,14 @@ impl SwiftMicrophoneCatalog {
 
 impl MicrophoneCatalog for SwiftMicrophoneCatalog {
     fn connected(&self) -> Vec<Microphone> {
-        let Ok(mut child) = Command::new(&self.program)
-            .args(&self.args)
-            .arg("microphones")
-            .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .spawn()
-        else {
-            return Vec::new();
-        };
-        let (sender, reply) = channel();
-        if let Some(stdout) = child.stdout.take() {
-            thread::spawn(move || {
-                if let Some(Line::Bytes(line)) =
-                    next_line(&mut BufReader::new(stdout), MAX_LINE_BYTES)
-                {
-                    // Personne n'attend plus une réponse arrivée après l'échéance : elle est perdue.
-                    match sender.send(line) {
-                        Ok(()) | Err(_) => {}
-                    }
-                }
-            });
-        }
-        let line = reply.recv_timeout(self.timeout).ok();
-        // Réponse lue ou échéance passée : le programme n'a plus rien à dire. Arrêté s'il tourne encore ; un
-        // programme déjà terminé ne peut plus l'être, et son attente rend aussitôt son état.
-        child.kill().ok();
-        child.wait().ok();
-        line.and_then(|line| parse_microphones(&line))
-            .unwrap_or_default()
+        first_line_of(
+            &self.program,
+            &self.args,
+            "microphones",
+            self.timeout,
+            MAX_LINE_BYTES,
+        )
+        .and_then(|line| parse_microphones(&line))
+        .unwrap_or_default()
     }
 }
