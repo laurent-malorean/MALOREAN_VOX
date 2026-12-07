@@ -7,6 +7,8 @@ Tenu par la session principale (`/change`) : une ligne à la fin de chaque étap
 | Proposition | session principale | 17:39 | 17:39 | 0 | écrite |
 | QA, préparation | qa | 17:27 | 17:43 | — | 30 critères ajoutés, plan de test ; 3 points pour l'architecte |
 | Architecte | architect | 17:44 | 17:48 | — | plan en 8 étapes, aucune dépendance ; ontologie à reporter |
+| Ontologie reportée | session principale | 17:49 | 17:50 | 1 | noms et transitions de Quitter et de la langue |
+| Designer | designer | 17:49 | 17:49 | — | plan d'interface du menu, rien ne remonte |
 
 ## Totaux
 - Durée totale : <min> ; dont attente de l'humain : <min>
