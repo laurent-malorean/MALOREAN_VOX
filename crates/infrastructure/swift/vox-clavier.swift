@@ -10,7 +10,10 @@
 // s'arrête de taper si la saisie sécurisée est active. Ne touche jamais au presse-papiers ; le texte ne va que dans
 // les événements tapés, jamais dans un journal ni une erreur.
 // « vox-clavier secure-input » : écrit {"type":"secure-input","active":true|false} et quitte (code 0), sans écoute.
-// Quitte à la fin de son entrée standard (code 0) ; code 2 si l'écoute ne peut pas être installée.
+// « vox-clavier --tag <n> » : chaque événement tapé porte la marque n (`eventSourceUserData`, la constante
+// SYNTHETIC_KEY_TAG de l'application) ; l'écoute n'écrit aucun événement qui porte n. Sans --tag : aucune marque.
+// Quitte à la fin de son entrée standard (code 0) ; code 2 si l'écoute ne peut pas être installée, pour une commande
+// inconnue ou un argument illisible (rien n'est alors écrit).
 import Carbon.HIToolbox
 import CoreGraphics
 import Foundation
@@ -90,8 +93,30 @@ func write(_ message: [String: Any]) {
     outputLock.unlock()
 }
 
+/// Les arguments : une commande facultative (`secure-input`), et l'option `--tag <n>`. Un argument illisible fait
+/// quitter (code 2) : une marque mal transmise laisserait l'écoute entendre ses propres frappes.
+var command: String?
+var tag: Int64?
+do {
+    var rest = CommandLine.arguments.dropFirst()
+    while let argument = rest.popFirst() {
+        if argument == "--tag", let value = rest.popFirst().flatMap({ Int64($0) }), value != 0 {
+            tag = value
+        } else if command == nil, !argument.hasPrefix("-") {
+            command = argument
+        } else {
+            FileHandle.standardError.write("vox-clavier : argument illisible : \(argument)\n".data(using: .utf8)!)
+            exit(2)
+        }
+    }
+}
+if let command, !["secure-input"].contains(command) {
+    FileHandle.standardError.write("vox-clavier : commande inconnue : \(command)\n".data(using: .utf8)!)
+    exit(2)
+}
+
 // Saisie sécurisée : lue, écrite, puis fin, avant toute écoute du clavier.
-if CommandLine.arguments.dropFirst().first == "secure-input" {
+if command == "secure-input" {
     write(["type": "secure-input", "active": IsSecureEventInputEnabled()])
     exit(0)
 }
@@ -132,9 +157,11 @@ func chunks(of text: String) -> [String] {
 }
 
 /// Tape `text` par morceaux : touche enfoncée puis relâchée, code de touche 0, aucune touche de modification portée,
-/// source d'événements privée (l'état du clavier réel ne s'y mêle pas). Saisie sécurisée relue avant chaque morceau.
+/// source d'événements privée (l'état du clavier réel ne s'y mêle pas), marque `tag` sur chaque événement. Saisie
+/// sécurisée relue avant chaque morceau.
 func typeText(_ text: String) -> String {
     guard let source = CGEventSource(stateID: .privateState) else { return "failed" }
+    if let tag { source.userData = tag }
     for chunk in chunks(of: text) {
         if IsSecureEventInputEnabled() { return "secure-input" }
         let units = Array(chunk.utf16)
@@ -142,6 +169,7 @@ func typeText(_ text: String) -> String {
               let up = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: false) else { return "failed" }
         for event in [down, up] {
             event.flags = []
+            if let tag { event.setIntegerValueField(.eventSourceUserData, value: tag) }
             event.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
             event.post(tap: .cghidEventTap)
         }
@@ -184,6 +212,8 @@ let callback: CGEventTapCallBack = { _, type, event, _ in
         if let machTap { CGEvent.tapEnable(tap: machTap, enable: true) }
         return Unmanaged.passUnretained(event)
     }
+    // Une frappe de ce programme (marquée) n'est jamais rapportée : elle reste dans le flux, l'écoute ne fait que se taire.
+    if let tag, event.getIntegerValueField(.eventSourceUserData) == tag { return Unmanaged.passUnretained(event) }
     let code = event.getIntegerValueField(.keyboardEventKeycode)
     let character: Any = type == .flagsChanged ? NSNull() : ((characterOf(code) as Any?) ?? NSNull())
     write([

@@ -7,7 +7,7 @@
 //! après un échec) et la saisie sécurisée (`SecureInputHolder`).
 
 use crate::assemblee::{Assembled, ON_SCREEN, Shown, WRITING_LIMIT, engine_fixing};
-use crate::support::{Line, SecureInputHolder, Simulator, Typist, line};
+use crate::support::{Line, SecureInputHolder, Simulator, TypingObserver, Typist, line};
 use crate::tap;
 use application::ports::SecureInputState;
 use domain::dictation::{IconState, Notice, PanelView};
@@ -147,9 +147,10 @@ fn two_thousand_characters_reach_the_target_in_order() {
 fn a_key_typed_during_the_writing_is_not_blocked() {
     let text = long_text();
     let typist = Typist::start();
+    let observer = TypingObserver::start();
     let mut simulator = Simulator::with_target("texte");
     let outcome = typist.write(&text);
-    typist.wait_first_key();
+    observer.wait_first_key();
     simulator.play(&[
         Line::character("presser", 'x', &[]),
         Line::character("relacher", 'x', &[]),

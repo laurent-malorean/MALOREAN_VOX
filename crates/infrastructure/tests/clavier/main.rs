@@ -7,6 +7,7 @@ mod ecrivain;
 mod horloge;
 mod lien;
 mod lignes;
+mod marque;
 mod presse_papiers;
 mod programme;
 mod saisie_securisee;

@@ -4,6 +4,11 @@
 
 use std::time::Duration;
 
+/// Marque des frappes simulées par l'application (`eventSourceUserData` des événements tapés par `vox-clavier`) :
+/// l'écoute du clavier ne les rapporte jamais, et la fenêtre des Réglages ne les laisse agir que sur un champ de texte.
+/// « VOXC » en ASCII ; aucune autre source d'événements connue ne la porte.
+pub const SYNTHETIC_KEY_TAG: i64 = 0x564F_5843;
+
 /// Un des quatre modificateurs, sans côté.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Modifier {

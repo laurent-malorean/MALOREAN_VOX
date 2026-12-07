@@ -80,6 +80,8 @@ pub(crate) struct Report {
     pub(crate) entree: u32,
     /// Les frappes reçues avec ⌘, ⌃ ou ⌥.
     pub(crate) raccourcis: Vec<String>,
+    /// La marque de la source de chaque frappe reçue, dans l'ordre (0 sans marque).
+    pub(crate) marques: Vec<i64>,
 }
 
 /// Chemin unique d'un fifo de relevé, dans le dossier temporaire des tests (dans le projet).
@@ -297,7 +299,8 @@ const TYPING_LIMIT: Duration = Duration::from_secs(30);
 #[derive(Debug)]
 pub(crate) struct Typist {
     keyboard: SwiftKeyboard,
-    signals: Receiver<KeyboardSignal>,
+    /// Gardé ouvert : la lecture de `vox-clavier` (réponses des frappes comprises) continue tant qu'on l'écoute.
+    _signals: Receiver<KeyboardSignal>,
     writer: SwiftTextWriter,
 }
 
@@ -310,7 +313,7 @@ impl Typist {
             .expect("vox-clavier prêt (autorisation accessibilité du lanceur de tests)");
         Self {
             keyboard,
-            signals,
+            _signals: signals,
             writer,
         }
     }
@@ -335,7 +338,33 @@ impl Typist {
             .expect("réponse de vox-clavier")
     }
 
-    /// Attend que l'écoute du clavier voie une première touche (la frappe a commencé).
+    /// L'identifiant du programme `vox-clavier` en cours.
+    pub(crate) fn process_id(&self) -> u32 {
+        self.keyboard.process_id().expect("programme lancé")
+    }
+}
+
+/// Une écoute du clavier sans marque : les frappes de `vox-clavier`, que l'écoute de l'application tait, y apparaissent.
+/// Elle dit quand une frappe commence.
+#[derive(Debug)]
+pub(crate) struct TypingObserver {
+    _keyboard: SwiftKeyboard,
+    signals: Receiver<KeyboardSignal>,
+}
+
+impl TypingObserver {
+    pub(crate) fn start() -> Self {
+        let mut keyboard = SwiftKeyboard::with_program(env!("VOX_CLAVIER"), Vec::<String>::new());
+        let signals = keyboard
+            .start()
+            .expect("vox-clavier prêt (autorisation accessibilité du lanceur de tests)");
+        Self {
+            _keyboard: keyboard,
+            signals,
+        }
+    }
+
+    /// Attend une première touche (la frappe a commencé).
     pub(crate) fn wait_first_key(&self) {
         let signal = self
             .signals
@@ -345,11 +374,6 @@ impl Typist {
             matches!(signal, KeyboardSignal::Event(_)),
             "touche attendue : {signal:?}"
         );
-    }
-
-    /// L'identifiant du programme `vox-clavier` en cours.
-    pub(crate) fn process_id(&self) -> u32 {
-        self.keyboard.process_id().expect("programme lancé")
     }
 }
 

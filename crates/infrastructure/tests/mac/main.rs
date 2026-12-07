@@ -11,6 +11,7 @@ mod assemblee;
 mod bout_en_bout;
 mod echap;
 mod ecriture;
+mod marque;
 mod menu;
 mod moteur;
 mod pilote;
