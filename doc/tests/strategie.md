@@ -27,12 +27,12 @@ Le cœur de VOX est fait d'interactions avec macOS (micro, raccourci global, fra
 - Les niveaux 3 et 4 exigent les autorisations micro et accessibilité : ils tournent sur le Mac de développement, pas sur les serveurs de GitHub (macOS n'y laisse pas accorder l'accessibilité).
 - Couverture visée : celle de la boîte à outils (code métier ≥ 90 % des lignes et des branches, mutants détectés ≥ 80 %).
 
-## Ce qui reste à prouver avant de coder
+## Coutures prouvées (essai du 07/12/2026)
 
-Un essai jetable doit montrer que les trois coutures tiennent :
+Les trois coutures tiennent (détail : `doc/decisions/2026-12-07-choix-techniques-v1.md`) :
 
-1. Le moteur de reconnaissance vocale de macOS transcrit un fichier audio produit par `say`, hors ligne, avec un texte stable d'une fois sur l'autre.
-2. Un événement clavier simulé « ⌘ droite » est vu comme un tapotement par l'écoute globale du clavier.
-3. L'application cible de test reçoit exactement le texte écrit par la frappe simulée, accents, guillemets et émoji compris, y compris pour un texte de 2 000 caractères.
+1. Voix : un fichier produit par `say` est transcrit hors micro, à l'identique d'un passage à l'autre. Les tests comparent à une transcription de référence enregistrée, pas à la phrase dite.
+2. Clavier : un « ⌘ droite » simulé est vu par l'écoute bas niveau du clavier (`CGEventTap`), que VOX utilise donc.
+3. Frappe : l'application cible reçoit exactement 2 000 caractères avec accents, guillemets et émoji.
 
-Si l'une échoue, la stratégie est revue avant toute ligne de code.
+Les niveaux 3 et 4 passent par un **lanceur de tests** : une petite application autorisée une fois pour l'accessibilité et jamais reconstruite. Les tests et l'application construite, lancés par elle, héritent de son autorisation.

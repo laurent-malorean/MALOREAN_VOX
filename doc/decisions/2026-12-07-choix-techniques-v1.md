@@ -16,8 +16,9 @@ Validés par l'utilisateur le 07/12/2026. Spécification fonctionnelle : `doc/sp
 
 ## Raccourci global
 
-- Écoute du clavier de tout le Mac (moniteur global d'événements), reconnaissance du tapotement selon la règle de MALOREAN_NOTES (relâché en 500 ms au plus, sans autre touche entre les deux).
-- Supposé couvert par l'autorisation d'accessibilité : à vérifier par l'essai.
+- Écoute du clavier de tout le Mac par une écoute bas niveau (`CGEventTap` en écoute seule), reconnaissance du tapotement selon la règle de MALOREAN_NOTES (relâché en 500 ms au plus, sans autre touche entre les deux).
+- Pas le moniteur global d'événements d'AppKit : il ne voit pas les événements simulés, donc le raccourci ne serait pas testable sans humain (essai des coutures du 07/12/2026).
+- Couvert par l'autorisation d'accessibilité (vérifié).
 
 ## Interface
 
@@ -55,3 +56,12 @@ Validés par l'utilisateur le 07/12/2026. Spécification fonctionnelle : `doc/sp
 - **Autorisations** : accessibilité et micro accordées à l'application, alors que c'est le programme Swift lancé par elle qui écoute et écrit.
 - **Détection du champ actif abandonnée** : macOS répond « aucune valeur » dans VS Code et Slack, et « fenêtre sans champ modifiable » dans Google Docs sous Firefox, qui est pourtant un champ de texte. Décision validée : le texte est toujours envoyé, sauf en saisie sécurisée.
 - Non testé, à la demande de l'utilisateur : champ de mot de passe.
+
+## Résultat de l'essai des coutures de test (07/12/2026)
+
+- **Voix** : un fichier produit par `say` est transcrit par le moteur de macOS sans micro ; trois passages donnent un texte identique, en 0,16 s une fois le modèle chargé. La transcription n'est pas fidèle mot pour mot à la phrase dite : les tests la comparent à une transcription de référence.
+- **Clavier** : un « ⌘ droite » simulé est vu par l'écoute bas niveau, pas par le moniteur global d'AppKit (d'où le choix ci-dessus).
+- **Frappe** : l'application cible reçoit exactement un texte court (accents, guillemets, émoji) et un texte de 2 000 caractères (2 067 unités UTF-16), stable en 1,2 s.
+- **Autorisation et reconstruction** : une application signée localement perd l'accessibilité à chaque reconstruction (son empreinte change). Parade pour les tests : un **lanceur de tests** stable, autorisé une fois et jamais reconstruit ; les programmes qu'il lance héritent de son autorisation et se reconstruisent librement (vérifié).
+- **Autorisation accordée en cours de route** : un programme déjà lancé continue de se voir refuser l'accessibilité ; il faut le relancer.
+- Point ouvert pour les utilisateurs : chaque nouvelle version de VOX devra être réautorisée (accessibilité, sans doute micro). L'accueil doit le prendre en charge.
