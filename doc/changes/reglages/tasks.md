@@ -63,8 +63,8 @@
 - [x] reglages.appliquer.valeurs-par-defaut (partie raccourci : « ⌘ droite ») : rouge → vert → nettoyage
 
 ### Étape 3 — Domaine : dictée
-- [ ] reglages.choisir-la-langue-de-dictee.pendant-la-dictee : rouge → vert → nettoyage
-- [ ] « Ouvrir l'accueil » ne change aucun état et est ignoré après « Quitter » : rouge → vert → nettoyage
+- [x] reglages.choisir-la-langue-de-dictee.pendant-la-dictee : rouge → vert → nettoyage
+- [x] « Ouvrir l'accueil » ne change aucun état et est ignoré après « Quitter » : rouge → vert → nettoyage
 
 ### Étape 4 — Cas d'usage AdjustSettings
 - [ ] reglages.appliquer.fichier-verrouille (partie 2) : rouge → vert → nettoyage
@@ -310,6 +310,27 @@ Mutation des lignes changées (`cargo mutants --package domain --in-diff`, diff 
 | reglages.appliquer.valeurs-par-defaut | ✅ fait (partie 1, raccourci compris) | `lecture::without_a_settings_file_the_defaults_apply_and_nothing_is_set_aside` |
 | règle raccourci.pas-celui-de-macos | ✅ fait (domaine) | `enregistrer::a_shortcut_active_in_macos_is_taken`, `…_disabled_in_macos_or_absent_…`, `other_modifiers_or_another_key_are_not_taken`, `the_effective_shortcut_is_the_choice_unless_macos_takes_it` |
 | Propriétés | ✅ fait | `proprietes_du_choix` : aller-retour `from_stored(to_stored(s))` pour tout raccourci accepté ; lettre ou chiffre sans ⌘ ni ⌃ refusé ; attente qui ignore tout événement jusqu'à son début. `reglages/proprietes` : aller-retour des réglages avec le raccourci |
+
+Étape 3 (domaine : dictée), faite par le développeur le 07/12/2026, après la fusion du menu de l'icône (« Quitter », « Réglages… »). Tests : `crates/domain/tests/dictee/` (`langue.rs`, `accueil.rs` nouveaux ; `quitter.rs`, `proprietes.rs`, aides `support.rs` : `french`, `english`, `language_of`), appels mis à jour dans `dictee/` et `ecriture/`. Code : `crates/domain/src/dictation.rs` (`Request::OpenWelcome`, `Effect::OpenWelcome`, `Effect::StartEngine(SessionId, DictationLanguage)`, `language` porté par `DictationState::{Starting, Preparing, Listening, Writing}`, `Dictation::request(request, now, next_language)` ; `Dictation::engine` réécrit en un seul `match` sur l'état, comportement inchangé), `crates/application/src/dictate.rs` (adaptation provisoire, voir écarts).
+
+Rouge vu : la barrière de commit refuse un test rouge ; test et code sont donc commités ensemble (commit `df33897`, « feat(domain): fix the dictation language at start and ask for the welcome from the settings »). Le rouge a été vu avant le code en deux temps : d'abord la compilation (`no variant … named OpenWelcome found for enum Request`, `this method takes 2 arguments but 3 arguments were supplied`, `variant DictationState::Starting has no field named language`, `this enum variant takes 1 argument but 2 arguments were supplied`), puis, sur une ébauche qui ignorait « Ouvrir l'accueil » et relisait la langue à chaque demande, 6 tests en échec d'assertion :
+- `reglages.choisir-la-langue-de-dictee.pendant-la-dictee` : `left: Some(DictationLanguage("en-US")), right: Some(DictationLanguage("fr-FR"))` ;
+- `langue::a_request_that_starts_nothing_does_not_change_the_language_of_the_dictation` : `Starting { … language: "en-US" }` au lieu de `"fr-FR"` ;
+- propriété `whatever_the_inputs_one_dictation_at_most_and_one_writing_per_dictation` : `left: Some("de-DE"), right: Some("en-US") : langue changée pendant la dictée` ;
+- « Ouvrir l'accueil » au repos, pendant la dictée et deux fois : `left: [], right: [OpenWelcome]`.
+La graine `proptest` née de l'ébauche n'a pas été gardée (`proprietes.regressions` inchangé).
+
+Mutation des lignes changées (`cargo mutants --package domain --package application --in-diff`, diff du commit `df33897`) : 26 mutants, 25 détectés, 1 non compilable, aucun survivant.
+
+Écarts signalés :
+- `Dictate` (étape 7 à venir) : `Effect::OpenWelcome` est ignoré, faute de demande postée (`DictationRequests::open_welcome` vient avec `AdjustSettings`) ; la langue de `Effect::StartEngine` n'est pas lue, le moteur de dictée reçoit encore la langue des réglages (`None` : macOS choisit). La langue passée au domaine est celle des réglages, ou `en-US` faute de choix, valeur sans effet jusqu'à l'étape 7, qui la remplace par `AdjustSettings::next_dictation`. Commentaires « Provisoire » sur les deux lignes.
+- `WritingBeforeQuit` ne porte pas la langue (le plan ne la cite pas ; aucune dictée ne reprend après « Quitter »).
+
+| Exigence / critère / règle | État | Prouvé par |
+|---|---|---|
+| reglages.choisir-la-langue-de-dictee.pendant-la-dictee | ✅ fait | `langue::a_language_chosen_during_a_dictation_waits_for_the_next_one` |
+| règle langue-de-dictee.fixe-pendant-la-dictee | ✅ fait (domaine) | `langue::a_request_that_starts_nothing_does_not_change_the_language_of_the_dictation`, propriété `whatever_the_inputs_one_dictation_at_most_and_one_writing_per_dictation` (langue du lancement = langue de la demande, inchangée pendant la dictée) |
+| « Ouvrir l'accueil » (appui de `reglages.rouvrir-l-accueil.bouton` et `.pendant-la-dictee`, prouvés à l'étape 7) | ✅ fait (domaine) | `accueil::open_welcome_at_rest_asks_for_the_welcome_and_changes_nothing_else`, `…_during_a_dictation_or_the_writing_leaves_the_dictation_unchanged`, `open_welcome_twice_asks_twice_and_the_dictation_goes_on`, `quitter::every_request_after_quit_is_ignored`, propriété `after_quit_…` (aucun `OpenWelcome` après « Quitter ») |
 
 ## Rapport de cohérence
 - Écarts trouvés :
