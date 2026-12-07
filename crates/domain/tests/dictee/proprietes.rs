@@ -9,6 +9,7 @@ use domain::dictation::{
 };
 use domain::writing::WriteOutcome;
 use proptest::prelude::*;
+use proptest::test_runner::FileFailurePersistence;
 use std::collections::HashMap;
 
 #[derive(Debug, Clone)]
@@ -86,6 +87,13 @@ fn apply(dictation: &mut Dictation, input: Input, now: u64) -> (Step, Option<u64
 }
 
 proptest! {
+    // Graines de ce fichier seulement, à côté de lui (`proprietes.regressions`) : les fichiers de propriétés des
+    // autres dossiers portent le même nom et partageaient sinon un seul fichier de graines.
+    #![proptest_config(ProptestConfig {
+        failure_persistence: Some(Box::new(FileFailurePersistence::WithSource("regressions"))),
+        ..ProptestConfig::default()
+    })]
+
     // @rule dictee.une-seule-a-la-fois
     // @rule dictee.tout-arret-ecrit
     #[test]

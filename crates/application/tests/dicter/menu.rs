@@ -15,8 +15,10 @@ use std::sync::mpsc::channel;
 use std::thread;
 use std::time::Duration;
 
-const AT_REST: [&str; 3] = ["Démarrer la dictée", "Réglages…", "Quitter"];
-const WHILE_DICTATING: [&str; 3] = ["Arrêter la dictée", "Réglages…", "Quitter"];
+// Au niveau 2, seul le premier élément du menu dépend du cas d'usage (par l'aspect de l'icône) : « Réglages… » et
+// « Quitter » sont fixes et prouvés par le menu réel (tests AppKit de l'icône et niveau 4).
+const AT_REST: &str = "Démarrer la dictée";
+const WHILE_DICTATING: &str = "Arrêter la dictée";
 
 /// Aucun message n'est apparu dans le panneau d'écoute.
 fn no_notice(display: &FakeDisplay) -> bool {
@@ -30,13 +32,13 @@ fn no_notice(display: &FakeDisplay) -> bool {
 #[test]
 fn at_rest_the_menu_offers_start_settings_and_quit() {
     let mut rig = Rig::new();
-    assert_eq!(rig.display.menu_items(), AT_REST);
+    assert_eq!(rig.display.menu_item(), AT_REST);
 
     rig.listening_with(BONJOUR);
     rig.tap();
 
     assert_eq!(
-        rig.display.menu_items(),
+        rig.display.menu_item(),
         AT_REST,
         "de retour au repos après une dictée"
     );
@@ -49,7 +51,7 @@ fn while_listening_only_the_first_item_changes_to_stop() {
 
     rig.listening();
 
-    assert_eq!(rig.display.menu_items(), WHILE_DICTATING);
+    assert_eq!(rig.display.menu_item(), WHILE_DICTATING);
 }
 
 // @spec menu.proposer.arreter-pendant-le-demarrage
@@ -57,7 +59,7 @@ fn while_listening_only_the_first_item_changes_to_stop() {
 fn stop_from_the_menu_while_starting_writes_nothing_and_returns_to_rest() {
     let mut rig = Rig::new();
     rig.tap();
-    assert_eq!(rig.display.menu_items(), WHILE_DICTATING);
+    assert_eq!(rig.display.menu_item(), WHILE_DICTATING);
 
     rig.menu_stop();
 
@@ -65,7 +67,7 @@ fn stop_from_the_menu_while_starting_writes_nothing_and_returns_to_rest() {
     assert!(rig.writer.texts().is_empty());
     assert!(no_notice(&rig.display));
     assert_eq!(rig.display.icon(), IconState::Idle);
-    assert_eq!(rig.display.menu_items(), AT_REST);
+    assert_eq!(rig.display.menu_item(), AT_REST);
 }
 
 // @spec menu.proposer.arreter-perime
@@ -85,7 +87,7 @@ fn a_stale_stop_after_the_silence_starts_no_dictation() {
     assert_eq!(rig.engine.launches(), 1);
     assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
     assert_eq!(rig.display.icon(), IconState::Idle);
-    assert_eq!(rig.display.menu_items(), AT_REST);
+    assert_eq!(rig.display.menu_item(), AT_REST);
 }
 
 // @spec menu.proposer.demarrer-perime
@@ -114,7 +116,7 @@ fn a_refused_start_from_the_menu_opens_the_welcome_and_keeps_the_menu() {
     assert_eq!(rig.engine.launches(), 0);
     assert_eq!(rig.display.welcomes(), 1);
     assert!(rig.display.icons().is_empty(), "l'icône reste au repos");
-    assert_eq!(rig.display.menu_items(), AT_REST);
+    assert_eq!(rig.display.menu_item(), AT_REST);
 }
 
 // @spec menu.proposer.reglages
@@ -140,7 +142,7 @@ fn settings_while_listening_keeps_the_dictation_which_still_writes_once() {
     assert_eq!(rig.display.settings_opened(), 1);
     assert!(rig.engine.stops_ms(0).is_empty());
     assert!(rig.writer.texts().is_empty());
-    assert_eq!(rig.display.menu_items(), WHILE_DICTATING);
+    assert_eq!(rig.display.menu_item(), WHILE_DICTATING);
 
     rig.tap();
 

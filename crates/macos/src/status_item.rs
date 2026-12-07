@@ -1,7 +1,7 @@
 //! `StatusIcon` : l'icône de la barre des menus et son menu. L'aspect de l'icône vient de `IconLook`, le menu de
 //! `status_menu_entries` (seule description du menu), d'après l'état de l'icône décidé par le domaine : élément de la
 //! dictée, séparateur, « Réglages… », séparateur, « Quitter ». Chaque élément envoie la demande de son libellé.
-// exception: unsafe_code — appels d'AppKit par objc2 et classe Objective-C de la cible du menu (define_class!)
+// exception: unsafe_code — appels d'AppKit par objc2 et classe Objective-C de la cible du menu (define_class!) â revoir: 2027-03-01
 #![expect(unsafe_code, reason = "appels d'AppKit par objc2")]
 
 use crate::accessibility_ids;

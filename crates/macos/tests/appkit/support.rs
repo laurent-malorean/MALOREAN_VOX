@@ -107,7 +107,7 @@ define_class!(
 
 impl QuitWitness {
     /// Le témoin, posé comme délégué de l'application partagée.
-    // exception: unsafe_code — initialisation de la classe Objective-C du témoin (NSObject init), comme la cible du menu
+    // exception: unsafe_code — initialisation de la classe Objective-C du témoin (NSObject init), comme la cible du menu â revoir: 2027-03-01
     #[expect(unsafe_code, reason = "init de NSObject par objc2")]
     pub(crate) fn install(mtm: MainThreadMarker) -> Retained<Self> {
         let this = Self::alloc(mtm).set_ivars(Cell::new(0));

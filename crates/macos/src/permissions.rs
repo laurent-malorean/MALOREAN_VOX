@@ -1,7 +1,7 @@
 //! `SystemPermissions` : l'adaptateur du port de l'état des autorisations. Micro : état de `AVCaptureDevice` pour le
 //! son ; accessibilité : `AXIsProcessTrusted`. Rien n'est demandé à l'utilisateur, rien n'est gardé : l'état est lu à
 //! chaque appel.
-// exception: unsafe_code — lecture d'une constante d'AVFoundation et appel de AXIsProcessTrusted (ApplicationServices), sans argument
+// exception: unsafe_code — lecture d'une constante d'AVFoundation et appel de AXIsProcessTrusted (ApplicationServices), sans argument â revoir: 2027-03-01
 #![expect(
     unsafe_code,
     reason = "constante d'AVFoundation et fonction C du système"

@@ -182,17 +182,25 @@ pub(crate) fn processes_named(name: &str) -> Vec<u32> {
         .collect()
 }
 
-/// Répète `test` jusqu'à ce qu'il réussisse ou que `limit` soit écoulée ; vrai s'il a réussi à temps.
+/// Pause entre deux essais de `within` : un essai lance souvent un processus (`kill -0`, `pgrep`).
+const RETRY_PAUSE: Duration = Duration::from_millis(50);
+
+/// Répète `test` jusqu'à ce qu'il réussisse ou que `limit` soit écoulée ; vrai s'il a réussi à temps. Deux essais
+/// sont espacés de `RETRY_PAUSE` au plus, sans dépasser `limit`.
 pub(crate) fn within(limit: Duration, mut test: impl FnMut() -> bool) -> bool {
     let clock = SystemClock::new();
     let started = clock.now();
+    // Canal jamais alimenté, gardé ouvert : `recv_timeout` y attend toute la durée demandée, puis rend la main.
+    let (_keep_open, never) = channel::<()>();
     loop {
         if test() {
             return true;
         }
-        if clock.now().since(started) >= limit {
+        let elapsed = clock.now().since(started);
+        if elapsed >= limit {
             return false;
         }
+        let _no_message = never.recv_timeout(RETRY_PAUSE.min(limit - elapsed));
     }
 }
 

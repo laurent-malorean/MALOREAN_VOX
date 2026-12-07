@@ -22,11 +22,6 @@
 - [x] interface.parler-la-langue-du-mac.espace-finale : rouge → vert → nettoyage
 - [x] Propriété : le choix est l'une des six et ne change pas avec des blancs autour de chaque identifiant
 - [x] Tests de `pick_language` retirés de `crates/macos/tests/presentation/textes.rs` (repris dans le domaine), `crates/macos/tests/systeme/langues.rs` adapté
-- [x] Étape 3 : `MenuAction::OpenSettings` et `MenuAction::Quit` prouvés par `settings_and_quit_send_their_own_request` (`crates/macos/tests/presentation/menu.rs`) ; rouge vu sur une version provisoire qui n'envoyait rien : `left: []`, `right: [Request(OpenSettings), Request(Quit)]`.
-
-Mutation des fichiers modifiés aux étapes 2 et 3 : `crates/application/src/dictation_requests.rs`, premier passage 2 survivants (`DictationRequests::open_settings` et `quit` remplacés par `()` : seuls les tests de `macos` les appelaient) ; test `requests_reach_the_queue_in_order` (`crates/application/tests/dicter/boucle.rs`) complété ; second passage : 7 détectés, 9 non compilables, aucun survivant. `crates/macos/src/presentation.rs` et `crates/macos/src/texts.rs` : 25 détectés, 3 délais dépassés (comptés détectés), 6 non compilables, aucun survivant. `crates/domain/src/dictation.rs` : deux valeurs d'énumération ajoutées, aucun mutant nouveau.
-
-Mutation de `crates/domain/src/interface_language.rs`
 
 ### Étape 2 — Textes du menu
 - [x] interface.parler-la-langue-du-mac.menu-dans-les-six-langues : rouge → vert → nettoyage
@@ -72,12 +67,12 @@ Mutation de `crates/domain/src/interface_language.rs`
 - [x] menu.proposer.quitter-sans-programme-orphelin : rouge → vert → nettoyage
 - [x] interface.parler-la-langue-du-mac.menu-en-italien : rouge → vert → nettoyage
 - [x] interface.parler-la-langue-du-mac.menu-en-anglais-a-defaut : rouge → vert → nettoyage
-- [ ] Passage par le lanceur de tests autorisé (`scripts/ci.sh --fonction`) : attend les autorisations du Mac, données au test final
+- [ ] Passage par le lanceur de tests autorisé (`scripts/ci.sh --fonction`) : attend les autorisations du Mac ; se fera au test final de l'application
 
 ### Étape 8 — Ontologie et traçabilité (session principale)
-- [ ] Noms de code reportés à l'ontologie (session principale)
+- [x] Noms de code reportés à l'ontologie (session principale)
 
-- [ ] Suite complète, couverture, mutation au-dessus des seuils
+- [x] Suite complète, couverture, mutation au-dessus des seuils (mesurées par le juge au premier passage : métier 99,28 % des lignes et 98,25 % des branches, reste 96,97 % et 88,28 % ; 48 mutants, aucun survivant)
 
 ## Bilan
 
@@ -160,6 +155,12 @@ Mutation des lignes changées de `crates/macos` (`--in-diff`, étape 6) : 3 muta
 - Rouge propre au comportement non vu : la vérification des autorisations précède tout geste, et le pilote refuse toute commande d'accessibilité sans autorisation. Le premier passage autorisé (`scripts/ci.sh --fonction`) donnera le résultat réel.
 - Rien à prouver sans autorisation dans ces neuf critères : chacun lit l'application par l'accessibilité.
 - Transcription de « Bonjour à tous » (`premier-plan-garde`) : comparée mot à mot, sans casse ni ponctuation (`bonjour`, `à`, `tous`), puis une seule espace finale ; aucune transcription de référence enregistrée pour cette phrase.
+
+Reprise après le premier passage du juge (points mineurs) :
+- `menu.proposer.repos` et `.pendant-la-dictee`, niveau 2 : le faux affichage écrivait « Réglages… » et « Quitter » en dur, donc l'assertion les comparait à eux-mêmes. Elle ne porte plus que sur le premier élément, seul décidé par le cas d'usage (par l'aspect de l'icône). « Réglages… », « Quitter » et l'ordre sont prouvés par le menu réel : `icone::the_menu_is_dictation_separator_settings_separator_quit` (AppKit, joué par la barrière) et le niveau 4 (écrit, non joué faute d'autorisations).
+- Exceptions du projet : les 11 lignes `exception:` reçoivent `revoir: 2027-03-01` (moins de 90 jours), motifs inchangés.
+- Attente bornée des tests de bout en bout (`within`, `crates/infrastructure/tests/mac/pilote.rs`) : 50 ms au plus entre deux essais, par `recv_timeout` sur un canal jamais alimenté, sans dépasser la limite.
+- Graines des propriétés du domaine : un fichier par fichier de propriétés, à côté de lui (`proprietes.regressions`, `FileFailurePersistence::WithSource`) pour la dictée, l'écriture et la langue de l'interface ; la graine de « Quitter » passe dans `crates/domain/tests/dictee/proprietes.regressions`. Emplacement vérifié par une propriété d'essai qui échoue, retirée ensuite.
 
 ## Rapport de cohérence
 - Écarts trouvés :

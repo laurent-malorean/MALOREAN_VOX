@@ -4,7 +4,7 @@
 //! Harnais minimal, sans libtest (qui fait tourner chaque test sur un autre fil) : il répond à nextest comme libtest
 //! (`--list --format terse`, `--ignored`, `--include-ignored`, `--exact <nom>`) et fait tourner chaque test choisi sur
 //! le fil principal. Un test qui échoue s'arrête par une assertion, comme sous `#[test]`.
-// exception: clippy::expect_used — harnais de test sans libtest : le test qui échoue s'arrête, comme sous #[test] (clippy.toml)
+// exception: clippy::expect_used — harnais de test sans libtest : le test qui échoue s'arrête, comme sous #[test] (clippy.toml) â revoir: 2027-03-01
 #![expect(clippy::expect_used, reason = "code de test")]
 
 mod affichage;

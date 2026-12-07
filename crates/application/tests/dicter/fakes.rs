@@ -522,12 +522,6 @@ impl FakeDisplay {
         }
     }
 
-    /// Les trois éléments du menu de l'icône, dans l'ordre, déduits de l'aspect de l'icône comme dans l'interface
-    /// réelle (`status_menu_entries`).
-    pub(crate) fn menu_items(&self) -> [&'static str; 3] {
-        [self.menu_item(), "Réglages…", "Quitter"]
-    }
-
     fn count(&self, wanted: Shown) -> usize {
         self.log().iter().filter(|shown| **shown == wanted).count()
     }
