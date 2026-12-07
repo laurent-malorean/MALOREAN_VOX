@@ -1,6 +1,6 @@
 # Ontologie — MALOREAN_VOX
 
-État : **validé par l'utilisateur** (07/12/2026). Aucun code n'existe encore : la colonne « Code » donne les noms à employer, repris de MALOREAN_NOTES quand la notion y existe.
+État : **validé par l'utilisateur** (07/12/2026). Le code des six fonctions de la V1 (raccourci de dictée, dictée, écriture, icône et menu, Réglages, accueil) existe sur `main` : la colonne « Code » donne les noms réels, vérifiés contre le code à la revue de dérive du 07/12/2026 (`doc/drift/2026-12-07.md`). Sont repris de MALOREAN_NOTES : le moteur de dictée et ses noms.
 
 ## Concepts
 
@@ -12,8 +12,8 @@
 | Démarrage | `DictationState::Starting`, `STARTING_TIMEOUT` | L'état d'une dictée entre la demande de démarrage (tapotement du raccourci de dictée ou menu de l'icône) et le premier événement du moteur de dictée : le moteur de dictée est lancé, la dictée attend qu'il annonce la préparation de la langue ou le début de l'écoute. Sans événement en 10 s, c'est un arrêt du moteur de dictée. |
 | Écoute | `DictationState::Listening` | La période où le micro est ouvert pour une dictée, du début de l'écoute annoncé par le moteur de dictée à l'arrêt. Une dictée a au plus une écoute. |
 | Moteur de dictée | `Transcriber` (port), `EngineSession` (un lancement), `EngineEvent::{Preparing, PreparationFailed, NoMicrophone, MicrophoneOpened, Listening, Provisional, Fixed, Level, Failed, Ended}`, `EngineSignal::{Event, Closed}` (sortie du programme fermée), `vox-moteur` (programme Swift) | Ce qui transforme la voix en texte : le moteur de reconnaissance vocale de macOS, sur le Mac, sans connexion, lancé par l'application comme un programme séparé. Il reçoit la langue de dictée et, pour un micro choisi dans les Réglages et branché, l'identifiant du micro à ouvrir ; pour le micro de macOS, il ne reçoit aucun identifiant de micro et ouvre le micro par défaut de macOS. Il envoie des événements : préparation de la langue, échec de la préparation, aucun micro (aucun micro à ouvrir au démarrage), micro ouvert (avec l'identifiant du micro ouvert), début de l'écoute, texte provisoire, texte fixé, niveau du micro, échec, fin. « Échec de la préparation » (téléchargement du modèle impossible) est distinct de « échec » (toute autre panne, y compris la perte du micro pendant l'écoute). C'est le moteur de dictée qui constate qu'aucun micro n'est disponible : l'application ne le cherche pas elle-même. Règle : `dictee.son-reste-sur-le-mac`. |
-| Texte provisoire | `provisionalText` | Le texte que le moteur de dictée peut encore corriger. Jamais montré à l'utilisateur. À l'arrêt, il est fixé tel quel. |
-| Texte fixé | `fixedText` | Le texte que le moteur de dictée ne corrigera plus. |
+| Texte provisoire | `EngineEvent::Provisional` (message `provisional` du moteur de dictée, champ `text`) | Le texte que le moteur de dictée peut encore corriger. Jamais montré à l'utilisateur. À l'arrêt, il est fixé tel quel. |
+| Texte fixé | `EngineEvent::Fixed` (message `fixed` du moteur de dictée, champ `text`) | Le texte que le moteur de dictée ne corrigera plus. |
 | Texte reconnu | `RecognizedText` | Tout le texte d'une dictée au moment de l'arrêt : les textes fixés, dans l'ordre, suivis du texte provisoire fixé tel quel. C'est lui qui est écrit. Ponctuation et majuscules viennent du moteur de dictée. |
 | Silence | `Silence`, `SILENCE_TIMEOUT` | Trente secondes sans parole pendant l'écoute : seul un texte provisoire ou fixé qui contient autre chose que des espaces compte comme parole ; un texte fait seulement d'espaces et le niveau du micro ne comptent pas. Règle : `dictee.silence-arrete`. |
 | Niveau du micro | `MicLevel` | L'intensité du son capté, de 0 (aucun son) à 1, environ dix fois par seconde, montrée par le panneau d'écoute (élément d'accessibilité « Niveau du micro », dont la valeur est ce nombre). Ne compte jamais comme parole. |
@@ -102,7 +102,7 @@ Sans objet : l'application ne range aucun objet de l'utilisateur.
 | `ecriture.rien-si-texte-vide` | Un texte reconnu vide n'est pas écrit. | Oui | `domain::writing::TextToWrite::from_recognized` |
 | `raccourci.bascule` | Le raccourci de dictée démarre une dictée s'il n'y en a pas, et l'arrête sinon. | Oui | `domain::dictation::Dictation` |
 | `raccourci.une-pression-une-bascule` | Une pression ne bascule qu'une fois : la répétition d'une touche maintenue est ignorée. | Oui | `domain::shortcut::ShortcutDetector` |
-| `raccourci.pas-celui-de-macos` | Un raccourci de dictée ne peut pas être un raccourci déjà pris par macOS. Un raccourci pris par une autre application est accepté. | Oui | `domain::shortcut::is_taken_by_macos`, appelée par `application::watch_shortcut::WatchShortcut` (choix dans les Réglages) et `application::adjust_settings::AdjustSettings::load` (raccourci lu dans le fichier) |
+| `raccourci.pas-celui-de-macos` | Un raccourci de dictée ne peut pas être un raccourci déjà pris par macOS. Un raccourci pris par une autre application est accepté. | Oui | `domain::shortcut::is_taken_by_macos`, appelée directement par `application::watch_shortcut::WatchShortcut` (choix dans les Réglages) et, pour le raccourci lu dans le fichier, par `domain::shortcut::effective_dictation_shortcut` que `application::adjust_settings::AdjustSettings` appelle au chargement et au calcul du raccourci en vigueur |
 | `tapotement.limite` | Un tapotement dure 500 ms au plus, sans autre touche entre la pression et le relâchement. | Oui | `domain::shortcut::TapDetector` |
 | `langue-de-dictee.fixe-pendant-la-dictee` | La langue de dictée d'une dictée ne change pas pendant celle-ci. | Oui | `domain::dictation::Dictation` (langue portée par l'état de la dictée, jamais relue) |
 | `panneau-d-ecoute.sans-focus` | Le panneau d'écoute ne prend jamais le focus. | Oui (niveau 4 : bout en bout) | `macos::listening_panel::ListeningPanel` |
@@ -128,9 +128,17 @@ Sans objet : l'application ne range aucun objet de l'utilisateur.
 
 ## Écarts
 
+Relevés par la revue de dérive du 07/12/2026 (détail, preuves et décisions : `doc/drift/2026-12-07.md`). Aucun ne change le corps de l'ontologie.
+
 | Type | Écart | Concept ou règle | Suite |
 |---|---|---|---|
-| — | Aucun : le logiciel n'existe pas encore. | — | — |
+| manque | Les tests des niveaux 3 et 4 (marqués `mac:`) n'ont jamais été joués dans leur ensemble : ils attendent les autorisations du Mac (lanceur de tests). Seuls un test du niveau 3 de la dictée et quelques essais d'échec ont tourné. | `dictee.son-reste-sur-le-mac`, `panneau-d-ecoute.sans-focus`, `ecriture.vers-le-champ-actif-a-l-arret`, `ecriture.sans-presse-papiers` (preuve réelle seulement à ces niveaux) | Jouer `scripts/ci.sh --fonction` au test final ; la livraison reste refusée d'ici là |
+| manque | Le budget « début d'écoute moins de 500 ms après le tapotement » n'a jamais été mesuré (niveau 4 jamais joué). | Dictée | Mesure au premier passage du niveau 4 |
+| défaut | La mise de côté d'un fichier des réglages illisible vérifie que le nom est libre puis renomme : `rename` écraserait un fichier apparu entre les deux (seconde instance lancée dans la même seconde). | `reglages.illisibles-mis-de-cote` | Rare ; renommage exclusif ou décision « une seule instance » à prendre dans un changement |
+| irritant | Au lancement, le catalogue des raccourcis de macOS est lu sur le fil principal, avant l'apparition de l'icône : jusqu'à 2 s d'attente possibles. | Réglages, Icône de la barre des menus | Lecture hors du fil principal ou mesure au niveau 4 |
+| manque | L'inscription et le retrait réels du lancement à l'ouverture de session n'ont aucun test automatique (`register` et `unregister` de `SystemLaunchAtLogin`) ; l'application d'essai le garde en mémoire. | Lancement à l'ouverture de session | Vérifié seulement au test final de l'application |
+| manque | Des variations de `SettingsWindow` (annonce VoiceOver, zone vidée sans la cacher, clic droit, boucle de tabulation, centrage) survivent aux tests ; `pump_until(|| true)` reste dans `affichage.rs`. | Réglages | Changement de renforcement des tests de la fenêtre |
+| défaut | `scripts/tests/test-secrets.sh` recopie la commande du détecteur au lieu de rejouer l'étape de `scripts/ci.sh`, et compte tout code non nul comme un refus ; `scripts/lanceur-de-tests.sh` garde un verrou `reprise` après un lancement tué. | Contrôles de la CI (hors règles métier) | Changement de contrôle, à décider par l'humain (`CLAUDE.md`) |
 
 ## Mots à ne pas confondre
 
@@ -163,9 +171,21 @@ Sans objet : l'application ne range aucun objet de l'utilisateur.
 
 ## Traçabilité vers le code
 
+Relevée à la revue de dérive du 07/12/2026 : chaque nom de la colonne « Code » des concepts existe dans `crates/` (vérifié), chaque module cité existe. Les liens ne définissent pas les concepts. « Jamais joué » : le test existe et compile, mais ne s'est pas exécuté sur le Mac autorisé (voir « Écarts »).
+
 | Concept | Réalisé par | Preuve |
 |---|---|---|
-| — | Aucun code encore. | — |
+| Dictée, Démarrage, Écoute, Quitter, Silence, Niveau du micro | `domain::dictation` (`Dictation`, `DictationState`), `application::dictate` (`Dictate`), `application::dictation_requests` | `domain/tests/dictee/`, `application/tests/dicter/` (niveaux 1 et 2) |
+| Moteur de dictée, Texte reconnu, Langue de dictée, Micro | `application::ports` (`Transcriber`), `infrastructure::engine` (`SwiftTranscriber`, contrat JSON, langues, micros), `vox-moteur.swift` | `infrastructure/tests/moteur/` (niveau 2), `infrastructure/tests/mac/moteur.rs`, `micro.rs` (niveau 3, jamais joués) |
+| Écriture, Saisie sécurisée, Champ actif | `domain::writing`, `application::dictate::Dictate::write`, `infrastructure::keyboard` (`SwiftTextWriter`, `SwiftSecureInput`), `vox-clavier.swift` | `domain/tests/ecriture/`, `application/tests/dicter/ecrire.rs`, `saisie_securisee.rs`, `infrastructure/tests/clavier/`, `infrastructure/tests/mac/ecriture.rs` (niveau 3, jamais joué) |
+| Raccourci de dictée, Touche seule, Tapotement, Attente d'un geste | `domain::shortcut`, `domain::keyboard`, `application::watch_shortcut` (`WatchShortcut`), `application::shortcut_requests`, `infrastructure::keyboard` (`SwiftKeyboard`, `SwiftSystemShortcutCatalog`) | `domain/tests/raccourci/`, `application/tests/surveiller/`, `application/tests/lancer/`, `infrastructure/tests/mac/raccourci_choisi.rs` (niveau 3, jamais joué) |
+| Écoute du clavier | `application::watch_shortcut`, `infrastructure::keyboard::swift_keyboard`, `vox-clavier.swift` | `application/tests/surveiller/mise_en_route.rs`, `infrastructure/tests/clavier/` |
+| Icône de la barre des menus, Menu de l'icône, Voyant | `macos::status_item`, `macos::presentation` | `macos/tests/presentation/menu.rs`, `macos/tests/appkit/icone.rs` (niveau 4, jamais joué) |
+| Panneau d'écoute, Message, Bip | `macos::listening_panel`, `macos::panel_layout`, `macos::display`, `macos::beep_player` | `macos/tests/presentation/`, `macos/tests/appkit/panneau.rs` (niveau 4, jamais joué), `application/tests/dicter/bips.rs` |
+| Réglages, Fichier des réglages, Lancement à l'ouverture de session | `domain::settings`, `application::adjust_settings`, `application::launch_at_login`, `infrastructure::settings_file`, `macos::settings_window`, `macos::settings_presentation`, `macos::shortcut_control`, `macos::launch_at_login` | `domain/tests/reglages/`, `application/tests/regler/`, `infrastructure/tests/reglages/`, `macos/tests/presentation/reglages.rs`, `macos/tests/appkit/reglages.rs` (niveau 4, jamais joué) |
+| Accueil, Suivi des autorisations, Autorisation, Nouvelle version | `domain::welcome`, `domain::permission`, `application::welcome`, `application::welcome_requests`, `macos::welcome_window`, `macos::welcome_presentation`, `macos::permissions`, `macos::system_settings` | `domain/tests/accueil/`, `application/tests/accueil/`, `macos/tests/presentation/accueil.rs`, `macos/tests/appkit/accueil.rs` (niveau 4, jamais joué) |
+| Langue de l'interface | `domain::interface_language`, `macos::texts`, `macos/locales/<langue>/vox.ftl` | `domain/tests/langue_de_l_interface/`, `macos/tests/presentation/textes.rs` |
+| Assemblage | `app` (`main.rs` : adaptateurs, interface et cas d'usage, sans règle) | `infrastructure/tests/assemblage/`, `infrastructure/tests/mac/assemblee.rs`, `bout_en_bout.rs` (niveau 4, jamais joué) |
 
 ## Index des décisions
 

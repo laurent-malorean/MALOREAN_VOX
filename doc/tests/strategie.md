@@ -36,4 +36,6 @@ Les trois coutures tiennent (détail : `archive/2026-12-07-choix-techniques-v1`)
 2. Clavier : un « ⌘ droite » simulé est vu par l'écoute bas niveau du clavier (`CGEventTap`), que VOX utilise donc.
 3. Frappe : l'application cible reçoit exactement 2 000 caractères avec accents, guillemets et émoji.
 
+État au 07/12/2026 (revue de dérive) : les niveaux 1 et 2 tournent à chaque commit ; les tests des niveaux 3 et 4 sont écrits et compilent, mais n'ont pas encore tourné dans leur ensemble : ils attendent les autorisations du lanceur, données au test final de l'application. Tant qu'ils n'ont pas passé, la livraison d'une fonction est refusée.
+
 Les niveaux 3 et 4 passent par un **lanceur de tests** : une petite application autorisée une fois pour l'accessibilité et jamais reconstruite. Les tests et l'application construite, lancés par elle, héritent de son autorisation.

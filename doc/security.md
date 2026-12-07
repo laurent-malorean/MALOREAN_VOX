@@ -8,7 +8,7 @@
 - **Texte reconnu** : passe en mémoire du moteur à l'application, puis est tapé dans le champ actif ; jamais écrit sur disque, jamais dans le presse-papiers (`ecriture.sans-presse-papiers`), jamais dans un journal.
 - **Frappes du clavier** : le programme `vox-clavier` écoute tout le clavier en écoute seule. Il ne transmet que les touches et modificateurs utiles à la reconnaissance du raccourci ; l'application n'en garde que l'état du tapotement en cours, jamais l'historique.
 - **Saisie sécurisée** (mot de passe) : l'application refuse d'écrire (`ecriture.refusee-en-saisie-securisee`) ; macOS n'y transmet aucune frappe à l'écoute.
-- **Réglages** : un fichier JSON local (raccourci, langue, micro, lancement à l'ouverture de session). Aucune donnée personnelle.
+- **Réglages** : un fichier JSON local (bips, raccourci de dictée, micro, langue de dictée, et si l'autorisation accessibilité a déjà été accordée). Le lancement à l'ouverture de session n'y est pas : il est tenu par macOS (`SMAppService`). Aucune donnée personnelle.
 - **Journaux** : aucun texte reconnu ni frappe dans les journaux.
 
 ## Acteurs et droits

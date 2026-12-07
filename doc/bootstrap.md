@@ -1,6 +1,6 @@
 # Démarrage — MALOREAN_VOX
 
-Rapport du démarrage (`doc/toolbox/developer/driven-development/project-bootstrap.md`), au 07/12/2026.
+Rapport du démarrage (`doc/toolbox/developer/driven-development/project-bootstrap.md`), au 07/12/2026, mis à jour par la revue de dérive de fin de V1 (`doc/drift/2026-12-07.md`).
 
 - Boîte à outils : révision de `doc/toolbox/VERSION.json`.
 - Profil : application interactive, locale.
@@ -9,16 +9,16 @@ Rapport du démarrage (`doc/toolbox/developer/driven-development/project-bootstr
 
 - Cadrer : prouvé. Décision `archive/2026-12-07-cadrage-v1`, spécifications et ontologie validées par l'utilisateur.
 - Profil : prouvé (ci-dessus).
-- Boîte à outils : installée ; hook actif dès que le squelette est dans `main`.
+- Boîte à outils : installée ; le squelette est dans `main`. Le hook git est actif par `git config core.hooksPath tools/toolbox-checks` (réglage local à chaque dossier de travail).
 - Isoler le travail : une fonction = une branche et un dossier `worktrees/<fonction>`.
 - Architecture : prouvée. `doc/architecture.md` ; sens des dépendances contrôlé à chaque commit et refusé sur dix violations volontaires.
-- Sécurité : partielle. `doc/security.md` et détecteur de secrets à poser ; fichiers privés (`_SECRET`, `CLAUDE.local.md`) refusés par la CI ; licences et failles des dépendances contrôlées par `cargo deny`.
-- Chaîne de contrôle : prouvée pour la barrière (mise en forme, lints, dépendances, sens des dépendances, tests et couverture, contrôles communs). Seuil de couverture vu refusé sur une fonction à moitié testée. Mutation et tests du Mac branchés, sans code à éprouver encore.
-- Interface : à faire, avec la première fonction qui a un écran.
+- Sécurité : prouvée. `doc/security.md` écrit ; détecteur de secrets (`gitleaks`) dans la barrière de commit, prouvé par `scripts/tests/test-secrets.sh` ; fichiers privés (`_SECRET`, `CLAUDE.local.md`) refusés par la CI ; licences et failles des dépendances contrôlées par `cargo deny`.
+- Chaîne de contrôle : prouvée pour la barrière (mise en forme, lints, dépendances, sens des dépendances, tests et couverture, contrôles communs). Seuil de couverture vu refusé sur une fonction à moitié testée. Mutation (livraison) et tests du Mac (fin de fonction) branchés ; les tests du Mac n'ont pas encore tourné dans leur ensemble (autorisations du lanceur de tests).
+- Interface : faite avec les fonctions icône et menu, Réglages et accueil (maquettes `doc/design/`, plans d'interface dans `doc/changes/`).
 - Observabilité : non applicable (ni service ni processus permanent exposé).
-- Première fonction de bout en bout : à faire, le raccourci de dictée.
-- Revue avant d'élargir : à faire après la première fonction.
+- Première fonction de bout en bout : faite, le raccourci de dictée. Les cinq autres fonctions de la V1 (dictée, écriture, icône et menu, Réglages, accueil) sont intégrées dans `main`, aucune n'est encore livrée (archivée) : la livraison attend les tests des niveaux 3 et 4.
+- Revue avant d'élargir : faite, première revue de dérive le 07/12/2026 (`doc/drift/2026-12-07.md`).
 
 ## Prochaine étape autorisée
 
-Le raccourci de dictée, en TDD, par `/change`.
+Jouer `scripts/ci.sh --fonction` sur le Mac autorisé, puis livrer les fonctions (`release --archive`).
