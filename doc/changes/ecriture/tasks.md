@@ -77,17 +77,19 @@ Code fait (`vox-clavier` : commande `type`, frappe par morceaux, garde de la sai
 - [ ] dictee.ecrire.touche-de-modification-tenue — écrit, non joué
 - [ ] dictee.ecrire.presse-papiers-riche — écrit, non joué
 - [ ] dictee.ecrire.presse-papiers-vide — écrit, non joué
-- [ ] dictee.ecrire.programme-du-clavier-absent — partie adaptateur écrite, non jouée ; message et repos après l'étape 3
-- [ ] dictee.refuser-en-saisie-securisee.mot-de-passe (partie 3) — partie adaptateur écrite, non jouée
-- [ ] dictee.refuser-en-saisie-securisee.champ-reste-vide — partie adaptateur écrite, non jouée ; message après l'étape 3
-- [ ] dictee.refuser-en-saisie-securisee.tenue-par-une-autre-application — partie adaptateur écrite, non jouée ; message après l'étape 3
-- [ ] dictee.arreter.tapotement-pendant-l-ecriture (partie 3) — non écrit : le cas d'usage est branché sur l'écrivain réel (étape 3 faite) ; test à écrire avec l'étape 6
+- [ ] dictee.ecrire.programme-du-clavier-absent — partie adaptateur et partie dictée assemblée (message, repos, application qui tourne) écrites, non jouées
+- [ ] dictee.refuser-en-saisie-securisee.mot-de-passe (partie 3) — partie adaptateur et partie dictée assemblée écrites, non jouées
+- [ ] dictee.refuser-en-saisie-securisee.champ-reste-vide — partie adaptateur et partie dictée assemblée (message) écrites, non jouées
+- [ ] dictee.refuser-en-saisie-securisee.tenue-par-une-autre-application — partie adaptateur et partie dictée assemblée (message) écrites, non jouées
+- [ ] dictee.arreter.tapotement-pendant-l-ecriture (partie 3) — écrit (dictée assemblée), non joué
 - [x] `vox-clavier secure-input` répond selon le contrat (barrière, sans autorisation)
 
 ### Étape 7 — intégration (niveau 4)
-- [ ] dictee.ecrire.autre-application : rouge → vert → nettoyage
+- [x] Assemblage : écrivain réel et saisie sécurisée branchés dans l'application (`crates/app`), écrivain d'attente supprimé ; l'application se construit
+- [ ] dictee.ecrire.autre-application : rouge → vert → nettoyage — écrit, non joué
 - [ ] dictee.ecrire.reglages-de-vox : rouge → vert → nettoyage (risque ouvert : les Réglages n'existent pas encore)
-- [ ] dictee.ecrire.rien-garde : rouge → vert → nettoyage
+- [ ] dictee.ecrire.rien-garde : rouge → vert → nettoyage — écrit (application d'essai), non joué
+- [ ] Partie « est écrit » de dictee.arreter.raccourci (niveau 4, critère de la dictée) — écrit, non joué
 
 ### Fin
 - [ ] Suite complète, couverture, mutation au-dessus des seuils
@@ -302,6 +304,45 @@ Choix du développeur (détails tranchés) :
 **Écarts signalés :**
 - Les parties « message », « repos » et « écrivain jamais appelé » des tests de niveau 3 (`programme-du-clavier-absent`, `champ-reste-vide`, `tenue-par-une-autre-application`) et `dictee.arreter.tapotement-pendant-l-ecriture` (partie 3) ne sont pas encore écrites : hors des étapes demandées (2 et 3) ; à faire avec l'étape 6 maintenant que le cas d'usage est branché sur les ports.
 - Le `tmp/` du dossier de travail ne peut pas servir de `TMPDIR` à cargo-mutants (copie récursive) ; `scripts/ci.sh --livraison` lancé depuis un dossier de travail emploie ce même dossier : même problème probable, non vérifié. Non corrigé ici (script de CI hors du périmètre demandé) ; à traiter par la session principale.
+
+### Fusion de `dictee` et étape 7 — intégration, 07/12/2026
+
+Fusion : commit `7a28ff4` (`chore(ecriture): merge the dictation branch into the writing branch`). Conflits résolus en gardant les deux apports : `build.rs` (programme d'aide de la saisie sécurisée et pilote du niveau 4), `swift_keyboard.rs` (lien de l'écrivain et programme rangé dans le paquet), `cible.swift` (formes et relevé, plus titre et plein écran), `vox-simulateur.swift` (presse-papiers, disposition, relevé, plus ouverture d'une seconde cible ; tout est remis à la fin, chaque instance fermée), `tests/mac/main.rs` et `support.rs` (`with_target` et `start_with` sur un seul lanceur), `doc/specs/dictee.md` (version de `ecriture`, lignes « Test » régénérées par le hook). Adaptations au port de `ecriture` dans le code venu de `dictee` : `echap.rs` (faux écrivain au nouveau `WriteDone`, saisie sécurisée inactive, texte attendu « Bonjour. » suivi de son espace finale, d'après `dictee.ecrire.espace-finale`) ; `crates/app` gardait l'écrivain d'attente, adapté au port pour compiler, et recevait déjà `SwiftSecureInput`.
+
+Étape 7 : test seul commité d'abord, `e4159f2` (`test(ecriture): write the end-to-end writing tests …`), puis le code, `da51490` (`feat(app): write the recognized text through vox-clavier …`). **Aucun rouge vu** : tous ces tests sont des niveaux 3 et 4 (`#[ignore = "mac: …"]`), le lanceur de tests n'est pas autorisé ; ils sont écrits, compilés, jamais joués. L'application (`scripts/construire-app.sh`, et `--essais`) se construit.
+
+| Exigence / critère / règle | État | Prouvé par |
+|---|---|---|
+| dictee.ecrire.programme-du-clavier-absent (message, repos, application qui tourne) | écrit, non joué | `ecriture::a_typing_program_killed_during_the_listening_shows_the_write_message_and_the_dictation_goes_on` |
+| dictee.refuser-en-saisie-securisee.mot-de-passe (partie 3), .champ-reste-vide (message) | écrit, non joué | `ecriture::a_dictation_stopped_in_a_password_field_writes_nothing_and_shows_the_password_message` |
+| dictee.refuser-en-saisie-securisee.tenue-par-une-autre-application (message) | écrit, non joué | `ecriture::a_dictation_stopped_while_another_program_holds_secure_input_writes_nothing_and_shows_the_password_message` |
+| dictee.arreter.tapotement-pendant-l-ecriture (partie 3) | écrit, non joué | `ecriture::a_tap_of_the_shortcut_during_the_writing_leaves_the_two_thousand_characters_written_once` |
+| dictee.arreter.raccourci (partie « est écrit », niveau 4) | écrit, non joué | `bout_en_bout::a_second_tap_writes_the_fixed_text_and_hides_the_listening_panel` |
+| dictee.ecrire.autre-application | écrit, non joué | `bout_en_bout::the_text_is_written_in_the_target_in_front_at_the_stop_and_never_in_the_first_one` |
+| dictee.ecrire.rien-garde | écrit, non joué | `bout_en_bout::a_dictation_written_end_to_end_keeps_no_file_and_its_engine_opens_no_connection` |
+| dictee.ecrire.reglages-de-vox | non fait | les Réglages n'existent pas (risque du plan technique) |
+| Assemblage (`crates/app`) : `SwiftKeyboard::text_writer()` et `SwiftSecureInput::vox_clavier()` | ✅ construit | parcours de niveau 4 ci-dessus (non joués) |
+
+Mesures (07/12/2026) :
+- Barrière `scripts/ci.sh` verte aux trois commits (fusion, tests, code).
+- Couverture après l'étape : code métier lignes 99,1 % (627/633), branches 98,1 % (102/104) ; reste lignes 95,9 % (1309/1365), branches 86,5 % (109/126).
+- Mutation du diff de l'étape dans `crates/*/src` (`cargo mutants --in-diff`, `TMPDIR` dans `tmp/` du dépôt principal, `--gitignore true`) : 2 mutants, tous deux non compilables à cause des lints ; rejoués avec `--cap-lints true` : `SwiftSecureInput::vox_clavier` → `Default::default()` non viable ; **survivant : `main` → `Ok(())`** dans `crates/app/src/main.rs` (assemblage, hors couverture par décision du script de CI, prouvé seulement par le niveau 4, non joué). À traiter au premier passage du niveau 4 : un parcours de bout en bout qui échoue si l'application ne démarre rien le tue.
+
+Choix du développeur (détails tranchés) :
+- Dictée assemblée de niveau 3 (`tests/mac/assemblee.rs`) : `WatchShortcut` → `DictationRequests` → `Dictate`, vraie écoute du clavier, faux moteur `/bin/sh` qui fixe un texte donné, faux affichage qui transmet vues du panneau et états de l'icône ; écrivain et saisie sécurisée choisis par le test. Arrêt « par le menu de l'icône » = demande `stop` de la file, comme le fait le menu. Fin de l'écriture = icône revenue au repos. `echap.rs` passe sur cet appui (faux dupliqués retirés).
+- `programme-du-clavier-absent` : la dictée est arrêtée aussitôt après avoir tué `vox-clavier`, avant sa relance (1 s) ; « l'application tourne toujours » = l'écoute du clavier est relancée puis une nouvelle dictée démarre.
+- `tapotement-pendant-l-ecriture` (partie 3) : le test n'exige pas que le tapotement soit reconnu (les morceaux tapés passent aussi par l'écoute du clavier et peuvent l'interrompre, voir l'étape 6) ; il exige le texte entier une seule fois et aucune dictée qui démarre.
+- Niveau 4 : fichier audio de `say` qui dit seulement « Bonjour. » ; le tapotement d'arrêt attend que le fichier ait été entendu (niveau du micro monté au-dessus de 0 puis revenu à 0) ; fin de l'écriture lue sur la description de l'icône (« MALOREAN_VOX ») ; attentes bornées à 30 s, sans pause fixe.
+- `autre-application` : seconde cible ouverte avec son propre relevé et le titre « Cible-B » (les lignes du simulateur se coupent aux espaces) ; la première cible est remise au premier plan par l'accessibilité (`activer-cible`, nouvelle ligne de `vox-simulateur`) pour lire son relevé.
+- `rien-garde` : critère de niveau 3 joué sur l'application d'essai (il faut une dictée écrite de bout en bout) ; relevés des fichiers et des connexions repris du test du moteur (`snapshot`, `changed`, `open_files`, dossier des réglages supposé `~/Library/Application Support/MALOREAN_VOX`) ; dossier de l'application installée = paquet d'essai.
+- `SwiftSecureInput::vox_clavier` prend le `vox-clavier` du paquet `.app` (`installed_program`), comme `SwiftKeyboard` : sans cela, l'application installée lisait la saisie sécurisée par le programme du dossier de construction (écart trouvé à l'intégration, sans test au niveau de la barrière : le chemin dépend de l'exécutable en cours).
+
+**Écarts signalés :**
+- Tests des niveaux 3 et 4 écrits, jamais joués (lanceur non autorisé) : aucun rouge vu ; aucune case de critère cochée. Le premier passage peut demander d'ajuster les appuis (seuil du niveau du micro à 0, description de l'icône lue par le pilote, activation par l'accessibilité).
+- `dictee.ecrire.reglages-de-vox` non prouvable (Réglages absents).
+- Étape 5 (`etat-lu`, mesure préalable) toujours non faite.
+- Mesure des deux messages dans les six langues sur l'application construite (plan de test) : non faite (lanceur).
+- La partie « est écrit » de `dictee.demarrer.*` n'existe pas dans la spécification (ces critères ne parlent que du panneau) : rien à ajouter.
 
 ## Rapport de cohérence
 - Écarts trouvés : aucun.
