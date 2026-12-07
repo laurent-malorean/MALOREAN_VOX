@@ -33,7 +33,7 @@ Concept touché : Écriture (et Champ actif, Saisie sécurisée, Texte reconnu).
 - Supprimer : non applicable, pas d'annulation d'une écriture (décision « Cadrage de la V1 »).
 - Restaurer : non applicable, rien n'est gardé après l'écriture (`dictee.ecrire.rien-garde`).
 - Rechercher : non applicable, aucune liste d'écritures.
-- Ouvrir depuis une autre vue : écriture vers toute application au premier plan, `dictee.ecrire.autre-application`, `dictee.ecrire.reglages-de-vox`, `dictee.ecrire.sans-champ-qui-a-le-focus`.
+- Ouvrir depuis une autre vue : écriture vers toute application au premier plan, `dictee.ecrire.autre-application`, `dictee.ecrire.sans-champ-qui-a-le-focus`.
 - Référencer : non applicable, rien ne désigne une écriture.
 - Exporter : la frappe elle-même ; fidélité des caractères, `dictee.ecrire.caracteres`, `dictee.ecrire.graphemes-composes`, `dictee.ecrire.emoji-a-cheval`, `dictee.ecrire.long`, `dictee.ecrire.disposition-du-clavier`, `dictee.ecrire.touche-de-modification-tenue`, `dictee.ecrire.retour-a-la-ligne` ; presse-papiers jamais touché, `dictee.ecrire.presse-papiers-*`.
 - Importer : texte reconnu reçu de la dictée, données imparfaites : `dictee.ecrire.retours-a-la-ligne-groupes`, `dictee.ecrire.retour-a-la-ligne-aux-bords`, `dictee.ecrire.retour-a-la-ligne-a-la-jonction`, `dictee.ecrire.caracteres-de-controle`, `dictee.rien-si-vide.*`.

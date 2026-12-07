@@ -10,6 +10,7 @@ Tenu par la session principale (`/change`) : une ligne à la fin de chaque étap
 | Validation de la préparation | session principale (droit donné par l'humain) | 15:51 | 15:51 | 0 | validée |
 | Développement TDD, 7 étapes, un agent par étape | developer | 15:52 | 17:01 | 69 | étape 5 bloquée (lanceur non autorisé) ; tests des niveaux 3 et 4 écrits, non joués |
 | Juge, passage 1 | judge | 17:08 | 17:13 | — | À reprendre : 5 bloquants, 5 mineurs |
+| Reprise des points du juge | developer | 17:13 | 17:17 | 4 | ontologie, critère des Réglages déplacé, test de la saisie sécurisée écrit (non joué) |
 
 ## Totaux
 - Durée totale : <min> ; dont attente de l'humain : <min>

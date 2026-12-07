@@ -72,7 +72,7 @@ Ordre TDD : chaque étape commence par les tests rouges des critères cités.
 7. **Intégration (après la fusion de `dictee` dans cette branche).** Seule étape qui touche des zones de `dictee`, au plus juste :
    - `crates/app` : `PendingTextWriter` remplacé par `SwiftKeyboard::text_writer()`, `SwiftSecureInput` ajouté aux ports ; `PendingTextWriter` supprimé ;
    - `crates/macos` : les deux nouveaux `Notice` reçoivent leur clé dans les six catalogues Fluent (« Champ de mot de passe : rien n'a été écrit. », « Le texte n'a pas pu être écrit. ») et leur correspondance ; le test des traductions de la dictée les prend sans changement (il parcourt les clés) ;
-   - niveau 4 (`scripts/ci.sh --fonction`) : `dictee.ecrire.autre-application`, `.reglages-de-vox` (voir « Risques »), `.rien-garde` (vrai `vox-moteur` sur fichier `say`) ; les parties « est écrit » des critères de niveau 4 de la dictée (`dictee.demarrer.*`, `dictee.arreter.raccourci`) ; mesure de l'interface prévue par le plan de test (message dans les six langues).
+   - niveau 4 (`scripts/ci.sh --fonction`) : `dictee.ecrire.autre-application`, `.rien-garde` (vrai `vox-moteur` sur fichier `say`) ; les parties « est écrit » des critères de niveau 4 de la dictée (`dictee.demarrer.*`, `dictee.arreter.raccourci`) ; mesure de l'interface prévue par le plan de test (message dans les six langues).
 
 ## Points d'entrée et règles
 
@@ -160,7 +160,7 @@ L'architecte ne modifie pas l'ontologie (consigne de son rôle) : la session pri
 
 ## Risques
 
-- **`dictee.ecrire.reglages-de-vox` ne peut pas être prouvé dans ce changement** : les Réglages n'existent pas encore (fonction à venir). À reporter à la fonction Réglages, ou à reformuler par le QA. Point ouvert.
+- **`dictee.ecrire.reglages-de-vox` ne peut pas être prouvé dans ce changement** : les Réglages n'existent pas encore (fonction à venir). Tranché le 07/12/2026 : déplacé vers la fonction Réglages (`reglages.recevoir-la-dictee.champ-de-texte`), voir la proposition.
 - **Conflits avec `dictee`** : `dictation.rs`, `dictate.rs`, `ports.rs`, `dictation_requests.rs` et les tests de la dictée (texte attendu avec espace finale, `WriteDone`, `DictationPorts`) changent ici alors que `dictee` code encore. Parade : faire les étapes 1 à 3 en premier, en commits courts, et fusionner `dictee` dans `ecriture` souvent ; aucune modification de forme hors du besoin.
 - **Touches de modification tenues** : la source d'événements privée et `flags = []` doivent suffire pour que ⌘, Maj ou Option tenus ne s'appliquent pas ; certaines applications relisent l'état du clavier matériel. Prouvé au niveau 3 ; si une application cible échoue, le risque remonte avec la mesure.
 - **Morceaux de 20 unités UTF-16** : limite connue de `keyboardSetUnicodeString`. Un graphème de plus de 20 unités (rare) est coupé entre points de code ; prouvé par `graphemes-composes` et `emoji-a-cheval` pour les cas du critère seulement.
