@@ -35,4 +35,4 @@ Raccourci de dictée, première fonction de bout en bout : reconnaître le tapot
 - Démarrer et arrêter réellement une dictée.
 
 ## Décision prise en cours de développement (07/12/2026)
-- Rouge non commité seul : la barrière de commit reste telle quelle, aucun commit ne porte un test en échec. Un test qui échoue signale soit un code à corriger, soit un test à réécrire ; il ne s'enregistre jamais tel quel. Les avertissements « rouge non prouvé » de la livraison sont acceptés : le rouge de chaque test est noté au bilan de `tasks.md`.
+- Rouge non commité seul : la barrière de commit reste telle quelle, aucun commit ne porte un test en échec. Un test qui échoue signale soit un code à corriger, soit un test à réécrire ; il ne s'enregistre jamais tel quel. Les avertissements « rouge non prouvé » de la livraison sont acceptés (validé par l'humain le 07/12/2026 : « c'est la base du TDD ») : le rouge de chaque test est noté au bilan de `tasks.md`.

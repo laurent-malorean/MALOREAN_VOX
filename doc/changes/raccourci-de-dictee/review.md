@@ -39,3 +39,33 @@ Révision : fd51ce06bc19513759c7788131fc13ae9eb3d7f3
 - [mineur] `doc/changes/raccourci-de-dictee/tasks.md:4` — Le bilan dit « Ontologie mise à jour (sans objet : aucun mot nouveau) ». Or l'ontologie a changé : `ShortcutDetector` et les trois formes sont ajoutés à « Raccourci de dictée », et une ligne d'ambiguïté « Écoute » est ajoutée. — Attendu : décrire ces modifications au bilan.
 - [mineur] Niveau 3 (`crates/infrastructure/tests/mac/main.rs`) — Les 9 tests sont bien écrits : simulateur, application cible au premier plan, relâchement final des modificateurs, aller-retour du contrat. Mais ils n'ont jamais tourné. `chaque-touche-seule` et `evenements-transmis` n'ont donc aucune preuve jouée. Le passage de ⌘Tab et ⌘Espace reste un risque d'instabilité. — Attendu : jouer `scripts/ci.sh --fonction` après l'autorisation du lanceur, avant le prochain passage. Noter au bilan le rouge vu, ou sa justification.
 - [mineur] `doc/specs/raccourci.md` — Le contrôle de livraison refuse 23 hypothèses non validées. — Attendu : validation par l'humain avant la livraison. Ce n'est pas du ressort du développeur.
+
+## Passage 2
+Verdict : Accepté
+Révision : a747f0e8d7ad5476e5dc3ce37df17acb7056eac6
+
+### Mesures refaites par le juge (07/12/2026, sur cette révision)
+- Code commité : `git status` vide.
+- Branche à jour : elle contient `main` et `origin/main`.
+- Mise en forme et lints : verts. Preuves des scripts : aucun échec.
+- Tests des niveaux 1 et 2 : 81 réussis, 9 non exécutés (niveau 3, `#[ignore = "mac: …"]`), en 1,3 s : l'attente de 3,5 s a disparu.
+- Couverture, code métier : `domain` 105/105 lignes, 20/20 branches ; `application` 42/42 lignes, 6/6 branches.
+- Couverture, reste du code : `reader.rs` 41/42 lignes, 13/14 branches ; `swift_keyboard.rs` 63/68 lignes, 12/14 branches ; `translate.rs` 88/88 lignes, 14/14 branches ; `system_clock.rs` 12/15 lignes. Tous au-dessus de 80 %, sans recul.
+- Mutation de `domain` et `application` avec `--cap-lints true` : 51 détectés, 2 détectés par délai dépassé, 11 non viables (`Default::default()` impossible), aucun survivant. 53 viables, 53 détectés. Le code muté n'a pas changé depuis le passage 1.
+- Livraison (`toolbox_checks.py release`, sans `--archive`) : 5 erreurs, 42 avertissements. Les erreurs sont 4 tâches non cochées (niveau 3 non joué, lanceur, mesures complètes) et le verdict du passage 1. Les hypothèses de la spécification ne sont plus refusées.
+
+### Reprise du passage 1, vérifiée dans le code
+- Bloquant levé : `a_program_that_never_gets_ready_is_stopped_and_unavailable` ne dort plus. Le faux programme écrit son numéro puis `exec sleep 30`, et `kill -0` prouve aussitôt son arrêt.
+- Lecture bornée : `take(READ_BOUND)` puis `skip_line` sans rien garder. Les limites 1 024 et 1 025 octets et une ligne de 4 Mio sont testées.
+- Touche au caractère inutilisable ou au code hors contrat : traduite en `Key::Unknown`. Elle annule le tapotement (test `@rule tapotement.limite`).
+- Verrou du lanceur : la reprise passe sous un second verrou et relit le numéro avant de supprimer. Testé sans `sleep 2` (lecture bornée de l'annonce d'attente).
+- Ontologie : « Appliquée où » remplie pour `tapotement.limite` et `raccourci.une-pression-une-bascule`. Bilan de l'ontologie corrigé. Identifiant `verrouillage-majuscules` retiré du test du domaine.
+
+### Points
+- [mineur] `crates/application/tests/surveiller/main.rs` (`a_tap_received_700_ms_after_its_press_still_toggles`) — La fausse écoute avance l'horloge avant de livrer tous les signaux de la session. La pression et le relâchement sont donc reçus au même instant. Un cas d'usage qui mesurerait la durée sur l'heure de réception (0 ms) basculerait aussi : ce test ne distingue pas l'erreur visée par `reception-tardive`. Le test `reception-groupee` la distingue bien. — Attendu : livrer la pression, avancer l'horloge de 700 ms, puis livrer le relâchement (par exemple deux sessions ou une étape d'avance entre deux signaux).
+- [mineur] `scripts/ci.sh`, étape `mutation` — `--cap-lints true` n'est toujours pas dans la commande. La mesure du juge le confirme (53/53), mais la barrière de livraison joue un passage incomplet (9 mutants non joués). — Attendu : ajout par l'humain, puisque c'est un changement de contrôle.
+- [mineur] `doc/specs/raccourci.md` — Les critères du verrouillage des majuscules et de Fn portent toujours « Niveau : 1 (domaine) ». — Attendu : « 1 (traduction de l'adaptateur, fonction pure) », par le QA.
+- [mineur] `scripts/lanceur-de-tests.sh` — Un lancement tué pendant la reprise laisse `reprise`. Tous les lancements suivants échouent alors après 1 800 s. La limite est notée au bilan, mais rien ne la répare. — Attendu : écrire le numéro du processus dans `reprise` et reprendre ce verrou s'il est lui-même périmé, ou ramener ce cas à un échec immédiat qui nomme le dossier.
+- [mineur] `doc/changes/raccourci-de-dictee/proposal.md`, « Décision prise en cours de développement » — La décision d'accepter les 42 avertissements « rouge non prouvé » touche à l'application d'un contrôle. Le texte ne dit pas qui l'a prise. Chaque rouge est bien noté au bilan avec son message. — Attendu : noter la validation de l'humain, avec sa date.
+- [mineur] `tools/lanceur-de-tests/lanceur.swift` — Le risque du lanceur (tout programme reçu obtient le droit d'écouter le clavier) n'est toujours écrit nulle part : `doc/security.md` n'existe pas. — Attendu : l'écrire dans `doc/security.md`, hors de ce changement comme prévu.
+- [mineur] Niveau 3 (`crates/infrastructure/tests/mac/main.rs`) — Les 9 tests n'ont jamais tourné. `chaque-touche-seule` et `evenements-transmis` n'ont donc aucune preuve jouée. Le contrôle de livraison le refuse par les tâches non cochées. — Attendu : autoriser le lanceur, jouer `scripts/ci.sh --fonction`, noter au bilan le rouge vu ou sa justification, avant la livraison.
