@@ -73,7 +73,13 @@
   - [x] accueil.suivre.ecoute-du-clavier-une-seule-fois (partie 2 : une mise en route pour deux `StartListening`) : rouge → vert → nettoyage
   - [x] accueil.suivre.ecoute-du-clavier-reessayee (partie 2 : échec rapporté, réussite à la demande suivante, tapotement qui bascule) : rouge → vert → nettoyage
   - [x] reglages.rouvrir-l-accueil.pendant-l-attente-d-un-geste (partie 2 : attente servie sans écoute du clavier, « ⌘ droite » inchangé, aucun message, une demande d'ouverture) : rouge → vert → nettoyage
-- [ ] Étape 4 — Cas d'usage `Welcome`
+- [x] Étape 4 — Cas d'usage `Welcome`
+  - [x] Lancement (`lancement.rs`) : accueil.montrer-au-lancement.autorisation-manquante, .micro-manquant, .tout-accorde, .les-deux-manquantes, .aucune-demande-au-lancement, .sans-ecoute-du-clavier, .ecoute-du-clavier-si-accordee, .fichier-illisible, .demande-de-dictee-accueil-ouvert (partie 2) : rouge → vert → nettoyage
+  - [x] « Déjà autorisé » (`nouvelle_version.rs`) : accueil.nouvelle-version.message, .bouton, .premiere-installation, .retenir, .retenir-au-lancement, .reautorisee, .micro-aussi-manquant, .accessibilite-accordee, .message-a-chaque-lancement, .valeur-mal-formee, .retenir-garde-les-reglages, .retenir-une-seule-fois, .retenir-pendant-un-changement, .retenir-fichier-verrouille, .retenir-apres-mise-de-cote (partie 2) : rouge → vert → nettoyage
+  - [x] Boutons (`guider.rs`) : accueil.guider.accessibilite, .micro, .etats, .micro-refuse, .etats-inverses, .bouton-absent-si-accordee, .micro-refuse-a-la-demande, .demande-micro-sans-reponse, .double-clic, .second-clic-plus-tard, .ouverture-des-reglages-systeme-en-echec, .sans-bouton-par-defaut, .accessibilite-sans-autre-demande, .clic-sur-un-bouton-retire, .reponse-micro-accueil-ferme (partie 2) : rouge → vert → nettoyage
+  - [x] Suivi (`suivre.rs`, `boucle.rs`) : accueil.suivre.accorde-dans-macos, .micro-accorde-dans-macos, .micro-accorde-a-la-demande, .limite-de-deux-secondes, .une-ligne-a-la-fois, .ferme-pendant-le-suivi, .rouvert-a-jour, .ecoute-du-clavier-une-seule-fois, .ecoute-du-clavier-reessayee, .arrete-quand-tout-est-accorde, .sans-interrogation-si-tout-accorde, .mise-a-jour-sans-premier-plan (partie 2) : rouge → vert → nettoyage
+  - [x] Conclusion (`conclure.rs`) : accueil.conclure.pret, .reste-ouvert, .raccourci-choisi, .combinaison, .touche-seule, .deja-pret, .vide-tant-qu-il-manque, .raccourci-change-accueil-ouvert, .raccourci-le-plus-long, .raccourci-du-fichier-refuse, .raccourci-en-attente, .ferme-par-l-utilisateur, .pret-meme-si-l-ecoute-du-clavier-echoue (partie 2) : rouge → vert → nettoyage
+  - [x] Réouverture (`rouvrir.rs`) : reglages.rouvrir-l-accueil.bouton, .pendant-la-dictee, .pendant-l-attente-d-un-geste, .sans-autorisation, .nouvelle-version-rouverte (partie 2) : rouge → vert → nettoyage
 - [ ] Étape 5 — Adaptateur : fichier des réglages, « déjà autorisé »
 - [x] Étape 6 — Adaptateurs macOS : demande d'accès au micro et ouvreur des Réglages système
   - [x] accueil.guider.accessibilite (partie 2 : adresse de la page Accessibilité) : rouge → vert → nettoyage
@@ -84,12 +90,12 @@
 
 ### Critères restants (un par critère, étape prévue)
 
-- [ ] accueil.montrer-au-lancement.aucune-demande-au-lancement (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] accueil.montrer-au-lancement.fichier-illisible (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] accueil.montrer-au-lancement.demande-de-dictee-accueil-ouvert (étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.montrer-au-lancement.aucune-demande-au-lancement (étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.montrer-au-lancement.fichier-illisible (étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.montrer-au-lancement.demande-de-dictee-accueil-ouvert (étape 2 à 4) : rouge → vert → nettoyage
 - [ ] accueil.nouvelle-version.retenir-garde-les-reglages (étape 2 à 4 / 5 ou 7) : rouge → vert → nettoyage
-- [ ] accueil.nouvelle-version.retenir-pendant-un-changement (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] accueil.nouvelle-version.retenir-fichier-verrouille (étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.retenir-pendant-un-changement (étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.retenir-fichier-verrouille (étape 2 à 4) : rouge → vert → nettoyage
 - [ ] accueil.nouvelle-version.retenir-apres-mise-de-cote (étape 2 à 4 / 5 ou 7) : rouge → vert → nettoyage
 - [ ] accueil.nouvelle-version.retenir-arret-brutal (étape 5 ou 7) : rouge → vert → nettoyage
 - [ ] accueil.nouvelle-version.valeur-mal-formee-remplacee (étape 5 ou 7) : rouge → vert → nettoyage
@@ -97,31 +103,31 @@
 - [ ] accueil.guider.sans-bouton-si-tout-accorde (étape 8) : rouge → vert → nettoyage
 - [ ] accueil.guider.titre (étape 8) : rouge → vert → nettoyage
 - [ ] accueil.guider.lu-par-l-accessibilite (étape 8) : rouge → vert → nettoyage
-- [ ] accueil.guider.ouverture-des-reglages-systeme-en-echec (étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.guider.ouverture-des-reglages-systeme-en-echec (étape 2 à 4) : rouge → vert → nettoyage
 - [ ] accueil.guider.cmd-w-ferme (étape 8) : rouge → vert → nettoyage
-- [ ] accueil.guider.accessibilite-sans-autre-demande (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] accueil.guider.reponse-micro-accueil-ferme (étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.guider.accessibilite-sans-autre-demande (étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.guider.reponse-micro-accueil-ferme (étape 2 à 4) : rouge → vert → nettoyage
 - [ ] accueil.guider.frappe-de-la-dictee (étape 5 ou 7) : rouge → vert → nettoyage
 - [ ] accueil.guider.focus-apres-mise-a-jour (étape 5 ou 7) : rouge → vert → nettoyage
 - [ ] accueil.guider.premier-plan-a-l-ouverture (étape 5 ou 7) : rouge → vert → nettoyage
-- [ ] accueil.suivre.micro-accorde-dans-macos (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] accueil.suivre.ferme-pendant-le-suivi (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] accueil.suivre.rouvert-a-jour (étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.suivre.micro-accorde-dans-macos (étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.suivre.ferme-pendant-le-suivi (étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.suivre.rouvert-a-jour (étape 2 à 4) : rouge → vert → nettoyage
 - [ ] accueil.suivre.mise-a-jour-sans-premier-plan (étape 2 à 4 / 5 ou 7) : rouge → vert → nettoyage
-- [ ] accueil.conclure.reste-ouvert (étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.conclure.reste-ouvert (étape 2 à 4) : rouge → vert → nettoyage
 - [ ] accueil.conclure.deja-pret-bout-en-bout (étape 8) : rouge → vert → nettoyage
-- [ ] accueil.conclure.raccourci-change-accueil-ouvert (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] accueil.conclure.raccourci-du-fichier-refuse (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] accueil.conclure.raccourci-en-attente (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] accueil.conclure.ferme-par-l-utilisateur (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] reglages.rouvrir-l-accueil.bouton (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] reglages.rouvrir-l-accueil.pendant-la-dictee (étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.conclure.raccourci-change-accueil-ouvert (étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.conclure.raccourci-du-fichier-refuse (étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.conclure.raccourci-en-attente (étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.conclure.ferme-par-l-utilisateur (étape 2 à 4) : rouge → vert → nettoyage
+- [x] reglages.rouvrir-l-accueil.bouton (étape 2 à 4) : rouge → vert → nettoyage
+- [x] reglages.rouvrir-l-accueil.pendant-la-dictee (étape 2 à 4) : rouge → vert → nettoyage
 - [ ] reglages.rouvrir-l-accueil.double-clic (étape 8) : rouge → vert → nettoyage
 - [ ] reglages.rouvrir-l-accueil.deja-ouvert (étape 8) : rouge → vert → nettoyage
 - [ ] reglages.rouvrir-l-accueil.au-clavier (étape 8) : rouge → vert → nettoyage
-- [ ] reglages.rouvrir-l-accueil.pendant-l-attente-d-un-geste (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] reglages.rouvrir-l-accueil.sans-autorisation (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] reglages.rouvrir-l-accueil.nouvelle-version-rouverte (étape 2 à 4) : rouge → vert → nettoyage
+- [x] reglages.rouvrir-l-accueil.pendant-l-attente-d-un-geste (étape 2 à 4) : rouge → vert → nettoyage
+- [x] reglages.rouvrir-l-accueil.sans-autorisation (étape 2 à 4) : rouge → vert → nettoyage
+- [x] reglages.rouvrir-l-accueil.nouvelle-version-rouverte (étape 2 à 4) : rouge → vert → nettoyage
 - [ ] interface.parler-la-langue-du-mac.accueil-dans-les-six-langues (étape 7) : rouge → vert → nettoyage
 - [ ] interface.parler-la-langue-du-mac.conclusion-avec-le-raccourci (étape 7) : rouge → vert → nettoyage
 - [ ] interface.parler-la-langue-du-mac.accueil-en-italien (étape 8) : rouge → vert → nettoyage
@@ -269,6 +275,104 @@ Commit de l'étape 3 (tests et code ensemble) : `4e06aff` (`feat(application): s
 - `ShortcutInput` n'est plus `Clone`, `Copy`, `PartialEq`, `Eq` (il porte la réponse `ListeningDone`, une fermeture) ; `Debug` écrit à la main. Aucun usage ne s'en servait.
 - Assemblage provisoire, jusqu'à l'étape 8 : `crates/app/src/main.rs` pose un `StartListening` au lancement, dont la réponse n'est pas lue (commentaire « Provisoire » sur place) ; une mise en route ratée au lancement n'est plus relancée (auparavant : trois relances puis abandon) tant que le fil de l'accueil n'existe pas.
 - `crates/infrastructure/tests/mac/` (niveaux 3 et 4 : `support.rs`, `main.rs`, `assemblee.rs`) : `run_listening` pose le `StartListening` initial ; nécessaire, sans quoi ces tests attendraient une écoute du clavier jamais mise en route. Aucun adaptateur touché. Compilent ; non lancés ici (lanceur de tests, fin de fonction).
+
+### Étape 4 — Cas d'usage `Welcome`
+
+Faite par le développeur le 07/12/2026. Tests et code dans un seul commit (la barrière refuse un test rouge). Rouge vu avant le code, sur le cas d'usage compilé avec des corps vides (`launch` qui ne lit que les autorisations et n'ouvre rien, `handle` sans effet, `deadline` toujours vide, `run` qui rend la main aussitôt) : les 70 tests de `crates/application/tests/accueil/` rouges, aucun vert (sortie gardée dans `tmp/accueil-etape4-rouge.txt`, ignoré par Git). Tests : `crates/application/tests/accueil/` (`lancement.rs`, `nouvelle_version.rs`, `guider.rs`, `suivre.rs`, `conclure.rs`, `rouvrir.rs`, `boucle.rs`). Faux nouveaux dans `fakes.rs` ; `AdjustSettings` réel sur les faux des Réglages ; `Dictate` réel sur les faux de la dictée, dont l'affichage pose `WelcomeRequests::open` comme l'adaptateur réel ; `WatchShortcut` réel sur une fausse écoute du clavier (`clavier.rs`, sur son propre fil) ou sur le clavier écrit d'avance des tests du raccourci (`surveiller/script.rs`).
+
+| Critère | État | Prouvé par | Rouge vu |
+|---|---|---|---|
+| accueil.montrer-au-lancement.autorisation-manquante | ✅ fait (partie 2) | lancement.rs | `left: NotOpened, right: Opened` |
+| accueil.montrer-au-lancement.micro-manquant | ✅ fait (partie 2) | lancement.rs | `left: NotOpened, right: Opened` |
+| accueil.montrer-au-lancement.tout-accorde | ✅ fait (partie 2 : aucun appel de l'affichage, mise en route demandée) | lancement.rs | `left: LaunchReport { NotOpened, keyboard_requested: false }, right: … true` |
+| accueil.montrer-au-lancement.les-deux-manquantes | ✅ fait (partie 2 : une seule ouverture, vue entière) | lancement.rs | `left: [], right: [Open(WelcomeView { … })]` |
+| accueil.montrer-au-lancement.aucune-demande-au-lancement | ✅ fait (60 s d'horloge de test : aucune demande d'accès au micro, aucune page, aucun moteur ; 61 lectures) | lancement.rs | `left: 0, right: 1` (aucune ouverture) |
+| accueil.montrer-au-lancement.sans-ecoute-du-clavier | ✅ fait (partie 2 côté accueil : aucune mise en route demandée, icône au repos, « Démarrer la dictée ») | lancement.rs | `left: NotOpened, right: Opened` |
+| accueil.montrer-au-lancement.ecoute-du-clavier-si-accordee | ✅ fait (partie 2 : une demande à 0 s, aucune en 60 s) | lancement.rs | `left: NotOpened, right: Opened` |
+| accueil.montrer-au-lancement.fichier-illisible | ✅ fait | lancement.rs | `left: 0, right: 1` (aucune ouverture) |
+| accueil.montrer-au-lancement.demande-de-dictee-accueil-ouvert | ✅ fait (tapotement puis menu : trois ouvertures, mêmes vues, aucun moteur) | lancement.rs | `left: 0, right: 3` |
+| accueil.nouvelle-version.message | ✅ fait (partie 2) | nouvelle_version.rs | `left: NotOpened, right: Opened` |
+| accueil.nouvelle-version.bouton | ✅ fait (partie 2) | nouvelle_version.rs | aucune vue montrée (`l'accueil a montré une vue`) |
+| accueil.nouvelle-version.premiere-installation | ✅ fait (partie 2) | nouvelle_version.rs | `left: 0, right: 1` |
+| accueil.nouvelle-version.retenir | ✅ fait (partie 2) | nouvelle_version.rs | `left: None, right: Some(Bool(true))` |
+| accueil.nouvelle-version.retenir-au-lancement | ✅ fait (partie 2 : une écriture au lancement) | nouvelle_version.rs | `left: None, right: Some(Bool(true))` |
+| accueil.nouvelle-version.reautorisee | ✅ fait (partie 2 : une mise à jour en 2 s, message retiré) | nouvelle_version.rs | aucune vue montrée |
+| accueil.nouvelle-version.micro-aussi-manquant | ✅ fait (partie 2) | nouvelle_version.rs | aucune vue montrée |
+| accueil.nouvelle-version.accessibilite-accordee | ✅ fait (partie 2) | nouvelle_version.rs | `left: NotOpened, right: Opened` |
+| accueil.nouvelle-version.message-a-chaque-lancement | ✅ fait (partie 2 : deux lancements sur le même faux fichier, aucune écriture) | nouvelle_version.rs | aucune vue montrée |
+| accueil.nouvelle-version.valeur-mal-formee | ✅ fait (partie 2 : sans message, bips activés, aucune mise de côté) | nouvelle_version.rs | `left: 0, right: 1` |
+| accueil.nouvelle-version.retenir-garde-les-reglages | ✅ fait (partie 2 : bips, « F5 », `en-US` gardés ; `"theme"` à l'étape 5) | nouvelle_version.rs | `accessibility_granted_before: None` au lieu de `Some(Bool(true))` |
+| accueil.nouvelle-version.retenir-une-seule-fois | ✅ fait (partie 2 : une écriture en 62 s) | nouvelle_version.rs | `left: 0, right: 1` |
+| accueil.nouvelle-version.retenir-pendant-un-changement | ✅ fait (bout du cas d'usage : bips cochés avant et après l'accord vu, et sur un autre fil pendant le suivi) | nouvelle_version.rs | `accessibility_granted_before: None` au lieu de `Some(Bool(true))` |
+| accueil.nouvelle-version.retenir-fichier-verrouille | ✅ fait (accord montré, écoute du clavier mise en route, aucun message, fichier inchangé, une tentative) | nouvelle_version.rs | `left: 0, right: 1` (aucune mise à jour) |
+| accueil.nouvelle-version.retenir-apres-mise-de-cote | ✅ fait (partie 2 : défauts et « déjà autorisé » écrits, une seule mise de côté) | nouvelle_version.rs | `left: Missing, right: Readable(…)` |
+| accueil.guider.accessibilite | ✅ fait (partie 2) | guider.rs | `left: [], right: [Accessibility]` |
+| accueil.guider.micro | ✅ fait (partie 2) | guider.rs | `left: 0, right: 1` |
+| accueil.guider.etats | ✅ fait (partie 2) | guider.rs | aucune ouverture (indice hors limites) |
+| accueil.guider.micro-refuse | ✅ fait (partie 2) | guider.rs | `left: [], right: [Microphone]` |
+| accueil.guider.etats-inverses | ✅ fait (partie 2) | guider.rs | aucune ouverture (indice hors limites) |
+| accueil.guider.bouton-absent-si-accordee | ✅ fait (partie 2) | guider.rs | même test que `guider.etats` |
+| accueil.guider.micro-refuse-a-la-demande | ✅ fait (partie 2 : bouton changé dès la réponse, conclusion vide) | guider.rs | `left: 0, right: 1` |
+| accueil.guider.demande-micro-sans-reponse | ✅ fait (une demande pour deux clics à 5 s ; ligne inchangée ; fermeture sans effet) | guider.rs | `left: 0, right: 1` |
+| accueil.guider.double-clic | ✅ fait (partie 2) | guider.rs | `left: [], right: [Accessibility, Microphone]` |
+| accueil.guider.second-clic-plus-tard | ✅ fait (partie 2) | guider.rs | `left: [], right: [Accessibility, Accessibility]` |
+| accueil.guider.ouverture-des-reglages-systeme-en-echec | ✅ fait (deux demandes, aucun appel de l'affichage après l'ouverture) | guider.rs | `left: 0, right: 2` |
+| accueil.guider.sans-bouton-par-defaut | ✅ fait (partie 2 : seule une `WelcomeView` écrite en entier est reçue, sans aucune demande) | lancement.rs | `left: [], right: [Open(…)]` |
+| accueil.guider.accessibilite-sans-autre-demande | ✅ fait | guider.rs | `left: [], right: [Accessibility]` |
+| accueil.guider.clic-sur-un-bouton-retire | ✅ fait (partie 2 : clic posé après la mise à jour, aucune page, « Tout est prêt ») | guider.rs | aucune vue montrée |
+| accueil.guider.reponse-micro-accueil-ferme | ✅ fait (aucune ouverture avant « Ouvrir l'accueil » ; rouvert, micro accordé sans bouton) | guider.rs | réponse attendue absente : `une demande d'accès au micro attend` |
+| accueil.suivre.accorde-dans-macos | ✅ fait (accord montré, mise en route à 1 s par `WatchShortcut` réel, tapotement qui démarre une dictée ; fil de l'accueil réel dans `boucle.rs`) | suivre.rs, boucle.rs | `left: 0, right: 1` (suivre) ; `lectures des autorisations : toujours pas après 5 s` (boucle) |
+| accueil.suivre.micro-accorde-dans-macos | ✅ fait | suivre.rs | `left: 0, right: 1` |
+| accueil.suivre.micro-accorde-a-la-demande | ✅ fait (partie 2) | suivre.rs | `left: 0, right: 1` |
+| accueil.suivre.limite-de-deux-secondes | ✅ fait (partie 2 : accord 1 ms après l'interrogation de 10 s, montré à 12,001 s au plus tard) | suivre.rs | `left: 0, right: 1` |
+| accueil.suivre.une-ligne-a-la-fois | ✅ fait (partie 2) | suivre.rs | `left: 0, right: 1` |
+| accueil.suivre.ferme-pendant-le-suivi | ✅ fait (partie 2 : mise en route, « déjà autorisé » écrit, aucune ouverture) | suivre.rs | `left: [], right: [1000]` |
+| accueil.suivre.rouvert-a-jour | ✅ fait (rouvert 1 s après l'accord ; et entre deux interrogations : l'ouverture relit l'état, une seule ouverture sans mise à jour à part) | suivre.rs | `left: 0, right: 2` |
+| accueil.suivre.ecoute-du-clavier-une-seule-fois | ✅ fait (partie 2 côté accueil : une demande en 61 s et une réouverture) | suivre.rs | `left: [], right: [1000]` |
+| accueil.suivre.ecoute-du-clavier-reessayee | ✅ fait (partie 2 côté accueil, `WatchShortcut` réel : échec à 1 s, réussite à 2 s, deux lectures seulement, tapotement qui démarre une dictée) | suivre.rs | réponse jamais reçue : `une réponse arrive dans la file de l'accueil` |
+| accueil.suivre.arrete-quand-tout-est-accorde | ✅ fait (partie 2 : deux lectures en 61 s ; fil réel dans `boucle.rs`) | suivre.rs, boucle.rs | `left: 1, right: 2` |
+| accueil.suivre.sans-interrogation-si-tout-accorde | ✅ fait (partie 2 : une lecture en 60 s, aucune échéance) | suivre.rs | `left: [], right: [0]` |
+| accueil.suivre.mise-a-jour-sans-premier-plan | ✅ fait (partie 2 : deux mises à jour, aucune ouverture ; niveau 3 à l'étape 7) | suivre.rs | `left: 0, right: 2` |
+| accueil.conclure.pret | ✅ fait (partie 2) | conclure.rs | `left: 0, right: 1` |
+| accueil.conclure.reste-ouvert | ✅ fait (aucun appel de l'affichage en 60 s après « Tout est prêt ») | conclure.rs | aucune vue montrée |
+| accueil.conclure.raccourci-choisi | ✅ fait (partie 2) | conclure.rs | `left: 0, right: 1` |
+| accueil.conclure.combinaison | ✅ fait (partie 2) | conclure.rs | `left: 0, right: 1` |
+| accueil.conclure.touche-seule | ✅ fait (partie 2) | conclure.rs | `left: 0, right: 1` |
+| accueil.conclure.deja-pret | ✅ fait (partie 2 : ouvert depuis les Réglages, une seule ouverture) | conclure.rs | aucune vue montrée |
+| accueil.conclure.vide-tant-qu-il-manque | ✅ fait (partie 2 : trois cas) | conclure.rs | `left: 0, right: 1` |
+| accueil.conclure.raccourci-change-accueil-ouvert | ✅ fait (`WatchShortcut` et `AdjustSettings` réels : F5 choisi → une mise à jour `Press(F5)`, sans ouverture) | conclure.rs | `left: 0, right: 1` |
+| accueil.conclure.raccourci-le-plus-long | ✅ fait (partie 2) | conclure.rs | aucune vue montrée |
+| accueil.conclure.raccourci-du-fichier-refuse | ✅ fait (accueil ouvert : « ⌘ droite ») | conclure.rs | `left: 0, right: 1` |
+| accueil.conclure.raccourci-en-attente | ✅ fait (contrôle en attente d'un geste, accueil ouvert : « ⌘ droite ») | conclure.rs | `left: 0, right: 1` |
+| accueil.conclure.ferme-par-l-utilisateur | ✅ fait (60 s : aucun appel après la fermeture) | conclure.rs | `left: 0, right: 1` |
+| accueil.conclure.pret-meme-si-l-ecoute-du-clavier-echoue | ✅ fait (partie 2 : une mise à jour « Tout est prêt », mises en route à 1 s, 2 s, 3 s) | conclure.rs | `left: 0, right: 1` |
+| reglages.rouvrir-l-accueil.bouton | ✅ fait (partie accueil : Réglages → dictée → `open_welcome` → une ouverture) | rouvrir.rs | `left: 0, right: 1` |
+| reglages.rouvrir-l-accueil.pendant-la-dictee | ✅ fait (une ouverture, aucun arrêt du moteur, rien d'écrit) | rouvrir.rs | `left: 0, right: 1` |
+| reglages.rouvrir-l-accueil.pendant-l-attente-d-un-geste | ✅ fait (partie accueil : attente finie, « ⌘ droite » sans message, une ouverture) | rouvrir.rs | `left: 0, right: 1` |
+| reglages.rouvrir-l-accueil.sans-autorisation | ✅ fait (une ouverture, deux boutons, aucune demande) | rouvrir.rs | `left: 0, right: 1` |
+| reglages.rouvrir-l-accueil.nouvelle-version-rouverte | ✅ fait | rouvrir.rs | `left: 0, right: 2` |
+
+Autres preuves : `the_use_case_and_its_ports_can_be_printed_for_debugging` (`boucle.rs`), ajouté après la première mutation, rouge sur les deux mutants qui la motivent (impressions vides).
+
+Mutation des lignes changées (`cargo mutants --package domain --package application --in-diff`, dossier `tmp/mutants-copie-accueil`) : premier passage 20 mutants, 14 détectés, 3 non viables, 1 dépassement de temps, **2 survivants** (impressions de `Welcome` et de `WelcomePorts` remplacées par un texte vide) ; traités par le test d'impression ; second passage : 20 mutants, 16 détectés, 3 non viables, 1 dépassement de temps (`Welcome::handle` vidé : les tests attendent une réponse jusqu'à 5 s, comptés détectés), **0 survivant**.
+
+Couverture (barrière) : code métier, lignes 99,4 %, branches 96,8 % ; reste du code, lignes 94,7 %, branches 82,4 %.
+
+Commits de l'étape 4 : `5018a94` (`feat(application): run the welcome on its own thread: launch, permission watch, buttons and reopening`, tests et code ensemble), `f9c9764` (`test(application): print the welcome use case and its ports for debugging`), barrière `scripts/ci.sh` verte pour chacun.
+
+Points reportés et tranchés :
+- `welcome_requests` complété : `WelcomeRequests::{open, press}`, `WelcomeFeedback::post` (au crate), entrées `Open`, `Press`, `MicrophoneAnswered`, `KeyboardOutcome`, `Tick`. `WelcomeRequests::refresh` du plan **non ajouté** : le seul appelant d'une remise à jour est `AdjustSettings`, qui passe par `WelcomeFeedback::refresh` (étape 2) ; sans appelant ni test, il laisserait un mutant. Écart de nom à reporter dans l'ontologie (« Accueil » : `WelcomeFeedback::refresh` à la place de `WelcomeRequests::refresh`).
+- Ouverture des Réglages système en échec : prouvée au niveau 2 (`accueil.guider.ouverture-des-reglages-systeme-en-echec`).
+- Mise en route demandée après l'abandon de l'écoute du clavier : **rien à faire**. `WatchShortcut` n'abandonne qu'après une mise en route réussie ; l'accueil est alors en `KeyboardListening::Started` et ne redemande jamais. Une mise en route ratée laisse `WatchShortcut` en `Off`, sans relance ni abandon, et l'accueil la redemande chaque seconde. Seule une file du raccourci fermée (application qui quitte) laisse une demande sans réponse : l'accueil reste en `Starting`, sans échéance, sans conséquence visible.
+- `PermissionWatch::keyboard_outcome` sans résultat : **gardé** tel quel (aucune issue de mise en route ne produit d'effet ; une liste toujours vide laisserait un mutant). Écart au plan, signalé à l'étape 1.
+
+Écarts :
+- `Welcome::launch(ports, feedback) -> (Welcome, LaunchReport)` est le constructeur, et `run(self, inputs)` ne l'appelle pas : l'assemblage appelle `launch`, puis `run` sur le fil de l'accueil (le plan dit « `launch()` appelée en premier par `run` »). Raison : un accueil construit sans suivi des autorisations serait un état faux (`PermissionWatch` n'existe qu'à partir de la lecture du lancement), et `LaunchReport` doit être lisible par les tests. L'étape 8 lance donc `launch` sur le fil de l'accueil avant `run`.
+- `WelcomePorts` porte aussi `settings: Arc<AdjustSettings>` et `shortcut: ShortcutRequests` (le plan les met à côté des ports) ; `WelcomeFeedback` est passé à `launch`, comme `Feedback` à `Dictate::new`.
+- Sur `WelcomeInput::Open`, la vue du moment est montrée par la seule ouverture : la mise à jour (`Show`) que décide l'interrogation de l'ouverture est retirée, les autres effets (« déjà autorisé », mise en route) sont appliqués. Détail non tranché par le plan.
+- Les réponses de la demande d'accès au micro et de la mise en route reviennent par `WelcomeFeedback` (lien faible) : une demande sans réponse ne garde pas la file de l'accueil ouverte.
+- `crates/app` non touché : `main` garde la file de l'accueil fermée posée à l'étape 2 et le `StartListening` provisoire de l'étape 3 ; le quatrième fil est à l'étape 8.
+- Noms à reporter dans l'ontologie (« Accueil ») : `WelcomePorts`, `WelcomeAtLaunch::{Opened, NotOpened}`, `LaunchReport`, `WelcomeFeedback::post`.
 
 ## Rapport de cohérence
 - Écarts trouvés :
