@@ -4,7 +4,7 @@ Une tâche par critère de `spec-extract.md`, rangée par étape du découpage d
 
 ## Tâches
 - [x] Ontologie mise à jour (noms de code reportés par la session principale avant le développement)
-- [ ] Spécification mise à jour
+- [x] Spécification mise à jour (critères du retour à la ligne ajoutés ; critère de l'écriture dans un champ des Réglages déplacé vers la spécification des Réglages)
 
 ### Étape 1 — domaine : texte à écrire (`TextToWrite`, `SecureInput`, `WriteOutcome`)
 - [x] dictee.ecrire.sans-espace-au-debut — texte à écrire (niveau 1) : rouge → vert → nettoyage
@@ -58,7 +58,7 @@ Une tâche par critère de `spec-extract.md`, rangée par étape du découpage d
 - [x] Commande `type` et argument `secure-input` dans `vox-clavier.swift` : faits à l'étape 6
 
 ### Étape 5 — mesure préalable (niveau 3)
-- [ ] dictee.refuser-en-saisie-securisee.etat-lu : rouge → vert → nettoyage
+- [ ] dictee.refuser-en-saisie-securisee.etat-lu : rouge → vert → nettoyage — écrit, non joué (lanceur de tests non autorisé)
 
 ### Étape 6 — frappe réelle (niveau 3)
 Code fait (`vox-clavier` : commande `type`, frappe par morceaux, garde de la saisie sécurisée, argument `secure-input`) ; tests de niveau 3 **écrits, non joués** (lanceur de tests non autorisé) : aucune case n'est cochée avant leur premier passage vert.
@@ -87,7 +87,7 @@ Code fait (`vox-clavier` : commande `type`, frappe par morceaux, garde de la sai
 ### Étape 7 — intégration (niveau 4)
 - [x] Assemblage : écrivain réel et saisie sécurisée branchés dans l'application (`crates/app`), écrivain d'attente supprimé ; l'application se construit
 - [ ] dictee.ecrire.autre-application : rouge → vert → nettoyage — écrit, non joué
-- [ ] dictee.ecrire.reglages-de-vox : rouge → vert → nettoyage (risque ouvert : les Réglages n'existent pas encore)
+- [x] Critère de l'écriture dans un champ des Réglages : sorti de ce changement, déplacé vers la spécification des Réglages (`reglages.recevoir-la-dictee.champ-de-texte`, `doc/specs/accueil-et-reglages.md`), décision écrite dans la proposition
 - [ ] dictee.ecrire.rien-garde : rouge → vert → nettoyage — écrit (application d'essai), non joué
 - [ ] Partie « est écrit » de dictee.arreter.raccourci (niveau 4, critère de la dictée) — écrit, non joué
 
@@ -215,7 +215,8 @@ Commit `feat(infrastructure): type the text and read secure input in vox-clavier
 | dictee.ecrire.presse-papiers-riche | écrit, non joué | `ecriture::a_rich_clipboard_keeps_its_types_order_bytes_and_change_count` |
 | dictee.ecrire.presse-papiers-vide | écrit, non joué | `ecriture::an_empty_clipboard_stays_empty_with_the_same_change_count` |
 | dictee.ecrire.programme-du-clavier-absent | partie adaptateur écrite, non jouée | `ecriture::a_killed_typing_program_fails_the_writing_and_types_nothing` ; repos, message et application qui tourne : après l'étape 3 |
-| dictee.refuser-en-saisie-securisee.mot-de-passe (partie 3), .champ-reste-vide | partie adaptateur écrite, non jouée | `ecriture::a_password_field_is_read_as_secure_input_and_nothing_is_typed_in_it` (état lu `Active`, garde de `vox-clavier`, champ vide, aucune frappe reçue, presse-papiers inchangé) ; écrivain jamais appelé et message : étape 3 |
+| dictee.refuser-en-saisie-securisee.mot-de-passe (partie 3) | partie adaptateur écrite, non jouée | `ecriture::a_password_field_is_read_as_secure_input_and_nothing_is_typed_in_it` (état lu `Active`, garde de `vox-clavier`) ; écrivain jamais appelé et message : étape 3 |
+| dictee.refuser-en-saisie-securisee.champ-reste-vide | partie adaptateur écrite, non jouée | `ecriture::a_password_field_is_read_as_secure_input_and_nothing_is_typed_in_it` (champ vide, aucune frappe reçue, presse-papiers inchangé) |
 | dictee.refuser-en-saisie-securisee.tenue-par-une-autre-application | partie adaptateur écrite, non jouée | `ecriture::a_secure_input_held_by_another_program_blocks_the_typing` ; message : étape 3 |
 | Contrat `vox-clavier secure-input` (sans autorisation) | ✅ fait | `saisie_securisee::the_real_vox_clavier_answers_the_secure_input_state_by_the_contract` ; **rouge non joué** : avant le changement, le programme installait l'écoute du clavier pour tout argument, ce qui peut faire apparaître une demande d'autorisation ; vert vu après le code |
 | ecriture.sans-presse-papiers | garde statique verte ; preuves de niveau 3 écrites, non jouées | `presse_papiers::the_typing_program_never_names_the_clipboard` et les quatre tests `presse-papiers-*` |
@@ -303,7 +304,7 @@ Choix du développeur (détails tranchés) :
 
 **Écarts signalés :**
 - Les parties « message », « repos » et « écrivain jamais appelé » des tests de niveau 3 (`programme-du-clavier-absent`, `champ-reste-vide`, `tenue-par-une-autre-application`) et `dictee.arreter.tapotement-pendant-l-ecriture` (partie 3) ne sont pas encore écrites : hors des étapes demandées (2 et 3) ; à faire avec l'étape 6 maintenant que le cas d'usage est branché sur les ports.
-- Le `tmp/` du dossier de travail ne peut pas servir de `TMPDIR` à cargo-mutants (copie récursive) ; `scripts/ci.sh --livraison` lancé depuis un dossier de travail emploie ce même dossier : même problème probable, non vérifié. Non corrigé ici (script de CI hors du périmètre demandé) ; à traiter par la session principale.
+- Le `tmp/` du dossier de travail ne peut pas servir de `TMPDIR` à cargo-mutants (copie récursive). `scripts/ci.sh --livraison` n'est pas touché : il emploie la copie `tmp/mutants-copie` du dépôt principal (lu dans le script après le premier passage du juge). Écart retiré.
 
 ### Fusion de `dictee` et étape 7 — intégration, 07/12/2026
 
@@ -314,13 +315,14 @@ Fusion : commit `7a28ff4` (`chore(ecriture): merge the dictation branch into the
 | Exigence / critère / règle | État | Prouvé par |
 |---|---|---|
 | dictee.ecrire.programme-du-clavier-absent (message, repos, application qui tourne) | écrit, non joué | `ecriture::a_typing_program_killed_during_the_listening_shows_the_write_message_and_the_dictation_goes_on` |
-| dictee.refuser-en-saisie-securisee.mot-de-passe (partie 3), .champ-reste-vide (message) | écrit, non joué | `ecriture::a_dictation_stopped_in_a_password_field_writes_nothing_and_shows_the_password_message` |
+| dictee.refuser-en-saisie-securisee.mot-de-passe (partie 3, message) | écrit, non joué | `ecriture::a_dictation_stopped_in_a_password_field_writes_nothing_and_shows_the_password_message` |
+| dictee.refuser-en-saisie-securisee.champ-reste-vide (message) | écrit, non joué | `ecriture::a_dictation_stopped_in_a_password_field_writes_nothing_and_shows_the_password_message` |
 | dictee.refuser-en-saisie-securisee.tenue-par-une-autre-application (message) | écrit, non joué | `ecriture::a_dictation_stopped_while_another_program_holds_secure_input_writes_nothing_and_shows_the_password_message` |
 | dictee.arreter.tapotement-pendant-l-ecriture (partie 3) | écrit, non joué | `ecriture::a_tap_of_the_shortcut_during_the_writing_leaves_the_two_thousand_characters_written_once` |
 | dictee.arreter.raccourci (partie « est écrit », niveau 4) | écrit, non joué | `bout_en_bout::a_second_tap_writes_the_fixed_text_and_hides_the_listening_panel` |
 | dictee.ecrire.autre-application | écrit, non joué | `bout_en_bout::the_text_is_written_in_the_target_in_front_at_the_stop_and_never_in_the_first_one` |
 | dictee.ecrire.rien-garde | écrit, non joué | `bout_en_bout::a_dictation_written_end_to_end_keeps_no_file_and_its_engine_opens_no_connection` |
-| dictee.ecrire.reglages-de-vox | non fait | les Réglages n'existent pas (risque du plan technique) |
+| Critère de l'écriture dans un champ des Réglages | sorti du changement | déplacé vers la spécification des Réglages (`reglages.recevoir-la-dictee.champ-de-texte`) |
 | Assemblage (`crates/app`) : `SwiftKeyboard::text_writer()` et `SwiftSecureInput::vox_clavier()` | ✅ construit | parcours de niveau 4 ci-dessus (non joués) |
 
 Mesures (07/12/2026) :
@@ -339,11 +341,30 @@ Choix du développeur (détails tranchés) :
 
 **Écarts signalés :**
 - Tests des niveaux 3 et 4 écrits, jamais joués (lanceur non autorisé) : aucun rouge vu ; aucune case de critère cochée. Le premier passage peut demander d'ajuster les appuis (seuil du niveau du micro à 0, description de l'icône lue par le pilote, activation par l'accessibilité).
-- `dictee.ecrire.reglages-de-vox` non prouvable (Réglages absents).
-- Étape 5 (`etat-lu`, mesure préalable) toujours non faite.
+- Critère de l'écriture dans un champ des Réglages : non prouvable ici (Réglages absents) ; déplacé vers la spécification des Réglages après le premier passage du juge.
+- Étape 5 (`etat-lu`) : test écrit après le premier passage du juge, non joué ; la mesure préalable attend le lanceur de tests.
 - Mesure des deux messages dans les six langues sur l'application construite (plan de test) : non faite (lanceur).
 - La partie « est écrit » de `dictee.demarrer.*` n'existe pas dans la spécification (ces critères ne parlent que du panneau) : rien à ajouter.
 
+### Reprise après le premier passage du juge (07/12/2026)
+
+Test seul commité d'abord : `fdcc00a` (`test(ecriture): read the secure input state on the Mac and tag the writing rules on their tests`). **Aucun rouge vu** : le nouveau test est de niveau 3 (`#[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]`), le lanceur de tests n'est pas autorisé ; il est compilé et listé comme non exécuté avec son motif. Aucun code ajouté : le lecteur `SwiftSecureInput` existe déjà (étape 4).
+
+| Exigence / critère / règle | État | Prouvé par |
+|---|---|---|
+| dictee.refuser-en-saisie-securisee.etat-lu | écrit, non joué | `ecriture::the_secure_input_is_read_active_in_the_password_field_then_inactive_in_the_ordinary_field` (cible « mot-de-passe » au premier plan : `Active` ; seconde cible « texte » ouverte au premier plan : `Inactive`) |
+| ecriture.refusee-en-saisie-securisee (garde de `vox-clavier`) | écrit, non joué | `ecriture::a_password_field_is_read_as_secure_input_and_nothing_is_typed_in_it`, `ecriture::a_secure_input_held_by_another_program_blocks_the_typing` (frappe confiée directement à `vox-clavier` : `WriteOutcome::SecureInput`, rien reçu) ; `SecureInput::allows_writing` et `Dictate::write` : tests déjà marqués (domaine, cas d'usage) |
+| ecriture.sans-presse-papiers | écrit, non joué (niveau 3) ; garde statique jouée | `ecriture::the_witness_text_stays_exactly_in_the_clipboard_after_each_of_three_writings` ; `clavier::presse_papiers` (garde statique, déjà marquée) |
+| ecriture.toujours-envoyee | ✅ (niveau 2) ; niveau 3 écrit, non joué | `dicter::ecrire::two_successive_dictations_give_one_space_between_and_one_at_the_end` ; `ecriture::the_typing_is_sent_even_without_a_focused_field` |
+| ecriture.espace-finale | ✅ | domaine (`ecriture::proprietes`, déjà marqué) ; `dicter::ecrire::two_successive_dictations_give_one_space_between_and_one_at_the_end` |
+| ecriture.vers-le-champ-actif-a-l-arret | écrit, non joué (niveau 4) | `bout_en_bout::the_text_is_written_in_the_target_in_front_at_the_stop_and_never_in_the_first_one` |
+| ecriture.rien-si-texte-vide | ✅ | domaine (`ecriture::proprietes`, déjà marqué) ; `dicter::ecrire::without_any_recognized_text_the_writer_is_never_called` |
+
+- Ontologie : colonne « Appliquée où » remplie pour les six règles de l'écriture, chaque chemin listé ayant un test `@rule`.
+- Spécification : critère de l'écriture dans un champ des Réglages déplacé vers `doc/specs/accueil-et-reglages.md` (exigence `reglages.recevoir-la-dictee`, origine écrite), `spec-extract.md` régénéré. Le plan technique et le plan de test le citent encore (non modifiés : plans).
+- Survivant `main` → `Ok(())` (`crates/app/src/main.rs`) : à rejouer (`cargo mutants --file crates/app/src/main.rs`) après le premier passage du niveau 4, résultat à noter ici. Pas encore fait : lanceur de tests non autorisé.
+- Écart : `etat-lu` demande une application cible avec les deux champs ; le test emploie deux instances de la cible (champ de mot de passe, puis champ ordinaire au premier plan), faute de forme à deux champs dans `cible.swift`. Le focus passe bien d'un champ de mot de passe à un champ ordinaire.
+
 ## Rapport de cohérence
-- Écarts trouvés : aucun.
+- Écarts trouvés (premier passage du juge, corrigés) : colonne « Appliquée où » vide pour les six règles de l'écriture, dont les deux critiques ; garde de saisie sécurisée de `vox-clavier` sans test `@rule` ; critère de l'écriture dans un champ des Réglages sans test ; `etat-lu` sans test. Reste : `etat-lu` réalisé avec deux instances de la cible (voir la reprise) ; plans qui citent encore le critère déplacé.
 - Décisions à valider : aucune.

@@ -49,13 +49,6 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Niveau : 4 (bout en bout : deux applications cibles)
 - Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
 
-##### dictee.ecrire.reglages-de-vox
-- Étant donné les Réglages de MALOREAN_VOX au premier plan, avec le curseur dans un de leurs champs de texte
-- Quand une dictée s'arrête avec le texte reconnu « Bonjour. »
-- Alors « Bonjour. » est écrit dans ce champ des Réglages
-- Niveau : 4 (bout en bout, Réglages lus par l'accessibilité)
-- Test : ❌ aucun
-
 ##### dictee.ecrire.espace-finale
 - Étant donné le texte reconnu « Bonjour. »
 - Quand la dictée s'arrête

@@ -84,12 +84,12 @@ Sans objet : l'application ne range aucun objet de l'utilisateur.
 | `dictee.pas-d-annulation` | Une dictée ne s'annule pas : il n'existe aucun geste qui arrête sans écrire. | Oui | `domain::dictation::Dictation` |
 | `dictee.silence-arrete` | Après trente secondes de silence, la dictée s'arrête. | Oui | `domain::dictation::Dictation` |
 | `dictee.son-reste-sur-le-mac` | Le son est traité sur le Mac, jamais envoyé ni enregistré sur le disque ; rien n'est gardé après l'écriture. | Oui (niveau 3 : relevé des fichiers et des connexions du programme du moteur de dictée) | `vox-moteur` (`crates/infrastructure/swift/vox-moteur.swift`) |
-| `ecriture.sans-presse-papiers` | L'écriture ne lit ni ne modifie le presse-papiers. | Oui | — |
-| `ecriture.toujours-envoyee` | Le texte reconnu non vide est toujours envoyé à l'application au premier plan, hors saisie sécurisée : l'application ne cherche pas s'il y a un champ actif. | Oui | — |
-| `ecriture.espace-finale` | Tout texte écrit commence sans espace et finit par une seule espace : les espaces du début sont retirées, et une espace est ajoutée seulement s'il ne finit pas déjà par une espace. | Oui | — |
-| `ecriture.vers-le-champ-actif-a-l-arret` | Le texte reconnu va au champ actif au moment de l'arrêt, pas à celui du démarrage. | Oui (niveau 4 : bout en bout) | — |
-| `ecriture.refusee-en-saisie-securisee` | En saisie sécurisée, rien n'est écrit. | Oui | — |
-| `ecriture.rien-si-texte-vide` | Un texte reconnu vide n'est pas écrit. | Oui | — |
+| `ecriture.sans-presse-papiers` | L'écriture ne lit ni ne modifie le presse-papiers. | Oui | `vox-clavier` (`crates/infrastructure/swift/vox-clavier.swift`, `typeText` : frappe par événements clavier, sans presse-papiers) |
+| `ecriture.toujours-envoyee` | Le texte reconnu non vide est toujours envoyé à l'application au premier plan, hors saisie sécurisée : l'application ne cherche pas s'il y a un champ actif. | Oui | `application::dictate::Dictate::write`, `vox-clavier` (`typeText` : frappe vers l'application au premier plan) |
+| `ecriture.espace-finale` | Tout texte écrit commence sans espace et finit par une seule espace : les espaces du début sont retirées, et une espace est ajoutée seulement s'il ne finit pas déjà par une espace. | Oui | `domain::writing::TextToWrite::from_recognized` |
+| `ecriture.vers-le-champ-actif-a-l-arret` | Le texte reconnu va au champ actif au moment de l'arrêt, pas à celui du démarrage. | Oui (niveau 4 : bout en bout) | `application::dictate::Dictate::write` (à l'arrêt), `vox-clavier` (`typeText` : frappe vers l'application au premier plan) |
+| `ecriture.refusee-en-saisie-securisee` | En saisie sécurisée, rien n'est écrit. | Oui | `domain::writing::SecureInput::allows_writing`, `application::dictate::Dictate::write`, `vox-clavier` (`typeText` : garde avant chaque morceau) |
+| `ecriture.rien-si-texte-vide` | Un texte reconnu vide n'est pas écrit. | Oui | `domain::writing::TextToWrite::from_recognized` |
 | `raccourci.bascule` | Le raccourci de dictée démarre une dictée s'il n'y en a pas, et l'arrête sinon. | Oui | `domain::dictation::Dictation` |
 | `raccourci.une-pression-une-bascule` | Une pression ne bascule qu'une fois : la répétition d'une touche maintenue est ignorée. | Oui | `domain::shortcut::ShortcutDetector` |
 | `raccourci.pas-celui-de-macos` | Un raccourci de dictée ne peut pas être un raccourci déjà pris par macOS. Un raccourci pris par une autre application est accepté. | Oui | — |

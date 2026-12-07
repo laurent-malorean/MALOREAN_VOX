@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-69 critères, 0 testés, 69 sans test.
+70 critères, 0 testés, 70 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -276,6 +276,20 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Alors à chaque relance le fichier des réglages est lisible et entier, avec les bips soit désactivés (ancien fichier) soit activés (nouveau fichier)
 - Et aucun fichier n'est mis de côté
 - Niveau : 3 (adaptateur : fichier des réglages, arrêt brutal simulé)
+- Test : ❌ aucun
+
+### reglages.recevoir-la-dictee
+Quand une dictée s'arrête alors que les Réglages de MALOREAN_VOX sont au premier plan, le système doit écrire le texte reconnu dans leur champ de texte qui a le curseur, comme dans toute autre application.
+
+Origine : critère `dictee.ecrire.reglages-de-vox`, déplacé de la spécification de la dictée le 07/12/2026 (décision écrite dans la proposition du changement `ecriture`, après son premier passage du juge) : il ne peut être prouvé qu'une fois les Réglages construits.
+
+#### Critères d'acceptation
+
+##### reglages.recevoir-la-dictee.champ-de-texte
+- Étant donné les Réglages de MALOREAN_VOX au premier plan, avec le curseur dans un de leurs champs de texte
+- Quand une dictée s'arrête avec le texte reconnu « Bonjour. »
+- Alors « Bonjour. » est écrit dans ce champ des Réglages
+- Niveau : 4 (bout en bout, Réglages lus par l'accessibilité)
 - Test : ❌ aucun
 
 ### reglages.choisir-la-langue-de-dictee
