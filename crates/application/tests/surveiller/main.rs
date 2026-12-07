@@ -5,7 +5,7 @@
 
 mod fakes;
 
-use application::ports::KeyboardSignal;
+use application::ports::{Clock, KeyboardSignal};
 use application::watch_shortcut::{WatchEnded, WatchShortcut};
 use domain::keyboard::{
     Key, KeyAction, KeyTime, KeyboardEvent, Modifier, PressedModifiers, Side, SidedModifier,
@@ -162,4 +162,42 @@ fn a_restart_exactly_sixty_seconds_old_no_longer_counts() {
         keyboard.started_at_ms(),
         vec![0, 1_000, 2_000, 3_000, 62_000, 63_000, 64_000]
     );
+}
+
+/// La fausse écoute avance la fausse horloge de la durée de la session avant de livrer ses signaux : ils sont reçus
+/// après ce délai, ou tous au même instant.
+// @spec raccourci.tapoter.reception-tardive
+#[test]
+fn a_tap_received_700_ms_after_its_press_still_toggles() {
+    let tap = vec![
+        cmd_right(KeyAction::Press, 1_000),
+        cmd_right(KeyAction::Release, 1_100),
+        KeyboardSignal::Stopped,
+    ];
+    let (_, toggle, _, clock) = watch(vec![Session::Runs {
+        signals: tap,
+        lasts_ms: 700,
+    }]);
+    assert_eq!(toggle.count(), 1);
+    assert!(
+        clock.now().as_millis() >= 700,
+        "réception décalée de 700 ms"
+    );
+}
+
+// @spec raccourci.tapoter.reception-groupee
+#[test]
+fn a_600_ms_press_received_at_once_does_nothing_but_the_next_tap_toggles() {
+    let press = vec![
+        cmd_right(KeyAction::Press, 1_000),
+        cmd_right(KeyAction::Release, 1_600),
+        cmd_right(KeyAction::Press, 1_700),
+        cmd_right(KeyAction::Release, 1_800),
+        KeyboardSignal::Stopped,
+    ];
+    let (_, toggle, _, _) = watch(vec![Session::Runs {
+        signals: press,
+        lasts_ms: 0,
+    }]);
+    assert_eq!(toggle.count(), 1, "seul le tapotement de 100 ms bascule");
 }

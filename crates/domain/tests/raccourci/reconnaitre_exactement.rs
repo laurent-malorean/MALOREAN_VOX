@@ -133,9 +133,8 @@ fn only_shift_f5_toggles_for_shift_f5() {
     assert_eq!(keyboard.toggles(), 1);
 }
 
-/// Partie « domaine » des critères du verrouillage des majuscules et de Fn : ni l'un ni l'autre n'est représentable
-/// dans un événement du clavier du domaine ; un ⌃D est un ⌃D (l'adaptateur les écarte, voir ses tests).
-// @spec raccourci.reconnaitre-exactement.verrouillage-majuscules
+/// Un ⌃D est un ⌃D. Le verrouillage des majuscules et Fn ne sont pas représentables dans un événement du clavier du
+/// domaine : l'adaptateur les écarte, et ses tests de traduction prouvent ces critères.
 #[test]
 fn control_d_toggles_for_control_d() {
     let shortcut = DictationShortcut::Combination {

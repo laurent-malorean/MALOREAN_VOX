@@ -154,14 +154,14 @@ Quand l'utilisateur tapote la touche seule du raccourci de dictée, le système 
 - Quand la pression et le relâchement de ⌘ droite sont à 100 ms d'écart selon l'heure des événements du clavier, mais reçus par l'application 700 ms après la pression
 - Alors la dictée bascule : la durée se mesure sur l'heure des événements, pas sur leur réception
 - Niveau : 1 (domaine)
-- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
+- Test : ✅ crates/application/tests/surveiller/main.rs, crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.reception-groupee
 - Étant donné le raccourci de dictée « ⌘ droite »
 - Quand la pression et le relâchement de ⌘ droite sont à 600 ms d'écart selon l'heure des événements du clavier, mais reçus par l'application au même instant
 - Alors rien ne se déclenche
 - Niveau : 1 (domaine)
-- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
+- Test : ✅ crates/application/tests/surveiller/main.rs, crates/domain/tests/raccourci/tapoter.rs
 
 ##### raccourci.tapoter.verrouillage-majuscules
 - Étant donné le raccourci de dictée « ⌘ droite » et le verrouillage des majuscules actif
@@ -322,7 +322,7 @@ Le système doit basculer la dictée sur une combinaison seulement quand les mod
 - Quand l'utilisateur presse Ctrl+D
 - Alors la dictée bascule : le verrouillage des majuscules n'est pas Maj
 - Niveau : 1 (domaine) et 3 (adaptateur : événements simulés portant l'indicateur du verrouillage des majuscules)
-- Test : ✅ crates/domain/tests/raccourci/reconnaitre_exactement.rs, crates/infrastructure/tests/clavier/traduction.rs, crates/infrastructure/tests/mac/main.rs
+- Test : ✅ crates/infrastructure/tests/clavier/traduction.rs, crates/infrastructure/tests/mac/main.rs
 
 ##### raccourci.reconnaitre-exactement.evenements-transmis
 - Étant donné le vrai programme `vox-clavier` lancé par l'application
