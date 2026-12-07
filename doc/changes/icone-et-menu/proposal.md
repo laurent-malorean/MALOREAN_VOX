@@ -22,7 +22,7 @@ Choix de l'agent (droit donné par l'humain le 07/12/2026 : « je te donne les d
 
 ## Impacts
 - Ontologie : à compléter par le plan technique (noms de code du menu et de la langue de l'interface).
-- Spécification : critère `menu.proposer.reglages-une-seule-fenetre` déplacé vers la fonction Réglages.
+- Spécification : critère `menu.proposer.reglages-une-seule-fenetre` déplacé vers la fonction Réglages, sous l'identifiant `reglages.ouvrir-une-seule-fenetre.depuis-le-menu` (nouvelle exigence `reglages.ouvrir-une-seule-fenetre`, hors de ce changement).
 - Autres endroits qui supposaient l'ancienne règle : textes de l'interface déjà traduits par la dictée (6 langues).
 - Dépendances ajoutées : aucune prévue.
 

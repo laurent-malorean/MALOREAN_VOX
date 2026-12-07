@@ -101,7 +101,7 @@ Fenêtre « Accueil » **(titre proposé)**, standard, déplaçable, fermable (b
 
 ### 5. Réglages
 
-Fenêtre « Réglages », une seule à la fois (`menu.proposer.reglages-une-seule-fenetre`), standard, fermable (bouton rouge et ⌘W hors attente d'un geste), ni réduction ni agrandissement. Pas d'onglets : cinq réglages et deux boutons tiennent sur une page (loi de Hick : au plus 7 contrôles). Chaque changement s'applique tout de suite, aucun bouton « Enregistrer » (`reglages.appliquer.*`).
+Fenêtre « Réglages », une seule à la fois (`reglages.ouvrir-une-seule-fenetre.depuis-le-menu`, anciennement `menu.proposer.reglages-une-seule-fenetre`), standard, fermable (bouton rouge et ⌘W hors attente d'un geste), ni réduction ni agrandissement. Pas d'onglets : cinq réglages et deux boutons tiennent sur une page (loi de Hick : au plus 7 contrôles). Chaque changement s'applique tout de suite, aucun bouton « Enregistrer » (`reglages.appliquer.*`).
 
 - Contenu attendu, quatre groupes arrondis :
   1. **Raccourci**
