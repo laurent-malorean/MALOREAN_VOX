@@ -39,25 +39,25 @@ Mutation de `crates/domain/src/interface_language.rs`
 - [x] Transitions de « Quitter » et « Réglages… » dans `Dictation`, propriété après `Request::Quit` : rouge → vert → nettoyage
 
 ### Étape 5 — Cas d'usage `Dictate`
-- [ ] menu.proposer.repos (partie 2) : rouge → vert → nettoyage
-- [ ] menu.proposer.pendant-la-dictee (partie 2) : rouge → vert → nettoyage
-- [ ] menu.proposer.arreter-pendant-le-demarrage : rouge → vert → nettoyage
-- [ ] menu.proposer.arreter-perime : rouge → vert → nettoyage
-- [ ] menu.proposer.demarrer-perime : rouge → vert → nettoyage
-- [ ] menu.proposer.demarrage-refuse : rouge → vert → nettoyage
-- [ ] menu.proposer.reglages : rouge → vert → nettoyage
-- [ ] menu.proposer.reglages-pendant-la-dictee : rouge → vert → nettoyage
-- [ ] menu.proposer.reglages-sans-autorisation : rouge → vert → nettoyage
-- [ ] menu.proposer.quitter-au-repos (partie 2) : rouge → vert → nettoyage
-- [ ] menu.proposer.quitter-pendant-la-dictee (partie 2) : rouge → vert → nettoyage
-- [ ] menu.proposer.quitter-pendant-le-demarrage : rouge → vert → nettoyage
-- [ ] menu.proposer.quitter-sans-bip-ni-message : rouge → vert → nettoyage
-- [ ] menu.proposer.quitter-moteur-qui-ne-s-arrete-pas : rouge → vert → nettoyage
-- [ ] menu.proposer.quitter-pendant-l-ecriture : rouge → vert → nettoyage
-- [ ] menu.proposer.quitter-pendant-l-ecriture-sans-reponse : rouge → vert → nettoyage
-- [ ] menu.proposer.quitter-puis-raccourci : rouge → vert → nettoyage
-- [ ] menu.proposer.quitter-et-fin-du-moteur-simultanes : rouge → vert → nettoyage
-- [ ] menu.proposer.quitter-sans-autorisation : rouge → vert → nettoyage
+- [x] menu.proposer.repos (partie 2) : rouge → vert → nettoyage
+- [x] menu.proposer.pendant-la-dictee (partie 2) : rouge → vert → nettoyage
+- [x] menu.proposer.arreter-pendant-le-demarrage : rouge → vert → nettoyage
+- [x] menu.proposer.arreter-perime : rouge → vert → nettoyage
+- [x] menu.proposer.demarrer-perime : rouge → vert → nettoyage
+- [x] menu.proposer.demarrage-refuse : rouge → vert → nettoyage
+- [x] menu.proposer.reglages : rouge → vert → nettoyage
+- [x] menu.proposer.reglages-pendant-la-dictee : rouge → vert → nettoyage
+- [x] menu.proposer.reglages-sans-autorisation : rouge → vert → nettoyage
+- [x] menu.proposer.quitter-au-repos (partie 2) : rouge → vert → nettoyage
+- [x] menu.proposer.quitter-pendant-la-dictee (partie 2) : rouge → vert → nettoyage
+- [x] menu.proposer.quitter-pendant-le-demarrage : rouge → vert → nettoyage
+- [x] menu.proposer.quitter-sans-bip-ni-message : rouge → vert → nettoyage
+- [x] menu.proposer.quitter-moteur-qui-ne-s-arrete-pas : rouge → vert → nettoyage
+- [x] menu.proposer.quitter-pendant-l-ecriture : rouge → vert → nettoyage
+- [x] menu.proposer.quitter-pendant-l-ecriture-sans-reponse : rouge → vert → nettoyage
+- [x] menu.proposer.quitter-puis-raccourci : rouge → vert → nettoyage
+- [x] menu.proposer.quitter-et-fin-du-moteur-simultanes : rouge → vert → nettoyage
+- [x] menu.proposer.quitter-sans-autorisation : rouge → vert → nettoyage
 
 ### Étape 6 — Interface AppKit
 - [ ] `StatusIcon` construit depuis `status_menu_entries`, `AppKitDisplay::open_settings` et `quit_application` (niveau 3) : rouge → vert → nettoyage
@@ -98,28 +98,28 @@ Rouge vu sur une fonction `from_preferred_languages` provisoire, jamais commité
 | interface.parler-la-langue-du-mac.ecriture-et-region | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `a_script_does_not_save_another_language_and_a_numeric_region_keeps_its_language` ; commit fd4588b ; rouge vu : `left: English, right: Spanish` |
 | interface.parler-la-langue-du-mac.ancien-format | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `underscore_and_unusual_case_are_read` ; commit fd4588b ; rouge vu : `left: English, right: BrazilianPortuguese` |
 | interface.parler-la-langue-du-mac.espace-finale | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `blanks_around_the_identifier_are_ignored` ; propriété `the_choice_is_one_of_the_six_and_ignores_blanks_around_each_identifier` ; commit fd4588b ; rouge vu : `left: English, right: Italian` |
-| menu.proposer.repos | ❌ non fait | étape suivante du plan |
-| menu.proposer.quitter-pendant-la-dictee | ❌ non fait | étape suivante du plan |
+| menu.proposer.repos | 🟡 partie 2 faite, partie 4 à l'étape 7 | `crates/application/tests/dicter/menu.rs` `at_rest_the_menu_offers_start_settings_and_quit` ; commit 6173c1c ; rouge vu : compilation seule (`no method named menu_items found for struct FakeDisplay`) ; comportement déjà en place, preuve du faux menu |
+| menu.proposer.quitter-pendant-la-dictee | 🟡 partie 2 faite, partie 4 à l'étape 7 | `crates/application/tests/dicter/menu.rs` `quit_while_listening_stops_the_engine_writes_nothing_and_ends_the_application` ; commit 6173c1c ; rouge vu : `left: 0`, `right: 1` (fin de l'application jamais demandée) |
 | menu.proposer.ordre | 🟡 appui posé, preuve au niveau 4 (étape 7) | `crates/macos/tests/presentation/menu.rs` `at_rest_the_menu_is_start_separator_settings_separator_quit`, `the_menu_identifiers_are_those_of_accessibility` (appui, sans `@spec` : le critère est de niveau 4) ; commit 4becb02 ; rouge vu : compilation (`unresolved imports macos::presentation::StatusMenuEntry, status_menu_entries`) ; le contenu au repos était déjà juste dans la version provisoire, donc pas de rouge de comportement propre à ce test |
-| menu.proposer.pendant-la-dictee | 🟡 appui posé, preuve aux niveaux 2 et 4 (étapes 5 et 7) | `crates/macos/tests/presentation/menu.rs` `while_dictating_only_the_first_item_changes_in_place` (appui, sans `@spec`) ; commit 4becb02 ; rouge vu sur une version provisoire au premier élément figé : `left: Item { id: "vox.menu.dicter", label: MenuStart, action: Start }`, `right: … label: MenuStop, action: Stop` |
-| menu.proposer.arreter-pendant-le-demarrage | ❌ non fait | étape suivante du plan |
-| menu.proposer.arreter-perime | ❌ non fait | étape suivante du plan |
-| menu.proposer.demarrer-perime | ❌ non fait | étape suivante du plan |
-| menu.proposer.demarrage-refuse | ❌ non fait | étape suivante du plan |
+| menu.proposer.pendant-la-dictee | 🟡 partie 2 faite, partie 4 à l'étape 7 | `crates/application/tests/dicter/menu.rs` `while_listening_only_the_first_item_changes_to_stop` ; commit 6173c1c ; rouge vu : compilation seule (`menu_items` absent) ; comportement déjà en place ; appui de présentation : `crates/macos/tests/presentation/menu.rs` `while_dictating_only_the_first_item_changes_in_place`, commit 4becb02 |
+| menu.proposer.arreter-pendant-le-demarrage | ✅ fait | `crates/application/tests/dicter/menu.rs` `stop_from_the_menu_while_starting_writes_nothing_and_returns_to_rest` ; commit 6173c1c ; rouge vu : compilation seule ; comportement déjà en place (dictée) |
+| menu.proposer.arreter-perime | ✅ fait | `crates/application/tests/dicter/menu.rs` `a_stale_stop_after_the_silence_starts_no_dictation` ; commit 6173c1c ; rouge vu : compilation seule ; comportement déjà en place (domaine) |
+| menu.proposer.demarrer-perime | ✅ fait | `crates/application/tests/dicter/menu.rs` `a_stale_start_while_listening_is_ignored` ; commit 6173c1c ; rouge vu : compilation seule ; comportement déjà en place (domaine) |
+| menu.proposer.demarrage-refuse | ✅ fait | `crates/application/tests/dicter/menu.rs` `a_refused_start_from_the_menu_opens_the_welcome_and_keeps_the_menu` ; commit 6173c1c ; rouge vu : compilation seule ; comportement déjà en place (dictée) |
 | menu.proposer.premier-plan-garde | ❌ non fait | étape suivante du plan |
-| menu.proposer.reglages | ❌ non fait | étape suivante du plan |
-| menu.proposer.reglages-pendant-la-dictee | ❌ non fait | étape suivante du plan |
-| menu.proposer.reglages-sans-autorisation | ❌ non fait | étape suivante du plan |
-| menu.proposer.quitter-au-repos | ❌ non fait | étape suivante du plan |
-| menu.proposer.quitter-pendant-le-demarrage | ❌ non fait | étape suivante du plan |
-| menu.proposer.quitter-sans-bip-ni-message | ❌ non fait | étape suivante du plan |
-| menu.proposer.quitter-moteur-qui-ne-s-arrete-pas | ❌ non fait | étape suivante du plan |
+| menu.proposer.reglages | ✅ fait | `crates/application/tests/dicter/menu.rs` `settings_at_rest_asks_once_for_the_settings_and_starts_nothing` ; commit 6173c1c ; rouge vu : `left: 0`, `right: 1` (Réglages jamais demandés) |
+| menu.proposer.reglages-pendant-la-dictee | ✅ fait | `crates/application/tests/dicter/menu.rs` `settings_while_listening_keeps_the_dictation_which_still_writes_once` ; commit 6173c1c ; rouge vu : `left: 0`, `right: 1` |
+| menu.proposer.reglages-sans-autorisation | ✅ fait | `crates/application/tests/dicter/menu.rs` `settings_without_permissions_does_not_open_the_welcome` ; commit 6173c1c ; rouge vu : `left: 0`, `right: 1` |
+| menu.proposer.quitter-au-repos | 🟡 partie 2 faite, partie 4 à l'étape 7 | `crates/application/tests/dicter/menu.rs` `quit_at_rest_asks_for_the_end_of_the_application_without_any_engine` ; `the_dictation_thread_ends_after_quit_while_the_queue_is_still_open` (boucle `run`) ; commit 6173c1c ; rouge vu : `left: 0`, `right: 1` ; boucle : `fin de l'application demandée : toujours pas après 5 s` |
+| menu.proposer.quitter-pendant-le-demarrage | ✅ fait | `crates/application/tests/dicter/menu.rs` `quit_while_starting_or_preparing_stops_the_engine_silently` ; commit 6173c1c ; rouge vu : `left: 0`, `right: 1` |
+| menu.proposer.quitter-sans-bip-ni-message | ✅ fait | `crates/application/tests/dicter/menu.rs` `quit_while_listening_plays_no_end_beep_and_shows_no_message` ; commit 6173c1c ; rouge vu : `left: 0`, `right: 1` |
+| menu.proposer.quitter-moteur-qui-ne-s-arrete-pas | ✅ fait | `crates/application/tests/dicter/menu.rs` `quit_with_an_engine_that_never_stops_kills_it_within_two_seconds_and_ends_the_loop` (boucle `run` sur son fil, file gardée ouverte par le moteur et par le test) ; commit 6173c1c ; rouge vu : `le fil de la dictée se termine sans attendre le moteur de dictée` (fil toujours vivant après 5 s) |
 | menu.proposer.quitter-sans-programme-orphelin | ❌ non fait | étape suivante du plan |
-| menu.proposer.quitter-pendant-l-ecriture | ❌ non fait | étape suivante du plan |
-| menu.proposer.quitter-pendant-l-ecriture-sans-reponse | ❌ non fait | étape suivante du plan |
-| menu.proposer.quitter-puis-raccourci | ❌ non fait | étape suivante du plan |
-| menu.proposer.quitter-et-fin-du-moteur-simultanes | ❌ non fait | étape suivante du plan |
-| menu.proposer.quitter-sans-autorisation | ❌ non fait | étape suivante du plan |
+| menu.proposer.quitter-pendant-l-ecriture | ✅ fait | `crates/application/tests/dicter/menu.rs` `quit_during_a_slow_writing_lets_it_finish_once_then_ends_the_application` ; commit 6173c1c ; rouge vu : `left: 0`, `right: 1` |
+| menu.proposer.quitter-pendant-l-ecriture-sans-reponse | ✅ fait | `crates/application/tests/dicter/menu.rs` `quit_during_a_silent_writing_ends_the_application_at_the_writing_timeout` ; commit 6173c1c ; rouge vu : `left: 0`, `right: 1` |
+| menu.proposer.quitter-puis-raccourci | ✅ fait | `crates/application/tests/dicter/menu.rs` `a_tap_100_ms_after_quit_starts_no_dictation` ; commit 6173c1c ; rouge vu : aucun rouge de comportement (le domaine ignore déjà toute demande après « Quitter », étape 4) ; compilation seule |
+| menu.proposer.quitter-et-fin-du-moteur-simultanes | ✅ fait | `crates/application/tests/dicter/menu.rs` `quit_and_the_engine_end_are_handled_in_their_order_of_arrival` ; commit 6173c1c ; rouge vu : `left: 0`, `right: 1` |
+| menu.proposer.quitter-sans-autorisation | ✅ fait | `crates/application/tests/dicter/menu.rs` `quit_without_permissions_does_not_open_the_welcome` ; commit 6173c1c ; rouge vu : `left: 0`, `right: 1` |
 | interface.parler-la-langue-du-mac.menu-en-italien | ❌ non fait | étape suivante du plan |
 | interface.parler-la-langue-du-mac.menu-dans-les-six-langues | ✅ fait | `crates/macos/tests/presentation/textes.rs` `the_four_menu_texts_exist_in_the_six_languages_and_settings_ends_with_the_ellipsis` (et `the_menu_texts_are_those_of_apple_in_each_language` pour les douze textes du plan) ; commit d31e4a5 ; rouge vu : d'abord `no variant … named MenuSettings found for enum TextKey` (compilation), puis, clés ajoutées sans textes, `texte « menu-reglages » absent du catalogue de` |
 | interface.parler-la-langue-du-mac.menu-en-anglais-a-defaut | ❌ non fait | étape suivante du plan |
@@ -132,9 +132,13 @@ Mutation de `crates/domain/src/interface_language.rs` : premier passage 1 surviv
 
 Étape 4 : transitions de « Quitter » et « Réglages… » dans `Dictation` (`DictationState::{WritingBeforeQuit, Quitting, Quit}`, `Effect::{OpenSettings, QuitApplication}`, `Dictation::engines_finished`). Tests de niveau 1, appui des critères `menu.proposer.*` du niveau 2 (sans `@spec`, prouvés à l'étape 5) : `crates/domain/tests/dictee/quitter.rs` (17 tests : chaque état de départ, demandes ignorées après « Quitter », écriture laissée finir ou échue, signaux du moteur ignorés, une seule demande de fin, « Réglages… » sans toucher la dictée) ; propriété `after_quit_no_dictation_starts_nothing_is_written_and_the_end_is_asked_once` (`@rule dictee.tout-arret-ecrit`, `@rule dictee.une-seule-a-la-fois`) dans `crates/domain/tests/dictee/proprietes.rs`, dont la propriété existante reçoit aussi `OpenSettings`, `Quit` et `engines_finished`. Rouge vu sur une version provisoire (types ajoutés, aucune transition) : 16 échecs, dont `quit_while_listening_writes_nothing_and_plays_no_beep` (`left: []`, `right: [StopEngine(SessionId(1)), Show(Hidden)]`), `after_quit_while_listening_the_engine_signals_are_ignored` (`left: [StopEngine(SessionId(1)), Show(Hidden), Beep(End), Write(SessionId(1), TextToWrite("Bonjour. à tous ")), Ended(EngineStopped)]`), `engines_finished_while_quitting_asks_once_for_the_end_of_the_application` (`left: []`, `right: [QuitApplication]`), `open_settings_at_rest_…` (`left: []`, `right: [OpenSettings]`) ; la propriété a trouvé `before_quit = [], after_quit = [(Request(Toggle), 0)]` (graine gardée dans `crates/domain/tests/proptest-regressions/proprietes.txt`). Test et code dans le même commit 7abdc9c (barrière).
 
-`Dictate::apply` (application) ignore pour l'instant `Effect::OpenSettings` et `Effect::QuitApplication` : branche vide ajoutée pour compiler, remplacée à l'étape 5 (ports `open_settings`, `quit_application`). Comportement de l'application inchangé : `engines_finished` n'est pas encore appelé, donc « Quitter » laisse l'application en `Quitting`, sans la terminer, jusqu'à l'étape 5.
+`Dictate::apply` (application) ignore pour l'instant `Effect::OpenSettings` et `Effect::QuitApplication` : branche vide ajoutée pour compiler, remplacée à l'étape 5 (ports `open_settings`, `quit_application`). Comportement de l'application inchangé : `engines_finished` n'est pas encore appelé, donc « Quitter » laisse l'application en `Quitting`, sans la terminer, jusqu'à l'étape 5. Fait à l'étape 5 (commit 6173c1c).
 
 Mutation de `crates/domain/src/dictation.rs` (lignes changées, `--in-diff`) : premier passage 1 survivant (garde `current == session` de la fin d'écriture avant « Quitter » remplacée par `true`) ; test `the_end_of_the_writing_before_quit_leads_to_quitting_without_notice_nor_icon` complété (l'état ne change pas sur la réponse d'une autre écriture) ; second passage : 25 détectés, 2 non compilables, aucun survivant.
+
+Étape 5 (commit 6173c1c) : `DictationDisplay::open_settings` et `quit_application` (port), appliqués par `Dictate::apply` (branche vide de l'étape 4 remplacée) ; `Dictate::handle` appelle `Dictation::engines_finished` dès qu'aucun moteur de dictée ne vit (`engine` et `stopping` vides) ; `Dictate::run` rend la main à l'état `Quit`, même si la file reste ouverte. Faux : `Shown::{Settings, QuitApplication}`, `FakeDisplay::{menu_items, settings_opened, quits, wait_for_quit}`, `Rig::{menu_settings, menu_quit}`. 21 tests dans `crates/application/tests/dicter/menu.rs` (19 critères, plus « Quitter » choisi deux fois et la sortie de `run` au repos). Rouge vu avant le code (fakes et ports en place, `Dictate` inchangé) : 14 échecs, 7 verts déjà (comportement porté par le domaine des étapes précédentes : leur seul rouge est la compilation, `menu_items` absent). Test et code dans le même commit (barrière). `menu.proposer.quitter-moteur-qui-ne-s-arrete-pas` : horloge qui avance de 1 s à chaque lecture, donc le fil attend en vrai 1 s au plus ; mesure : fin forcée 2 000 ms après l'ordre d'arrêt.
+
+Mutation des lignes changées de `crates/application` (`--in-diff`, étape 5) : 5 mutants, 5 détectés, aucun survivant.
 
 ## Rapport de cohérence
 - Écarts trouvés :
@@ -142,5 +146,6 @@ Mutation de `crates/domain/src/dictation.rs` (lignes changées, `--in-diff`) : p
   - évolution voulue : le plan décrit la lecture « première partie de 2 ou 3 lettres ASCII, sinon illisible » ; le contrôle de longueur et de lettres n'est pas écrit, car il ne change aucun résultat (seuls `de`, `en`, `es`, `fr`, `it`, `pt` donnent une langue). Comportement identique, prouvé par `a_first_part_of_one_or_four_letters_or_with_a_non_letter_is_unreadable`.
   - évolution voulue : `Request::OpenSettings`, `Request::Quit` (domaine) et `DictationRequests::open_settings`, `quit` (application) ajoutés dès l'étape 3 (le plan les range aux étapes 4 et 5) : le test de l'étape 3 lit ces demandes dans la file. Le domaine les ignore pour l'instant (aucune transition) ; leurs règles viennent à l'étape 4.
   - évolution voulue : les tests de l'étape 3 portent un commentaire « Appui de » et non `@spec`, comme les autres tests d'appui du projet : `menu.proposer.ordre` et `.pendant-la-dictee` restent à prouver aux niveaux 2 et 4.
+  - évolution voulue : `AppKitDisplay::open_settings` (sans effet, la fenêtre des Réglages n'existe pas, comme `open_welcome`, conforme au plan) et `AppKitDisplay::quit_application` ajoutés à l'étape 5 pour compiler ; `quit_application` est provisoirement sans effet : `NSApplication::terminate` vient à l'étape 6 avec son test de niveau 3. D'ici là, « Quitter » termine le fil de la dictée mais pas l'application.
   - doute : « rouge commité seul » impossible avec la barrière de commit actuelle (elle joue tous les tests) ; rouge vu et relevé ici.
 - Décisions à valider : aucune.
