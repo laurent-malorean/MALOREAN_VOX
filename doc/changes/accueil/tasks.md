@@ -171,7 +171,7 @@ Autres preuves de l'étape : propriétés `crates/domain/tests/accueil/propriete
 
 Mutation des lignes changées (`cargo mutants --package domain --in-diff`, dossier `tmp/mutants-copie-accueil`) : 59 mutants, 48 détectés, 11 non viables, **0 survivant**.
 
-Commit de l'étape 1 : à compléter après le commit.
+Commit de l'étape 1 (tests et code ensemble) : `ac5b35f` (`feat(domain): decide the welcome view, the permission watch and the click guard`), barrière `scripts/ci.sh` verte.
 
 ## Rapport de cohérence
 - Écarts trouvés :
