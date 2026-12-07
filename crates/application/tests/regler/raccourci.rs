@@ -29,6 +29,7 @@ fn spotlight(enabled: bool) -> SystemShortcut {
 }
 
 // @spec raccourci.refuser-un-raccourci-de-macos.dans-le-fichier
+// @rule raccourci.pas-celui-de-macos
 #[test]
 fn a_shortcut_of_the_file_taken_by_macos_gives_way_to_right_command_and_stays_in_the_file() {
     let mut mac = Mac::new(FakeSettingsStore::readable(file_with_command_space()));

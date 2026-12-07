@@ -89,6 +89,15 @@ pub(crate) fn pump_until(done: impl Fn() -> bool) -> bool {
     done()
 }
 
+/// Fait tourner la boucle principale pendant `turns` tours de 10 ms, puis rend la main : laisse passer le travail posté
+/// sur le fil principal, pour vérifier qu'il n'a rien changé.
+pub(crate) fn pump_turns(turns: usize) {
+    let run_loop = NSRunLoop::mainRunLoop();
+    for _ in 0..turns {
+        run_loop.runUntilDate(&NSDate::dateWithTimeIntervalSinceNow(0.01));
+    }
+}
+
 define_class!(
     /// Témoin de la fin de l'application : délégué qui compte les demandes de fin faites à AppKit et les annule.
     #[unsafe(super(NSObject))]

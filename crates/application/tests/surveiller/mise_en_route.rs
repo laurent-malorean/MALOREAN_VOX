@@ -5,9 +5,9 @@
 //! Chaque test finit par une écoute du clavier qui s'arrête aussitôt et ne redémarre que pour s'arrêter de nouveau :
 //! la surveillance l'abandonne après trois relances, et `run` rend la main.
 
-use crate::cmd_right;
 use crate::fakes::{FakeClock, FakeKeyboard, FakeToggle, Session};
 use crate::reglages::{Mac, Shown};
+use crate::{cmd_right, watching};
 use application::adjust_settings::AdjustSettings;
 use application::dictation_requests::{DictationInput, DictationRequests};
 use application::ports::{
@@ -131,12 +131,7 @@ fn two_start_requests_start_the_keyboard_listening_once() {
         }],
         clock.clone(),
     );
-    let watch = WatchShortcut::new(
-        DEFAULT_SHORTCUT,
-        keyboard.clone(),
-        FakeToggle::default(),
-        clock,
-    );
+    let watch = watching(keyboard.clone(), FakeToggle::default(), clock);
     let (done, outcomes) = answers();
     watch.requests().start_listening(done());
     watch.requests().start_listening(done());
@@ -174,7 +169,7 @@ fn a_failed_start_is_reported_and_the_next_request_starts_the_listening_that_the
         clock.clone(),
     );
     let toggle = FakeToggle::default();
-    let watch = WatchShortcut::new(DEFAULT_SHORTCUT, keyboard.clone(), toggle.clone(), clock);
+    let watch = watching(keyboard.clone(), toggle.clone(), clock);
     let (done, outcomes) = answers();
     watch.requests().start_listening(done());
     watch.requests().start_listening(done());

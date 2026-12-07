@@ -105,7 +105,7 @@ pub struct WatchShortcut<K, T, C> {
     clock: C,
     requests: ShortcutRequests,
     inputs: Receiver<ShortcutInput>,
-    choosing: Option<Choosing>,
+    choosing: Choosing,
 }
 
 impl<K, T, C> fmt::Debug for WatchShortcut<K, T, C> {
@@ -118,24 +118,6 @@ impl<K, T, C> fmt::Debug for WatchShortcut<K, T, C> {
 }
 
 impl<K: KeyboardEvents, T: DictationToggle, C: Clock> WatchShortcut<K, T, C> {
-    /// Surveille `shortcut` dans l'écoute du clavier `keyboard`, sans Réglages : aucun geste n'est attendu.
-    #[must_use]
-    pub fn new(shortcut: DictationShortcut, keyboard: K, toggle: T, clock: C) -> Self {
-        let (requests, inputs) = ShortcutRequests::channel();
-        Self {
-            shortcut,
-            detector: ShortcutDetector::new(shortcut),
-            mode: WatchMode::Watching,
-            listening: ListeningState::Off,
-            keyboard,
-            toggle,
-            clock,
-            requests,
-            inputs,
-            choosing: None,
-        }
-    }
-
     /// Surveille le raccourci en vigueur des réglages de `choice`, et le change par le contrôle « Raccourci ».
     #[must_use]
     pub fn choosing(choice: ShortcutChoice, keyboard: K, toggle: T, clock: C) -> Self {
@@ -157,11 +139,11 @@ impl<K: KeyboardEvents, T: DictationToggle, C: Clock> WatchShortcut<K, T, C> {
             clock,
             requests,
             inputs,
-            choosing: Some(Choosing {
+            choosing: Choosing {
                 settings,
                 system_shortcuts,
                 display,
-            }),
+            },
         }
     }
 
@@ -254,10 +236,7 @@ impl<K: KeyboardEvents, T: DictationToggle, C: Clock> WatchShortcut<K, T, C> {
     /// Le contrôle « Raccourci » attend un geste depuis `since` ; un catalogue des raccourcis de macOS illisible ne
     /// prend aucun raccourci.
     fn begin_capture(&mut self, since: KeyTime) {
-        let Some(choosing) = &self.choosing else {
-            return;
-        };
-        let taken = choosing.system_shortcuts.read().unwrap_or_default();
+        let taken = self.choosing.system_shortcuts.read().unwrap_or_default();
         self.mode = WatchMode::Capturing {
             capture: ShortcutCapture::new(since),
             taken,
@@ -268,12 +247,14 @@ impl<K: KeyboardEvents, T: DictationToggle, C: Clock> WatchShortcut<K, T, C> {
 
     /// Fin de l'attente sans choix : le raccourci ne change pas, le contrôle revient au repos, sans message.
     fn cancel_capture(&mut self) {
-        if let (WatchMode::Capturing { .. }, Some(choosing)) = (&self.mode, &self.choosing) {
-            choosing.display.show_shortcut_control(ShortcutControlView {
-                shortcut: self.shortcut,
-                state: ShortcutControlState::Showing,
-                notice: None,
-            });
+        if matches!(self.mode, WatchMode::Capturing { .. }) {
+            self.choosing
+                .display
+                .show_shortcut_control(ShortcutControlView {
+                    shortcut: self.shortcut,
+                    state: ShortcutControlState::Showing,
+                    notice: None,
+                });
             self.mode = WatchMode::Watching;
         }
     }
@@ -283,25 +264,22 @@ impl<K: KeyboardEvents, T: DictationToggle, C: Clock> WatchShortcut<K, T, C> {
     }
 
     fn show_waiting(&self, notice: Option<ShortcutNotice>) {
-        if let Some(choosing) = &self.choosing {
-            choosing.display.show_shortcut_control(ShortcutControlView {
+        self.choosing
+            .display
+            .show_shortcut_control(ShortcutControlView {
                 shortcut: self.shortcut,
                 state: ShortcutControlState::Waiting,
                 notice,
             });
-        }
     }
 
     /// `shortcut` devient le raccourci de dictée : il s'applique avant tout événement suivant, l'attente finit, et
     /// les réglages l'enregistrent et le montrent.
     fn accept(&mut self, shortcut: DictationShortcut) {
-        let Some(choosing) = &self.choosing else {
-            return;
-        };
         self.shortcut = shortcut;
         self.detector = ShortcutDetector::new(shortcut);
         self.mode = WatchMode::Watching;
-        choosing.settings.shortcut_chosen(shortcut);
+        self.choosing.settings.shortcut_chosen(shortcut);
     }
 }
 

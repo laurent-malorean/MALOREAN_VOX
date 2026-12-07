@@ -691,6 +691,7 @@ impl SettingsWindow {
 
     fn place_zone(&self, content: &NSView, zone: MessageZone, x: f64, top: f64, width: f64) {
         let shown = &self.ivars().controls.zones[zone.index()];
+        // exception: clippy::cast_precision_loss — le nombre de lignes d'une zone est de un ou deux — revoir: 2027-03-01
         #[expect(clippy::cast_precision_loss, reason = "une ou deux lignes")]
         let height = zone.lines() as f64 * LINE_11 + 2.0;
         shown

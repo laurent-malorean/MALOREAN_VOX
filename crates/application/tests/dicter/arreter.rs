@@ -3,13 +3,14 @@
 use crate::fakes::FakeClock;
 use crate::support::{BONJOUR, BONJOUR_WRITTEN, Rig};
 use application::ports::{DictationToggle, KeyboardEvents, KeyboardSignal, KeyboardUnavailable};
-use application::watch_shortcut::WatchShortcut;
+use application::shortcut_requests::ShortcutRequests;
+use application::watch_shortcut::{ShortcutChoice, WatchShortcut};
 use domain::dictation::{Beep, EngineEvent, IconState, PanelView};
 use domain::keyboard::{
     Key, KeyAction, KeyTime, KeyboardEvent, Modifier, NamedKey, PressedModifiers, Side,
     SidedModifier,
 };
-use domain::shortcut::DEFAULT_SHORTCUT;
+use std::sync::Arc;
 use std::sync::mpsc::{Receiver, channel};
 
 // @spec dictee.arreter.raccourci
@@ -122,12 +123,16 @@ fn key(key: Key, action: KeyAction, at_ms: u64, modifiers: PressedModifiers) -> 
 /// Fait passer `signals` par la surveillance du raccourci de dictée, reliée à la file de la dictée.
 fn watch(rig: &mut Rig, signals: Vec<KeyboardSignal>) {
     let keyboard = OneSession(Some(signals));
-    let watch = WatchShortcut::new(
-        DEFAULT_SHORTCUT,
-        keyboard,
-        rig.requests.clone(),
-        FakeClock::default(),
-    );
+    let (requests, inputs) = ShortcutRequests::channel();
+    let choice = ShortcutChoice {
+        settings: Arc::clone(&rig.settings),
+        system_shortcuts: Box::new(rig.mac.system_shortcuts.clone()),
+        display: Box::new(rig.mac.display.clone()),
+        requests,
+        inputs,
+    };
+    let watch =
+        WatchShortcut::choosing(choice, keyboard, rig.requests.clone(), FakeClock::default());
     watch.requests().start_listening(Box::new(|outcome| {
         assert_eq!(outcome, Ok(()), "écoute du clavier mise en route");
     }));
@@ -222,6 +227,30 @@ fn a_tap_during_the_writing_starts_no_dictation() {
     assert_eq!(rig.display.panel(), PanelView::Hidden);
     assert_eq!(rig.display.icon(), IconState::Idle);
     assert_eq!(rig.dictate.deadline(), None, "aucune dictée en cours");
+}
+
+// @spec dictee.arreter.tapotement-pendant-l-ecriture
+#[test]
+fn a_writing_started_after_the_dictation_queue_is_closed_is_dropped_without_failing() {
+    let mut rig = Rig::new();
+    rig.writer.slow();
+    rig.listening_with("Bonjour.");
+    rig.requests.toggle();
+    let Rig {
+        mut dictate,
+        requests,
+        inputs,
+        writer,
+        ..
+    } = rig;
+    drop(requests);
+
+    while let Ok(input) = inputs.try_recv() {
+        dictate.handle(input);
+    }
+    writer.finish();
+
+    assert_eq!(writer.texts(), vec!["Bonjour. ".to_owned()]);
 }
 
 // @spec dictee.arreter.menu-pendant-l-ecriture-ignore

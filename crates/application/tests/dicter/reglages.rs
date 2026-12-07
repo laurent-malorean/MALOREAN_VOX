@@ -3,6 +3,7 @@
 
 use crate::faux_reglages::{FakeSettingsStore, Mac, Shown, beeps_field, language, microphone};
 use crate::support::{BONJOUR, BONJOUR_WRITTEN, Rig};
+use application::dictation_requests::DictationRequests;
 use application::ports::SettingsControl;
 use domain::dictation::{Beep, EngineEvent, Notice, PanelView};
 use domain::settings::{
@@ -340,4 +341,21 @@ fn open_the_welcome_during_a_dictation_asks_once_and_the_dictation_keeps_listeni
     assert_eq!(rig.display.panel(), PanelView::Listening);
     assert!(rig.writer.texts().is_empty(), "rien n'est écrit");
     assert!(rig.engine.stops_ms(0).is_empty(), "aucun ordre d'arrêt");
+}
+
+// @spec reglages.rouvrir-l-accueil.bouton
+#[test]
+fn open_the_welcome_after_the_dictation_queue_is_closed_posts_nothing_and_does_not_fail() {
+    let (requests, inputs) = DictationRequests::channel();
+    let mut mac = Mac::without_file();
+    mac.dictation = requests.feedback();
+    let (settings, _) = mac.launch();
+    drop(requests);
+
+    settings.open_welcome();
+
+    assert!(
+        inputs.try_recv().is_err(),
+        "la file fermée ne reçoit plus aucune demande"
+    );
 }

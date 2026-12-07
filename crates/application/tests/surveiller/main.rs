@@ -17,12 +17,11 @@ mod reglages;
 mod script;
 
 use application::ports::{Clock, KeyboardSignal};
-use application::shortcut_requests::ListeningDone;
-use application::watch_shortcut::{WatchEnded, WatchShortcut};
+use application::shortcut_requests::{ListeningDone, ShortcutRequests};
+use application::watch_shortcut::{ShortcutChoice, WatchEnded, WatchShortcut};
 use domain::keyboard::{
     Key, KeyAction, KeyTime, KeyboardEvent, Modifier, PressedModifiers, Side, SidedModifier,
 };
-use domain::shortcut::DEFAULT_SHORTCUT;
 use fakes::{FakeClock, FakeKeyboard, FakeToggle, Session};
 
 const CMD_RIGHT: SidedModifier = SidedModifier {
@@ -49,17 +48,31 @@ pub(crate) fn started() -> ListeningDone {
     Box::new(|outcome| assert_eq!(outcome, Ok(()), "écoute du clavier mise en route"))
 }
 
+/// La surveillance du raccourci par défaut, reliée aux Réglages sans fichier : le même chemin que l'application.
+pub(crate) fn watching<K: application::ports::KeyboardEvents>(
+    keyboard: K,
+    toggle: FakeToggle,
+    clock: FakeClock,
+) -> WatchShortcut<K, FakeToggle, FakeClock> {
+    let mac = reglages::Mac::without_file();
+    let (settings, _) = mac.launch();
+    let (requests, inputs) = ShortcutRequests::channel();
+    let choice = ShortcutChoice {
+        settings,
+        system_shortcuts: Box::new(mac.system_shortcuts.clone()),
+        display: Box::new(mac.display.clone()),
+        requests,
+        inputs,
+    };
+    WatchShortcut::choosing(choice, keyboard, toggle, clock)
+}
+
 /// La surveillance du raccourci par défaut, écoute du clavier mise en route d'abord, jusqu'à l'abandon.
 fn watch(sessions: Vec<Session>) -> (WatchEnded, FakeToggle, FakeKeyboard, FakeClock) {
     let clock = FakeClock::default();
     let keyboard = FakeKeyboard::new(sessions, clock.clone());
     let toggle = FakeToggle::default();
-    let watch = WatchShortcut::new(
-        DEFAULT_SHORTCUT,
-        keyboard.clone(),
-        toggle.clone(),
-        clock.clone(),
-    );
+    let watch = watching(keyboard.clone(), toggle.clone(), clock.clone());
     watch.requests().start_listening(started());
     let ended = watch.run();
     (ended, toggle, keyboard, clock)

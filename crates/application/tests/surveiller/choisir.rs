@@ -408,6 +408,7 @@ fn a_second_refusal_replaces_the_first_message() {
 }
 
 // @spec raccourci.refuser-un-raccourci-de-macos.spotlight
+// @rule raccourci.pas-celui-de-macos
 #[test]
 fn command_space_active_in_macos_is_refused() {
     let mut mac = Mac::without_file();

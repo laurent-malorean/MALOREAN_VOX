@@ -442,8 +442,10 @@ fn offered_languages(
     in_force: &DictationLanguage,
 ) -> Vec<TranscribableLanguage> {
     let mut offered = transcribable.to_vec();
+    // Une langue en vigueur que macOS ne propose pas ne peut être que l'anglais par défaut : le choix du fichier ou la
+    // langue du Mac ne sont gardés que s'ils sont transcrits (`default_dictation_language`).
     let missing = !offered.iter().any(|known| &known.language == in_force);
-    if missing && in_force.0 == DictationLanguage::FALLBACK {
+    if missing {
         offered.push(TranscribableLanguage {
             language: in_force.clone(),
             name: DictationLanguage::FALLBACK_NAME.to_owned(),

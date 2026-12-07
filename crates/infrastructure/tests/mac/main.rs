@@ -39,6 +39,7 @@ use domain::shortcut::{
 };
 use infrastructure::keyboard::swift_keyboard::SwiftKeyboard;
 use infrastructure::system_clock::SystemClock;
+use raccourci_choisi::default_choice;
 use std::process::Command;
 use std::sync::mpsc::channel;
 use std::thread;
@@ -295,8 +296,8 @@ fn a_simulated_tap_of_right_command_toggles_through_the_use_case() {
     let (toggle, toggles) = ChannelToggle::new();
     let keyboard = SignalingKeyboard::new(SwiftKeyboard::vox_clavier(), started);
     thread::spawn(move || {
-        run_listening(WatchShortcut::new(
-            DEFAULT_SHORTCUT,
+        run_listening(WatchShortcut::choosing(
+            default_choice(),
             keyboard,
             toggle,
             SystemClock::new(),
@@ -434,8 +435,8 @@ fn a_press_seen_before_vox_clavier_stopped_is_forgotten_after_the_restart() {
     let (toggle, toggles) = ChannelToggle::new();
     let keyboard = SignalingKeyboard::new(SwiftKeyboard::vox_clavier(), started);
     thread::spawn(move || {
-        run_listening(WatchShortcut::new(
-            DEFAULT_SHORTCUT,
+        run_listening(WatchShortcut::choosing(
+            default_choice(),
             keyboard,
             toggle,
             SystemClock::new(),
