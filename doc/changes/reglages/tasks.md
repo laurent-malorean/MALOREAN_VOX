@@ -89,33 +89,37 @@
 - [x] raccourci.refuser-un-raccourci-de-macos.dans-le-fichier : rouge → vert → nettoyage
 
 ### Étape 5 — Cas d'usage WatchShortcut : choisir le raccourci
-- [ ] raccourci.choisir.pas-de-bascule-pendant-l-attente (partie 2) : rouge → vert → nettoyage
-- [ ] raccourci.choisir.s-applique-tout-de-suite (partie 2) : rouge → vert → nettoyage
-- [ ] raccourci.choisir.fin-de-l-attente : rouge → vert → nettoyage
-- [ ] raccourci.choisir.au-clavier (partie 2) : rouge → vert → nettoyage
-- [ ] raccourci.choisir.modificateur-maintenu (partie 2) : rouge → vert → nettoyage
-- [ ] raccourci.choisir.cote-de-la-touche-seule : rouge → vert → nettoyage
-- [ ] raccourci.choisir.meme-raccourci : rouge → vert → nettoyage
-- [ ] raccourci.choisir.pendant-la-dictee : rouge → vert → nettoyage
-- [ ] raccourci.refuser-une-touche-de-texte.reste-en-attente : rouge → vert → nettoyage
-- [ ] raccourci.refuser-un-geste-hors-des-formes.f13 (partie 2) : rouge → vert → nettoyage
-- [ ] raccourci.refuser-un-geste-hors-des-formes.reste-en-attente : rouge → vert → nettoyage
-- [ ] raccourci.refuser-un-geste-hors-des-formes.message-remplace : rouge → vert → nettoyage
-- [ ] raccourci.refuser-un-raccourci-de-macos.spotlight (partie 2) : rouge → vert → nettoyage
-- [ ] raccourci.refuser-un-raccourci-de-macos.autre-application : rouge → vert → nettoyage
-- [ ] raccourci.refuser-un-raccourci-de-macos.reste-en-attente : rouge → vert → nettoyage
-- [ ] raccourci.refuser-un-raccourci-de-macos.desactive-dans-macos : rouge → vert → nettoyage
-- [ ] raccourci.refuser-un-raccourci-de-macos.modificateurs-differents : rouge → vert → nettoyage
-- [ ] raccourci.refuser-un-raccourci-de-macos.catalogue-illisible : rouge → vert → nettoyage
-- [ ] raccourci.annuler-l-attente.clic-ailleurs : rouge → vert → nettoyage
-- [ ] raccourci.annuler-l-attente.second-clic (partie 2) : rouge → vert → nettoyage
-- [ ] raccourci.annuler-l-attente.fermeture (partie 2) : rouge → vert → nettoyage
-- [ ] raccourci.annuler-l-attente.perte-du-premier-plan (partie 2) : rouge → vert → nettoyage
-- [ ] raccourci.retablir.deja-par-defaut (partie 2) : rouge → vert → nettoyage
-- [ ] raccourci.retablir.pendant-l-attente : rouge → vert → nettoyage
-- [ ] raccourci.retablir.efface-le-message : rouge → vert → nettoyage
-- [ ] raccourci.retablir.s-applique-et-se-garde (partie 2) : rouge → vert → nettoyage
-- [ ] reglages.ouvrir-une-seule-fenetre.rouverte-a-jour : rouge → vert → nettoyage
+- [x] raccourci.choisir.pas-de-bascule-pendant-l-attente (partie 2) : rouge → vert → nettoyage
+- [x] raccourci.choisir.s-applique-tout-de-suite (partie 2) : rouge → vert → nettoyage
+- [x] raccourci.choisir.fin-de-l-attente : rouge → vert → nettoyage
+- [x] raccourci.choisir.au-clavier (partie 2) : rouge → vert → nettoyage
+- [x] raccourci.choisir.modificateur-maintenu (partie 2) : rouge → vert → nettoyage
+- [x] raccourci.choisir.cote-de-la-touche-seule : rouge → vert → nettoyage
+- [x] raccourci.choisir.meme-raccourci : rouge → vert → nettoyage
+- [x] raccourci.choisir.pendant-la-dictee : rouge → vert → nettoyage
+- [x] raccourci.refuser-une-touche-de-texte.reste-en-attente : rouge → vert → nettoyage
+- [x] raccourci.refuser-un-geste-hors-des-formes.f13 (partie 2) : rouge → vert → nettoyage
+- [x] raccourci.refuser-un-geste-hors-des-formes.reste-en-attente : rouge → vert → nettoyage
+- [x] raccourci.refuser-un-geste-hors-des-formes.message-remplace : rouge → vert → nettoyage
+- [x] raccourci.refuser-un-raccourci-de-macos.spotlight (partie 2) : rouge → vert → nettoyage
+- [x] raccourci.refuser-un-raccourci-de-macos.autre-application : rouge → vert → nettoyage
+- [x] raccourci.refuser-un-raccourci-de-macos.reste-en-attente : rouge → vert → nettoyage
+- [x] raccourci.refuser-un-raccourci-de-macos.desactive-dans-macos : rouge → vert → nettoyage
+- [x] raccourci.refuser-un-raccourci-de-macos.modificateurs-differents : rouge → vert → nettoyage
+- [x] raccourci.refuser-un-raccourci-de-macos.catalogue-illisible : rouge → vert → nettoyage
+- [x] raccourci.annuler-l-attente.clic-ailleurs : rouge → vert → nettoyage
+- [x] raccourci.annuler-l-attente.second-clic (partie 2) : rouge → vert → nettoyage
+- [x] raccourci.annuler-l-attente.fermeture (partie 2) : rouge → vert → nettoyage
+- [x] raccourci.annuler-l-attente.perte-du-premier-plan (partie 2) : rouge → vert → nettoyage
+- [x] raccourci.retablir.deja-par-defaut (partie 2) : rouge → vert → nettoyage
+- [x] raccourci.retablir.pendant-l-attente : rouge → vert → nettoyage
+- [x] raccourci.retablir.efface-le-message : rouge → vert → nettoyage
+- [x] raccourci.retablir.s-applique-et-se-garde (partie 2) : rouge → vert → nettoyage
+- [x] reglages.ouvrir-une-seule-fenetre.rouverte-a-jour : rouge → vert → nettoyage
+- [x] raccourci.choisir.deux-modificateurs-maintenus (partie 2) : rouge → vert → nettoyage
+- [x] raccourci.choisir.cmd-w-pendant-l-attente (partie 2 ; la fenêtre qui reste ouverte : étapes 10 et 11) : rouge → vert → nettoyage
+- [x] reglages.appliquer.fichier-verrouille-sous-le-controle-change (cas « Raccourci ») : rouge → vert → nettoyage
+- [x] Tri des langues sans tenir compte des accents (décision de la session principale) : rouge → vert → nettoyage
 
 ### Étape 6 — Cas d'usage SwitchLaunchAtLogin
 - [ ] reglages.lancer-a-l-ouverture-de-session.defaut (partie 2) : rouge → vert → nettoyage
@@ -203,7 +207,7 @@
 - [ ] reglages.rouvrir-l-accueil.double-clic (attend la fonction Accueil) : rouge → vert → nettoyage
 
 ### Critères que le plan technique n'attribue à aucune étape
-- [ ] reglages.appliquer.fichier-verrouille-sous-le-controle-change : rouge → vert → nettoyage
+- [ ] reglages.appliquer.fichier-verrouille-sous-le-controle-change : rouge → vert → nettoyage (cas « Raccourci » fait à l'étape 5 ; cas « Micro » : étape 7)
 - [ ] reglages.recevoir-la-dictee.essai-jamais-enregistre : rouge → vert → nettoyage (partie 2 faite à l'étape 4 ; parties 3 aux étapes 8 et 10)
 - [ ] reglages.recevoir-la-dictee.raccourcis-d-edition : rouge → vert → nettoyage
 - [ ] reglages.recevoir-la-dictee.raccourcis-d-edition-champ-vide : rouge → vert → nettoyage
@@ -362,7 +366,7 @@ Couverture mesurée (`cargo llvm-cov nextest --branch`, mêmes options que la ba
 | placement des messages | ✅ fait | `enregistrer::each_message_goes_under_the_control_whose_change_caused_it_and_only_its_success_removes_it` |
 | reglages.choisir-la-langue-de-dictee.defaut | ✅ fait | `langue::without_a_choice_the_mac_language_is_the_dictation_language` |
 | reglages.choisir-la-langue-de-dictee.liste | ✅ fait | `langue::the_list_offers_exactly_the_languages_macos_can_transcribe` |
-| reglages.choisir-la-langue-de-dictee.ordre-alphabetique | ✅ fait (casse ignorée ; accents : voir écarts) | `langue::the_list_is_in_alphabetical_order_of_the_names` |
+| reglages.choisir-la-langue-de-dictee.ordre-alphabetique | ✅ fait (casse ignorée ; accents : étape 5) | `langue::the_list_is_in_alphabetical_order_of_the_names` |
 | reglages.choisir-la-langue-de-dictee.variante | ✅ fait | `langue::a_variant_of_the_mac_language_gives_the_closest_transcribed_language` |
 | reglages.choisir-la-langue-de-dictee.choix-garde | ✅ fait | `langue::a_chosen_language_stays_when_the_mac_language_changes` |
 | reglages.choisir-la-langue-de-dictee.premiere-langue-transcrite | ✅ fait | `langue::the_first_preferred_language_that_macos_transcribes_is_taken` |
@@ -381,6 +385,70 @@ Couverture mesurée (`cargo llvm-cov nextest --branch`, mêmes options que la ba
 | reglages.recevoir-la-dictee.essai-jamais-enregistre | ✅ fait (partie 2 ; fichier : étape 8 ; fenêtre : étape 10) | `ouvrir::opening_closing_and_reopening_the_settings_never_writes_the_file` |
 | règle reglages.illisibles-mis-de-cote | ✅ fait (cas d'usage : `FileAccess`) | `chargement::an_unreadable_file_is_set_aside_under_the_launch_time_and_a_new_file_is_written_later`, `…_that_cannot_be_set_aside_is_never_rewritten_during_this_launch`, `…_is_left_in_place_when_the_local_time_cannot_be_read` |
 | règle raccourci.pas-celui-de-macos | ✅ fait (au chargement) | `raccourci::a_shortcut_of_the_file_taken_by_macos_…`, `…_that_macos_does_not_take_is_the_shortcut`, `an_unreadable_catalog_of_macos_takes_no_shortcut` |
+
+Étape 5 (cas d'usage `WatchShortcut` : choisir le raccourci), faite par le développeur le 07/12/2026. Code : `crates/application/src/watch_shortcut.rs` (étendu : file unique, `WatchMode::{Watching, Capturing}`, `ShortcutChoice`, `WatchShortcut::choosing`), `crates/application/src/shortcut_requests.rs` (nouveau : `ShortcutInput`, `ShortcutRequests`), `crates/application/src/adjust_settings.rs` (`shortcut_chosen`). Tests : `crates/application/tests/surveiller/choisir.rs` (nouveau), clavier écrit d'avance `crates/application/tests/surveiller/script.rs` (nouveau, partagé), `crates/application/tests/dicter/raccourci.rs` (nouveau : `pendant-la-dictee`, avec `Dictate` et ses faux).
+
+Rouge vu : la barrière de commit refuse un test rouge ; test et code sont donc commités ensemble (commit `20310aa`, « feat(application): choose the dictation shortcut in the settings and apply it at once »). Le rouge a été vu avant le code sur une ébauche qui compilait : file unique et transmission du clavier en place, mais demandes du contrôle « Raccourci » ignorées et `shortcut_chosen` absent. 30 tests rouges sur 32, chacun pour la bonne raison :
+- `pas-de-bascule-pendant-l-attente` : `left: 1, right: 0` (⌘ droite a basculé la dictée pendant l'attente) ;
+- `s-applique-tout-de-suite`, `fin-de-l-attente`, `refuser-un-raccourci-de-macos.reste-en-attente`, `modificateur-maintenu` (geste suivant) : `left: Tap(… Command, Right), right: FunctionKey(5)` ; `cote-de-la-touche-seule` : `right: Tap(… Command, Left)` ; `cmd-w-pendant-l-attente` : `right: Combination { key: Character('w'), modifiers: Modifiers(1) }` ; `autre-application`, `catalogue-illisible` : `right: Combination { key: Character('d'), modifiers: Modifiers(12) }` ; `desactive-dans-macos` : `right: Combination { key: Named(Space), modifiers: Modifiers(1) }` ; `modificateurs-differents` : `Modifiers(9)` ;
+- `au-clavier` : `left: None, right: Some(… state: Waiting …)` ; `modificateur-maintenu`, `deux-modificateurs-maintenus` : `left: [], right: [… Waiting, notice: None]` ; `refuser-une-touche-de-texte.reste-en-attente`, `refuser-un-geste-hors-des-formes.reste-en-attente`, `.message-remplace`, `retablir.pendant-l-attente`, `.efface-le-message`, `.deja-par-defaut`, `annuler-l-attente.clic-ailleurs` : `left: []` (aucun état du contrôle montré) ;
+- `f13`, `spotlight`, `meme-raccourci`, `second-clic`, `perte-du-premier-plan`, `rouverte-a-jour` : « le contrôle « Raccourci » a été montré » (aucun affichage) ;
+- `retablir.s-applique-et-se-garde` : `left: FunctionKey(5), right: Tap(… Command, Right)` après la relance ;
+- `fichier-verrouille-sous-le-controle-change` (cas « Raccourci ») : `left: 0, right: 1` (F5 ne basculait pas) ;
+- `pendant-la-dictee` : « ni le choix de F5 ni ⌘ droite n'arrêtent la dictée » (⌘ droite l'arrêtait).
+`annuler-l-attente.fermeture` passait sur l'ébauche (attente jamais commencée, donc ⌘ droite basculait) : son rouge a été vu sur le code fini privé de la seule annulation (`left: 0, right: 1`), comme `perte-du-premier-plan` et `rouverte-a-jour` (`left: … Waiting, notice: Some(Refused(TypesText)) …`). Le test sans étiquette `a_cancel_outside_of_a_wait_shows_nothing_and_changes_nothing` passait aussi (comportement attendu de l'ébauche).
+
+Tri des langues sans les accents (décision de la session principale) : commit à part `6765196` (« fix(application): sort the dictation languages without regard to accents »). Rouge vu avant le code : `left: ["Deutsch (Deutschland)", "English (United States)", "Italiano (Italia)", "Íslenska (Ísland)", "Čeština (Česko)"], right: ["Čeština (Česko)", "Deutsch (Deutschland)", "English (United States)", "Íslenska (Ísland)", "Italiano (Italia)"]`. Clé de tri : minuscules, puis lettre accentuée de l'alphabet latin remplacée par sa lettre de base (table dans `adjust_settings.rs`) ; les autres écritures (grec, cyrillique…) gardent leur ordre de points de code, après le latin. Mutation de ce commit : 4 mutants, 3 détectés, 1 non compilable, aucun survivant.
+
+Mutation des lignes changées (`cargo mutants --package domain --package application --in-diff`, diff de `crates/application/src` du commit `20310aa`) : 29 mutants, 15 détectés, 8 non compilables, 4 en dépassement de temps (comptés détectés : sans transmission de l'arrêt du clavier, la boucle attend sa file pour toujours ; le dépassement de 20 s de `cargo mutants` les arrête), 2 survivants (les deux `Debug` écrits à la main, `ShortcutChoice` et `WatchShortcut`), tués par le test ajouté `the_watch_prints_its_shortcut_and_its_mode_but_not_its_ports` (second passage : 2 détectés).
+
+Couverture mesurée par la barrière (`cargo llvm-cov nextest --branch`) : code métier lignes 98,7 %, branches 95,9 % ; reste lignes 96,8 %, branches 88,3 %.
+
+Écarts signalés :
+- Écoute du clavier et file unique : le port `KeyboardEvents` est inchangé (il rend toujours un canal). À chaque démarrage, `WatchShortcut` lance un fil court qui transmet ce canal dans la file du raccourci (`ShortcutRequests::keyboard`), arrêt compris ; un canal fermé sans arrêt y pose un arrêt. Raison : l'adaptateur `SwiftKeyboard`, les tests de niveau 3 et la dictée ne changent pas. Les tests posent leurs signaux par le même chemin (`ScriptedKeyboard`), dans l'ordre exact du script.
+- `WatchShortcut::new(shortcut, …)` reste, sans Réglages (application actuelle, tests de la dictée et du Mac) ; `WatchShortcut::choosing(ShortcutChoice, …)` part de `AdjustSettings::effective_shortcut()`. L'assemblage (`app::main`) passe à `choosing` à l'étape 11. Sans Réglages reliés, aucune demande n'arrive (personne d'autre ne tient l'envoyeur) ; si une arrivait, elle serait sans effet.
+- `AdjustSettings::closed` n'est pas créé : la fermeture n'a rien à faire dans les réglages ; son seul effet, annuler l'attente, passe par le point d'entrée du plan (`ShortcutRequests::cancel_capture()`, « fermeture » dans « Choisir le raccourci de dictée »). L'étape 10 relie la fermeture de la fenêtre à `cancel_capture`. À reporter dans le plan (liste des méthodes d'`AdjustSettings`, étape 10 « `AdjustSettings::closed` appelé »).
+- Le contrôle « Raccourci » au repos après un choix est montré par `AdjustSettings::shortcut_chosen` (comme le plan le dit) ; l'attente, les refus et l'annulation sont montrés par `WatchShortcut`. Les deux appels partent du fil du raccourci, dans l'ordre. Un enregistrement impossible du raccourci passe par `ShortcutControlView.notice = Some(SaveFailed)`, jamais par `show_save_failed(Shortcut)`.
+- Hypothèses de détail (doute, à reporter par le QA s'il le juge utile) : une annulation hors de l'attente ne montre rien (un message d'enregistrement impossible reste) ; le même raccourci choisi une seconde fois n'écrit rien et montre le contrôle sans message ; une nouvelle demande d'attente pendant l'attente la recommence (nouvelle heure de début, catalogue de macOS relu) ; le détecteur du raccourci oublie une pression vue au début de l'attente ; après l'abandon de l'écoute du clavier (trois relances en une minute), les demandes des Réglages ne sont plus traitées.
+- Emplacement : `pendant-la-dictee` est dans `crates/application/tests/dicter/raccourci.rs` et non `surveiller/choisir.rs`, pour réutiliser le banc d'essai de `Dictate` ; les faux des réglages (`regler/fakes.rs`) et le clavier écrit d'avance (`surveiller/script.rs`) y sont repris par `#[path]`, avec l'exception `dead_code` écrite (revoir : 2027-03-01).
+- Noms nouveaux, à reporter dans l'ontologie : `ShortcutChoice` (ce qu'il faut pour choisir le raccourci : réglages, catalogue de macOS, affichage, file), `WatchShortcut::choosing`, `ShortcutRequests::keyboard`, `AdjustSettings::shortcut_chosen` (déjà au plan).
+- `raccourci.choisir.cmd-w-pendant-l-attente` et `.deux-modificateurs-maintenus` (parties 2) et `reglages.appliquer.fichier-verrouille-sous-le-controle-change` (cas « Raccourci ») sont dans la liste de l'étape 5 du plan mais n'avaient pas de ligne dans les tâches : lignes ajoutées.
+
+| Exigence / critère / règle | État | Prouvé par |
+|---|---|---|
+| raccourci.choisir.pas-de-bascule-pendant-l-attente | ✅ fait (partie 2 ; partie 4 : étape 11) | `choisir::tapping_right_command_while_waiting_for_a_gesture_starts_no_dictation` |
+| raccourci.choisir.s-applique-tout-de-suite | ✅ fait (partie 2 ; partie 3 : étape 9) | `choisir::f5_chosen_replaces_right_command_at_once` |
+| raccourci.choisir.fin-de-l-attente | ✅ fait (le focus : étape 10) | `choisir::the_wait_ends_with_the_first_gesture_accepted` |
+| raccourci.choisir.au-clavier | ✅ fait (partie 2 ; partie 4 : étape 11) | `choisir::space_on_the_control_begins_the_wait_without_being_taken_for_a_gesture` |
+| raccourci.choisir.modificateur-maintenu | ✅ fait (partie 2) | `choisir::left_option_held_800_ms_alone_leaves_the_wait_open_without_a_message`, `after_a_modifier_held_alone_the_wait_still_takes_the_next_gesture` |
+| raccourci.choisir.deux-modificateurs-maintenus | ✅ fait (partie 2) | `choisir::two_modifiers_held_800_ms_together_leave_the_wait_open_and_f5_then_becomes_the_shortcut` |
+| raccourci.choisir.cote-de-la-touche-seule | ✅ fait | `choisir::left_command_chosen_leaves_right_command_without_effect` |
+| raccourci.choisir.meme-raccourci | ✅ fait | `choisir::choosing_right_command_again_ends_the_wait_without_a_message` |
+| raccourci.choisir.pendant-la-dictee | ✅ fait | `dicter::raccourci::f5_chosen_during_a_dictation_does_not_stop_it_and_the_next_f5_writes_the_text` |
+| raccourci.choisir.cmd-w-pendant-l-attente | ✅ fait (partie 2 ; fenêtre restée ouverte : étapes 10 et 11) | `choisir::command_w_while_waiting_becomes_the_shortcut_without_a_message` |
+| raccourci.refuser-une-touche-de-texte.reste-en-attente | ✅ fait | `choisir::after_shift_a_is_refused_f5_becomes_the_shortcut_and_the_message_goes` |
+| raccourci.refuser-un-geste-hors-des-formes.f13 | ✅ fait (partie 2) | `choisir::f13_is_refused_and_the_wait_goes_on_until_f5` |
+| raccourci.refuser-un-geste-hors-des-formes.reste-en-attente | ✅ fait | `choisir::after_two_modifiers_tapped_together_are_refused_f5_becomes_the_shortcut` |
+| raccourci.refuser-un-geste-hors-des-formes.message-remplace | ✅ fait | `choisir::a_second_refusal_replaces_the_first_message` |
+| raccourci.refuser-un-raccourci-de-macos.spotlight | ✅ fait (partie 2 ; partie 3 : étape 9) | `choisir::command_space_active_in_macos_is_refused` |
+| raccourci.refuser-un-raccourci-de-macos.autre-application | ✅ fait | `choisir::a_shortcut_of_another_application_absent_from_the_catalog_is_accepted` |
+| raccourci.refuser-un-raccourci-de-macos.reste-en-attente | ✅ fait | `choisir::after_command_space_is_refused_f5_becomes_the_shortcut_and_the_message_goes` |
+| raccourci.refuser-un-raccourci-de-macos.desactive-dans-macos | ✅ fait | `choisir::command_space_disabled_in_macos_is_accepted` |
+| raccourci.refuser-un-raccourci-de-macos.modificateurs-differents | ✅ fait | `choisir::shift_command_space_is_not_spotlight` |
+| raccourci.refuser-un-raccourci-de-macos.catalogue-illisible | ✅ fait | `choisir::an_unreadable_catalog_of_macos_refuses_nothing` |
+| raccourci.annuler-l-attente.clic-ailleurs | ✅ fait | `choisir::a_click_elsewhere_ends_the_wait_and_right_command_still_starts_a_dictation` |
+| raccourci.annuler-l-attente.second-clic | ✅ fait (partie 2 ; partie 4 : étape 11) | `choisir::a_second_click_ends_the_wait_and_right_command_still_starts_a_dictation` |
+| raccourci.annuler-l-attente.fermeture | ✅ fait (partie 2 ; partie 4 : étape 11) | `choisir::closing_the_settings_ends_the_wait_and_they_reopen_at_rest` |
+| raccourci.annuler-l-attente.perte-du-premier-plan | ✅ fait (partie 2 ; partie 4 : étape 11) | `choisir::another_application_in_front_ends_the_wait` |
+| raccourci.retablir.deja-par-defaut | ✅ fait (partie 2) | `choisir::restoring_when_already_by_default_keeps_right_command_without_a_message` |
+| raccourci.retablir.pendant-l-attente | ✅ fait | `choisir::restoring_while_waiting_ends_the_wait_with_right_command` |
+| raccourci.retablir.efface-le-message | ✅ fait | `choisir::restoring_after_a_refusal_removes_the_message` |
+| raccourci.retablir.s-applique-et-se-garde | ✅ fait (partie 2 ; fichier : étape 8) | `choisir::restoring_applies_at_once_and_is_kept_after_a_relaunch` |
+| reglages.ouvrir-une-seule-fenetre.rouverte-a-jour | ✅ fait | `choisir::the_settings_reopened_after_a_refusal_show_the_shortcut_at_rest_without_a_message` |
+| reglages.appliquer.fichier-verrouille-sous-le-controle-change | ✅ fait (cas « Raccourci » ; cas « Micro » : étape 7) | `choisir::f5_chosen_in_a_locked_file_applies_now_with_a_message_under_the_shortcut_only` |
+| reglages.choisir-la-langue-de-dictee.ordre-alphabetique | ✅ fait (accents ignorés) | `langue::the_alphabetical_order_ignores_the_accents` |
+| règle raccourci.pas-celui-de-macos | ✅ fait (au choix, en plus du chargement) | `choisir::command_space_active_in_macos_is_refused`, `…_disabled_in_macos_is_accepted`, `shift_command_space_is_not_spotlight` |
+| règle raccourci.une-pression-une-bascule, tapotement.limite | inchangées (`ShortcutDetector`, `TapDetector`) ; tests existants verts | `surveiller` (tests existants) |
 
 ## Rapport de cohérence
 - Écarts trouvés :
