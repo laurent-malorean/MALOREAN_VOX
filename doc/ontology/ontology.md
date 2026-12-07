@@ -79,25 +79,25 @@ Sans objet : l'application ne range aucun objet de l'utilisateur.
 
 | Identifiant | Règle | Testable | Appliquée où |
 |---|---|---|---|
-| `dictee.une-seule-a-la-fois` | Il y a au plus une dictée en cours. | Oui | — |
-| `dictee.tout-arret-ecrit` | Tout arrêt d'une dictée (raccourci, menu, silence, arrêt du moteur de dictée) écrit le texte reconnu. Seul « Quitter » arrête sans écrire. | Oui | — |
-| `dictee.pas-d-annulation` | Une dictée ne s'annule pas : il n'existe aucun geste qui arrête sans écrire. | Oui | — |
-| `dictee.silence-arrete` | Après trente secondes de silence, la dictée s'arrête. | Oui | — |
-| `dictee.son-reste-sur-le-mac` | Le son est traité sur le Mac, jamais envoyé ni enregistré sur le disque ; rien n'est gardé après l'écriture. | Oui (niveau 3 : relevé des fichiers et des connexions du programme du moteur de dictée) | — |
+| `dictee.une-seule-a-la-fois` | Il y a au plus une dictée en cours. | Oui | `domain::dictation::Dictation` |
+| `dictee.tout-arret-ecrit` | Tout arrêt d'une dictée (raccourci, menu, silence, arrêt du moteur de dictée) écrit le texte reconnu. Seul « Quitter » arrête sans écrire. | Oui | `domain::dictation::Dictation` |
+| `dictee.pas-d-annulation` | Une dictée ne s'annule pas : il n'existe aucun geste qui arrête sans écrire. | Oui | `domain::dictation::Dictation` |
+| `dictee.silence-arrete` | Après trente secondes de silence, la dictée s'arrête. | Oui | `domain::dictation::Dictation` |
+| `dictee.son-reste-sur-le-mac` | Le son est traité sur le Mac, jamais envoyé ni enregistré sur le disque ; rien n'est gardé après l'écriture. | Oui (niveau 3 : relevé des fichiers et des connexions du programme du moteur de dictée) | `vox-moteur` (`crates/infrastructure/swift/vox-moteur.swift`) |
 | `ecriture.sans-presse-papiers` | L'écriture ne lit ni ne modifie le presse-papiers. | Oui | — |
 | `ecriture.toujours-envoyee` | Le texte reconnu non vide est toujours envoyé à l'application au premier plan, hors saisie sécurisée : l'application ne cherche pas s'il y a un champ actif. | Oui | — |
 | `ecriture.espace-finale` | Tout texte écrit commence sans espace et finit par une seule espace : les espaces du début sont retirées, et une espace est ajoutée seulement s'il ne finit pas déjà par une espace. | Oui | — |
 | `ecriture.vers-le-champ-actif-a-l-arret` | Le texte reconnu va au champ actif au moment de l'arrêt, pas à celui du démarrage. | Oui (niveau 4 : bout en bout) | — |
 | `ecriture.refusee-en-saisie-securisee` | En saisie sécurisée, rien n'est écrit. | Oui | — |
 | `ecriture.rien-si-texte-vide` | Un texte reconnu vide n'est pas écrit. | Oui | — |
-| `raccourci.bascule` | Le raccourci de dictée démarre une dictée s'il n'y en a pas, et l'arrête sinon. | Oui | — |
+| `raccourci.bascule` | Le raccourci de dictée démarre une dictée s'il n'y en a pas, et l'arrête sinon. | Oui | `domain::dictation::Dictation` |
 | `raccourci.une-pression-une-bascule` | Une pression ne bascule qu'une fois : la répétition d'une touche maintenue est ignorée. | Oui | `domain::shortcut::ShortcutDetector` |
 | `raccourci.pas-celui-de-macos` | Un raccourci de dictée ne peut pas être un raccourci déjà pris par macOS. Un raccourci pris par une autre application est accepté. | Oui | — |
 | `tapotement.limite` | Un tapotement dure 500 ms au plus, sans autre touche entre la pression et le relâchement. | Oui | `domain::shortcut::TapDetector` |
 | `langue-de-dictee.fixe-pendant-la-dictee` | La langue de dictée d'une dictée ne change pas pendant celle-ci. | Oui | — |
-| `panneau-d-ecoute.sans-focus` | Le panneau d'écoute ne prend jamais le focus. | Oui (niveau 4 : bout en bout) | — |
+| `panneau-d-ecoute.sans-focus` | Le panneau d'écoute ne prend jamais le focus. | Oui (niveau 4 : bout en bout) | `macos::listening_panel::ListeningPanel` |
 | `reglages.illisibles-mis-de-cote` | Un fichier des réglages illisible n'est jamais réécrit : il est mis de côté et les valeurs par défaut s'appliquent. | Oui | — |
-| `autorisation.requise-pour-dicter` | Une dictée ne démarre que si les autorisations micro et accessibilité sont accordées. | Oui | — |
+| `autorisation.requise-pour-dicter` | Une dictée ne démarre que si les autorisations micro et accessibilité sont accordées. | Oui | `domain::permission::may_dictate`, appelée par `application::dictate::Dictate` |
 
 ## États et transitions
 

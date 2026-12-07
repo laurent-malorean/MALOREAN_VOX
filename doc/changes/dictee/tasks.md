@@ -1,7 +1,7 @@
 # Tâches — dictee
 
 ## Tâches
-- [ ] Ontologie mise à jour (rien à changer : les noms de code viennent du plan technique)
+- [x] Ontologie mise à jour (colonne « Appliquée où » remplie pour les huit règles mises en œuvre, après le premier passage du juge ; chaque chemin a son test `@rule`)
 - [ ] Spécification mise à jour (lignes « Test » et « Couverture » régénérées par les contrôles)
 - [ ] dictee.demarrer.raccourci : rouge → vert → nettoyage (niveau 2 fait ; niveau 4 écrit à l'étape 9, non joué par le lanceur)
 - [ ] dictee.demarrer.menu : rouge → vert → nettoyage (niveau 2 fait ; niveau 4 écrit à l'étape 9, non joué par le lanceur)
