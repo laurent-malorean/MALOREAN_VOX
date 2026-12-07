@@ -41,6 +41,21 @@ impl SettingsDisplay for ChannelDisplay {
     fn show_launch_at_login(&self, _view: LaunchAtLoginView) {}
 }
 
+/// Ce qu'il faut pour surveiller le raccourci par défaut, sans fichier des réglages ni fenêtre des Réglages lue par
+/// le test : les tests du raccourci tapoté passent par le même chemin que l'application.
+pub(crate) fn default_choice() -> ShortcutChoice {
+    let mac = Mac::without_file();
+    let (settings, _) = mac.launch();
+    let (requests, inputs) = ShortcutRequests::channel();
+    ShortcutChoice {
+        settings,
+        system_shortcuts: Box::new(mac.system_shortcuts.clone()),
+        display: Box::new(ChannelDisplay(channel().0)),
+        requests,
+        inputs,
+    }
+}
+
 /// La surveillance du raccourci reliée aux Réglages, lancée sur son fil avec la vraie écoute du clavier.
 struct Watching {
     settings: Arc<AdjustSettings>,

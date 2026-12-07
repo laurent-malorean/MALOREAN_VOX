@@ -3,13 +3,14 @@
 use crate::fakes::FakeClock;
 use crate::support::{BONJOUR, BONJOUR_WRITTEN, Rig};
 use application::ports::{DictationToggle, KeyboardEvents, KeyboardSignal, KeyboardUnavailable};
-use application::watch_shortcut::WatchShortcut;
+use application::shortcut_requests::ShortcutRequests;
+use application::watch_shortcut::{ShortcutChoice, WatchShortcut};
 use domain::dictation::{Beep, EngineEvent, IconState, PanelView};
 use domain::keyboard::{
     Key, KeyAction, KeyTime, KeyboardEvent, Modifier, NamedKey, PressedModifiers, Side,
     SidedModifier,
 };
-use domain::shortcut::DEFAULT_SHORTCUT;
+use std::sync::Arc;
 use std::sync::mpsc::{Receiver, channel};
 
 // @spec dictee.arreter.raccourci
@@ -122,13 +123,15 @@ fn key(key: Key, action: KeyAction, at_ms: u64, modifiers: PressedModifiers) -> 
 /// Fait passer `signals` par la surveillance du raccourci de dictée, reliée à la file de la dictée.
 fn watch(rig: &mut Rig, signals: Vec<KeyboardSignal>) {
     let keyboard = OneSession(Some(signals));
-    WatchShortcut::new(
-        DEFAULT_SHORTCUT,
-        keyboard,
-        rig.requests.clone(),
-        FakeClock::default(),
-    )
-    .run();
+    let (requests, inputs) = ShortcutRequests::channel();
+    let choice = ShortcutChoice {
+        settings: Arc::clone(&rig.settings),
+        system_shortcuts: Box::new(rig.mac.system_shortcuts.clone()),
+        display: Box::new(rig.mac.display.clone()),
+        requests,
+        inputs,
+    };
+    WatchShortcut::choosing(choice, keyboard, rig.requests.clone(), FakeClock::default()).run();
     rig.pump();
 }
 

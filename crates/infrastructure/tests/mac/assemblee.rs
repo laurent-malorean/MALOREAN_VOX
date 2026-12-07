@@ -14,15 +14,17 @@ use application::ports::{
     SettingsControl, SettingsDisplay, SettingsView, ShortcutControlView, SystemShortcutCatalog,
     TextWriter,
 };
-use application::watch_shortcut::WatchShortcut;
+use application::shortcut_requests::ShortcutRequests;
+use application::watch_shortcut::{ShortcutChoice, WatchShortcut};
 use domain::dictation::{Beep, IconState, MicLevel, PanelView};
 use domain::permission::{AccessibilityState, PermissionState, Permissions};
 use domain::settings::{DictationLanguage, Microphone, TranscribableLanguage};
-use domain::shortcut::{DEFAULT_SHORTCUT, SystemShortcut};
+use domain::shortcut::SystemShortcut;
 use infrastructure::engine::swift_transcriber::SwiftTranscriber;
 use infrastructure::keyboard::swift_keyboard::SwiftKeyboard;
 use infrastructure::settings_file::JsonSettingsFile;
 use infrastructure::system_clock::SystemClock;
+use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread;
 use std::time::Duration;
@@ -151,6 +153,18 @@ impl DictationToggle for ToggleBoth {
     }
 }
 
+/// Le choix du raccourci sans catalogue de macOS ni fenêtre des Réglages : le raccourci en vigueur des `settings`.
+fn no_choice(settings: Arc<AdjustSettings>) -> ShortcutChoice {
+    let (requests, inputs) = ShortcutRequests::channel();
+    ShortcutChoice {
+        settings,
+        system_shortcuts: Box::new(NoSystemShortcut),
+        display: Box::new(NoSettingsWindow),
+        requests,
+        inputs,
+    }
+}
+
 /// La dictée assemblée en cours.
 pub(crate) struct Assembled {
     /// Les demandes, comme celles du menu de l'icône.
@@ -194,7 +208,7 @@ impl Assembled {
             beeps: Box::new(Silent),
             display: Box::new(RecordingDisplay(sender)),
             permissions: Box::new(Granted),
-            settings,
+            settings: Arc::clone(&settings),
             clock: Box::new(SystemClock::new()),
         };
         let dictate = Dictate::new(ports, requests.feedback());
@@ -203,9 +217,10 @@ impl Assembled {
         let (toggle, toggles) = ChannelToggle::new();
         let keyboard = SignalingKeyboard::new(keyboard, started);
         let shortcut_requests = requests.clone();
+        let choice = no_choice(Arc::clone(&settings));
         thread::spawn(move || {
-            WatchShortcut::new(
-                DEFAULT_SHORTCUT,
+            WatchShortcut::choosing(
+                choice,
                 keyboard,
                 ToggleBoth(shortcut_requests, toggle),
                 SystemClock::new(),

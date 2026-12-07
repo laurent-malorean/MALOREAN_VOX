@@ -16,11 +16,11 @@ mod reglages;
 mod script;
 
 use application::ports::{Clock, KeyboardSignal};
-use application::watch_shortcut::{WatchEnded, WatchShortcut};
+use application::shortcut_requests::ShortcutRequests;
+use application::watch_shortcut::{ShortcutChoice, WatchEnded, WatchShortcut};
 use domain::keyboard::{
     Key, KeyAction, KeyTime, KeyboardEvent, Modifier, PressedModifiers, Side, SidedModifier,
 };
-use domain::shortcut::DEFAULT_SHORTCUT;
 use fakes::{FakeClock, FakeKeyboard, FakeToggle, Session};
 
 const CMD_RIGHT: SidedModifier = SidedModifier {
@@ -46,13 +46,18 @@ fn watch(sessions: Vec<Session>) -> (WatchEnded, FakeToggle, FakeKeyboard, FakeC
     let clock = FakeClock::default();
     let keyboard = FakeKeyboard::new(sessions, clock.clone());
     let toggle = FakeToggle::default();
-    let ended = WatchShortcut::new(
-        DEFAULT_SHORTCUT,
-        keyboard.clone(),
-        toggle.clone(),
-        clock.clone(),
-    )
-    .run();
+    let mac = reglages::Mac::without_file();
+    let (settings, _) = mac.launch();
+    let (requests, inputs) = ShortcutRequests::channel();
+    let choice = ShortcutChoice {
+        settings,
+        system_shortcuts: Box::new(mac.system_shortcuts.clone()),
+        display: Box::new(mac.display.clone()),
+        requests,
+        inputs,
+    };
+    let ended =
+        WatchShortcut::choosing(choice, keyboard.clone(), toggle.clone(), clock.clone()).run();
     (ended, toggle, keyboard, clock)
 }
 
