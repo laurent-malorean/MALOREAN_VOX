@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 56 (aucun code).
+Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 72 (aucun code).
 
 ## Exigences
 
@@ -46,6 +46,13 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Démarrer la di
 - Quand l'utilisateur tapote le raccourci de dictée deux fois, à 300 ms d'intervalle
 - Alors une dictée démarre puis s'arrête : le premier tapotement n'est pas perdu
 - Et rien n'est écrit (texte reconnu vide) et il n'y a plus de dictée en cours
+- Niveau : 2 (cas d'usage, horloge de test)
+- Test : ❌ aucun
+
+##### dictee.demarrer.efface-le-message
+- Étant donné le message « La dictée s'est arrêtée. » visible dans le panneau d'écoute depuis 1 s, et un micro disponible
+- Quand l'utilisateur tapote le raccourci de dictée
+- Alors une dictée démarre et le panneau d'écoute ne montre plus « La dictée s'est arrêtée. »
 - Niveau : 2 (cas d'usage, horloge de test)
 - Test : ❌ aucun
 
@@ -155,6 +162,13 @@ Si la préparation de la langue échoue, alors le système doit montrer le messa
 - Niveau : 2 (cas d'usage, faux moteur)
 - Test : ❌ aucun
 
+##### dictee.echec-de-preparation.sans-bip
+- Étant donné les bips activés et une langue de dictée à préparer
+- Quand une dictée démarre et que la préparation de la langue échoue
+- Alors aucun bip n'est joué, ni au démarrage ni au retour au repos
+- Niveau : 2 (cas d'usage, faux moteur qui échoue, faux lecteur de sons)
+- Test : ❌ aucun
+
 ### dictee.arreter
 Règle appliquée : ontologie › raccourci.bascule, dictee.tout-arret-ecrit, dictee.pas-d-annulation
 
@@ -197,11 +211,39 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
+##### dictee.arreter.jonction-espace-ajoutee
+- Étant donné une dictée en écoute qui a reçu le texte fixé « Bonjour. », puis le texte fixé « Merci. », sans espace au début ni à la fin
+- Quand l'utilisateur arrête la dictée
+- Alors le texte reconnu est « Bonjour. Merci. », avec une seule espace entre les deux
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### dictee.arreter.jonction-espace-deja-la
+- Étant donné une dictée en écoute qui a reçu le texte fixé « Bonjour. », puis le texte provisoire « à tous » commençant par une espace
+- Quand l'utilisateur arrête la dictée
+- Alors le texte reconnu est « Bonjour. à tous », avec une seule espace entre « Bonjour. » et « à tous »
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### dictee.arreter.jonction-tel-quel
+- Étant donné une dictée en écoute qui a reçu le texte fixé « Bonjour. » suivi de deux espaces, puis le texte fixé « Merci. »
+- Quand l'utilisateur arrête la dictée
+- Alors le texte reconnu est « Bonjour. » suivi de deux espaces puis « Merci. » : aucune espace n'est ajoutée ni retirée
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
 ##### dictee.arreter.pendant-la-preparation
 - Étant donné une dictée en préparation de la langue
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors la dictée s'arrête, rien n'est écrit et il n'y a plus de dictée en cours
 - Niveau : 1 (domaine) et 2 (cas d'usage, faux moteur)
+- Test : ❌ aucun
+
+##### dictee.arreter.pendant-la-preparation-sans-message
+- Étant donné une dictée en préparation de la langue
+- Quand l'utilisateur tapote le raccourci de dictée
+- Alors aucun message n'apparaît dans le panneau d'écoute
+- Niveau : 2 (cas d'usage, faux moteur)
 - Test : ❌ aucun
 
 ##### dictee.arreter.echap-n-annule-pas
@@ -224,6 +266,13 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors les 2 000 caractères sont écrits une seule fois, sans coupure ni répétition
 - Niveau : 2 (cas d'usage, faux écrivain lent) et 3 (adaptateur : application cible)
+- Test : ❌ aucun
+
+##### dictee.arreter.tapotement-pendant-l-ecriture-ignore
+- Étant donné l'écriture en cours d'un texte reconnu de 2 000 caractères
+- Quand l'utilisateur tapote le raccourci de dictée
+- Alors aucune dictée ne démarre : une fois l'écriture finie, il n'y a pas de dictée en cours et le panneau d'écoute n'est plus visible
+- Niveau : 2 (cas d'usage, faux écrivain lent)
 - Test : ❌ aucun
 
 ### dictee.arreter-au-silence
@@ -319,6 +368,45 @@ Si le moteur de dictée s'arrête de lui-même pendant l'écoute, alors le syst�
 - Niveau : 2 (cas d'usage, horloge de test)
 - Test : ❌ aucun
 
+##### dictee.arret-du-moteur.texte-vide
+- Étant donné une dictée en écoute sans aucun texte reconnu
+- Quand le moteur de dictée envoie un échec
+- Alors rien n'est écrit, pas même une espace
+- Et le message « La dictée s'est arrêtée. » apparaît
+- Niveau : 2 (cas d'usage, faux moteur)
+- Test : ❌ aucun
+
+##### dictee.arret-du-moteur.ligne-illisible
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
+- Quand le moteur de dictée envoie une ligne illisible `{"type": `, puis le texte fixé « Merci. », puis l'utilisateur arrête la dictée
+- Alors la dictée reste en écoute après la ligne illisible, sans message
+- Et « Bonjour. Merci. » est écrit
+- Niveau : 2 (cas d'usage, faux moteur qui envoie une ligne illisible)
+- Test : ❌ aucun
+
+##### dictee.arret-du-moteur.muet-au-demarrage
+- Étant donné une dictée démarrée à 0 s dont le moteur de dictée n'envoie aucun événement
+- Quand l'horloge atteint 9,9 s, puis 10 s
+- Alors la dictée est toujours en cours à 9,9 s
+- Et à 10 s elle s'arrête, rien n'est écrit et le message « La dictée s'est arrêtée. » apparaît
+- Niveau : 2 (cas d'usage, faux moteur muet, horloge de test)
+- Test : ❌ aucun
+
+##### dictee.arret-du-moteur.preparation-annoncee
+- Étant donné une dictée démarrée à 0 s dont le moteur de dictée annonce la préparation de la langue à 1 s, puis n'envoie plus rien
+- Quand l'horloge atteint 60 s
+- Alors la dictée est toujours en préparation de la langue et aucun message « La dictée s'est arrêtée. » n'apparaît
+- Niveau : 2 (cas d'usage, faux moteur, horloge de test)
+- Test : ❌ aucun
+
+##### dictee.arret-du-moteur.micro-debranche
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
+- Quand le micro utilisé est débranché
+- Alors « Bonjour. » est écrit
+- Et le message « La dictée s'est arrêtée. » apparaît
+- Niveau : 2 (cas d'usage, faux moteur qui signale la perte du micro)
+- Test : ❌ aucun
+
 ### dictee.aucun-micro
 Si aucun micro n'est disponible au démarrage, alors le système doit montrer le message « Aucun micro disponible. » et revenir au repos.
 
@@ -336,7 +424,7 @@ Si aucun micro n'est disponible au démarrage, alors le système doit montrer le
 - Étant donné le micro « Micro USB » choisi dans les Réglages, débranché, et le micro de macOS disponible
 - Quand une dictée démarre
 - Alors la dictée écoute le micro de macOS
-- Et les Réglages montrent toujours « Micro USB » comme micro choisi
+- Et les Réglages montrent toujours « Micro USB (débranché) » comme micro choisi
 - Niveau : 2 (cas d'usage, faux catalogue des micros)
 - Test : ❌ aucun
 
@@ -374,6 +462,13 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Alors le texte reconnu s'écrit dans l'application cible B
 - Et l'application cible A ne reçoit rien
 - Niveau : 4 (bout en bout : deux applications cibles)
+- Test : ❌ aucun
+
+##### dictee.ecrire.reglages-de-vox
+- Étant donné les Réglages de MALOREAN_VOX au premier plan, avec le curseur dans un de leurs champs de texte
+- Quand une dictée s'arrête avec le texte reconnu « Bonjour. »
+- Alors « Bonjour. » est écrit dans ce champ des Réglages
+- Niveau : 4 (bout en bout, Réglages lus par l'accessibilité)
 - Test : ❌ aucun
 
 ##### dictee.ecrire.espace-finale
@@ -427,6 +522,13 @@ Si le texte reconnu est vide à l'arrêt, alors le système ne doit rien écrire
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
+##### dictee.rien-si-vide.seulement-des-espaces
+- Étant donné une dictée dont le seul texte fixé est fait de trois espaces
+- Quand l'utilisateur l'arrête
+- Alors rien n'est écrit, pas même une espace, et aucun message n'apparaît
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
 ### dictee.refuser-en-saisie-securisee
 Règle appliquée : ontologie › ecriture.refusee-en-saisie-securisee
 
@@ -446,6 +548,13 @@ Si la saisie sécurisée est active à l'arrêt, alors le système ne doit rien 
 - Étant donné la saisie sécurisée active au démarrage de la dictée, puis levée
 - Quand la dictée s'arrête avec le texte reconnu « Bonjour. »
 - Alors « Bonjour. » est écrit et aucun message n'apparaît
+- Niveau : 2 (cas d'usage, faux état de la saisie sécurisée)
+- Test : ❌ aucun
+
+##### dictee.refuser-en-saisie-securisee.texte-vide
+- Étant donné la saisie sécurisée active
+- Quand une dictée s'arrête sans aucun texte reconnu
+- Alors rien n'est écrit et aucun message n'apparaît
 - Niveau : 2 (cas d'usage, faux état de la saisie sécurisée)
 - Test : ❌ aucun
 
@@ -480,6 +589,13 @@ Là où les bips sont activés, le système doit jouer un bip au début de l'éc
 - Quand la dictée s'arrête après 30 s de silence
 - Alors un bip de fin est joué
 - Niveau : 2 (cas d'usage, horloge de test, faux lecteur de sons)
+- Test : ❌ aucun
+
+##### dictee.biper.arret-pendant-la-preparation
+- Étant donné les bips activés et une dictée en préparation de la langue
+- Quand l'utilisateur tapote le raccourci de dictée
+- Alors un seul bip est joué : le bip de fin
+- Niveau : 2 (cas d'usage, faux moteur, faux lecteur de sons)
 - Test : ❌ aucun
 
 ### dictee.montrer-l-etat-dans-l-icone
@@ -520,6 +636,20 @@ Choix par défaut faits par l'agent le 07/12/2026, à corriger à l'usage :
 - Le panneau d'écoute apparaît en bas au centre de l'écran de l'application au premier plan, y compris au-dessus d'une application en plein écran.
 - Si le micro choisi est débranché, la dictée utilise le micro de macOS.
 - Une frappe de l'utilisateur pendant l'écriture n'est pas bloquée.
+
+Choix par défaut retenus le 07/12/2026 (détails délégués par l'utilisateur) :
+- Un tapotement du raccourci de dictée pendant l'écriture est ignoré.
+- Si le moteur de dictée s'arrête de lui-même avec un texte reconnu vide, le message « La dictée s'est arrêtée. » apparaît quand même.
+- En saisie sécurisée, un texte reconnu vide ne donne aucun message.
+- Si la préparation de la langue échoue, aucun bip de fin n'est joué.
+- Un arrêt pendant la préparation de la langue n'écrit rien et ne montre aucun message ; le bip de fin est joué si les bips sont activés.
+- Une ligne illisible envoyée par le moteur de dictée est ignorée.
+- Si le moteur de dictée n'envoie aucun événement pendant 10 s avant le début de l'écoute, hors préparation de la langue annoncée, c'est traité comme l'arrêt du moteur de dictée.
+- Un micro débranché pendant l'écoute est traité comme l'arrêt du moteur de dictée : le texte reconnu est écrit et le message « La dictée s'est arrêtée. » apparaît.
+- Une nouvelle dictée efface le message visible dans le panneau d'écoute.
+- Un texte reconnu fait seulement d'espaces est vide.
+- Les textes fixés puis le texte provisoire sont joints tels que le moteur de dictée les donne, avec une seule espace ajoutée entre deux morceaux quand aucun des deux n'en a déjà une à la jonction.
+- La dictée écrit dans le champ actif quel qu'il soit, y compris un champ des Réglages de MALOREAN_VOX.
 
 ## Hors périmètre
 - Retouche du texte par une IA, vocabulaire personnalisé, plusieurs langues dans une même dictée.

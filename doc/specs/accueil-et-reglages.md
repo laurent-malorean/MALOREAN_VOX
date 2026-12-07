@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Réglages, Langue de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 34 (aucun code).
+Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 45 (aucun code).
 
 ## Exigences
 
@@ -80,7 +80,7 @@ Quand une autorisation devient accordée, le système doit mettre à jour l'accu
 ##### accueil.suivre.accorde-dans-macos
 - Étant donné l'accueil ouvert et l'autorisation accessibilité non accordée
 - Quand l'utilisateur l'accorde dans les Réglages système
-- Alors l'accueil la montre accordée en quelques secondes, et le raccourci de dictée fonctionne sans relancer
+- Alors l'accueil la montre accordée en 2 s au plus, et le raccourci de dictée fonctionne sans relancer
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change)
 - Test : ❌ aucun
 
@@ -100,6 +100,20 @@ Quand les deux autorisations sont accordées, le système doit le dire dans l'ac
 - Étant donné le raccourci de dictée « F5 » et l'accueil ouvert
 - Quand la seconde autorisation devient accordée
 - Alors l'accueil rappelle le raccourci de dictée « F5 », et ne cite pas « ⌘ droite »
+- Niveau : 2 (cas d'usage)
+- Test : ❌ aucun
+
+##### accueil.conclure.combinaison
+- Étant donné le raccourci de dictée « ⌃⇧D » et l'accueil ouvert
+- Quand la seconde autorisation devient accordée
+- Alors l'accueil dit « Tout est prêt : pressez ⌃⇧D pour dicter. »
+- Niveau : 2 (cas d'usage)
+- Test : ❌ aucun
+
+##### accueil.conclure.touche-seule
+- Étant donné le raccourci de dictée « ⌥ gauche » et l'accueil ouvert
+- Quand la seconde autorisation devient accordée
+- Alors l'accueil dit « Tout est prêt : tapotez ⌥ gauche pour dicter. »
 - Niveau : 2 (cas d'usage)
 - Test : ❌ aucun
 
@@ -137,6 +151,14 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Niveau : 1 (domaine) et 3 (adaptateur : fichier des réglages absent)
 - Test : ❌ aucun
 
+##### reglages.appliquer.enregistrement-entier
+- Étant donné un fichier des réglages avec les bips désactivés
+- Quand l'utilisateur active les bips et que l'application est arrêtée brutalement à chaque étape possible de l'enregistrement, puis relancée
+- Alors à chaque relance le fichier des réglages est lisible et entier, avec les bips soit désactivés (ancien fichier) soit activés (nouveau fichier)
+- Et aucun fichier n'est mis de côté
+- Niveau : 3 (adaptateur : fichier des réglages, arrêt brutal simulé)
+- Test : ❌ aucun
+
 ### reglages.choisir-la-langue-de-dictee
 Règle appliquée : ontologie › langue-de-dictee.fixe-pendant-la-dictee
 
@@ -165,6 +187,20 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Niveau : 2 (cas d'usage)
 - Test : ❌ aucun
 
+##### reglages.choisir-la-langue-de-dictee.premiere-langue-transcrite
+- Étant donné macOS qui sait transcrire `fr-FR`, `de-DE` et `en-US`, les langues préférées du Mac « breton » puis « allemand (Allemagne) », et aucun choix de l'utilisateur
+- Quand l'utilisateur ouvre les Réglages
+- Alors la langue de dictée est `de-DE`
+- Niveau : 2 (cas d'usage, faux catalogue des langues de dictée)
+- Test : ❌ aucun
+
+##### reglages.choisir-la-langue-de-dictee.anglais-a-defaut
+- Étant donné macOS qui sait transcrire `fr-FR`, `de-DE` et `en-US`, la seule langue préférée du Mac « breton », et aucun choix de l'utilisateur
+- Quand l'utilisateur ouvre les Réglages
+- Alors la langue de dictée est `en-US`
+- Niveau : 2 (cas d'usage, faux catalogue des langues de dictée)
+- Test : ❌ aucun
+
 ### reglages.choisir-le-micro
 Le système doit proposer les micros branchés, celui de macOS par défaut.
 
@@ -174,6 +210,14 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Étant donné deux micros branchés
 - Quand l'utilisateur ouvre les Réglages
 - Alors les deux sont proposés, plus « Micro de macOS », choisi par défaut
+- Niveau : 2 (cas d'usage, faux catalogue des micros)
+- Test : ❌ aucun
+
+##### reglages.choisir-le-micro.choisi-debranche
+- Étant donné le micro « Micro USB » choisi dans les Réglages, puis débranché
+- Quand l'utilisateur ouvre les Réglages
+- Alors le micro choisi affiché est « Micro USB (débranché) »
+- Et une dictée qui démarre écoute le micro de macOS
 - Niveau : 2 (cas d'usage, faux catalogue des micros)
 - Test : ❌ aucun
 
@@ -201,6 +245,14 @@ Là où le lancement à l'ouverture de session est activé, le système doit dé
 - Quand l'utilisateur le décoche
 - Alors l'application n'est plus inscrite auprès de macOS pour démarrer à l'ouverture de session
 - Niveau : 2 (cas d'usage, faux service de lancement)
+- Test : ❌ aucun
+
+##### reglages.lancer-a-l-ouverture-de-session.echec
+- Étant donné « Lancer à l'ouverture de session » décoché et macOS qui refuse l'inscription
+- Quand l'utilisateur le coche
+- Alors la case revient décochée
+- Et le message « Impossible d'activer le lancement à l'ouverture de session. » s'affiche dans les Réglages
+- Niveau : 2 (cas d'usage, faux service de lancement qui refuse)
 - Test : ❌ aucun
 
 ### reglages.lire-un-fichier-illisible
@@ -251,6 +303,14 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Quand l'application se lance
 - Alors les bips sont activés, les autres réglages ont leur valeur par défaut, et le fichier n'est pas mis de côté
 - Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### reglages.lire-un-fichier-illisible.valeur-invalide
+- Étant donné un fichier des réglages lisible qui contient les bips activés, la langue de dictée `en-US` et le raccourci de dictée « Maj+A », refusé
+- Quand l'application se lance
+- Alors le raccourci de dictée est « ⌘ droite » (valeur par défaut), les bips sont activés et la langue de dictée est `en-US`
+- Et le fichier n'est pas mis de côté
+- Niveau : 1 (domaine) et 3 (adaptateur : fichier des réglages)
 - Test : ❌ aucun
 
 ### reglages.rouvrir-l-accueil
@@ -318,12 +378,41 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
+##### interface.parler-la-langue-du-mac.portugais-du-portugal
+- Étant donné un Mac en portugais du Portugal
+- Quand l'application se lance
+- Alors le menu de l'icône est en portugais du Brésil
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### interface.parler-la-langue-du-mac.variante
+- Étant donné un Mac en français (Canada)
+- Quand l'application se lance
+- Alors le menu de l'icône est en français
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### interface.parler-la-langue-du-mac.premiere-des-six
+- Étant donné les langues préférées du Mac « japonais » puis « italien » puis « allemand »
+- Quand l'application se lance
+- Alors le menu de l'icône est en italien
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
 ## Critères de succès
 - Un nouvel utilisateur dicte son premier texte en suivant l'accueil, sans autre aide.
 
 ## Hypothèses
-- Aucune.
+Choix par défaut retenus le 07/12/2026 (détails délégués par l'utilisateur) :
+- Dans un fichier des réglages lisible, une valeur invalide prend seule sa valeur par défaut ; le fichier n'est pas mis de côté.
+- Les réglages s'enregistrent d'un coup : après un arrêt brutal, le fichier des réglages est entier, ancien ou nouveau.
+- Si macOS refuse le lancement à l'ouverture de session, la case revient décochée et le message « Impossible d'activer le lancement à l'ouverture de session. » s'affiche dans les Réglages.
+- Langue de dictée par défaut : la première langue préférée du Mac que macOS sait transcrire ; à défaut, l'anglais (États-Unis).
+- Langue de l'interface : la première langue préférée du Mac parmi les six ; toute variante du portugais donne le portugais du Brésil, toute variante des cinq autres donne cette langue ; à défaut, l'anglais.
+- L'accueil conclu dit « Tout est prêt : tapotez <touche> pour dicter. » pour une touche seule, et « Tout est prêt : pressez <combinaison> pour dicter. » pour une combinaison.
+- Un micro choisi débranché reste affiché dans les Réglages avec la mention « (débranché) », et la dictée utilise le micro de macOS.
 
 ## Hors périmètre
+- Retrait d'une autorisation pendant que l'application tourne.
 - Choix de la langue de l'interface dans les Réglages (elle suit le Mac).
 - Signature Apple et notarisation.

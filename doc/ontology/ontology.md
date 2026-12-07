@@ -25,7 +25,7 @@
 |---|---|---|
 | Écriture | `TextWriter` (port), `write` | L'envoi du texte reconnu, d'un bloc, à la fin de la dictée, vers le champ actif, par une frappe simulée. Ce n'est pas un collage : le presse-papiers n'est jamais touché. Règles : `ecriture.sans-presse-papiers`, `ecriture.toujours-envoyee`, `ecriture.vers-le-champ-actif-a-l-arret`, `ecriture.refusee-en-saisie-securisee`, `ecriture.rien-si-texte-vide`. |
 | Champ actif | — | Le champ de texte qui a le focus dans l'application au premier plan. L'application ne le détecte pas : macOS ne sait pas le dire dans tous les logiciels (essai du 07/12/2026). |
-| Application au premier plan | `frontmostApplication` | L'application qui reçoit le clavier. Ce n'est jamais MALOREAN_VOX pendant une dictée : le panneau d'écoute ne prend pas le focus. |
+| Application au premier plan | `frontmostApplication` | L'application qui reçoit le clavier. Le panneau d'écoute ne prend pas le focus : pendant une dictée, l'application au premier plan reste celle où l'utilisateur travaille, y compris MALOREAN_VOX quand un champ de ses Réglages a le focus. |
 | Saisie sécurisée | `SecureInput` | L'état de macOS pendant la frappe dans un champ de mot de passe : il bloque toute frappe simulée. |
 
 ### Raccourci
@@ -83,7 +83,7 @@ Sans objet : l'application ne range aucun objet de l'utilisateur.
 | `dictee.son-reste-sur-le-mac` | Le son est traité sur le Mac, jamais envoyé ni enregistré sur le disque ; rien n'est gardé après l'écriture. | Non (relecture : aucune écriture de fichier ni connexion dans le moteur de dictée) | — |
 | `ecriture.sans-presse-papiers` | L'écriture ne lit ni ne modifie le presse-papiers. | Oui | — |
 | `ecriture.toujours-envoyee` | Le texte reconnu est envoyé même si aucun champ actif n'est détecté. | Oui | — |
-| `ecriture.vers-le-champ-actif-a-l-arret` | Le texte reconnu va au champ actif au moment de l'arrêt, pas à celui du démarrage. | Non (dépend de macOS : vérification manuelle) | — |
+| `ecriture.vers-le-champ-actif-a-l-arret` | Le texte reconnu va au champ actif au moment de l'arrêt, pas à celui du démarrage. | Oui (niveau 4 : bout en bout) | — |
 | `ecriture.refusee-en-saisie-securisee` | En saisie sécurisée, rien n'est écrit. | Oui | — |
 | `ecriture.rien-si-texte-vide` | Un texte reconnu vide n'est pas écrit. | Oui | — |
 | `raccourci.bascule` | Le raccourci de dictée démarre une dictée s'il n'y en a pas, et l'arrête sinon. | Oui | — |
@@ -91,7 +91,7 @@ Sans objet : l'application ne range aucun objet de l'utilisateur.
 | `raccourci.pas-celui-de-macos` | Un raccourci de dictée ne peut pas être un raccourci déjà pris par macOS. Un raccourci pris par une autre application est accepté. | Oui | — |
 | `tapotement.limite` | Un tapotement dure 500 ms au plus, sans autre touche entre la pression et le relâchement. | Oui | — |
 | `langue-de-dictee.fixe-pendant-la-dictee` | La langue de dictée d'une dictée ne change pas pendant celle-ci. | Oui | — |
-| `panneau-d-ecoute.sans-focus` | Le panneau d'écoute ne prend jamais le focus. | Non (dépend de macOS : vérification manuelle) | — |
+| `panneau-d-ecoute.sans-focus` | Le panneau d'écoute ne prend jamais le focus. | Oui (niveau 4 : bout en bout) | — |
 | `reglages.illisibles-mis-de-cote` | Un fichier des réglages illisible n'est jamais réécrit : il est mis de côté et les valeurs par défaut s'appliquent. | Oui | — |
 | `autorisation.requise-pour-dicter` | Une dictée ne démarre que si les autorisations micro et accessibilité sont accordées. | Oui | — |
 
