@@ -6,6 +6,7 @@ Tenu par la session principale (`/change`) : une ligne à la fin de chaque étap
 |---|---|---|---|---|---|
 | Proposition | session principale | 17:39 | 17:39 | 0 | écrite |
 | QA, préparation | qa | 17:27 | 17:43 | — | 30 critères ajoutés, plan de test ; 3 points pour l'architecte |
+| Architecte | architect | 17:44 | 17:48 | — | plan en 8 étapes, aucune dépendance ; ontologie à reporter |
 
 ## Totaux
 - Durée totale : <min> ; dont attente de l'humain : <min>
