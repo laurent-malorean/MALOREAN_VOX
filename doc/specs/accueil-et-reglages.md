@@ -830,7 +830,9 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 ## Critères de succès
 - Un nouvel utilisateur dicte son premier texte en suivant l'accueil, sans autre aide.
 
-## Hypothèses
+## Choix validés
+Validés le 07/12/2026 par l'agent, droit donné par l'utilisateur ; ceux qui ont un critère sont prouvés par lui, ceux établis par l'essai sont rejoués au test final de l'application.
+
 Établi par l'essai du 07/12/2026 :
 - Un programme qui interroge macOS régulièrement voit l'autorisation accessibilité passer à accordée sans être relancé. Les critères de niveau 2 prouvent ce que l'application en fait.
 - À vérifier à la première installation : la mise en route réelle de l'écoute du clavier après l'accord de l'autorisation accessibilité, dans le même programme, n'est prouvée qu'au niveau 2 (l'accord ne s'automatise pas).
@@ -852,7 +854,6 @@ Décidé le 07/12/2026 (design validé, `doc/design/ecrans.md`) :
 - L'accueil reste ouvert quand tout est prêt : c'est l'utilisateur qui le ferme.
 - Les langues de dictée sont listées par ordre alphabétique de leur nom affiché.
 
-## Choix validés
 Choix par défaut ajoutés par le QA du changement `icone-et-menu` le 07/12/2026 (détails délégués par l'utilisateur), chacun prouvé par son critère :
 - Le menu de l'icône a trois éléments séparés par deux séparateurs, sans équivalent clavier ; pendant une dictée, seul le premier change (`menu.proposer.ordre`, `menu.proposer.pendant-la-dictee`).
 - Un choix fait dans un menu ouvert avant un changement d'état vaut pour l'état au moment du choix : « Arrêter la dictée » au repos et « Démarrer la dictée » pendant une dictée sont ignorés (`menu.proposer.arreter-perime`, `menu.proposer.demarrer-perime`).
