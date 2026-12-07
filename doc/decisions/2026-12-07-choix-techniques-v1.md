@@ -63,5 +63,5 @@ Validés par l'utilisateur le 07/12/2026. Spécification fonctionnelle : `doc/sp
 - **Clavier** : un « ⌘ droite » simulé est vu par l'écoute bas niveau, pas par le moniteur global d'AppKit (d'où le choix ci-dessus).
 - **Frappe** : l'application cible reçoit exactement un texte court (accents, guillemets, émoji) et un texte de 2 000 caractères (2 067 unités UTF-16), stable en 1,2 s.
 - **Autorisation et reconstruction** : une application signée localement perd l'accessibilité à chaque reconstruction (son empreinte change). Parade pour les tests : un **lanceur de tests** stable, autorisé une fois et jamais reconstruit ; les programmes qu'il lance héritent de son autorisation et se reconstruisent librement (vérifié).
-- **Autorisation accordée en cours de route** : un programme déjà lancé continue de se voir refuser l'accessibilité ; il faut le relancer.
+- **Autorisation accordée en cours de route** : un programme qui interroge macOS régulièrement voit l'autorisation passer à accordée, sans relance (observé au premier passage). Un refus persistant venait d'une ancienne ligne des Réglages système qui ne désignait plus la version construite.
 - Point ouvert pour les utilisateurs : chaque nouvelle version de VOX devra être réautorisée (accessibilité, sans doute micro). L'accueil doit le prendre en charge.

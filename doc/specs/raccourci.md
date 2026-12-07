@@ -9,7 +9,7 @@ Le raccourci de dictée démarre et arrête la dictée depuis n'importe quelle a
 Raccourci de dictée, Touche seule, Tapotement, Application au premier plan, Réglages, Message, Dictée, Panneau d'écoute.
 
 ## Couverture
-Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 31 (aucun code).
+Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 35 (aucun code).
 
 Sauf mention contraire, les messages de cette spécification sont des messages des Réglages : ils s'affichent sous le contrôle « Raccourci » et y restent jusqu'au geste suivant dans ce contrôle ou à la fermeture des Réglages. Textes attendus pour un Mac dont la langue préférée est `fr-FR`.
 
@@ -143,6 +143,20 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
+##### raccourci.choisir.touche-de-fonction-avec-maj
+- Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur presse Maj+F5
+- Alors le raccourci de dictée devient « ⇧F5 », sans message sous le contrôle « Raccourci »
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### raccourci.choisir.touche-de-fonction-avec-option
+- Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur presse Option+F5
+- Alors le raccourci de dictée devient « ⌥F5 », sans message sous le contrôle « Raccourci »
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
 ##### raccourci.choisir.touche-seule
 - Étant donné le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur tapote ⌥ gauche
@@ -179,7 +193,7 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Test : ❌ aucun
 
 ### raccourci.refuser-une-touche-de-texte
-Si l'utilisateur choisit une touche qui tape du texte, seule ou avec seulement Maj ou Option, alors le système doit refuser ce raccourci et montrer « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. ».
+Si l'utilisateur choisit une lettre ou un chiffre, seul ou avec seulement Maj ou Option, alors le système doit refuser ce raccourci et montrer « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. ».
 
 #### Critères d'acceptation
 
@@ -207,30 +221,6 @@ Si l'utilisateur choisit une touche qui tape du texte, seule ou avec seulement M
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
-##### raccourci.refuser-une-touche-de-texte.echap-seule
-- Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
-- Quand l'utilisateur presse Échap seule
-- Alors le raccourci de dictée reste « ⌘ droite »
-- Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
-- Niveau : 1 (domaine)
-- Test : ❌ aucun
-
-##### raccourci.refuser-une-touche-de-texte.espace-avec-maj
-- Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
-- Quand l'utilisateur presse Maj+Espace
-- Alors le raccourci de dictée reste « ⌘ droite »
-- Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
-- Niveau : 1 (domaine)
-- Test : ❌ aucun
-
-##### raccourci.refuser-une-touche-de-texte.fleche-avec-option
-- Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
-- Quand l'utilisateur presse Option+flèche gauche
-- Alors le raccourci de dictée reste « ⌘ droite »
-- Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
-- Niveau : 1 (domaine)
-- Test : ❌ aucun
-
 ##### raccourci.refuser-une-touche-de-texte.reste-en-attente
 - Étant donné le raccourci de dictée « ⌘ droite » et Maj+A refusé dans le contrôle « Raccourci »
 - Quand l'utilisateur presse ensuite F5, sans cliquer de nouveau sur le contrôle
@@ -244,6 +234,51 @@ Si l'utilisateur choisit une touche qui tape du texte, seule ou avec seulement M
 - Quand l'utilisateur relance l'application
 - Alors le raccourci de dictée est toujours « ⌘ droite »
 - Niveau : 3 (adaptateur : fichier des réglages)
+- Test : ❌ aucun
+
+### raccourci.refuser-une-touche-speciale-seule
+Si l'utilisateur choisit Échap, Espace, Retour, Tab ou une flèche, seul ou avec seulement Maj ou Option, alors le système doit refuser ce raccourci et montrer « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. ».
+
+#### Critères d'acceptation
+
+##### raccourci.refuser-une-touche-speciale-seule.echap-seule
+- Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur presse Échap seule
+- Alors le raccourci de dictée reste « ⌘ droite »
+- Et le message « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### raccourci.refuser-une-touche-speciale-seule.espace-avec-maj
+- Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur presse Maj+Espace
+- Alors le raccourci de dictée reste « ⌘ droite »
+- Et le message « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### raccourci.refuser-une-touche-speciale-seule.retour-seul
+- Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur presse Retour seul
+- Alors le raccourci de dictée reste « ⌘ droite »
+- Et le message « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### raccourci.refuser-une-touche-speciale-seule.tab-avec-option
+- Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur presse Option+Tab
+- Alors le raccourci de dictée reste « ⌘ droite »
+- Et le message « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### raccourci.refuser-une-touche-speciale-seule.fleche-avec-option
+- Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur presse Option+flèche gauche
+- Alors le raccourci de dictée reste « ⌘ droite »
+- Et le message « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
+- Niveau : 1 (domaine)
 - Test : ❌ aucun
 
 ### raccourci.refuser-un-raccourci-de-macos
@@ -295,7 +330,9 @@ Quand l'utilisateur choisit « Rétablir le raccourci par défaut », le systèm
 Choix par défaut retenus le 07/12/2026 (détails délégués par l'utilisateur) :
 - Un geste pressé pendant que le contrôle « Raccourci » attend un geste ne bascule pas la dictée.
 - Une combinaison ne déclenche que sur ses modificateurs exacts : ⌃⇧⌘D ne déclenche pas « ⌃⇧D ».
-- Espace, Échap, Retour, Tab et les flèches sont acceptés dans une combinaison avec ⌘ ou ⌃ (liste des touches d'une combinaison : ontologie, « Raccourci de dictée ») ; seuls, ou avec seulement Maj ou Option, ils sont refusés avec le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. ».
+- Espace, Échap, Retour, Tab et les flèches sont acceptés dans une combinaison avec ⌘ ou ⌃ (liste des touches d'une combinaison : ontologie, « Raccourci de dictée ») ; seuls, ou avec seulement Maj ou Option, ils sont refusés avec le message « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. ».
+- Une lettre ou un chiffre, seul ou avec seulement Maj ou Option, est refusé avec le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. ».
+- Une touche de fonction (F1 à F12) est acceptée seule, avec Maj ou avec Option : elle ne tape pas de texte.
 - Après un refus, le contrôle « Raccourci » reste en attente d'un geste.
 
 ## Hors périmètre

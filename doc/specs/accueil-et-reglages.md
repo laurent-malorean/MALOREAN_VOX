@@ -337,11 +337,11 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 #### Critères d'acceptation
 
 ##### reglages.lire-un-fichier-illisible.abime
-- Étant donné un fichier des réglages abîmé
+- Étant donné un fichier des réglages abîmé dont le contenu est `{pas du json`, et l'horloge de test au 07/12/2026 14:03:05
 - Quand l'application se lance
-- Alors le fichier est renommé et gardé, non réécrit
+- Alors le fichier est renommé `reglages.illisible-20261207-140305`, dans le même dossier, avec son contenu `{pas du json` inchangé
 - Et les valeurs par défaut s'appliquent
-- Niveau : 1 (domaine) et 3 (adaptateur : fichier mis de côté)
+- Niveau : 1 (domaine, horloge de test) et 3 (adaptateur : fichier mis de côté)
 - Test : ❌ aucun
 
 ##### reglages.lire-un-fichier-illisible.vide
@@ -366,9 +366,9 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Test : ❌ aucun
 
 ##### reglages.lire-un-fichier-illisible.deux-fois
-- Étant donné un premier fichier des réglages illisible déjà mis de côté
-- Quand un second fichier des réglages illisible est trouvé au lancement suivant
-- Alors les deux fichiers sont gardés, chacun avec son contenu d'origine
+- Étant donné un premier fichier des réglages illisible déjà mis de côté sous le nom `reglages.illisible-20261207-140305`
+- Quand un second fichier des réglages illisible, de contenu `{pas du json non plus`, est trouvé au lancement suivant, l'horloge de test au 08/12/2026 09:15:00
+- Alors les deux fichiers sont gardés côte à côte, `reglages.illisible-20261207-140305` et `reglages.illisible-20261208-091500`, chacun avec son contenu d'origine
 - Niveau : 3 (adaptateur)
 - Test : ❌ aucun
 
@@ -489,6 +489,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - À prouver par l'essai (décision « Nouvelle version et autorisation accessibilité ») : désactiver puis réactiver MALOREAN_VOX dans Accessibilité suffit à réautoriser une nouvelle version.
 
 Choix par défaut retenus le 07/12/2026 (détails délégués par l'utilisateur) :
+- Un fichier des réglages illisible est mis de côté à côté de lui, sous le nom `reglages.illisible-AAAAMMJJ-HHMMSS` (heure du lancement).
 - Dans un fichier des réglages lisible, une valeur invalide prend seule sa valeur par défaut ; le fichier n'est pas mis de côté.
 - Les réglages s'enregistrent d'un coup : après un arrêt brutal, le fichier des réglages est entier, ancien ou nouveau.
 - Si macOS refuse le lancement à l'ouverture de session, la case revient décochée et le message « Impossible d'activer le lancement à l'ouverture de session. » s'affiche dans les Réglages.

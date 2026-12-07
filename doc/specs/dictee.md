@@ -9,9 +9,9 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 76 (aucun code).
+Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 84 (aucun code).
 
-Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X suivi d'une espace (`dictee.ecrire.espace-finale`).
+Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
 ## Exigences
 
@@ -341,6 +341,13 @@ Quand le silence dure trente secondes pendant l'écoute, le système doit arrêt
 - Niveau : 1 (domaine, horloge de test)
 - Test : ❌ aucun
 
+##### dictee.arreter-au-silence.espaces-ne-comptent-pas
+- Étant donné une dictée en écoute dont l'écoute a commencé à 0 s et qui reçoit un texte provisoire fait de trois espaces à 20 s
+- Quand l'horloge atteint 30 s
+- Alors la dictée s'arrête : le texte fait seulement d'espaces n'a pas relancé le délai de silence
+- Niveau : 1 (domaine, horloge de test)
+- Test : ❌ aucun
+
 ##### dictee.arreter-au-silence.sans-aucune-parole
 - Étant donné une dictée dont l'écoute a commencé à 0 s et qui ne reçoit aucun texte
 - Quand l'horloge atteint 30 s
@@ -481,6 +488,13 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Niveau : 3 (adaptateur)
 - Test : ❌ aucun
 
+##### dictee.ecrire.presse-papiers-temoin
+- Étant donné le presse-papiers contenant exactement le texte témoin « témoin VOX 42 — œ 😀 », et l'application cible au premier plan
+- Quand trois dictées successives s'arrêtent avec les textes reconnus « Bonjour. », « Merci. » et « Au revoir. », et que chaque texte est écrit
+- Alors après chacune des trois écritures, le presse-papiers contient exactement « témoin VOX 42 — œ 😀 », ni plus ni moins
+- Niveau : 3 (adaptateur : frappe vers l'application cible, presse-papiers lu après chaque écriture)
+- Test : ❌ aucun
+
 ##### dictee.ecrire.sans-champ-qui-a-le-focus
 - Étant donné l'application cible au premier plan sans aucun champ de texte qui a le focus, et qui relève les frappes reçues par sa fenêtre
 - Quand une dictée s'arrête avec le texte reconnu « Bonjour. »
@@ -510,6 +524,20 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Alors l'application cible reçoit « Bonjour. » suivi d'une espace ; deux dictées successives « Bonjour. » et « Merci. » donnent « Bonjour. Merci. » suivi d'une espace
 - Et dans les autres critères, « X est écrit » veut dire « X suivi de cette espace »
 - Niveau : 2 (cas d'usage, faux écrivain) et 3 (adaptateur : application cible)
+- Test : ❌ aucun
+
+##### dictee.ecrire.sans-espace-au-debut
+- Étant donné une dictée dont le seul texte fixé est « Bonjour. » précédé de deux espaces
+- Quand la dictée s'arrête
+- Alors l'application cible reçoit « Bonjour. » suivi d'une espace : 9 caractères, sans aucune espace au début
+- Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain)
+- Test : ❌ aucun
+
+##### dictee.ecrire.espace-finale-deja-la
+- Étant donné une dictée dont le seul texte provisoire est « Bonjour. » suivi d'une espace
+- Quand la dictée s'arrête
+- Alors l'application cible reçoit « Bonjour. » suivi d'une seule espace : 9 caractères, jamais deux espaces à la fin
+- Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain)
 - Test : ❌ aucun
 
 ##### dictee.ecrire.selection-remplacee
@@ -592,7 +620,7 @@ Si la saisie sécurisée est active à l'arrêt, alors le système ne doit rien 
 - Test : ❌ aucun
 
 ### dictee.biper
-Là où les bips sont activés, le système doit jouer un bip au début de l'écoute et un bip à la fin de la dictée.
+Là où les bips sont activés, le système doit jouer un bip au début de l'écoute et un bip à chaque fin de dictée, quelle qu'en soit la cause, sauf l'échec de la préparation de la langue.
 
 #### Critères d'acceptation
 
@@ -631,6 +659,34 @@ Là où les bips sont activés, le système doit jouer un bip au début de l'éc
 - Niveau : 2 (cas d'usage, faux moteur, faux lecteur de sons)
 - Test : ❌ aucun
 
+##### dictee.biper.arret-du-moteur
+- Étant donné les bips activés et une dictée en écoute dont le texte fixé est « Bonjour. »
+- Quand le moteur de dictée envoie un échec
+- Alors deux bips en tout sont joués : celui du début de l'écoute, puis le bip de fin
+- Niveau : 2 (cas d'usage, faux moteur, faux lecteur de sons)
+- Test : ❌ aucun
+
+##### dictee.biper.aucun-micro
+- Étant donné les bips activés et aucun micro disponible
+- Quand une dictée démarre et revient au repos avec le message « Aucun micro disponible. »
+- Alors un seul bip est joué : le bip de fin
+- Niveau : 2 (cas d'usage, faux moteur, faux lecteur de sons)
+- Test : ❌ aucun
+
+##### dictee.biper.saisie-securisee
+- Étant donné les bips activés, la saisie sécurisée active et une dictée en écoute dont le texte fixé est « Bonjour. »
+- Quand l'utilisateur tapote le raccourci de dictée
+- Alors rien n'est écrit, et le bip de fin est joué après le bip du début de l'écoute
+- Niveau : 2 (cas d'usage, faux état de la saisie sécurisée, faux lecteur de sons)
+- Test : ❌ aucun
+
+##### dictee.biper.texte-vide
+- Étant donné les bips activés et une dictée en écoute sans aucun texte reconnu
+- Quand l'utilisateur tapote le raccourci de dictée
+- Alors rien n'est écrit, et le bip de fin est joué après le bip du début de l'écoute
+- Niveau : 2 (cas d'usage, faux lecteur de sons)
+- Test : ❌ aucun
+
 ### dictee.montrer-l-etat-dans-l-icone
 Tant qu'une dictée est en cours, le système doit montrer l'icône de la barre des menus dans son aspect « dictée en cours », avec la description d'accessibilité « MALOREAN_VOX — dictée en cours », et proposer « Arrêter la dictée » dans le menu de l'icône.
 
@@ -663,7 +719,7 @@ Tant qu'une dictée est en cours, le système doit montrer l'icône de la barre 
 
 ## Hypothèses
 Choix par défaut faits par l'agent le 07/12/2026, à corriger à l'usage :
-- Le texte reconnu est toujours suivi d'une espace, pour que deux dictées ne se collent pas.
+- Le texte reconnu est écrit sans espace au début et suivi d'une seule espace, pour que deux dictées ne se collent pas : l'espace finale n'est ajoutée que s'il ne finit pas déjà par une espace.
 - S'il y a une sélection dans le champ actif, le texte reconnu la remplace.
 - Un message reste 3 s dans le panneau d'écoute.
 - Le panneau d'écoute apparaît en bas au centre de l'écran de l'application au premier plan, y compris au-dessus d'une application en plein écran.
@@ -681,6 +737,9 @@ Choix par défaut retenus le 07/12/2026 (détails délégués par l'utilisateur)
 - Un micro débranché pendant l'écoute est traité comme l'arrêt du moteur de dictée : le texte reconnu est écrit et le message « La dictée s'est arrêtée. » apparaît.
 - Une nouvelle dictée efface le message visible dans le panneau d'écoute.
 - Un texte reconnu fait seulement d'espaces est vide.
+- Un texte provisoire fait seulement d'espaces ne compte pas comme parole pour le silence.
+- Si les bips sont activés, le bip de fin est joué à chaque fin de dictée, quelle qu'en soit la cause (arrêt demandé, silence, arrêt du moteur de dictée, aucun micro, saisie sécurisée, texte vide), sauf l'échec de la préparation de la langue.
+- Une écriture laisse le presse-papiers exactement tel qu'il était.
 - Les textes fixés puis le texte provisoire sont joints tels que le moteur de dictée les donne, avec une seule espace ajoutée entre deux morceaux quand aucun des deux n'en a déjà une à la jonction.
 - La dictée écrit dans le champ actif quel qu'il soit, y compris un champ des Réglages de MALOREAN_VOX.
 

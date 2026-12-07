@@ -15,7 +15,7 @@
 | Texte provisoire | `provisionalText` | Le texte que le moteur de dictée peut encore corriger. Jamais montré à l'utilisateur. À l'arrêt, il est fixé tel quel. |
 | Texte fixé | `fixedText` | Le texte que le moteur de dictée ne corrigera plus. |
 | Texte reconnu | `RecognizedText` | Tout le texte d'une dictée au moment de l'arrêt : les textes fixés, dans l'ordre, suivis du texte provisoire fixé tel quel. C'est lui qui est écrit. Ponctuation et majuscules viennent du moteur de dictée. |
-| Silence | `Silence`, `SILENCE_TIMEOUT` | Trente secondes sans parole pendant l'écoute : seul un texte provisoire ou fixé non vide compte comme parole, le niveau du micro ne compte pas. Règle : `dictee.silence-arrete`. |
+| Silence | `Silence`, `SILENCE_TIMEOUT` | Trente secondes sans parole pendant l'écoute : seul un texte provisoire ou fixé qui contient autre chose que des espaces compte comme parole ; un texte fait seulement d'espaces et le niveau du micro ne comptent pas. Règle : `dictee.silence-arrete`. |
 | Niveau du micro | `MicLevel` | L'intensité du son capté, de 0 (aucun son) à 1, environ dix fois par seconde, montrée par le panneau d'écoute (élément d'accessibilité « Niveau du micro », dont la valeur est ce nombre). Ne compte jamais comme parole. |
 | Langue de dictée | `DictationLanguage`, `dictation_language` | La langue que le moteur de dictée reconnaît : une langue que macOS sait transcrire (identifiant comme `fr-FR`). Par défaut, la première langue préférée du Mac que macOS sait transcrire ; pour une variante que macOS ne sait pas transcrire (par exemple `fr-BE`), la plus proche que macOS sait transcrire dans la même langue (`fr-FR`) ; à défaut, `en-US`. Ce n'est pas la langue de l'interface. Règle : `langue-de-dictee.fixe-pendant-la-dictee`. |
 | Préparation de la langue | `preparing` | Le téléchargement par macOS du modèle d'une langue de dictée à son premier usage. Ensuite tout fonctionne hors connexion. |
@@ -24,7 +24,7 @@
 
 | Mot | Code | Définition |
 |---|---|---|
-| Écriture | `TextWriter` (port), `write` | L'envoi du texte reconnu, d'un bloc, à la fin de la dictée, vers le champ actif, par une frappe simulée, suivi d'une espace. Ce n'est pas un collage : le presse-papiers n'est jamais touché. Règles : `ecriture.sans-presse-papiers`, `ecriture.toujours-envoyee`, `ecriture.vers-le-champ-actif-a-l-arret`, `ecriture.refusee-en-saisie-securisee`, `ecriture.rien-si-texte-vide`. |
+| Écriture | `TextWriter` (port), `write` | L'envoi du texte reconnu, d'un bloc, à la fin de la dictée, vers le champ actif, par une frappe simulée, sans espace au début et suivi d'une seule espace (ajoutée seulement s'il ne finit pas déjà par une espace). Ce n'est pas un collage : le presse-papiers n'est jamais touché. Règles : `ecriture.sans-presse-papiers`, `ecriture.toujours-envoyee`, `ecriture.vers-le-champ-actif-a-l-arret`, `ecriture.refusee-en-saisie-securisee`, `ecriture.rien-si-texte-vide`. |
 | Champ actif | — | Le champ de texte qui a le focus dans l'application au premier plan. L'application ne le détecte pas : macOS ne sait pas le dire dans tous les logiciels (essai du 07/12/2026). L'écriture envoie la frappe à l'application au premier plan ; ce qu'elle en fait n'est pas observable par l'application. |
 | Application au premier plan | `frontmostApplication` | L'application qui reçoit le clavier. Le panneau d'écoute ne prend pas le focus : pendant une dictée, l'application au premier plan reste celle où l'utilisateur travaille, y compris MALOREAN_VOX quand un champ de ses Réglages a le focus. |
 | Saisie sécurisée | `SecureInput` | L'état de macOS pendant la frappe dans un champ de mot de passe : il bloque toute frappe simulée. |
@@ -33,7 +33,7 @@
 
 | Mot | Code | Définition |
 |---|---|---|
-| Raccourci de dictée | `DictationShortcut`, `dictation_shortcut`, `DEFAULT_SHORTCUT` | Le geste du clavier qui démarre et arrête la dictée (un seul pour les deux), dans n'importe quelle application. Par défaut « ⌘ droite » tapoté. Trois formes, comme dans MALOREAN_NOTES : une combinaison (des modificateurs dont Ctrl ou Cmd, plus une seule de ces touches : une lettre, un chiffre, F1 à F12, Espace, Échap, Retour, Tab ou une flèche), une touche de fonction seule (F1 à F12), ou une touche seule. Règles : `raccourci.bascule`, `raccourci.une-pression-une-bascule`. |
+| Raccourci de dictée | `DictationShortcut`, `dictation_shortcut`, `DEFAULT_SHORTCUT` | Le geste du clavier qui démarre et arrête la dictée (un seul pour les deux), dans n'importe quelle application. Par défaut « ⌘ droite » tapoté. Trois formes, comme dans MALOREAN_NOTES : une combinaison (des modificateurs dont Ctrl ou Cmd, plus une seule de ces touches : une lettre, un chiffre, F1 à F12, Espace, Échap, Retour, Tab ou une flèche), une touche de fonction (F1 à F12), seule ou avec seulement Maj ou Option, ou une touche seule. Règles : `raccourci.bascule`, `raccourci.une-pression-une-bascule`. |
 | Touche seule | `Tap` | Une touche de modificateur (Cmd, Option, Ctrl, Maj), côté gauche ou droit, prise seule comme raccourci de dictée et déclenchée par un tapotement. Écrite `Cmd droite`, montrée « ⌘ droite ». |
 | Tapotement | `TapDetector`, `TAP_LIMIT_MS` | Presser puis relâcher une touche seule en 500 ms au plus, sans aucune autre touche entre les deux. Sinon, c'est le début d'une combinaison ordinaire (Cmd+C…) ou un maintien : rien ne se déclenche. Règle : `tapotement.limite`. |
 
@@ -51,7 +51,7 @@
 | Autorisation | `Permission` | Un accord que macOS demande à l'utilisateur : « micro » (pour entendre) et « accessibilité » (pour l'écriture et le raccourci de dictée dans les autres applications). Trois états : jamais demandée, refusée, accordée ; « non accordée » veut dire jamais demandée ou refusée. Pour l'accessibilité, macOS ne distingue pas jamais demandée et refusée : l'application dit seulement « non accordée ». Règle : `autorisation.requise-pour-dicter`. |
 | Nouvelle version | — | Une version de l'application installée à la place d'une autre. Sans signature, elle perd l'autorisation accessibilité alors que son interrupteur reste activé dans les Réglages système : l'application le reconnaît quand elle est « déjà autorisé » et que l'autorisation accessibilité est non accordée au lancement. |
 | Micro | `Microphone` | L'appareil qui capte la voix : par défaut celui de macOS, ou celui choisi dans les Réglages. |
-| Bip | `Beeps`, `beeps` | Un court son au début de l'écoute et à la fin de la dictée. Désactivés par défaut. |
+| Bip | `Beeps`, `beeps` | Un court son au début de l'écoute et à chaque fin de dictée, quelle qu'en soit la cause, sauf l'échec de la préparation de la langue. Désactivés par défaut. |
 | Lancement à l'ouverture de session | `LaunchAtLogin` | L'application démarre seule quand l'utilisateur ouvre sa session macOS. |
 | Langue de l'interface | `InterfaceLanguage` | La langue dans laquelle l'application parle à l'utilisateur : allemand, anglais, espagnol, français, italien ou portugais du Brésil. Celle du Mac, l'anglais sinon. Ce n'est pas la langue de dictée. |
 
@@ -86,7 +86,7 @@ Sans objet : l'application ne range aucun objet de l'utilisateur.
 | `dictee.son-reste-sur-le-mac` | Le son est traité sur le Mac, jamais envoyé ni enregistré sur le disque ; rien n'est gardé après l'écriture. | Oui (niveau 3 : relevé des fichiers et des connexions du programme du moteur de dictée) | — |
 | `ecriture.sans-presse-papiers` | L'écriture ne lit ni ne modifie le presse-papiers. | Oui | — |
 | `ecriture.toujours-envoyee` | Le texte reconnu non vide est toujours envoyé à l'application au premier plan, hors saisie sécurisée : l'application ne cherche pas s'il y a un champ actif. | Oui | — |
-| `ecriture.espace-finale` | Tout texte écrit est suivi d'une espace. | Oui | — |
+| `ecriture.espace-finale` | Tout texte écrit commence sans espace et finit par une seule espace : les espaces du début sont retirées, et une espace est ajoutée seulement s'il ne finit pas déjà par une espace. | Oui | — |
 | `ecriture.vers-le-champ-actif-a-l-arret` | Le texte reconnu va au champ actif au moment de l'arrêt, pas à celui du démarrage. | Oui (niveau 4 : bout en bout) | — |
 | `ecriture.refusee-en-saisie-securisee` | En saisie sécurisée, rien n'est écrit. | Oui | — |
 | `ecriture.rien-si-texte-vide` | Un texte reconnu vide n'est pas écrit. | Oui | — |
@@ -110,7 +110,7 @@ Sans objet : l'application ne range aucun objet de l'utilisateur.
 
 | Concept | Modifications simultanées | Données anciennes ou abîmées | Valeurs par défaut |
 |---|---|---|---|
-| Réglages | Sans objet : une seule fenêtre de Réglages | Fichier des réglages illisible : les valeurs par défaut sont utilisées et le fichier est mis de côté, jamais réécrit (règle : `reglages.illisibles-mis-de-cote`). | Raccourci « ⌘ droite » tapoté ; langue de dictée : celle du Mac ; micro : celui de macOS ; bips désactivés ; lancement à l'ouverture de session désactivé. Un choix de l'utilisateur n'est jamais remplacé par un défaut. |
+| Réglages | Sans objet : une seule fenêtre de Réglages | Fichier des réglages illisible : les valeurs par défaut sont utilisées et le fichier est mis de côté à côté de lui, sous le nom `reglages.illisible-AAAAMMJJ-HHMMSS` (heure du lancement), jamais réécrit (règle : `reglages.illisibles-mis-de-cote`). | Raccourci « ⌘ droite » tapoté ; langue de dictée : celle du Mac ; micro : celui de macOS ; bips désactivés ; lancement à l'ouverture de session désactivé. Un choix de l'utilisateur n'est jamais remplacé par un défaut. |
 | Dictée | Sans objet (règle `dictee.une-seule-a-la-fois`) | Sans objet : rien n'est gardé | Sans objet |
 
 ## Écarts
