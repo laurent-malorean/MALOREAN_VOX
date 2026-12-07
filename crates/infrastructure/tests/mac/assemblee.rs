@@ -57,6 +57,8 @@ impl DictationDisplay for RecordingDisplay {
         self.0.send(Shown::Icon(state)).ok();
     }
     fn open_welcome(&self) {}
+    fn open_settings(&self) {}
+    fn quit_application(&self) {}
 }
 
 struct Silent;

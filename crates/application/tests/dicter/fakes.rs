@@ -454,6 +454,8 @@ pub(crate) enum Shown {
     Level(MicLevel),
     Icon(IconState),
     Welcome,
+    Settings,
+    QuitApplication,
 }
 
 /// Faux affichage (panneau d'écoute, icône et son menu, accueil) : garde chaque appel dans l'ordre.
@@ -520,11 +522,35 @@ impl FakeDisplay {
         }
     }
 
+    /// Les trois éléments du menu de l'icône, dans l'ordre, déduits de l'aspect de l'icône comme dans l'interface
+    /// réelle (`status_menu_entries`).
+    pub(crate) fn menu_items(&self) -> [&'static str; 3] {
+        [self.menu_item(), "Réglages…", "Quitter"]
+    }
+
+    fn count(&self, wanted: Shown) -> usize {
+        self.log().iter().filter(|shown| **shown == wanted).count()
+    }
+
     pub(crate) fn welcomes(&self) -> usize {
-        self.log()
-            .iter()
-            .filter(|shown| **shown == Shown::Welcome)
-            .count()
+        self.count(Shown::Welcome)
+    }
+
+    /// Nombre de demandes d'ouverture des Réglages.
+    pub(crate) fn settings_opened(&self) -> usize {
+        self.count(Shown::Settings)
+    }
+
+    /// Nombre de demandes de fin de l'application.
+    pub(crate) fn quits(&self) -> usize {
+        self.count(Shown::QuitApplication)
+    }
+
+    /// Attend la demande de fin de l'application.
+    pub(crate) fn wait_for_quit(&self) {
+        self.log.wait_until("fin de l'application demandée", |log| {
+            log.contains(&Shown::QuitApplication)
+        });
     }
 
     /// Attend que les dernières vues du panneau d'écoute soient `views`.
@@ -556,6 +582,14 @@ impl DictationDisplay for FakeDisplay {
 
     fn open_welcome(&self) {
         self.log.with(|log| log.push(Shown::Welcome));
+    }
+
+    fn open_settings(&self) {
+        self.log.with(|log| log.push(Shown::Settings));
+    }
+
+    fn quit_application(&self) {
+        self.log.with(|log| log.push(Shown::QuitApplication));
     }
 }
 

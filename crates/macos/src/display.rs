@@ -69,4 +69,15 @@ impl DictationDisplay for AppKitDisplay {
         // L'accueil n'existe pas encore : il vient avec la fonction « Réglages et accueil » (hors périmètre de
         // `doc/changes/dictee/proposal.md`). Un refus faute d'autorisation ne change alors rien à l'écran.
     }
+
+    fn open_settings(&self) {
+        // La fenêtre des Réglages n'existe pas encore : elle vient avec la fonction « Réglages et accueil » (hors
+        // périmètre de `doc/changes/icone-et-menu/proposal.md`). Le choix de « Réglages… » ne change alors rien à
+        // l'écran.
+    }
+
+    fn quit_application(&self) {
+        // Provisoire : la fin de l'application par AppKit vient à l'étape « Interface AppKit » du plan technique de
+        // `doc/changes/icone-et-menu`, avec son test de niveau 3. D'ici là, le fil de la dictée se termine seul.
+    }
 }
