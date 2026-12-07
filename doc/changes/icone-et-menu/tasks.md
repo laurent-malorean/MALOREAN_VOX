@@ -80,20 +80,20 @@ Rouge vu sur une fonction `from_preferred_languages` provisoire, jamais commité
 
 | Exigence / critère / règle | État | Prouvé par |
 |---|---|---|
-| interface.parler-la-langue-du-mac.italien | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `italian_of_italy_gives_italian` ; commit COMMIT ; rouge vu : `left: English, right: Italian` |
-| interface.parler-la-langue-du-mac.japonais | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `japanese_gives_english` ; commit COMMIT ; rouge vu : `left: German, right: English` |
-| interface.parler-la-langue-du-mac.portugais-du-bresil | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `portuguese_of_brazil_gives_brazilian_portuguese` ; commit COMMIT ; rouge vu : `left: English, right: BrazilianPortuguese` |
-| interface.parler-la-langue-du-mac.portugais-du-portugal | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `portuguese_of_portugal_gives_brazilian_portuguese` ; commit COMMIT ; rouge vu : `left: English, right: BrazilianPortuguese` |
-| interface.parler-la-langue-du-mac.variante | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `french_of_canada_gives_french` ; commit COMMIT ; rouge vu : `left: English, right: French` |
-| interface.parler-la-langue-du-mac.premiere-des-six | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `the_first_of_the_six_in_the_preferred_order_is_taken` ; commit COMMIT ; rouge vu : `left: English, right: Italian` |
-| interface.parler-la-langue-du-mac.anglais-du-mac | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `english_chosen_first_counts_like_the_five_others` ; commit COMMIT ; rouge vu : `left: German, right: English` |
-| interface.parler-la-langue-du-mac.aucune-langue | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `no_preferred_language_gives_english` ; commit COMMIT ; rouge vu : `left: German, right: English` |
-| interface.parler-la-langue-du-mac.identifiant-illisible | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `unreadable_identifiers_are_skipped` ; commit COMMIT ; rouge vu : `left: English, right: Spanish` |
-| interface.parler-la-langue-du-mac.seulement-illisibles | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `only_unreadable_identifiers_give_english` ; commit COMMIT ; rouge vu : `left: German, right: English` |
-| interface.parler-la-langue-du-mac.portugais-seul | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `portuguese_alone_gives_brazilian_portuguese` ; commit COMMIT ; rouge vu : `left: English, right: BrazilianPortuguese` |
-| interface.parler-la-langue-du-mac.ecriture-et-region | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `a_script_does_not_save_another_language_and_a_numeric_region_keeps_its_language` ; commit COMMIT ; rouge vu : `left: English, right: Spanish` |
-| interface.parler-la-langue-du-mac.ancien-format | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `underscore_and_unusual_case_are_read` ; commit COMMIT ; rouge vu : `left: English, right: BrazilianPortuguese` |
-| interface.parler-la-langue-du-mac.espace-finale | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `blanks_around_the_identifier_are_ignored` ; propriété `the_choice_is_one_of_the_six_and_ignores_blanks_around_each_identifier` ; commit COMMIT ; rouge vu : `left: English, right: Italian` |
+| interface.parler-la-langue-du-mac.italien | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `italian_of_italy_gives_italian` ; commit fd4588b ; rouge vu : `left: English, right: Italian` |
+| interface.parler-la-langue-du-mac.japonais | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `japanese_gives_english` ; commit fd4588b ; rouge vu : `left: German, right: English` |
+| interface.parler-la-langue-du-mac.portugais-du-bresil | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `portuguese_of_brazil_gives_brazilian_portuguese` ; commit fd4588b ; rouge vu : `left: English, right: BrazilianPortuguese` |
+| interface.parler-la-langue-du-mac.portugais-du-portugal | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `portuguese_of_portugal_gives_brazilian_portuguese` ; commit fd4588b ; rouge vu : `left: English, right: BrazilianPortuguese` |
+| interface.parler-la-langue-du-mac.variante | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `french_of_canada_gives_french` ; commit fd4588b ; rouge vu : `left: English, right: French` |
+| interface.parler-la-langue-du-mac.premiere-des-six | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `the_first_of_the_six_in_the_preferred_order_is_taken` ; commit fd4588b ; rouge vu : `left: English, right: Italian` |
+| interface.parler-la-langue-du-mac.anglais-du-mac | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `english_chosen_first_counts_like_the_five_others` ; commit fd4588b ; rouge vu : `left: German, right: English` |
+| interface.parler-la-langue-du-mac.aucune-langue | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `no_preferred_language_gives_english` ; commit fd4588b ; rouge vu : `left: German, right: English` |
+| interface.parler-la-langue-du-mac.identifiant-illisible | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `unreadable_identifiers_are_skipped` ; commit fd4588b ; rouge vu : `left: English, right: Spanish` |
+| interface.parler-la-langue-du-mac.seulement-illisibles | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `only_unreadable_identifiers_give_english` ; commit fd4588b ; rouge vu : `left: German, right: English` |
+| interface.parler-la-langue-du-mac.portugais-seul | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `portuguese_alone_gives_brazilian_portuguese` ; commit fd4588b ; rouge vu : `left: English, right: BrazilianPortuguese` |
+| interface.parler-la-langue-du-mac.ecriture-et-region | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `a_script_does_not_save_another_language_and_a_numeric_region_keeps_its_language` ; commit fd4588b ; rouge vu : `left: English, right: Spanish` |
+| interface.parler-la-langue-du-mac.ancien-format | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `underscore_and_unusual_case_are_read` ; commit fd4588b ; rouge vu : `left: English, right: BrazilianPortuguese` |
+| interface.parler-la-langue-du-mac.espace-finale | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `blanks_around_the_identifier_are_ignored` ; propriété `the_choice_is_one_of_the_six_and_ignores_blanks_around_each_identifier` ; commit fd4588b ; rouge vu : `left: English, right: Italian` |
 | menu.proposer.repos | ❌ non fait | étape suivante du plan |
 | menu.proposer.quitter-pendant-la-dictee | ❌ non fait | étape suivante du plan |
 | menu.proposer.ordre | ❌ non fait | étape suivante du plan |
