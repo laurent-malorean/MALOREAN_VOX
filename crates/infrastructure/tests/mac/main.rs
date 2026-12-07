@@ -1,9 +1,11 @@
 //! Niveau 3 : le vrai programme `vox-clavier`, avec des événements du clavier simulés par `vox-simulateur` vers
-//! l'application cible de test. Exige l'autorisation accessibilité : ces tests sont marqués non exécutés hors du
+//! l'application cible de test ; le vrai programme `vox-moteur` sur un fichier audio (`moteur`). Exigent
+//! l'autorisation accessibilité ou la reconnaissance vocale du Mac : ces tests sont marqués non exécutés hors du
 //! lanceur de tests (`scripts/ci.sh --fonction`), jamais réussis en silence.
 // Code de test d'un bout à l'autre : `unwrap`, `expect` et `panic` y sont permis comme dans un test (clippy.toml).
 #![cfg(test)]
 
+mod moteur;
 mod support;
 
 use application::ports::{KeyboardEvents, KeyboardSignal};

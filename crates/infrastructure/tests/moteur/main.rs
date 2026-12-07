@@ -21,3 +21,4 @@ mod programme;
     reason = "banc d'essai partagé avec les tests du cas d'usage : seule une partie de ses gestes sert ici"
 )]
 mod support;
+mod vox_moteur;

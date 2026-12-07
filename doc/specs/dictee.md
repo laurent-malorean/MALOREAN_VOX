@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-117 critères, 88 testés, 29 sans test.
+117 critères, 89 testés, 28 sans test.
 
 Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
@@ -419,7 +419,7 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Quand la dictée s'arrête, quelle qu'en soit la cause (raccourci de dictée, menu de l'icône, silence, aucun micro, 10 s sans événement)
 - Alors le moteur de dictée reçoit l'ordre d'arrêt, et son programme est terminé au plus 2 s après l'arrêt, de force s'il ne s'arrête pas seul
 - Niveau : 2 (cas d'usage, faux moteur, horloge de test) et 3 (adaptateur : programme Swift alimenté par un fichier audio)
-- Test : ✅ crates/application/tests/dicter/arreter.rs
+- Test : ✅ crates/application/tests/dicter/arreter.rs, crates/infrastructure/tests/mac/moteur.rs
 
 ##### dictee.arreter.moteur-sans-reseau-ni-fichier
 - Règle mise à l'épreuve : ontologie › dictee.son-reste-sur-le-mac
@@ -429,7 +429,7 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Et il n'a aucun fichier ouvert en écriture
 - Et aucun fichier n'a été créé ni modifié par lui dans le dossier temporaire de l'utilisateur ni dans le dossier où l'application garde ses réglages
 - Niveau : 3 (programme du moteur de dictée, relevé de ses fichiers ouverts et de ses connexions, par le lanceur de tests)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/moteur.rs
 
 ##### dictee.arreter.menu-pendant-l-ecriture-ignore
 - Étant donné l'écriture en cours d'un texte reconnu de 2 000 caractères
@@ -536,7 +536,7 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 - Alors « Bonjour. » est écrit
 - Et le message « La dictée s'est arrêtée. » apparaît
 - Niveau : 2 (cas d'usage, faux moteur qui ferme sa sortie) et 3 (adaptateur : programme Swift terminé)
-- Test : ✅ crates/application/tests/dicter/moteur.rs
+- Test : ✅ crates/application/tests/dicter/moteur.rs, crates/infrastructure/tests/mac/moteur.rs
 
 ##### dictee.arret-du-moteur.message-trois-secondes
 - Étant donné le message « La dictée s'est arrêtée. » apparu dans le panneau d'écoute
@@ -614,7 +614,7 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 - Alors la dictée revient au repos sans rien écrire et le message « La dictée s'est arrêtée. » apparaît
 - Et un seul bip est joué : le bip de fin
 - Niveau : 2 (cas d'usage, faux lanceur en échec, faux lecteur de sons) et 3 (adaptateur : chemin du programme absent)
-- Test : ✅ crates/application/tests/dicter/moteur.rs
+- Test : ✅ crates/application/tests/dicter/moteur.rs, crates/infrastructure/tests/moteur/vox_moteur.rs
 
 ##### dictee.arret-du-moteur.muet-puis-tardif
 - Étant donné une dictée démarrée à 0 s dont le moteur de dictée n'envoie aucun événement, revenue au repos à 10 s

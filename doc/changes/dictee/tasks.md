@@ -52,8 +52,8 @@
 - [x] dictee.arreter.provisoire-efface : rouge → vert → nettoyage
 - [x] dictee.arreter.unicode-intact : rouge → vert → nettoyage
 - [x] dictee.arreter.evenement-tardif : rouge → vert → nettoyage
-- [ ] dictee.arreter.moteur-arrete : rouge → vert → nettoyage (niveau 2 fait ; niveau 3 à l'étape 7)
-- [ ] dictee.arreter.moteur-sans-reseau-ni-fichier : rouge → vert → nettoyage
+- [ ] dictee.arreter.moteur-arrete : rouge → vert → nettoyage (niveau 2 fait ; niveau 3 écrit à l'étape 7, non joué par le lanceur)
+- [ ] dictee.arreter.moteur-sans-reseau-ni-fichier : rouge → vert → nettoyage (niveau 3 écrit à l'étape 7, non joué par le lanceur)
 - [x] dictee.arreter.menu-pendant-l-ecriture-ignore : rouge → vert → nettoyage
 - [x] dictee.arreter-au-silence.trente-secondes : rouge → vert → nettoyage
 - [x] dictee.arreter-au-silence.niveau-ne-compte-pas : rouge → vert → nettoyage
@@ -66,7 +66,7 @@
 - [x] dictee.arreter-au-silence.texte-fixe-relance-le-delai : rouge → vert → nettoyage
 - [x] dictee.arret-du-moteur.texte-garde : rouge → vert → nettoyage
 - [x] dictee.arret-du-moteur.provisoire-garde : rouge → vert → nettoyage
-- [ ] dictee.arret-du-moteur.programme-termine : rouge → vert → nettoyage (niveau 2 fait ; niveau 3 à l'étape 7)
+- [ ] dictee.arret-du-moteur.programme-termine : rouge → vert → nettoyage (niveau 2 fait ; niveau 3 écrit à l'étape 7, non joué par le lanceur)
 - [x] dictee.arret-du-moteur.message-trois-secondes : rouge → vert → nettoyage
 - [x] dictee.arret-du-moteur.texte-vide : rouge → vert → nettoyage
 - [x] dictee.arret-du-moteur.ligne-illisible : rouge → vert → nettoyage
@@ -76,7 +76,7 @@
 - [x] dictee.arret-du-moteur.preparation-annoncee : rouge → vert → nettoyage
 - [x] dictee.arret-du-moteur.micro-debranche : rouge → vert → nettoyage
 - [x] dictee.arret-du-moteur.fin-inattendue : rouge → vert → nettoyage
-- [ ] dictee.arret-du-moteur.lancement-impossible : rouge → vert → nettoyage (niveau 2 fait ; niveau 3 à l'étape 7)
+- [x] dictee.arret-du-moteur.lancement-impossible : rouge → vert → nettoyage (niveau 2 ; partie 3 dans la barrière à l'étape 7)
 - [x] dictee.arret-du-moteur.muet-puis-tardif : rouge → vert → nettoyage
 - [x] dictee.arret-du-moteur.lignes-inattendues : rouge → vert → nettoyage
 - [x] dictee.arret-du-moteur.echec-de-preparation-pendant-l-ecoute : rouge → vert → nettoyage
@@ -168,7 +168,8 @@
 | dictee.arreter.raccourci | ⚠ partiel : niveau 2 fait, niveau 4 à l'étape 9 | crates/application/tests/dicter/arreter.rs |
 | dictee.arreter.echap-n-annule-pas | ⚠ partiel : niveau 2 fait (Échap passé à `WatchShortcut` relié à la file de la dictée), niveau 3 à l'étape 9 | crates/application/tests/dicter/arreter.rs |
 | dictee.arreter.tapotement-pendant-l-ecriture | ⚠ partiel : niveau 2 fait, niveau 3 (application cible) avec la fonction « Écriture dans le champ actif » | crates/application/tests/dicter/arreter.rs |
-| dictee.arreter.moteur-arrete | ⚠ partiel : niveau 2 fait (5 causes, fin forcée à 2 s pile, pas à 1,999 s), niveau 3 à l'étape 7 | crates/application/tests/dicter/arreter.rs |
+| dictee.arreter.moteur-arrete | ⚠ partiel : niveau 2 fait (5 causes, fin forcée à 2 s pile, pas à 1,999 s) ; niveau 3 écrit, non joué par le lanceur (`vox-moteur` lancé à la main : fini 30 ms après l'ordre d'arrêt) | crates/application/tests/dicter/arreter.rs, crates/infrastructure/tests/mac/moteur.rs |
+| dictee.arreter.moteur-sans-reseau-ni-fichier | ⚠ niveau 3 écrit, non joué par le lanceur (relevé `lsof` fait à la main : aucune connexion, aucun fichier ordinaire ouvert en écriture par `vox-moteur`) | crates/infrastructure/tests/mac/moteur.rs |
 | dictee.echec-de-preparation.sans-reseau | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
 | dictee.echec-de-preparation.nouvelle-tentative | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
 | dictee.echec-de-preparation.sans-bip | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
@@ -188,8 +189,8 @@
 | dictee.arret-du-moteur.aucun-micro-pendant-l-ecoute | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
 | dictee.aucun-micro.debranche | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
 | dictee.aucun-micro.apres-la-preparation | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
-| dictee.arret-du-moteur.programme-termine | ⚠ partiel : niveau 2 fait, niveau 3 à l'étape 7 | crates/application/tests/dicter/moteur.rs |
-| dictee.arret-du-moteur.lancement-impossible | ⚠ partiel : niveau 2 fait, niveau 3 à l'étape 7 | crates/application/tests/dicter/moteur.rs |
+| dictee.arret-du-moteur.programme-termine | ⚠ partiel : niveau 2 fait ; niveau 3 écrit, non joué par le lanceur | crates/application/tests/dicter/moteur.rs, crates/infrastructure/tests/mac/moteur.rs |
+| dictee.arret-du-moteur.lancement-impossible | ✅ fait (niveau 2 ; partie 3 : vrai `SwiftTranscriber` sur le chemin absent du programme construit, avec `Dictate`, dans la barrière) | crates/application/tests/dicter/moteur.rs, crates/infrastructure/tests/moteur/vox_moteur.rs |
 | dictee.biper.actives | ✅ fait (niveau 2) | crates/application/tests/dicter/bips.rs |
 | dictee.biper.desactives | ✅ fait (niveau 2) | crates/application/tests/dicter/bips.rs |
 | dictee.biper.apres-la-preparation | ✅ fait (niveau 2) | crates/application/tests/dicter/bips.rs |
@@ -209,7 +210,8 @@
 | Contrat `vox-moteur` → application et lecture bornée (plan, étape 5) | ✅ tests unitaires | crates/infrastructure/tests/moteur/contrat.rs, lignes.rs, lignes_bornees.rs |
 | Bug trouvé à l'étape 5 : message de `vox-clavier` écrit en liste JSON lu comme une touche | ✅ corrigé, test de régression | crates/infrastructure/tests/clavier/lignes.rs |
 | Adaptateurs `SwiftTranscriber` et `SwiftMicrophoneCatalog` sans Mac (plan, étape 6 ; aucun critère attaché) | ✅ tests de la barrière (faux programmes `/bin/sh`) | crates/infrastructure/tests/moteur/programme.rs, micros.rs |
-| Autres critères (étapes 7 à 9 du plan) | ❌ non fait | rendu au coordinateur après l'étape 6 |
+| Programme `vox-moteur` et aller-retour du contrat (plan, étape 7) | ✅ barrière : liste des micros, commande et option inconnues, fichier audio illisible ; niveau 3 écrit, non joué : chaque message du vrai programme lu par le contrat, langue non prise en charge | crates/infrastructure/tests/moteur/vox_moteur.rs, crates/infrastructure/tests/mac/moteur.rs |
+| Autres critères (étapes 8 et 9 du plan) | ❌ non fait | rendu au coordinateur après l'étape 7 |
 
 ### Étape 1 du plan technique (domaine : texte reconnu, parole, niveau du micro)
 
@@ -317,6 +319,26 @@
   - Attente de la fin d'un programme dans les tests : vérification de `is_finished` répétée au plus 1 000 fois à 5 ms d'intervalle (5 s au plus), rendue dès que la condition est vraie : attente bornée d'une condition, pas une pause fixe ; le port n'offre pas d'attente bloquante de la fin. Les autres attentes sont des `recv_timeout` bornés.
 - Pour l'étape 7 : ajouter `vox-moteur` à `build.rs` (`VOX_MOTEUR`) et un constructeur `SwiftTranscriber::vox_moteur()` / `SwiftMicrophoneCatalog::vox_moteur()` ; les tests du niveau 3 peuvent passer `--audio-file` par les `args` de `with_program`, placés avant `listen` : il faudra soit les placer après (option de `listen`), soit ajouter un réglage dédié (`with_audio_file`) — à trancher au moment d'écrire la couture. L'aller-retour du contrat peut aussi lire la réponse réelle de `vox-moteur microphones` par `parse_microphones`.
 
+### Étape 7 du plan technique (programme `vox-moteur`)
+
+- Rouge : `build.rs` qui construit un `vox-moteur` vide (rien sur la sortie, code 0), `SwiftTranscriber::with_audio_file` sans effet, constructeurs `vox_moteur()` pointés sur un chemin absent, puis les tests ; lancés et vus échouer (barrière) : 5 tests sur 6. Raisons : `left: [Event(Fixed("listen --language fr-FR")), Closed]` contre `… --audio-file /chemin/voix à l’école.aiff` ; `left: 0, right: 1` (aucune ligne de `vox-moteur microphones`) ; `left: Some(0), right: Some(2)` (commande inconnue) ; `left: [], right: [Some(Failed), Some(Ended)]` (option inconnue) ; `left: [], right: [Some(NoMicrophone), Some(Ended)]` (fichier audio illisible). Avant le vide, les tests ne compilaient pas (`VOX_MOTEUR` absente, méthodes absentes). Passait déjà : `dictee.arret-du-moteur.lancement-impossible`, partie 3 (vrai `SwiftTranscriber` sur un chemin absent, avec `Dictate`) : vrai aussi avant cette étape, le code des étapes 4 et 6 le faisait déjà ; filet, pas preuve. Rouge non commité seul (la barrière refuse un test qui échoue), accepté par le coordinateur ; test et code dans un seul commit.
+- Tests du niveau 3 (`crates/infrastructure/tests/mac/moteur.rs`, `#[ignore = "mac: …"]`) : écrits, compilés, **non joués** : la demande de les lancer hors du lanceur a été refusée par le contrôle des permissions de l'agent, et le lanceur n'est pas autorisé. À jouer par `scripts/ci.sh --fonction`. Ils couvrent : `dictee.arreter.moteur-arrete` (partie 3 : écoute d'un fichier `say`, premier texte reconnu, ordre d'arrêt, programme fini en 2 s au plus de lui-même, puis « fin » et sortie fermée), `dictee.arret-du-moteur.programme-termine` (partie 3 : programme tué, sortie fermée sans « fin »), `dictee.arreter.moteur-sans-reseau-ni-fichier` et la règle `dictee.son-reste-sur-le-mac` (`lsof` pendant l'écoute et juste avant l'ordre d'arrêt, relevé du dossier temporaire et du dossier des réglages avant et après), aller-retour du contrat (chaque ligne du vrai programme lue par `parse_line` ; `listening`, `level`, `fixed`, `ended` présents, `ended` en dernier, accents transmis), langue non prise en charge (`failed` puis `ended`).
+- Vérifié à la main, sans autorisation demandée (aucune fenêtre de demande apparue ; le fichier audio remplace le micro) : `vox-moteur listen --language fr-FR --audio-file` sur le fichier `say` de 3,7 s : `listening` à 50 ms, textes provisoires dès 1 s, texte fixé « Bonjour, ça va à l'école déjà là, merci. », `ended` ; ordre d'arrêt donné pendant l'écoute : programme fini 30 ms après ; `lsof` pendant l'écoute : aucune connexion réseau, aucun fichier ordinaire ouvert en écriture hors la sortie d'erreur héritée du terminal (d'où la sortie d'erreur fermée dans le test) ; `--language xx-ZZ` : `failed` (`languageUnsupported`) puis `ended` ; `microphones` : cinq micros du Mac, réponse lisible.
+- Vert : `crates/infrastructure/swift/vox-moteur.swift` (repris de `voice.swift` de MALOREAN_NOTES, AGPL-3.0-or-later, origine citée en tête) et `vox-moteur-Info.plist` (lié au programme) ; `build.rs` : `VOX_MOTEUR`, cible `<arch>-apple-macos26.0`, `-parse-as-library` ; `SwiftTranscriber::{vox_moteur, with_audio_file}`, `SwiftMicrophoneCatalog::vox_moteur`.
+- Couverture mesurée : `swift_transcriber.rs` lignes 92,2 %, branches 8/10 (fonction non jouée dans la barrière : `vox_moteur()`, appelée au niveau 3) ; `swift_microphones.rs` lignes 97,6 %, branches 5/6. Barrière verte ; tout le code mesuré : lignes 97,7 %, branches 94,8 %.
+- Mutation de `swift_transcriber.rs` et `swift_microphones.rs` (à la main, avec `--cap-lints true`, tests `moteur`) : 22 mutants, 10 détectés, 12 non viables, aucun survivant.
+- Choix de l'agent (détails mineurs, sans changement des critères) :
+  - `--audio-file` passé par `SwiftTranscriber::with_audio_file(chemin)`, après les options de la demande (piste de l'étape 6) : servira aussi à la fonction `couture-audio` de l'étape 9.
+  - Fichier audio : poussé au rythme réel par tranches de 100 ms, puis du silence jusqu'à l'ordre d'arrêt (niveau et silence gardent leur sens) ; aucun micro ouvert ni demandé ; fichier illisible = `no-microphone` puis `ended`, vérifié avant toute préparation de la langue (rien n'est téléchargé).
+  - `--microphone` : identifiant UID de CoreAudio, posé sur la file audio ; micro choisi refusé par la file = `no-microphone`. Pendant l'écoute : micro choisi qui disparaît de la liste des appareils, ou micro par défaut de macOS qui change = `failed` (`noMicrophone`), comme l'ontologie (« échec » couvre la perte du micro pendant l'écoute). `microphone-opened` porte l'identifiant choisi, sinon celui du micro par défaut de macOS ; il n'est pas émis pour un fichier audio.
+  - Avant l'écoute, `noMicrophone` devient `no-microphone`, `languageDownload` devient `preparation-failed`, toute autre raison `failed` (accès au micro refusé, langue non prise en charge, analyseur impossible).
+  - Langue sans `--language` : première langue préférée du Mac que macOS sait transcrire, sinon en-US (plan).
+  - Option inconnue ou sans valeur : `failed` (`unknownOption`) puis `ended`, sans rien lancer ; commande inconnue : rien sur la sortie, code 2 ; `vox-moteur` sans `systemTooOld` (cible macOS 26 : il ne se lance pas plus bas).
+  - Textes des demandes d'accès (`vox-moteur-Info.plist`) en français seulement, comme MALOREAN_NOTES ; ceux de l'application construite viendront avec son `Info.plist` (étape 9).
+  - Test « sans réseau ni fichier » : sortie d'erreur du programme fermée (héritée, elle peut être un fichier du journal des tests) ; dossier des réglages supposé `~/Library/Application Support/MALOREAN_VOX` (non encore nommé : revue des spécifications, `dictee.ecrire.rien-garde`), constante du test à corriger avec la fonction Réglages. Un autre processus qui écrit dans le dossier temporaire pendant le test le ferait échouer à tort : risque relevé, non traité.
+  - Durées mesurées dans les tests du niveau 3 par `SystemClock` (port de l'horloge), jamais `Instant::now`.
+- Pour l'étape 8 : rien de `vox-moteur`. Pour l'étape 9 : `installed_program` (`programs.rs`) reste à écrire, puis `SwiftTranscriber`/`SwiftMicrophoneCatalog` sur le programme installé dans le paquet ; `couture-audio` passe par `with_audio_file` ; `vox-moteur` et son `Info.plist` à copier dans `Contents/MacOS` ; jouer `scripts/ci.sh --fonction` pour les tests du niveau 3 de cette étape.
+
 ## Rapport de cohérence
-- Écarts trouvés : aucun avec la spécification ni l'ontologie. Avec le plan technique, à l'étape 2 : message et délai de 3 s gardés par le domaine au lieu du cas d'usage, et `written` qui reçoit l'heure ; à l'étape 4 : `Dictation::starts` ajouté au domaine, `DictationRequests` qui garde son envoyeur dans un `Arc` avec un retour faible (`Feedback`) pour que la file puisse se fermer, ports regroupés dans `DictationPorts` ; à l'étape 5 : `parse_bytes` ajoutée à côté de `parse_line`, lecture bornée partagée avec `vox-clavier` (`bounded_lines`) ; à l'étape 6 : réponse de `vox-moteur microphones` typée dans `contract.rs` (`parse_microphones`), attente bornée du catalogue (2 s) (détails tranchés par l'agent, ci-dessus).
+- Écarts trouvés : aucun avec la spécification ni l'ontologie. Avec le plan technique, à l'étape 2 : message et délai de 3 s gardés par le domaine au lieu du cas d'usage, et `written` qui reçoit l'heure ; à l'étape 4 : `Dictation::starts` ajouté au domaine, `DictationRequests` qui garde son envoyeur dans un `Arc` avec un retour faible (`Feedback`) pour que la file puisse se fermer, ports regroupés dans `DictationPorts` ; à l'étape 5 : `parse_bytes` ajoutée à côté de `parse_line`, lecture bornée partagée avec `vox-clavier` (`bounded_lines`) ; à l'étape 6 : réponse de `vox-moteur microphones` typée dans `contract.rs` (`parse_microphones`), attente bornée du catalogue (2 s) ; à l'étape 7 : `with_audio_file` sur l'adaptateur, partie 3 de `lancement-impossible` dans la barrière (elle ne demande aucune autorisation), dossier des réglages supposé dans le test « sans réseau ni fichier » (détails tranchés par l'agent, ci-dessus).
 - Décisions à valider : aucune.

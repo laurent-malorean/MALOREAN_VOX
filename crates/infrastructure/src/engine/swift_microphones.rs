@@ -40,6 +40,12 @@ impl SwiftMicrophoneCatalog {
         }
     }
 
+    /// Catalogue par le programme `vox-moteur` construit avec l'application.
+    #[must_use]
+    pub fn vox_moteur() -> Self {
+        Self::with_program(env!("VOX_MOTEUR"), Vec::<OsString>::new())
+    }
+
     /// Même catalogue, avec une autre attente maximale de la réponse.
     #[must_use]
     pub fn with_timeout(mut self, timeout: Duration) -> Self {
