@@ -1,7 +1,7 @@
 //! L'application AppKit : politique « accessoire » (aucune icône dans le Dock, aucune fenêtre principale ; l'icône de
 //! la barre des menus est sa seule présence), puis sa boucle.
 
-use crate::texts::{InterfaceLanguage, pick_language};
+use domain::interface_language::InterfaceLanguage;
 use objc2::MainThreadMarker;
 use objc2::rc::Retained;
 use objc2_app_kit::{NSApplication, NSApplicationActivationPolicy};
@@ -30,5 +30,5 @@ pub fn preferred_languages() -> Vec<String> {
 pub fn interface_language() -> InterfaceLanguage {
     let languages = preferred_languages();
     let tags: Vec<&str> = languages.iter().map(String::as_str).collect();
-    pick_language(&tags)
+    InterfaceLanguage::from_preferred_languages(&tags)
 }

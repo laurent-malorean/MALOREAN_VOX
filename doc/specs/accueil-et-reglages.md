@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-100 critères, 0 testés, 100 sans test.
+100 critères, 14 testés, 86 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -712,42 +712,42 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Quand la langue de l'interface est choisie au lancement
 - Alors la langue de l'interface retenue est `it`
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/langue_de_l_interface/choix.rs
 
 ##### interface.parler-la-langue-du-mac.japonais
 - Étant donné un Mac dont la langue préférée est `ja-JP`
 - Quand la langue de l'interface est choisie au lancement
 - Alors la langue de l'interface retenue est `en`
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/langue_de_l_interface/choix.rs
 
 ##### interface.parler-la-langue-du-mac.portugais-du-bresil
 - Étant donné un Mac dont la langue préférée est `pt-BR`
 - Quand la langue de l'interface est choisie au lancement
 - Alors la langue de l'interface retenue est `pt-BR`
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/langue_de_l_interface/choix.rs
 
 ##### interface.parler-la-langue-du-mac.portugais-du-portugal
 - Étant donné un Mac dont la langue préférée est `pt-PT`
 - Quand la langue de l'interface est choisie au lancement
 - Alors la langue de l'interface retenue est `pt-BR`
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/langue_de_l_interface/choix.rs
 
 ##### interface.parler-la-langue-du-mac.variante
 - Étant donné un Mac dont la langue préférée est `fr-CA`
 - Quand la langue de l'interface est choisie au lancement
 - Alors la langue de l'interface retenue est `fr`
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/langue_de_l_interface/choix.rs
 
 ##### interface.parler-la-langue-du-mac.premiere-des-six
 - Étant donné les langues préférées du Mac `ja-JP`, puis `it-IT`, puis `de-DE`
 - Quand la langue de l'interface est choisie au lancement
 - Alors la langue de l'interface retenue est `it`
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/langue_de_l_interface/choix.rs
 
 ##### interface.parler-la-langue-du-mac.menu-en-italien
 - Étant donné l'application construite lancée avec la langue préférée `it-IT` et aucune dictée en cours
@@ -761,56 +761,56 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Quand la langue de l'interface est choisie au lancement
 - Alors la langue de l'interface retenue est `en` : l'anglais choisi par l'utilisateur compte comme les cinq autres
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/langue_de_l_interface/choix.rs
 
 ##### interface.parler-la-langue-du-mac.aucune-langue
 - Étant donné une liste vide de langues préférées du Mac
 - Quand la langue de l'interface est choisie au lancement
 - Alors la langue de l'interface retenue est `en`
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/langue_de_l_interface/choix.rs
 
 ##### interface.parler-la-langue-du-mac.identifiant-illisible
 - Étant donné les langues préférées du Mac `` (vide), puis `??`, puis `es-ES`
 - Quand la langue de l'interface est choisie au lancement
 - Alors la langue de l'interface retenue est `es` : un identifiant illisible est ignoré, sans erreur
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/langue_de_l_interface/choix.rs
 
 ##### interface.parler-la-langue-du-mac.seulement-illisibles
 - Étant donné les seules langues préférées du Mac `` (vide) et `???`
 - Quand la langue de l'interface est choisie au lancement
 - Alors la langue de l'interface retenue est `en`
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/langue_de_l_interface/choix.rs
 
 ##### interface.parler-la-langue-du-mac.portugais-seul
 - Étant donné un Mac dont la langue préférée est `pt`
 - Quand la langue de l'interface est choisie au lancement
 - Alors la langue de l'interface retenue est `pt-BR`
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/langue_de_l_interface/choix.rs
 
 ##### interface.parler-la-langue-du-mac.ecriture-et-region
 - Étant donné les langues préférées du Mac `zh-Hans-CN`, puis `es-419`
 - Quand la langue de l'interface est choisie au lancement
 - Alors la langue de l'interface retenue est `es` : une langue hors des six est sautée, même avec une écriture (`Hans`), et une région numérique (`419`) garde sa langue
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/langue_de_l_interface/choix.rs
 
 ##### interface.parler-la-langue-du-mac.ancien-format
 - Étant donné un Mac dont la langue préférée est `PT_br` (soulignement, casse inhabituelle)
 - Quand la langue de l'interface est choisie au lancement
 - Alors la langue de l'interface retenue est `pt-BR`
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/langue_de_l_interface/choix.rs
 
 ##### interface.parler-la-langue-du-mac.espace-finale
 - Étant donné un Mac dont la langue préférée est `it-IT ` (avec une espace finale)
 - Quand la langue de l'interface est choisie au lancement
 - Alors la langue de l'interface retenue est `it` : les espaces autour de l'identifiant sont ignorées
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/langue_de_l_interface/choix.rs, crates/domain/tests/langue_de_l_interface/proprietes.rs
 
 ##### interface.parler-la-langue-du-mac.menu-dans-les-six-langues
 - Étant donné chacune des six langues de l'interface

@@ -5,12 +5,13 @@
 use crate::support::{element, inside, label, pump_until, texts, value};
 use crate::{Case, mac};
 use domain::dictation::IconState;
+use domain::interface_language::InterfaceLanguage;
 use macos::accessibility_ids::{LISTENING_PANEL, MESSAGE};
 use macos::listening_panel::ListeningPanel;
 use macos::panel_layout::{LINE_WIDTH, MAX_WIDTH, TWO_LINES_HEIGHT};
 use macos::presentation::IconLook;
 use macos::status_item::symbol;
-use macos::texts::{InterfaceLanguage, TextKey, lengthened, lengthened_by_30_percent};
+use macos::texts::{TextKey, lengthened, lengthened_by_30_percent};
 use objc2::MainThreadMarker;
 use objc2_app_kit::{NSAccessibility, NSTextField};
 use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};

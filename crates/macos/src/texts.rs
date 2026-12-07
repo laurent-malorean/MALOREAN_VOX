@@ -1,92 +1,22 @@
 //! Textes de l'interface, dans les six langues (catalogues Fluent `locales/<langue>/vox.ftl`, inclus dans le
 //! binaire). Chaque texte est une phrase complète du catalogue : aucune concaténation.
 
+use domain::interface_language::InterfaceLanguage;
 use fluent_bundle::{FluentBundle, FluentResource};
 use std::fmt;
 use unic_langid::LanguageIdentifier;
 
-/// La langue de l'interface : celle du Mac, l'anglais sinon (ontologie).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum InterfaceLanguage {
-    /// Allemand.
-    German,
-    /// Anglais.
-    English,
-    /// Espagnol.
-    Spanish,
-    /// Français.
-    French,
-    /// Italien.
-    Italian,
-    /// Portugais du Brésil.
-    BrazilianPortuguese,
-}
-
-impl InterfaceLanguage {
-    /// Les six langues de l'interface.
-    pub const ALL: [Self; 6] = [
-        Self::German,
-        Self::English,
-        Self::Spanish,
-        Self::French,
-        Self::Italian,
-        Self::BrazilianPortuguese,
-    ];
-
-    /// L'identifiant de la langue (celui du dossier de son catalogue).
-    #[must_use]
-    pub const fn tag(self) -> &'static str {
-        match self {
-            Self::German => "de",
-            Self::English => "en",
-            Self::Spanish => "es",
-            Self::French => "fr",
-            Self::Italian => "it",
-            Self::BrazilianPortuguese => "pt-BR",
-        }
-    }
-
-    /// Le catalogue Fluent de la langue.
-    #[must_use]
-    pub const fn catalog(self) -> &'static str {
-        match self {
-            Self::German => include_str!("../locales/de/vox.ftl"),
-            Self::English => include_str!("../locales/en/vox.ftl"),
-            Self::Spanish => include_str!("../locales/es/vox.ftl"),
-            Self::French => include_str!("../locales/fr/vox.ftl"),
-            Self::Italian => include_str!("../locales/it/vox.ftl"),
-            Self::BrazilianPortuguese => include_str!("../locales/pt-BR/vox.ftl"),
-        }
-    }
-
-    /// La langue de l'interface pour une langue préférée du Mac (`fr-FR`, `pt-BR`…), si elle est disponible. Le
-    /// portugais n'est disponible que du Brésil : `pt` seul est le portugais du Brésil pour macOS, `pt-PT` ne l'est
-    /// pas.
-    fn of_preferred(preferred: &str) -> Option<Self> {
-        let id: LanguageIdentifier = preferred.parse().ok()?;
-        match id.language.as_str() {
-            "de" => Some(Self::German),
-            "en" => Some(Self::English),
-            "es" => Some(Self::Spanish),
-            "fr" => Some(Self::French),
-            "it" => Some(Self::Italian),
-            "pt" => match id.region.as_ref().map(|region| region.as_str()) {
-                None | Some("BR") => Some(Self::BrazilianPortuguese),
-                Some(_) => None,
-            },
-            _ => None,
-        }
-    }
-}
-
-/// La langue de l'interface pour ces langues préférées du Mac (dans l'ordre) : la première disponible, l'anglais
-/// sinon.
+/// Le catalogue Fluent de `language`.
 #[must_use]
-pub fn pick_language(preferred: &[&str]) -> InterfaceLanguage {
-    preferred
-        .iter()
-        .find_map(|language| InterfaceLanguage::of_preferred(language))
-        .unwrap_or(InterfaceLanguage::English)
+pub const fn catalog(language: InterfaceLanguage) -> &'static str {
+    match language {
+        InterfaceLanguage::German => include_str!("../locales/de/vox.ftl"),
+        InterfaceLanguage::English => include_str!("../locales/en/vox.ftl"),
+        InterfaceLanguage::Spanish => include_str!("../locales/es/vox.ftl"),
+        InterfaceLanguage::French => include_str!("../locales/fr/vox.ftl"),
+        InterfaceLanguage::Italian => include_str!("../locales/it/vox.ftl"),
+        InterfaceLanguage::BrazilianPortuguese => include_str!("../locales/pt-BR/vox.ftl"),
+    }
 }
 
 /// Un texte de l'interface.
@@ -220,7 +150,7 @@ impl Texts {
     /// # Errors
     /// `TextsError` si le catalogue est illisible ou s'il lui manque un texte.
     pub fn new(language: InterfaceLanguage) -> Result<Self, TextsError> {
-        let resource = FluentResource::try_new(language.catalog().to_owned())
+        let resource = FluentResource::try_new(catalog(language).to_owned())
             .map_err(|_| TextsError::Unreadable(language))?;
         let tag: LanguageIdentifier = language
             .tag()
@@ -290,14 +220,6 @@ pub fn lengthened(text: &str, target: usize) -> String {
 #[must_use]
 pub const fn lengthened_by_30_percent(chars: usize) -> usize {
     (chars * 13).div_ceil(10)
-}
-
-impl InterfaceLanguage {
-    /// La langue d'identifiant `tag` (exactement celui de `tag()`).
-    #[must_use]
-    pub fn from_tag(tag: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|language| language.tag() == tag)
-    }
 }
 
 impl TextKey {

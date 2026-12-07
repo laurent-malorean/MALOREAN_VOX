@@ -4,9 +4,10 @@
 //! `panneau-d-essai <langue> <texte> [<allongement en %>]`, par exemple `panneau-d-essai fr
 //! message-preparation-impossible 30` : langue parmi `de en es fr it pt-BR`, texte par son identifiant au catalogue.
 
+use domain::interface_language::InterfaceLanguage;
 use macos::application::accessory_application;
 use macos::listening_panel::ListeningPanel;
-use macos::texts::{InterfaceLanguage, TextKey, Texts, lengthened};
+use macos::texts::{TextKey, Texts, lengthened};
 use objc2::MainThreadMarker;
 
 /// Arguments illisibles, ou programme lancé hors du fil principal : le message est écrit en sortie d'erreur.

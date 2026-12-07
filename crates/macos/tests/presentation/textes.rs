@@ -1,11 +1,9 @@
 //! Textes de l'interface : chaque texte existe dans les six catalogues, les textes français sont ceux de la
 //! spécification, chaque texte du panneau d'écoute tient en deux lignes une fois allongé de 30 % (premier filet,
-//! sans Mac), et la langue de l'interface est celle du Mac, l'anglais sinon.
+//! sans Mac). Le choix de la langue de l'interface est prouvé dans le domaine.
 
-use macos::texts::{
-    InterfaceLanguage, TextKey, Texts, TextsError, lengthened, lengthened_by_30_percent,
-    pick_language,
-};
+use domain::interface_language::InterfaceLanguage;
+use macos::texts::{TextKey, Texts, TextsError, catalog, lengthened, lengthened_by_30_percent};
 
 fn texts(language: InterfaceLanguage) -> Texts {
     Texts::new(language).unwrap_or_else(|e| panic!("{e}"))
@@ -28,8 +26,7 @@ fn every_text_exists_in_each_of_the_six_catalogues() {
 #[test]
 fn each_catalogue_holds_exactly_the_known_texts() {
     for language in InterfaceLanguage::ALL {
-        let ids: Vec<&str> = language
-            .catalog()
+        let ids: Vec<&str> = catalog(language)
             .lines()
             .filter(|line| !line.starts_with('#') && !line.trim().is_empty())
             .filter_map(|line| line.split(" = ").next())
@@ -239,74 +236,12 @@ fn an_unreadable_or_incomplete_catalogue_is_reported() {
     );
 }
 
-// --- Langue de l'interface ---
+// --- Panneau d'essai : texte donné par son identifiant ---
 
 #[test]
-fn the_first_preferred_language_of_the_mac_is_taken() {
-    assert_eq!(
-        pick_language(&["fr-FR", "en-US"]),
-        InterfaceLanguage::French
-    );
-    assert_eq!(pick_language(&["de-DE"]), InterfaceLanguage::German);
-    assert_eq!(pick_language(&["es-419"]), InterfaceLanguage::Spanish);
-    assert_eq!(pick_language(&["it"]), InterfaceLanguage::Italian);
-    assert_eq!(pick_language(&["en-GB"]), InterfaceLanguage::English);
-    assert_eq!(pick_language(&["fr-CA"]), InterfaceLanguage::French);
-}
-
-#[test]
-fn english_first_wins_over_a_later_language() {
-    assert_eq!(
-        pick_language(&["en-US", "fr-FR"]),
-        InterfaceLanguage::English
-    );
-}
-
-#[test]
-fn an_unavailable_language_is_skipped_for_the_next_preferred_one() {
-    assert_eq!(
-        pick_language(&["zh-Hans-CN", "ja-JP", "it-IT"]),
-        InterfaceLanguage::Italian
-    );
-}
-
-#[test]
-fn english_is_taken_when_no_preferred_language_is_available() {
-    assert_eq!(
-        pick_language(&["ja-JP", "zh-Hans"]),
-        InterfaceLanguage::English
-    );
-    assert_eq!(pick_language(&[]), InterfaceLanguage::English);
-    assert_eq!(pick_language(&["", "???"]), InterfaceLanguage::English);
-}
-
-#[test]
-fn only_brazilian_portuguese_is_available() {
-    assert_eq!(
-        pick_language(&["pt-BR"]),
-        InterfaceLanguage::BrazilianPortuguese
-    );
-    assert_eq!(
-        pick_language(&["pt"]),
-        InterfaceLanguage::BrazilianPortuguese
-    );
-    assert_eq!(
-        pick_language(&["pt-PT", "es-ES"]),
-        InterfaceLanguage::Spanish
-    );
-}
-
-// --- Panneau d'essai : langue et texte donnés par leur identifiant ---
-
-#[test]
-fn a_language_and_a_text_are_found_by_their_identifier() {
-    for language in InterfaceLanguage::ALL {
-        assert_eq!(InterfaceLanguage::from_tag(language.tag()), Some(language));
-    }
+fn a_text_is_found_by_its_identifier() {
     for key in TextKey::ALL {
         assert_eq!(TextKey::from_id(key.id()), Some(key));
     }
-    assert_eq!(InterfaceLanguage::from_tag("fr-FR"), None);
-    assert_eq!(InterfaceLanguage::from_tag(""), None);
     assert_eq!(TextKey::from_id("inconnu"), None);
 }

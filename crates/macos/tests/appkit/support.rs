@@ -1,8 +1,9 @@
 //! Outils des tests d'AppKit : textes français, éléments cherchés par leur identifiant d'accessibilité (comme le
 //! pilote du niveau 4), boucle principale tournée jusqu'à une condition, au plus 5 s.
 
+use domain::interface_language::InterfaceLanguage;
 use macos::listening_panel::ListeningPanel;
-use macos::texts::{InterfaceLanguage, Texts};
+use macos::texts::Texts;
 use objc2::rc::Retained;
 use objc2_app_kit::{NSAccessibility, NSView};
 use objc2_foundation::{NSDate, NSNumber, NSRect, NSRunLoop, NSString};
