@@ -4,11 +4,12 @@
 
 use crate::bounded_lines::{self, Line};
 use crate::keyboard::contract::SecureInputMessage;
+use crate::programs::installed_program;
 use application::ports::SecureInputState;
 use domain::writing::SecureInput;
 use std::ffi::OsString;
 use std::io::{BufRead, BufReader};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::mpsc::channel;
 use std::thread;
@@ -40,10 +41,14 @@ impl SwiftSecureInput {
         }
     }
 
-    /// État lu par `vox-clavier secure-input`, construit avec l'application.
+    /// État lu par `vox-clavier secure-input` de l'application : celui du paquet `.app`, sinon celui construit par
+    /// `cargo`.
     #[must_use]
     pub fn vox_clavier() -> Self {
-        Self::with_program(env!("VOX_CLAVIER"), ["secure-input"])
+        Self::with_program(
+            installed_program("vox-clavier", Path::new(env!("VOX_CLAVIER"))),
+            ["secure-input"],
+        )
     }
 }
 

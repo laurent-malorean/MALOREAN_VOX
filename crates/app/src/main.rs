@@ -2,14 +2,13 @@
 //!
 //! Trois fils : le fil principal fait tourner AppKit (panneau d'écoute, icône et menu) ; le fil de la dictée fait
 //! tourner le cas d'usage `Dictate` ; le fil du raccourci fait tourner `WatchShortcut`. Le raccourci et le menu posent
-//! leurs demandes dans la même file, lue par le seul fil de la dictée. Aucune règle ici.
+//! leurs demandes dans la même file, lue par le seul fil de la dictée. L'écrivain passe par le `vox-clavier` de
+//! l'écoute du clavier ; la saisie sécurisée est lue par un `vox-clavier secure-input` court. Aucune règle ici.
 
 use application::dictate::{Dictate, DictationPorts};
 use application::dictation_requests::DictationRequests;
-use application::ports::{TextWriter, WriteDone};
 use application::watch_shortcut::WatchShortcut;
 use domain::shortcut::DEFAULT_SHORTCUT;
-use domain::writing::{TextToWrite, WriteOutcome};
 use infrastructure::default_settings::DefaultSettings;
 use infrastructure::engine::swift_microphones::SwiftMicrophoneCatalog;
 use infrastructure::engine::swift_transcriber::SwiftTranscriber;
@@ -23,17 +22,6 @@ use macos::permissions::SystemPermissions;
 use macos::texts::Texts;
 use objc2::MainThreadMarker;
 use std::thread;
-
-/// L'écrivain d'attente : la fonction « Écriture dans le champ actif » le remplacera par l'écrivain réel (découpage
-/// de `doc/changes/dictee/proposal.md`). Il n'écrit rien et annonce aussitôt la fin de l'écriture.
-#[derive(Debug, Clone, Copy)]
-struct PendingTextWriter;
-
-impl TextWriter for PendingTextWriter {
-    fn write(&self, _text: TextToWrite, done: WriteDone) {
-        done(WriteOutcome::Written);
-    }
-}
 
 /// Le moteur de dictée : `vox-moteur` du paquet.
 #[cfg(not(feature = "couture-audio"))]
@@ -76,9 +64,10 @@ fn main() -> Result<(), Startup> {
         .map_err(|_| Startup("catalogue des textes de l'interface illisible"))?;
     let (requests, inputs) = DictationRequests::channel();
     let display = AppKitDisplay::new(mtm, &texts, requests.clone());
+    let keyboard = SwiftKeyboard::vox_clavier();
     let ports = DictationPorts {
         transcriber: Box::new(transcriber()),
-        writer: Box::new(PendingTextWriter),
+        writer: Box::new(keyboard.text_writer()),
         secure_input: Box::new(SwiftSecureInput::vox_clavier()),
         beeps: Box::new(SystemBeepPlayer::default()),
         display: Box::new(display),
@@ -90,13 +79,7 @@ fn main() -> Result<(), Startup> {
     let dictate = Dictate::new(ports, requests.feedback());
     thread::spawn(move || dictate.run(inputs));
     thread::spawn(move || {
-        WatchShortcut::new(
-            DEFAULT_SHORTCUT,
-            SwiftKeyboard::vox_clavier(),
-            requests,
-            SystemClock::new(),
-        )
-        .run()
+        WatchShortcut::new(DEFAULT_SHORTCUT, keyboard, requests, SystemClock::new()).run()
     });
     application.run();
     Ok(())
