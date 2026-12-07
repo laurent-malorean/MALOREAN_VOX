@@ -10,6 +10,7 @@ use application::ports::DictationDisplay;
 use dispatch2::MainThreadBound;
 use domain::dictation::{IconState, MicLevel, PanelView};
 use objc2::MainThreadMarker;
+use objc2_app_kit::NSApplication;
 use std::sync::Arc;
 
 /// Le panneau d'écoute et l'icône de la barre des menus, gardés pour le fil principal.
@@ -77,7 +78,8 @@ impl DictationDisplay for AppKitDisplay {
     }
 
     fn quit_application(&self) {
-        // Provisoire : la fin de l'application par AppKit vient à l'étape « Interface AppKit » du plan technique de
-        // `doc/changes/icone-et-menu`, avec son test de niveau 3. D'ici là, le fil de la dictée se termine seul.
+        // Posté après les appels précédents, donc après le dernier affichage demandé ; demandé par le cas d'usage une
+        // fois tous les moteurs de dictée finis. AppKit termine alors le processus.
+        post(|mtm| NSApplication::sharedApplication(mtm).terminate(None));
     }
 }
