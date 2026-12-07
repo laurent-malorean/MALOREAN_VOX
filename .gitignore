@@ -1,0 +1,6 @@
+_SECRET/
+.DS_Store
+CLAUDE.local.md
+target/
+worktrees/
+tmp/
