@@ -11,8 +11,7 @@ Validés par l'utilisateur le 07/12/2026. Spécification fonctionnelle : `doc/sp
 ## Écriture dans le champ actif
 
 - Frappe simulée portant directement le texte (`CGEvent` avec chaîne Unicode), sans presse-papiers.
-- Détection du champ actif par l'API d'accessibilité ; détection de la saisie sécurisée (champ de mot de passe) par macOS.
-- Écrire quand macOS confirme un champ modifiable ou ne sait pas le dire ; ne rien écrire seulement quand il confirme l'absence de champ (certaines applications décrivent mal leurs champs).
+- Pas de détection du champ actif : le texte est toujours envoyé, sauf en saisie sécurisée (champ de mot de passe), détectée par macOS.
 - Fait dans le programme Swift.
 
 ## Raccourci global
@@ -48,3 +47,11 @@ Validés par l'utilisateur le 07/12/2026. Spécification fonctionnelle : `doc/sp
 - le raccourci « ⌘ droite » fonctionne dans toutes les applications avec la seule autorisation d'accessibilité ;
 - la frappe simulée fonctionne dans Safari, Chrome, Notes, Mail, VS Code, Terminal, Slack et Word ;
 - macOS attribue les autorisations micro et accessibilité à l'application, alors que c'est le programme Swift lancé par elle qui écoute et écrit.
+
+## Résultat de l'essai (07/12/2026)
+
+- **Raccourci** : « ⌘ droite » tapoté reconnu dans toutes les applications testées (VS Code, Slack, Notes, Firefox), tapotements mesurés de 58 à 117 ms. L'autorisation d'accessibilité suffit : aucune autre autorisation demandée.
+- **Frappe simulée** : texte écrit dans les applications testées, validé par l'utilisateur.
+- **Autorisations** : accessibilité et micro accordées à l'application, alors que c'est le programme Swift lancé par elle qui écoute et écrit.
+- **Détection du champ actif abandonnée** : macOS répond « aucune valeur » dans VS Code et Slack, et « fenêtre sans champ modifiable » dans Google Docs sous Firefox, qui est pourtant un champ de texte. Décision validée : le texte est toujours envoyé, sauf en saisie sécurisée.
+- Non testé, à la demande de l'utilisateur : champ de mot de passe.

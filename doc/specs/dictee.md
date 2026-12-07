@@ -41,7 +41,7 @@ On tapote « ⌘ droite », on parle, on tapote de nouveau : le texte dicté s'�
 - Dans le **champ actif au moment de l'arrêt**, même si l'utilisateur a changé d'application pendant la dictée.
 - Le texte s'écrit à la position du curseur, comme une frappe. S'il y a une sélection, il la remplace.
 - Le presse-papiers n'est jamais utilisé.
-- Aucun champ actif : rien n'est écrit, sans message.
+- Le texte est toujours envoyé, même si macOS ne signale aucun champ actif (macOS ne détecte pas les champs de certaines applications, comme Google Docs dans Firefox). Sans champ actif, il peut ne rien se passer, ou déclencher les raccourcis à une touche de l'application au premier plan.
 - Champ de mot de passe (saisie sécurisée de macOS) : rien n'est écrit, un message l'indique.
 - Rien n'a été reconnu : rien n'est écrit.
 
@@ -72,7 +72,7 @@ On tapote « ⌘ droite », on parle, on tapote de nouveau : le texte dicté s'�
 - Autorisation micro ou accessibilité manquante au moment de dicter : message, et l'accueil s'ouvre.
 - Aucun micro disponible : « Aucun micro disponible. »
 - Le moteur s'arrête de lui-même : le texte déjà reconnu est écrit, puis un message dit que la dictée s'est arrêtée.
-- Aucune erreur n'est silencieuse, sauf l'absence de champ actif (choix de la V1).
+- Aucune erreur n'est silencieuse.
 
 ## 11. Vie privée
 
