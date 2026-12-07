@@ -17,14 +17,14 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Démarrer la di
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors une dictée démarre et le panneau d'écoute apparaît
 - Niveau : 2 (cas d'usage) et 4 (bout en bout)
-- Test : ✅ crates/application/tests/dicter/demarrer.rs
+- Test : ✅ crates/application/tests/dicter/demarrer.rs, crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.demarrer.menu
 - Étant donné les autorisations accordées et aucune dictée en cours
 - Quand l'utilisateur choisit « Démarrer la dictée » dans le menu de l'icône
 - Alors une dictée démarre et le panneau d'écoute apparaît
 - Niveau : 2 (cas d'usage) et 4 (bout en bout)
-- Test : ✅ crates/application/tests/dicter/demarrer.rs
+- Test : ✅ crates/application/tests/dicter/demarrer.rs, crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.demarrer.une-seule
 - Étant donné une dictée en écoute
@@ -123,7 +123,7 @@ Tant qu'une dictée est en écoute, le système doit montrer le panneau d'écout
 - Alors au moins une valeur relevée est supérieure à 0
 - Et aucun élément du panneau d'écoute ne contient le texte reconnu
 - Niveau : 4 (bout en bout, panneau d'écoute lu par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.montrer-l-ecoute.voyant
 - Étant donné une dictée en préparation de la langue
@@ -137,28 +137,28 @@ Tant qu'une dictée est en écoute, le système doit montrer le panneau d'écout
 - Quand une dictée démarre par le tapotement simulé du raccourci de dictée et que l'écoute commence
 - Alors la fenêtre « Panneau d'écoute » contient l'élément « Voyant d'écoute »
 - Niveau : 4 (bout en bout, panneau d'écoute lu par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.montrer-l-ecoute.focus-garde
 - Étant donné l'utilisateur dans un champ de texte d'une autre application
 - Quand une dictée démarre
 - Alors cette application reste au premier plan et le curseur reste dans son champ
 - Niveau : 4 (bout en bout : l'application cible reste au premier plan)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.montrer-l-ecoute.position
 - Étant donné l'application cible au premier plan, en plein écran, sur l'écran principal
 - Quand une dictée démarre
 - Alors la fenêtre « Panneau d'écoute » a un niveau de fenêtre flottant, supérieur à celui de la fenêtre de l'application cible, et son cadre est centré horizontalement sur cet écran (à 1 point près) et dans sa moitié basse
 - Niveau : 4 (bout en bout, cadre et niveau de fenêtre lus par l'accessibilité et le serveur de fenêtres)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.montrer-l-ecoute.clic-sans-focus
 - Étant donné l'application cible au premier plan avec le curseur dans son champ, et une dictée en écoute
 - Quand un clic est simulé au centre de la fenêtre « Panneau d'écoute »
 - Alors l'application cible reste au premier plan, le curseur reste dans son champ et la dictée reste en écoute
 - Niveau : 4 (bout en bout, clic simulé, application au premier plan lue par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.montrer-l-ecoute.niveau-hors-bornes
 - Étant donné une dictée en écoute
@@ -260,7 +260,7 @@ Si le moteur de dictée envoie l'événement « échec de la préparation » (t�
 - Quand le message « Impossible de préparer la langue : vérifiez la connexion. » apparaît
 - Alors la valeur de l'élément « Message » est ce texte complet, son cadre est entièrement dans la fenêtre « Panneau d'écoute », et ce cadre est entièrement dans l'écran
 - Niveau : 4 (bout en bout, cadres lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.echec-de-preparation.message-allonge
 - Étant donné un panneau d'écoute construit avec un message de test de 74 caractères (le plus long message français allongé de 30 %)
@@ -281,7 +281,7 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors « Bonjour. » est écrit et le panneau d'écoute disparaît
 - Niveau : 2 (cas d'usage) et 4 (bout en bout)
-- Test : ✅ crates/application/tests/dicter/arreter.rs
+- Test : ✅ crates/application/tests/dicter/arreter.rs, crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.arreter.menu
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
@@ -352,7 +352,7 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Alors la dictée continue
 - Et quand l'utilisateur tapote ensuite le raccourci de dictée, « Bonjour. » est écrit
 - Niveau : 2 (cas d'usage) et 3 (adaptateur : événements simulés)
-- Test : ✅ crates/application/tests/dicter/arreter.rs
+- Test : ✅ crates/application/tests/dicter/arreter.rs, crates/infrastructure/tests/mac/echap.rs
 
 ##### dictee.arreter.arret-simultane
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
@@ -765,7 +765,7 @@ Tant qu'une dictée est en cours, le système doit montrer l'icône de la barre 
 - Quand l'utilisateur ouvre le menu de l'icône
 - Alors la description d'accessibilité de l'icône est « MALOREAN_VOX — dictée en cours » et le menu propose « Arrêter la dictée »
 - Niveau : 4 (bout en bout, icône et menu lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.montrer-l-etat-dans-l-icone.preparation
 - Étant donné une dictée en préparation de la langue
@@ -779,7 +779,7 @@ Tant qu'une dictée est en cours, le système doit montrer l'icône de la barre 
 - Quand l'utilisateur ouvre le menu de l'icône
 - Alors la description d'accessibilité de l'icône est « MALOREAN_VOX » et le menu propose « Démarrer la dictée »
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, icône et menu lus par l'accessibilité)
-- Test : ✅ crates/application/tests/dicter/affichage.rs
+- Test : ✅ crates/application/tests/dicter/affichage.rs, crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.montrer-l-etat-dans-l-icone.demarrage
 - Étant donné les autorisations accordées et un faux moteur de dictée qui n'envoie encore aucun événement
@@ -813,7 +813,7 @@ Le système doit reconnaître le raccourci de dictée quelle que soit l'applicat
 - Alors une dictée démarre : la fenêtre « Panneau d'écoute » est visible, lue par l'accessibilité
 - Et l'application cible reste au premier plan
 - Niveau : 4 (bout en bout : application cible au premier plan, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### raccourci.partout.arret-depuis-une-autre-application
 - Étant donné une dictée démarrée par le tapotement simulé de ⌘ droite alors que l'application cible A est au premier plan, puis l'application cible B passée au premier plan
@@ -821,7 +821,7 @@ Le système doit reconnaître le raccourci de dictée quelle que soit l'applicat
 - Alors la dictée s'arrête : la fenêtre « Panneau d'écoute » n'est plus visible, lue par l'accessibilité
 - Et l'application cible B reste au premier plan
 - Niveau : 4 (bout en bout : deux applications cibles, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ## Règles de l'ontologie appliquées
 

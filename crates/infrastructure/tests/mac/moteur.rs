@@ -19,7 +19,7 @@ use std::time::{Duration, SystemTime};
 const LANGUAGE: &str = "fr-FR";
 /// Voix française de `say`, et ce qu'elle dit (environ 3 s, avec accents).
 const VOICE: &str = "Thomas";
-const SPEECH: &str = "Bonjour. Ça va à l'école ? Déjà là, merci.";
+pub(crate) const SPEECH: &str = "Bonjour. Ça va à l'école ? Déjà là, merci.";
 /// Attente maximale du début de l'écoute (lancement, langue, analyseur).
 const LISTENING_TIMEOUT: Duration = Duration::from_secs(30);
 /// Attente maximale d'un premier texte reconnu, puis d'un signal quelconque.
@@ -33,7 +33,7 @@ const FINISH_POLL: Duration = Duration::from_millis(5);
 const SETTINGS_DIR: &str = "Library/Application Support/MALOREAN_VOX";
 
 /// Le fichier audio des tests, produit par `say` dans `tmp/` du projet (jamais suivi par Git).
-fn voice_file(name: &str) -> PathBuf {
+pub(crate) fn voice_file(name: &str) -> PathBuf {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tmp/tests-moteur");
     std::fs::create_dir_all(&dir).expect("dossier des fichiers audio");
     let path = dir.join(format!("{name}-{}.aiff", std::process::id()));

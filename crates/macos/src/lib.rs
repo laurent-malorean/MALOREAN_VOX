@@ -7,11 +7,13 @@
 
 pub mod accessibility_ids;
 pub mod application;
+pub mod beep_player;
 pub mod display;
 pub mod front_window;
 pub mod listening_panel;
 pub mod main_thread;
 pub mod panel_layout;
+pub mod permissions;
 pub mod presentation;
 pub mod status_item;
 pub mod texts;

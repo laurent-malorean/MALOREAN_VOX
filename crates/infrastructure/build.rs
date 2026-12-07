@@ -3,7 +3,8 @@
 //! - `vox-moteur` (moteur de dictée, macOS 26), chemin dans `VOX_MOTEUR` ;
 //! - `vox-simulateur` (événements simulés du clavier), chemin dans `VOX_SIMULATEUR` ;
 //! - `vox-saisie-securisee` (saisie sécurisée tenue par un programme d'aide), chemin dans `VOX_SAISIE_SECURISEE` ;
-//! - `Cible.app` (application cible de test, signée localement), chemin dans `VOX_CIBLE`.
+//! - `Cible.app` (application cible de test, signée localement), chemin dans `VOX_CIBLE` ;
+//! - `vox-pilote` (pilote des tests du niveau 4, `tools/pilote/vox-pilote.swift`), chemin dans `VOX_PILOTE`.
 //!
 //! Un programme n'est reconstruit que si sa source change. Un échec de `swiftc` fait échouer la construction.
 
@@ -85,6 +86,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         "cargo:rustc-env=VOX_SAISIE_SECURISEE={}",
         saisie_securisee.display()
     );
+
+    let pilote = out.join("vox-pilote");
+    swift("../../tools/pilote/vox-pilote.swift", &pilote)?;
+    println!("cargo:rustc-env=VOX_PILOTE={}", pilote.display());
 
     let cible = out.join("Cible.app");
     let contents = cible.join("Contents");

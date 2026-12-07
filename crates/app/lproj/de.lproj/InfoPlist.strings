@@ -1,0 +1,2 @@
+"NSMicrophoneUsageDescription" = "MALOREAN_VOX hört das Mikrofon, um zu schreiben, was Sie diktieren. Der Ton bleibt auf Ihrem Mac: Er wird weder gesendet noch aufgezeichnet.";
+"NSSpeechRecognitionUsageDescription" = "MALOREAN_VOX wandelt Ihre Stimme mit der Spracherkennung Ihres Mac in Text um. Der Ton bleibt auf Ihrem Mac: Er wird weder gesendet noch aufgezeichnet.";

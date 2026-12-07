@@ -5,11 +5,12 @@
 use crate::bounded_lines::{Line, next_line};
 use crate::engine::contract::parse_microphones;
 use crate::engine::reader::MAX_LINE_BYTES;
+use crate::programs::installed_program;
 use application::ports::MicrophoneCatalog;
 use domain::settings::MicrophoneId;
 use std::ffi::OsString;
 use std::io::BufReader;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::mpsc::channel;
 use std::thread;
@@ -40,10 +41,13 @@ impl SwiftMicrophoneCatalog {
         }
     }
 
-    /// Catalogue par le programme `vox-moteur` construit avec l'application.
+    /// Catalogue par le programme `vox-moteur` de l'application : celui du paquet `.app`, sinon celui construit par `cargo`.
     #[must_use]
     pub fn vox_moteur() -> Self {
-        Self::with_program(env!("VOX_MOTEUR"), Vec::<OsString>::new())
+        Self::with_program(
+            installed_program("vox-moteur", Path::new(env!("VOX_MOTEUR"))),
+            Vec::<OsString>::new(),
+        )
     }
 
     /// Même catalogue, avec une autre attente maximale de la réponse.

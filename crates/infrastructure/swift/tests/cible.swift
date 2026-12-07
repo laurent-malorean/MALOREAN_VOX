@@ -1,6 +1,7 @@
 // Appui de test : application cible. Une fenêtre mise au premier plan : les événements simulés du clavier y arrivent,
 // jamais dans une autre application.
-// Arguments (donnés par vox-simulateur) : « --forme <forme> » et « --releve <fifo> ».
+// Arguments (donnés par vox-simulateur, tous facultatifs) : « --forme <forme> », « --releve <fifo> », « --titre <titre> »
+// (seconde instance nommée), « --plein-ecran » (la fenêtre passe en plein écran une fois montrée).
 //   Formes : « texte » (champ de plusieurs lignes, par défaut), « selection » (le même, contenant « abc def » avec
 //   « def » sélectionné), « sans-focus » (aucun champ qui a le focus), « mot-de-passe » (champ de mot de passe vide).
 // Relève toutes les frappes reçues par la fenêtre : caractères, touches Entrée, frappes portant ⌘, ⌃ ou ⌥ (raccourcis).
@@ -27,9 +28,13 @@ final class Cible: NSObject, NSApplicationDelegate {
     var monitor: Any?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let arguments = CommandLine.arguments
+        let fullScreen = arguments.contains("--plein-ecran")
+        let title = arguments.firstIndex(of: "--titre").flatMap { $0 + 1 < arguments.count ? arguments[$0 + 1] : nil }
         let window = NSWindow(contentRect: NSRect(x: 200, y: 200, width: 400, height: 200),
-                              styleMask: [.titled], backing: .buffered, defer: false)
-        window.title = "Cible VOX"
+                              styleMask: fullScreen ? [.titled, .resizable] : [.titled],
+                              backing: .buffered, defer: false)
+        window.title = title ?? "Cible VOX"
         let bounds = window.contentView?.bounds ?? .zero
         switch argument("--forme") ?? "texte" {
         case "sans-focus":
@@ -68,6 +73,10 @@ final class Cible: NSObject, NSApplicationDelegate {
             return event
         }
         NSApp.activate()
+        if fullScreen {
+            window.collectionBehavior.insert(.fullScreenPrimary)
+            window.toggleFullScreen(nil)
+        }
         self.window = window
     }
 
