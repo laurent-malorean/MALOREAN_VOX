@@ -8,6 +8,7 @@ use domain::dictation::{
     MicLevel, Notice, PanelView, Request, SessionId,
 };
 use domain::settings::MicrophoneId;
+use domain::writing::WriteOutcome;
 
 /// Les effets d'un arrêt avant l'écoute ou sans texte, avec ce message et ce bip.
 fn stop_without_text(
@@ -176,11 +177,12 @@ fn an_engine_failure_during_the_listening_writes_the_text_then_shows_the_notice_
         dictation.state(),
         &DictationState::Writing {
             session,
-            after: Some(Notice::DictationStopped)
+            after: Some(Notice::DictationStopped),
+            since: at(5),
         }
     );
 
-    let written = dictation.written(session, at(6));
+    let written = dictation.written(session, WriteOutcome::Written, at(6));
 
     assert_eq!(
         written,
@@ -312,7 +314,8 @@ fn an_announced_preparation_has_no_time_limit() {
     let (mut dictation, session) = started(at(0));
     event(&mut dictation, session, EngineEvent::Preparing, at(1));
 
-    assert!(dictation.tick(at(60)).is_empty());
+    // Le silence de l'écoute (30 s après 0) ne compte plus ; le délai de l'écriture (30 s après 1) n'est pas atteint.
+    assert!(dictation.tick(at(30)).is_empty());
     assert_eq!(dictation.state(), &DictationState::Preparing { session });
 }
 
@@ -370,7 +373,7 @@ fn a_new_dictation_hides_the_notice() {
 fn events_of_an_older_dictation_are_ignored() {
     let (mut dictation, first) = listening_with_bonjour(at(0));
     dictation.request(Request::Toggle, at(1));
-    dictation.written(first, at(2));
+    dictation.written(first, WriteOutcome::Written, at(2));
     dictation.request(Request::Toggle, at(3));
     let second = SessionId(first.0 + 1);
     event(&mut dictation, second, EngineEvent::Listening, at(3));
@@ -416,12 +419,14 @@ fn late_events_during_the_writing_are_ignored() {
         .is_empty()
     );
     assert!(event(&mut dictation, session, EngineEvent::Ended, at(2)).is_empty());
-    assert!(dictation.tick(at(60)).is_empty());
+    // Le silence de l'écoute (30 s après 0) ne compte plus ; le délai de l'écriture (30 s après 1) n'est pas atteint.
+    assert!(dictation.tick(at(30)).is_empty());
     assert_eq!(
         dictation.state(),
         &DictationState::Writing {
             session,
-            after: None
+            after: None,
+            since: at(1),
         }
     );
 }

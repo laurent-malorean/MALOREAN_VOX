@@ -46,7 +46,8 @@ fn thirty_seconds_after_the_last_text_the_dictation_stops_and_writes() {
         dictation.state(),
         &DictationState::Writing {
             session,
-            after: None
+            after: None,
+            since: at(40),
         }
     );
 }

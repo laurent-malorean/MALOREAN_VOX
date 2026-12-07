@@ -6,6 +6,7 @@ use domain::dictation::{
     Beep, Dictation, DictationState, Effect, EndCause, EngineEvent, IconState, PanelView, Request,
     SessionId,
 };
+use domain::writing::WriteOutcome;
 
 /// Les effets d'un arrêt demandé sans rien à écrire.
 fn requested_stop_without_text(session: SessionId) -> Vec<Effect> {
@@ -135,10 +136,12 @@ fn stopping_by_the_shortcut_writes_the_recognized_text() {
         dictation.state(),
         &DictationState::Writing {
             session,
-            after: None
+            after: None,
+            since: at(5),
         }
     );
-    assert_eq!(dictation.deadline(), None);
+    // Seule échéance pendant l'écriture : son délai de 30 s (dictee.ecrire.frappe-sans-reponse).
+    assert_eq!(dictation.deadline(), Some(at(35)));
 }
 
 // @rule dictee.tout-arret-ecrit
@@ -162,7 +165,7 @@ fn the_icon_returns_to_idle_once_the_text_is_written() {
     let (mut dictation, session) = listening_with_bonjour(at(0));
     dictation.request(Request::Toggle, at(5));
 
-    let step = dictation.written(session, at(6));
+    let step = dictation.written(session, WriteOutcome::Written, at(6));
 
     assert_eq!(step, vec![Effect::Icon(IconState::Idle)]);
     assert_eq!(dictation.state(), &DictationState::Idle);
@@ -177,7 +180,7 @@ fn the_end_of_another_writing_is_ignored() {
 
     assert!(
         dictation
-            .written(SessionId(session.0 + 1), at(6))
+            .written(SessionId(session.0 + 1), WriteOutcome::Written, at(6))
             .is_empty()
     );
     assert_eq!(dictation.state(), &before);
@@ -188,7 +191,11 @@ fn the_end_of_a_writing_outside_the_writing_is_ignored() {
     let (mut dictation, session) = listening_with_bonjour(at(0));
     let before = dictation.state().clone();
 
-    assert!(dictation.written(session, at(6)).is_empty());
+    assert!(
+        dictation
+            .written(session, WriteOutcome::Written, at(6))
+            .is_empty()
+    );
     assert_eq!(dictation.state(), &before);
 }
 
@@ -204,7 +211,8 @@ fn every_request_during_the_writing_is_ignored() {
             dictation.state(),
             &DictationState::Writing {
                 session,
-                after: None
+                after: None,
+                since: at(5),
             }
         );
     }

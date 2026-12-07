@@ -5,5 +5,6 @@
 
 mod arret;
 mod proprietes;
+mod resultat;
 mod saisie_securisee;
 mod texte_a_ecrire;

@@ -5,6 +5,7 @@ use crate::support::at_ms;
 use domain::dictation::{
     Dictation, DictationState, Effect, EngineEvent, EngineSignal, MicLevel, Request, SessionId,
 };
+use domain::writing::WriteOutcome;
 use proptest::prelude::*;
 use std::collections::HashMap;
 
@@ -13,7 +14,7 @@ enum Input {
     Request(Request),
     Engine(u64, EngineSignal),
     LaunchFailed(u64),
-    Written(u64),
+    Written(u64, WriteOutcome),
     Tick,
 }
 
@@ -44,7 +45,15 @@ fn input() -> impl Strategy<Value = Input> {
         .prop_map(Input::Request),
         (0_u64..4, signal()).prop_map(|(session, signal)| Input::Engine(session, signal)),
         (0_u64..4).prop_map(Input::LaunchFailed),
-        (0_u64..4).prop_map(Input::Written),
+        (
+            0_u64..4,
+            prop_oneof![
+                Just(WriteOutcome::Written),
+                Just(WriteOutcome::SecureInput),
+                Just(WriteOutcome::Failed)
+            ]
+        )
+            .prop_map(|(session, outcome)| Input::Written(session, outcome)),
         Just(Input::Tick),
     ]
 }
@@ -71,7 +80,9 @@ proptest! {
                 Input::LaunchFailed(session) => {
                     (dictation.launch_failed(SessionId(session), at_ms(now)), Some(session))
                 }
-                Input::Written(session) => (dictation.written(SessionId(session), at_ms(now)), Some(session)),
+                Input::Written(session, outcome) => {
+                    (dictation.written(SessionId(session), outcome, at_ms(now)), Some(session))
+                }
                 Input::Tick => (dictation.tick(at_ms(now)), None),
             };
             if let Some(session) = addressed && current != Some(SessionId(session)) {

@@ -4,7 +4,7 @@
 
 use crate::settings::MicrophoneId;
 use crate::time::Moment;
-use crate::writing::TextToWrite;
+use crate::writing::{TextToWrite, WRITE_TIMEOUT, WriteOutcome};
 use std::time::Duration;
 
 /// Le texte reconnu d'une dictée : les textes fixés, dans l'ordre, suivis du texte provisoire en cours, fixé tel quel
@@ -170,8 +170,10 @@ pub enum DictationState {
     Writing {
         /// La dictée.
         session: SessionId,
-        /// Le message à montrer une fois l'écriture finie.
+        /// Le message à montrer une fois le texte écrit.
         after: Option<Notice>,
+        /// Début de l'écriture.
+        since: Moment,
     },
 }
 
@@ -472,22 +474,35 @@ impl Dictation {
         step
     }
 
-    /// L'écriture du texte reconnu de la dictée `session` est finie : retour au repos, puis le message s'il y en a un.
-    pub fn written(&mut self, session: SessionId, now: Moment) -> Step {
+    /// L'écriture du texte reconnu de la dictée `session` est finie, avec ce résultat : retour au repos, puis le
+    /// message s'il y en a un. Une réponse qui n'est pas celle de l'écriture en cours est ignorée.
+    pub fn written(&mut self, session: SessionId, outcome: WriteOutcome, now: Moment) -> Step {
         let mut step = Vec::new();
         if let DictationState::Writing {
             session: current,
             after,
+            ..
         } = self.state
             && current == session
         {
             self.state = DictationState::Idle;
-            self.end_display(after, now, &mut step);
+            self.end_display(Self::after_writing(outcome, after), now, &mut step);
         }
         step
     }
 
-    /// L'heure avance : délais échus du démarrage (arrêt du moteur de dictée), du silence et du message.
+    /// Le message qui suit l'écriture. Seul endroit qui le décide : le message d'un refus ou d'un échec remplace celui
+    /// de l'arrêt.
+    const fn after_writing(outcome: WriteOutcome, after: Option<Notice>) -> Option<Notice> {
+        match outcome {
+            WriteOutcome::Written => after,
+            WriteOutcome::SecureInput => Some(Notice::SecureInputRefused),
+            WriteOutcome::Failed => Some(Notice::WriteFailed),
+        }
+    }
+
+    /// L'heure avance : délais échus du démarrage (arrêt du moteur de dictée), du silence, de l'écriture (échec) et du
+    /// message.
     pub fn tick(&mut self, now: Moment) -> Step {
         let mut step = Vec::new();
         match self.state {
@@ -501,6 +516,9 @@ impl Dictation {
             } if now >= last_speech.after(SILENCE_TIMEOUT) => {
                 self.stop(session, EndCause::Silence, now, &mut step);
             }
+            DictationState::Writing { session, since, .. } if now >= since.after(WRITE_TIMEOUT) => {
+                step = self.written(session, WriteOutcome::Failed, now);
+            }
             _ => {}
         }
         if self.notice_until.is_some_and(|until| now >= until) {
@@ -510,7 +528,7 @@ impl Dictation {
         step
     }
 
-    /// La plus proche échéance, s'il y en a une : fin du démarrage, silence, fin du message.
+    /// La plus proche échéance, s'il y en a une : fin du démarrage, silence, fin de l'écriture, fin du message.
     #[must_use]
     pub fn deadline(&self) -> Option<Moment> {
         let state_deadline = match self.state {
@@ -518,9 +536,8 @@ impl Dictation {
             DictationState::Listening { last_speech, .. } => {
                 Some(last_speech.after(SILENCE_TIMEOUT))
             }
-            DictationState::Idle
-            | DictationState::Preparing { .. }
-            | DictationState::Writing { .. } => None,
+            DictationState::Writing { since, .. } => Some(since.after(WRITE_TIMEOUT)),
+            DictationState::Idle | DictationState::Preparing { .. } => None,
         };
         state_deadline.into_iter().chain(self.notice_until).min()
     }
@@ -563,6 +580,7 @@ impl Dictation {
             self.state = DictationState::Writing {
                 session,
                 after: cause.notice(),
+                since: now,
             };
             self.show(PanelView::Hidden, step);
             Self::end_beep(cause, step);

@@ -1,6 +1,11 @@
 //! Écriture : le texte prêt à être tapé (règles `ecriture.espace-finale` et `ecriture.rien-si-texte-vide`), l'état de
 //! la saisie sécurisée (règle `ecriture.refusee-en-saisie-securisee`) et le résultat d'une écriture.
 
+use std::time::Duration;
+
+/// Délai de l'écriture : sans réponse de l'écrivain, l'écriture a échoué.
+pub const WRITE_TIMEOUT: Duration = Duration::from_secs(30);
+
 /// Texte prêt à être tapé : seul type que reçoit l'écrivain.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TextToWrite(String);

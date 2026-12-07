@@ -10,6 +10,7 @@ use crate::ports::{
 use domain::dictation::{Beep, Dictation, Effect, Request, SessionId, Step};
 use domain::permission::may_dictate;
 use domain::settings::{Beeps, MicrophoneChoice, MicrophoneId, Settings, microphone_to_open};
+use domain::writing::WriteOutcome;
 use std::fmt;
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::Duration;
@@ -101,7 +102,7 @@ impl Dictate {
                 self.apply(step, now);
             }
             DictationInput::Written(session) => {
-                let step = self.dictation.written(session, now);
+                let step = self.dictation.written(session, WriteOutcome::Written, now);
                 self.apply(step, now);
             }
             DictationInput::Tick => {}

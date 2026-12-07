@@ -194,14 +194,14 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Et le message « Le texte n'a pas pu être écrit. » apparaît
 - Et une nouvelle dictée peut démarrer ensuite
 - Niveau : 2 (cas d'usage, faux écrivain qui échoue)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/ecriture/resultat.rs
 
 ##### dictee.ecrire.echec-de-la-frappe-apres-arret-du-moteur
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. », et un faux écrivain qui échoue
 - Quand le moteur de dictée s'arrête de lui-même (événement « échec »)
 - Alors seul le message « Le texte n'a pas pu être écrit. » apparaît, à la place de « La dictée s'est arrêtée. »
 - Niveau : 2 (cas d'usage, faux moteur, faux écrivain qui échoue)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/ecriture/resultat.rs
 
 ##### dictee.ecrire.programme-du-clavier-absent
 - Étant donné le programme qui frappe le texte (`vox-clavier`) terminé de force pendant l'écoute
@@ -217,7 +217,7 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Alors la dictée reste en écriture jusqu'à 29,9 s, puis à 30 s revient au repos avec le message « Le texte n'a pas pu être écrit. »
 - Et une réponse du faux écrivain arrivée à 31 s est ignorée : aucun second message, l'état ne change pas
 - Niveau : 2 (cas d'usage, faux écrivain muet, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/ecriture/resultat.rs
 
 ##### dictee.ecrire.une-seule-frappe-par-dictee
 - Étant donné deux dictées successives, arrêtées avec les textes reconnus « Bonjour. » puis « Merci. »
@@ -288,7 +288,7 @@ Si la saisie sécurisée est active à l'arrêt, alors le système ne doit rien 
 - Alors rien n'est écrit
 - Et le message « Champ de mot de passe : rien n'a été écrit. » apparaît
 - Niveau : 2 (cas d'usage) et 3 (adaptateur : champ sécurisé dans l'application cible)
-- Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
+- Test : ✅ crates/domain/tests/ecriture/resultat.rs, crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.refuser-en-saisie-securisee.levee-avant-l-arret
 - Étant donné la saisie sécurisée active au démarrage de la dictée, puis levée
@@ -348,7 +348,7 @@ Si la saisie sécurisée est active à l'arrêt, alors le système ne doit rien 
 - Quand le moteur de dictée s'arrête de lui-même (événement « échec »)
 - Alors rien n'est écrit, et seul le message « Champ de mot de passe : rien n'a été écrit. » apparaît, à la place de « La dictée s'est arrêtée. »
 - Niveau : 2 (cas d'usage, faux moteur, faux état de la saisie sécurisée)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/ecriture/resultat.rs
 
 ##### dictee.refuser-en-saisie-securisee.etat-illisible
 - Étant donné un faux état de la saisie sécurisée qui échoue à la lecture
