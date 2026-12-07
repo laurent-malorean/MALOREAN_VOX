@@ -1,0 +1,71 @@
+//! Aides des tests de la machine d'états : instants, dictée amenée dans un état donné.
+
+use domain::dictation::{
+    Dictation, DictationState, Effect, EngineEvent, EngineSignal, Request, SessionId, Step,
+};
+use domain::time::Moment;
+
+/// L'instant `secs` secondes.
+pub(crate) fn at(secs: u64) -> Moment {
+    Moment::from_millis(secs * 1000)
+}
+
+/// L'instant `millis` millisecondes.
+pub(crate) fn at_ms(millis: u64) -> Moment {
+    Moment::from_millis(millis)
+}
+
+/// Une dictée démarrée par le raccourci de dictée à `now`, et son numéro lu dans l'ordre de lancement du moteur.
+pub(crate) fn started(now: Moment) -> (Dictation, SessionId) {
+    let mut dictation = Dictation::new();
+    let step = dictation.request(Request::Toggle, now);
+    let session = step
+        .iter()
+        .find_map(|effect| match effect {
+            Effect::StartEngine(session) => Some(*session),
+            _ => None,
+        })
+        .expect("le raccourci de dictée lance le moteur de dictée");
+    (dictation, session)
+}
+
+/// Un événement du moteur de dictée de `session`.
+pub(crate) fn event(
+    dictation: &mut Dictation,
+    session: SessionId,
+    event: EngineEvent,
+    now: Moment,
+) -> Step {
+    dictation.engine(session, EngineSignal::Event(event), now)
+}
+
+/// Une dictée en préparation de la langue depuis `now`.
+pub(crate) fn preparing(now: Moment) -> (Dictation, SessionId) {
+    let (mut dictation, session) = started(now);
+    event(&mut dictation, session, EngineEvent::Preparing, now);
+    (dictation, session)
+}
+
+/// Une dictée dont l'écoute a commencé à `now`.
+pub(crate) fn listening(now: Moment) -> (Dictation, SessionId) {
+    let (mut dictation, session) = started(now);
+    event(&mut dictation, session, EngineEvent::Listening, now);
+    (dictation, session)
+}
+
+/// Une dictée en écoute depuis `now` dont le texte fixé est « Bonjour. ».
+pub(crate) fn listening_with_bonjour(now: Moment) -> (Dictation, SessionId) {
+    let (mut dictation, session) = listening(now);
+    event(
+        &mut dictation,
+        session,
+        EngineEvent::Fixed("Bonjour.".to_owned()),
+        now,
+    );
+    (dictation, session)
+}
+
+/// Vrai si la dictée est en écoute.
+pub(crate) fn is_listening(dictation: &Dictation) -> bool {
+    matches!(dictation.state(), DictationState::Listening { .. })
+}

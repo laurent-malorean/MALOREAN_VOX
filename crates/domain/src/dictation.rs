@@ -1,4 +1,10 @@
-//! Dictée : texte reconnu, parole (règle `dictee.silence-arrete`) et niveau du micro.
+//! Dictée : texte reconnu, parole (règle `dictee.silence-arrete`), niveau du micro, et la machine d'états `Dictation`
+//! qui décide de tout ce que fait une dictée (règles `raccourci.bascule`, `dictee.une-seule-a-la-fois`,
+//! `dictee.tout-arret-ecrit`, `dictee.pas-d-annulation`, `dictee.silence-arrete`).
+
+use crate::settings::MicrophoneId;
+use crate::time::Moment;
+use std::time::Duration;
 
 /// Le texte reconnu d'une dictée : les textes fixés, dans l'ordre, suivis du texte provisoire en cours, fixé tel quel
 /// à l'arrêt. Rien n'est normalisé : chaque morceau est gardé point de code pour point de code.
@@ -76,5 +82,516 @@ impl MicLevel {
     #[must_use]
     pub const fn value(self) -> f32 {
         self.0
+    }
+}
+
+/// Délai de silence : sans parole pendant l'écoute, la dictée s'arrête (règle `dictee.silence-arrete`).
+pub const SILENCE_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// Délai du démarrage : sans événement du moteur de dictée, c'est un arrêt du moteur de dictée.
+pub const STARTING_TIMEOUT: Duration = Duration::from_secs(10);
+
+/// Durée d'un message dans le panneau d'écoute.
+pub const NOTICE_DURATION: Duration = Duration::from_secs(3);
+
+/// Numéro d'une dictée, porté par chaque événement de son lancement du moteur de dictée.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct SessionId(pub u64);
+
+/// Un événement du moteur de dictée.
+#[derive(Debug, Clone, PartialEq)]
+pub enum EngineEvent {
+    /// Préparation de la langue (téléchargement du modèle).
+    Preparing,
+    /// Échec de la préparation de la langue (téléchargement impossible).
+    PreparationFailed,
+    /// Aucun micro à ouvrir.
+    NoMicrophone,
+    /// Le micro ouvert.
+    MicrophoneOpened(MicrophoneId),
+    /// Début de l'écoute.
+    Listening,
+    /// Texte provisoire : remplace le précédent.
+    Provisional(String),
+    /// Texte fixé.
+    Fixed(String),
+    /// Niveau du micro.
+    Level(MicLevel),
+    /// Toute autre panne.
+    Failed,
+    /// Fin : toujours le dernier événement.
+    Ended,
+}
+
+/// Ce que transmet le moteur de dictée : un événement, ou la fermeture de sa sortie sans « fin ».
+#[derive(Debug, Clone, PartialEq)]
+pub enum EngineSignal {
+    /// Un événement.
+    Event(EngineEvent),
+    /// Sortie du programme fermée (programme terminé) sans « fin ».
+    Closed,
+}
+
+/// Une demande de l'utilisateur.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Request {
+    /// Le raccourci de dictée : démarre s'il n'y a pas de dictée, arrête sinon (règle `raccourci.bascule`).
+    Toggle,
+    /// « Démarrer la dictée » dans le menu de l'icône.
+    Start,
+    /// « Arrêter la dictée » dans le menu de l'icône.
+    Stop,
+}
+
+/// L'état de la dictée.
+#[derive(Debug, Clone, PartialEq)]
+pub enum DictationState {
+    /// Repos : aucune dictée en cours.
+    Idle,
+    /// Démarrage : le moteur de dictée est lancé, aucun événement reçu.
+    Starting {
+        /// La dictée.
+        session: SessionId,
+        /// La demande de démarrage.
+        since: Moment,
+    },
+    /// Préparation de la langue.
+    Preparing {
+        /// La dictée.
+        session: SessionId,
+    },
+    /// Écoute.
+    Listening {
+        /// La dictée.
+        session: SessionId,
+        /// Le texte reconnu.
+        text: RecognizedText,
+        /// Le dernier niveau du micro.
+        level: MicLevel,
+        /// Début de l'écoute ou dernière parole.
+        last_speech: Moment,
+    },
+    /// Écriture du texte reconnu.
+    Writing {
+        /// La dictée.
+        session: SessionId,
+        /// Le message à montrer une fois l'écriture finie.
+        after: Option<Notice>,
+    },
+}
+
+impl DictationState {
+    /// La dictée en cours, s'il y en a une.
+    #[must_use]
+    pub const fn session(&self) -> Option<SessionId> {
+        match *self {
+            Self::Idle => None,
+            Self::Starting { session, .. }
+            | Self::Preparing { session }
+            | Self::Listening { session, .. }
+            | Self::Writing { session, .. } => Some(session),
+        }
+    }
+}
+
+/// La cause de l'arrêt d'une dictée.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EndCause {
+    /// Arrêt demandé (raccourci de dictée, menu de l'icône).
+    Requested,
+    /// Silence.
+    Silence,
+    /// Arrêt du moteur de dictée.
+    EngineStopped,
+    /// Aucun micro, annoncé par le moteur de dictée avant l'écoute.
+    NoMicrophone,
+    /// Échec de la préparation de la langue, annoncé avant l'écoute.
+    PreparationFailed,
+}
+
+impl EndCause {
+    /// Le message qui suit l'arrêt. Seul endroit qui le dit.
+    #[must_use]
+    pub const fn notice(self) -> Option<Notice> {
+        match self {
+            Self::Requested | Self::Silence => None,
+            Self::EngineStopped => Some(Notice::DictationStopped),
+            Self::NoMicrophone => Some(Notice::NoMicrophone),
+            Self::PreparationFailed => Some(Notice::PreparationFailed),
+        }
+    }
+
+    /// Vrai si l'arrêt est suivi du bip de fin. Seul endroit qui le dit.
+    #[must_use]
+    pub const fn end_beep(self) -> bool {
+        !matches!(self, Self::PreparationFailed)
+    }
+}
+
+/// Un message du panneau d'écoute.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Notice {
+    /// « Impossible de préparer la langue : vérifiez la connexion. »
+    PreparationFailed,
+    /// « La dictée s'est arrêtée. »
+    DictationStopped,
+    /// « Aucun micro disponible. »
+    NoMicrophone,
+}
+
+/// Ce que montre le panneau d'écoute. Le voyant n'existe que dans `Listening`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PanelView {
+    /// Panneau caché.
+    Hidden,
+    /// Démarrage : niveau du micro à 0, sans voyant.
+    Starting,
+    /// « Préparation de la langue… »
+    Preparing,
+    /// Écoute : voyant et niveau du micro.
+    Listening,
+    /// Un message.
+    Notice(Notice),
+}
+
+/// L'aspect de l'icône de la barre des menus.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum IconState {
+    /// Repos.
+    Idle,
+    /// Dictée en cours, du démarrage à la fin de l'écriture.
+    Dictating,
+}
+
+/// Un bip.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Beep {
+    /// Début de l'écoute.
+    Start,
+    /// Fin de la dictée.
+    End,
+}
+
+/// Ce que la dictée demande de faire. Le domaine ne fait rien lui-même.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Effect {
+    /// Lancer le moteur de dictée pour cette dictée.
+    StartEngine(SessionId),
+    /// Donner l'ordre d'arrêt au moteur de dictée de cette dictée.
+    StopEngine(SessionId),
+    /// Changer ce que montre le panneau d'écoute.
+    Show(PanelView),
+    /// Montrer le niveau du micro.
+    Level(MicLevel),
+    /// Changer l'aspect de l'icône.
+    Icon(IconState),
+    /// Jouer un bip (là où les bips sont activés).
+    Beep(Beep),
+    /// Écrire le texte reconnu de cette dictée.
+    Write(SessionId, String),
+    /// La dictée s'arrête, pour cette cause.
+    Ended(EndCause),
+}
+
+/// Les effets d'une entrée, dans l'ordre.
+pub type Step = Vec<Effect>;
+
+/// La dictée : une seule valeur, qui reçoit chaque entrée l'une après l'autre et dit quoi faire. Elle garde aussi ce
+/// qui est montré (panneau d'écoute, icône) pour n'en demander un changement que s'il change, et l'échéance du message.
+#[derive(Debug, Clone)]
+pub struct Dictation {
+    state: DictationState,
+    last_session: SessionId,
+    panel: PanelView,
+    icon: IconState,
+    notice_until: Option<Moment>,
+}
+
+impl Default for Dictation {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Dictation {
+    /// Au repos, rien de montré.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            state: DictationState::Idle,
+            last_session: SessionId(0),
+            panel: PanelView::Hidden,
+            icon: IconState::Idle,
+            notice_until: None,
+        }
+    }
+
+    /// L'état courant.
+    #[must_use]
+    pub const fn state(&self) -> &DictationState {
+        &self.state
+    }
+
+    /// Une demande de l'utilisateur. Au repos, `Toggle` et `Start` démarrent une dictée ; pendant une dictée, `Toggle`
+    /// et `Stop` l'arrêtent ; pendant l'écriture, tout est ignoré (règles `raccourci.bascule`,
+    /// `dictee.une-seule-a-la-fois`).
+    pub fn request(&mut self, request: Request, now: Moment) -> Step {
+        let mut step = Vec::new();
+        match (&self.state, request) {
+            (DictationState::Idle, Request::Toggle | Request::Start) => self.start(now, &mut step),
+            (
+                DictationState::Starting { session, .. }
+                | DictationState::Preparing { session }
+                | DictationState::Listening { session, .. },
+                Request::Toggle | Request::Stop,
+            ) => self.stop(*session, EndCause::Requested, now, &mut step),
+            _ => {}
+        }
+        step
+    }
+
+    /// Un signal du moteur de dictée de la dictée `session`. Celui d'une autre dictée, ou reçu pendant l'écriture ou au
+    /// repos, est ignoré.
+    pub fn engine(&mut self, session: SessionId, signal: EngineSignal, now: Moment) -> Step {
+        let mut step = Vec::new();
+        let writing = matches!(self.state, DictationState::Writing { .. });
+        if writing || self.state.session() != Some(session) {
+            return step;
+        }
+        let event = match signal {
+            EngineSignal::Closed => None,
+            EngineSignal::Event(event) => Some(event),
+        };
+        if let DictationState::Listening {
+            text,
+            level,
+            last_speech,
+            ..
+        } = &mut self.state
+        {
+            if let Some(cause) = Self::hear(text, level, last_speech, event, now, &mut step) {
+                self.stop(session, cause, now, &mut step);
+            }
+        } else {
+            self.before_listening(session, event, now, &mut step);
+        }
+        step
+    }
+
+    /// Un événement du moteur de dictée (`None` : sortie fermée) en démarrage ou en préparation de la langue.
+    fn before_listening(
+        &mut self,
+        session: SessionId,
+        event: Option<EngineEvent>,
+        now: Moment,
+        step: &mut Step,
+    ) {
+        match event {
+            Some(EngineEvent::Preparing) => {
+                self.state = DictationState::Preparing { session };
+                self.show(PanelView::Preparing, step);
+            }
+            Some(EngineEvent::Listening) => self.listen(session, now, step),
+            Some(EngineEvent::PreparationFailed) => {
+                self.stop(session, EndCause::PreparationFailed, now, step)
+            }
+            Some(EngineEvent::NoMicrophone) => {
+                self.stop(session, EndCause::NoMicrophone, now, step)
+            }
+            Some(EngineEvent::Failed | EngineEvent::Ended) | None => {
+                self.stop(session, EndCause::EngineStopped, now, step);
+            }
+            Some(
+                EngineEvent::MicrophoneOpened(_)
+                | EngineEvent::Provisional(_)
+                | EngineEvent::Fixed(_)
+                | EngineEvent::Level(_),
+            ) => {}
+        }
+    }
+
+    /// Un événement du moteur de dictée (`None` : sortie fermée) pendant l'écoute ; rend la cause de l'arrêt s'il
+    /// arrête la dictée. Seule une parole relance le délai de silence (règle `dictee.silence-arrete`) ; toute fin du
+    /// moteur de dictée est un arrêt du moteur de dictée.
+    fn hear(
+        text: &mut RecognizedText,
+        level: &mut MicLevel,
+        last_speech: &mut Moment,
+        event: Option<EngineEvent>,
+        now: Moment,
+        step: &mut Step,
+    ) -> Option<EndCause> {
+        match event {
+            Some(EngineEvent::Provisional(provisional)) => {
+                if is_speech(&provisional) {
+                    *last_speech = now;
+                }
+                text.set_provisional(provisional);
+            }
+            Some(EngineEvent::Fixed(fixed)) => {
+                if is_speech(&fixed) {
+                    *last_speech = now;
+                }
+                text.add_fixed(fixed);
+            }
+            Some(EngineEvent::Level(new_level)) => {
+                *level = new_level;
+                step.push(Effect::Level(new_level));
+            }
+            Some(
+                EngineEvent::Failed
+                | EngineEvent::Ended
+                | EngineEvent::PreparationFailed
+                | EngineEvent::NoMicrophone,
+            )
+            | None => return Some(EndCause::EngineStopped),
+            Some(
+                EngineEvent::Preparing | EngineEvent::Listening | EngineEvent::MicrophoneOpened(_),
+            ) => {}
+        }
+        None
+    }
+
+    /// Le moteur de dictée de la dictée `session` n'a pas pu être lancé : c'est un arrêt du moteur de dictée.
+    pub fn launch_failed(&mut self, session: SessionId, now: Moment) -> Step {
+        let mut step = Vec::new();
+        if matches!(self.state, DictationState::Starting { session: current, .. } if current == session)
+        {
+            self.stop(session, EndCause::EngineStopped, now, &mut step);
+        }
+        step
+    }
+
+    /// L'écriture du texte reconnu de la dictée `session` est finie : retour au repos, puis le message s'il y en a un.
+    pub fn written(&mut self, session: SessionId, now: Moment) -> Step {
+        let mut step = Vec::new();
+        if let DictationState::Writing {
+            session: current,
+            after,
+        } = self.state
+            && current == session
+        {
+            self.state = DictationState::Idle;
+            self.end_display(after, now, &mut step);
+        }
+        step
+    }
+
+    /// L'heure avance : délais échus du démarrage (arrêt du moteur de dictée), du silence et du message.
+    pub fn tick(&mut self, now: Moment) -> Step {
+        let mut step = Vec::new();
+        match self.state {
+            DictationState::Starting { session, since } if now >= since.after(STARTING_TIMEOUT) => {
+                self.stop(session, EndCause::EngineStopped, now, &mut step);
+            }
+            DictationState::Listening {
+                session,
+                last_speech,
+                ..
+            } if now >= last_speech.after(SILENCE_TIMEOUT) => {
+                self.stop(session, EndCause::Silence, now, &mut step);
+            }
+            _ => {}
+        }
+        if self.notice_until.is_some_and(|until| now >= until) {
+            self.notice_until = None;
+            self.show(PanelView::Hidden, &mut step);
+        }
+        step
+    }
+
+    /// La plus proche échéance, s'il y en a une : fin du démarrage, silence, fin du message.
+    #[must_use]
+    pub fn deadline(&self) -> Option<Moment> {
+        let state_deadline = match self.state {
+            DictationState::Starting { since, .. } => Some(since.after(STARTING_TIMEOUT)),
+            DictationState::Listening { last_speech, .. } => {
+                Some(last_speech.after(SILENCE_TIMEOUT))
+            }
+            DictationState::Idle
+            | DictationState::Preparing { .. }
+            | DictationState::Writing { .. } => None,
+        };
+        state_deadline.into_iter().chain(self.notice_until).min()
+    }
+
+    fn start(&mut self, now: Moment, step: &mut Step) {
+        let session = SessionId(self.last_session.0 + 1);
+        self.last_session = session;
+        self.state = DictationState::Starting {
+            session,
+            since: now,
+        };
+        self.notice_until = None;
+        self.show(PanelView::Starting, step);
+        self.set_icon(IconState::Dictating, step);
+        step.push(Effect::StartEngine(session));
+    }
+
+    fn listen(&mut self, session: SessionId, now: Moment, step: &mut Step) {
+        self.state = DictationState::Listening {
+            session,
+            text: RecognizedText::default(),
+            level: MicLevel::ZERO,
+            last_speech: now,
+        };
+        self.show(PanelView::Listening, step);
+        step.push(Effect::Beep(Beep::Start));
+    }
+
+    /// Arrête la dictée en cours : ordre d'arrêt au moteur de dictée, bip de fin, et écriture du texte reconnu s'il
+    /// n'est pas vide (règle `dictee.tout-arret-ecrit`) ; sinon retour au repos tout de suite.
+    fn stop(&mut self, session: SessionId, cause: EndCause, now: Moment, step: &mut Step) {
+        let state = std::mem::replace(&mut self.state, DictationState::Idle);
+        step.push(Effect::StopEngine(session));
+        let text = match state {
+            DictationState::Listening { text, .. } if !text.is_empty() => Some(text.text()),
+            _ => None,
+        };
+        if let Some(text) = text {
+            self.state = DictationState::Writing {
+                session,
+                after: cause.notice(),
+            };
+            self.show(PanelView::Hidden, step);
+            Self::end_beep(cause, step);
+            step.push(Effect::Write(session, text));
+        } else {
+            self.end_display(cause.notice(), now, step);
+            Self::end_beep(cause, step);
+        }
+        step.push(Effect::Ended(cause));
+    }
+
+    fn end_beep(cause: EndCause, step: &mut Step) {
+        if cause.end_beep() {
+            step.push(Effect::Beep(Beep::End));
+        }
+    }
+
+    /// Le retour au repos à l'écran : le message s'il y en a un (pour `NOTICE_DURATION`), sinon le panneau caché ;
+    /// puis l'icône au repos.
+    fn end_display(&mut self, notice: Option<Notice>, now: Moment, step: &mut Step) {
+        if let Some(notice) = notice {
+            self.notice_until = Some(now.after(NOTICE_DURATION));
+            self.show(PanelView::Notice(notice), step);
+        } else {
+            self.show(PanelView::Hidden, step);
+        }
+        self.set_icon(IconState::Idle, step);
+    }
+
+    fn show(&mut self, view: PanelView, step: &mut Step) {
+        if self.panel != view {
+            self.panel = view;
+            step.push(Effect::Show(view));
+        }
+    }
+
+    fn set_icon(&mut self, icon: IconState, step: &mut Step) {
+        if self.icon != icon {
+            self.icon = icon;
+            step.push(Effect::Icon(icon));
+        }
     }
 }

@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-117 critères, 10 testés, 107 sans test.
+117 critères, 21 testés, 96 sans test.
 
 Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
@@ -41,7 +41,7 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Démarrer la di
 - Quand une seconde demande de démarrage arrive par le raccourci de dictée
 - Alors aucune seconde dictée ne démarre : la dictée en cours s'arrête, et il y a au plus une dictée en cours à tout instant
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/demarrer_et_arreter.rs
 
 ##### dictee.demarrer.deux-tapotements-rapides
 - Étant donné aucune dictée en cours et la langue de dictée déjà préparée
@@ -220,7 +220,7 @@ Tant que la préparation de la langue est en cours, le système doit montrer le 
 - Quand l'horloge avance de 60 s sans aucun texte
 - Alors la dictée ne s'arrête pas : le délai de silence de 30 s ne commence qu'au début de l'écoute
 - Niveau : 1 (domaine, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/silence.rs
 
 ##### dictee.montrer-la-preparation.annoncee-deux-fois
 - Étant donné une dictée en démarrage
@@ -347,7 +347,7 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors la dictée s'arrête, rien n'est écrit et il n'y a plus de dictée en cours
 - Niveau : 1 (domaine) et 2 (cas d'usage, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/demarrer_et_arreter.rs
 
 ##### dictee.arreter.pendant-la-preparation-sans-message
 - Étant donné une dictée en préparation de la langue
@@ -450,49 +450,49 @@ Quand le silence dure trente secondes pendant l'écoute, le système doit arrêt
 - Quand le délai expire
 - Alors la dictée s'arrête et le texte reconnu est écrit
 - Niveau : 1 (domaine, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/silence.rs
 
 ##### dictee.arreter-au-silence.niveau-ne-compte-pas
 - Étant donné une dictée en écoute qui ne reçoit que des niveaux du micro depuis 30 s
 - Quand le délai expire
 - Alors la dictée s'arrête
 - Niveau : 1 (domaine, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/silence.rs
 
 ##### dictee.arreter-au-silence.vingt-neuf-secondes
 - Étant donné une dictée en écoute dont le dernier texte est arrivé il y a 29 s
 - Quand l'horloge avance de 0,9 s
 - Alors la dictée est toujours en écoute
 - Niveau : 1 (domaine, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/silence.rs
 
 ##### dictee.arreter-au-silence.parole-relance-le-delai
 - Étant donné une dictée en écoute dont l'écoute a commencé à 0 s et qui reçoit le texte provisoire « bonjour » à 20 s
 - Quand l'horloge atteint 49 s, puis 50 s
 - Alors la dictée est en écoute à 49 s et s'arrête à 50 s
 - Niveau : 1 (domaine, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/silence.rs
 
 ##### dictee.arreter-au-silence.texte-vide-ne-compte-pas
 - Étant donné une dictée en écoute dont l'écoute a commencé à 0 s et qui reçoit un texte provisoire vide à 20 s
 - Quand l'horloge atteint 30 s
 - Alors la dictée s'arrête
 - Niveau : 1 (domaine, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/silence.rs
 
 ##### dictee.arreter-au-silence.espaces-ne-comptent-pas
 - Étant donné une dictée en écoute dont l'écoute a commencé à 0 s et qui reçoit un texte provisoire fait de trois espaces à 20 s
 - Quand l'horloge atteint 30 s
 - Alors la dictée s'arrête : le texte fait seulement d'espaces n'a pas relancé le délai de silence
 - Niveau : 1 (domaine, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/silence.rs
 
 ##### dictee.arreter-au-silence.sans-aucune-parole
 - Étant donné une dictée dont l'écoute a commencé à 0 s et qui ne reçoit aucun texte
 - Quand l'horloge atteint 30 s
 - Alors la dictée s'arrête, rien n'est écrit et aucun message n'apparaît
 - Niveau : 1 (domaine, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/silence.rs
 
 ##### dictee.arreter-au-silence.arret-simultane
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. » et dont le délai de silence expire
@@ -506,7 +506,7 @@ Quand le silence dure trente secondes pendant l'écoute, le système doit arrêt
 - Quand l'horloge atteint 49 s, puis 50 s
 - Alors la dictée est en écoute à 49 s et s'arrête à 50 s
 - Niveau : 1 (domaine, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/silence.rs
 
 ### dictee.arret-du-moteur
 Règle appliquée : ontologie › dictee.tout-arret-ecrit

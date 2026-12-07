@@ -24,4 +24,11 @@ impl Moment {
     pub const fn as_millis(self) -> u64 {
         self.0
     }
+
+    /// L'instant `duration` plus tard, borné au dernier instant représentable.
+    #[must_use]
+    pub fn after(self, duration: Duration) -> Self {
+        let millis = u64::try_from(duration.as_millis()).unwrap_or(u64::MAX);
+        Self(self.0.saturating_add(millis))
+    }
 }

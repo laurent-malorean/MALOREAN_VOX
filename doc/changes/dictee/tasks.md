@@ -5,7 +5,7 @@
 - [ ] Spécification mise à jour (lignes « Test » et « Couverture » régénérées par les contrôles)
 - [ ] dictee.demarrer.raccourci : rouge → vert → nettoyage
 - [ ] dictee.demarrer.menu : rouge → vert → nettoyage
-- [ ] dictee.demarrer.une-seule : rouge → vert → nettoyage
+- [x] dictee.demarrer.une-seule : rouge → vert → nettoyage
 - [ ] dictee.demarrer.deux-tapotements-rapides : rouge → vert → nettoyage
 - [ ] dictee.demarrer.efface-le-message : rouge → vert → nettoyage
 - [ ] dictee.demarrer.evenements-de-l-ancienne-dictee : rouge → vert → nettoyage
@@ -26,7 +26,7 @@
 - [ ] dictee.montrer-le-demarrage.sans-voyant : rouge → vert → nettoyage
 - [ ] dictee.montrer-la-preparation.premier-usage : rouge → vert → nettoyage
 - [ ] dictee.montrer-la-preparation.langue-prete : rouge → vert → nettoyage
-- [ ] dictee.montrer-la-preparation.silence-ne-compte-pas : rouge → vert → nettoyage
+- [x] dictee.montrer-la-preparation.silence-ne-compte-pas : rouge → vert → nettoyage
 - [ ] dictee.montrer-la-preparation.annoncee-deux-fois : rouge → vert → nettoyage
 - [ ] dictee.echec-de-preparation.sans-reseau : rouge → vert → nettoyage
 - [ ] dictee.echec-de-preparation.nouvelle-tentative : rouge → vert → nettoyage
@@ -42,7 +42,7 @@
 - [x] dictee.arreter.jonction-espace-ajoutee : rouge → vert → nettoyage
 - [x] dictee.arreter.jonction-espace-deja-la : rouge → vert → nettoyage
 - [x] dictee.arreter.jonction-tel-quel : rouge → vert → nettoyage
-- [ ] dictee.arreter.pendant-la-preparation : rouge → vert → nettoyage
+- [ ] dictee.arreter.pendant-la-preparation : rouge → vert → nettoyage (niveau 1 fait ; niveau 2 à l'étape du cas d'usage)
 - [ ] dictee.arreter.pendant-la-preparation-sans-message : rouge → vert → nettoyage
 - [ ] dictee.arreter.echap-n-annule-pas : rouge → vert → nettoyage
 - [ ] dictee.arreter.arret-simultane : rouge → vert → nettoyage
@@ -55,15 +55,15 @@
 - [ ] dictee.arreter.moteur-arrete : rouge → vert → nettoyage
 - [ ] dictee.arreter.moteur-sans-reseau-ni-fichier : rouge → vert → nettoyage
 - [ ] dictee.arreter.menu-pendant-l-ecriture-ignore : rouge → vert → nettoyage
-- [ ] dictee.arreter-au-silence.trente-secondes : rouge → vert → nettoyage
-- [ ] dictee.arreter-au-silence.niveau-ne-compte-pas : rouge → vert → nettoyage
-- [ ] dictee.arreter-au-silence.vingt-neuf-secondes : rouge → vert → nettoyage
-- [ ] dictee.arreter-au-silence.parole-relance-le-delai : rouge → vert → nettoyage
-- [ ] dictee.arreter-au-silence.texte-vide-ne-compte-pas : rouge → vert → nettoyage
-- [ ] dictee.arreter-au-silence.espaces-ne-comptent-pas : rouge → vert → nettoyage
-- [ ] dictee.arreter-au-silence.sans-aucune-parole : rouge → vert → nettoyage
+- [x] dictee.arreter-au-silence.trente-secondes : rouge → vert → nettoyage
+- [x] dictee.arreter-au-silence.niveau-ne-compte-pas : rouge → vert → nettoyage
+- [x] dictee.arreter-au-silence.vingt-neuf-secondes : rouge → vert → nettoyage
+- [x] dictee.arreter-au-silence.parole-relance-le-delai : rouge → vert → nettoyage
+- [x] dictee.arreter-au-silence.texte-vide-ne-compte-pas : rouge → vert → nettoyage
+- [x] dictee.arreter-au-silence.espaces-ne-comptent-pas : rouge → vert → nettoyage
+- [x] dictee.arreter-au-silence.sans-aucune-parole : rouge → vert → nettoyage
 - [ ] dictee.arreter-au-silence.arret-simultane : rouge → vert → nettoyage
-- [ ] dictee.arreter-au-silence.texte-fixe-relance-le-delai : rouge → vert → nettoyage
+- [x] dictee.arreter-au-silence.texte-fixe-relance-le-delai : rouge → vert → nettoyage
 - [ ] dictee.arret-du-moteur.texte-garde : rouge → vert → nettoyage
 - [ ] dictee.arret-du-moteur.provisoire-garde : rouge → vert → nettoyage
 - [ ] dictee.arret-du-moteur.programme-termine : rouge → vert → nettoyage
@@ -121,7 +121,20 @@
 | dictee.arreter.unicode-intact | ⚠ partiel : niveau 1 fait, niveau 2 (faux écrivain) à l'étape 4 | crates/domain/tests/dictee/texte_reconnu.rs |
 | dictee.montrer-l-ecoute.niveau-hors-bornes | ⚠ partiel : niveau 1 fait, niveau 2 (faux panneau) à l'étape 4 | crates/domain/tests/dictee/niveau_du_micro.rs |
 | Propriété de la jonction (plan, étape 1) | ✅ fait | proptest dans crates/domain/tests/dictee/texte_reconnu.rs |
-| Autres critères (étapes 2 à 9 du plan) | ❌ non fait | rendu au coordinateur après l'étape 1, à reprendre par un nouvel agent |
+| dictee.demarrer.une-seule | ✅ fait (niveau 1) | crates/domain/tests/dictee/demarrer_et_arreter.rs |
+| dictee.arreter.pendant-la-preparation | ⚠ partiel : niveau 1 fait, niveau 2 (faux moteur) à l'étape 4 | crates/domain/tests/dictee/demarrer_et_arreter.rs |
+| dictee.montrer-la-preparation.silence-ne-compte-pas | ✅ fait (niveau 1) | crates/domain/tests/dictee/silence.rs |
+| dictee.arreter-au-silence.trente-secondes | ✅ fait (niveau 1) | crates/domain/tests/dictee/silence.rs |
+| dictee.arreter-au-silence.niveau-ne-compte-pas | ✅ fait (niveau 1) | crates/domain/tests/dictee/silence.rs |
+| dictee.arreter-au-silence.vingt-neuf-secondes | ✅ fait (niveau 1) | crates/domain/tests/dictee/silence.rs |
+| dictee.arreter-au-silence.parole-relance-le-delai | ✅ fait (niveau 1) | crates/domain/tests/dictee/silence.rs |
+| dictee.arreter-au-silence.texte-vide-ne-compte-pas | ✅ fait (niveau 1) | crates/domain/tests/dictee/silence.rs |
+| dictee.arreter-au-silence.espaces-ne-comptent-pas | ✅ fait (niveau 1) | crates/domain/tests/dictee/silence.rs |
+| dictee.arreter-au-silence.sans-aucune-parole | ✅ fait (niveau 1) | crates/domain/tests/dictee/silence.rs |
+| dictee.arreter-au-silence.texte-fixe-relance-le-delai | ✅ fait (niveau 1) | crates/domain/tests/dictee/silence.rs |
+| Règles `raccourci.bascule`, `dictee.une-seule-a-la-fois`, `dictee.tout-arret-ecrit`, `dictee.pas-d-annulation`, `dictee.silence-arrete` | ✅ testées au niveau 1 (`@rule`) | crates/domain/tests/dictee/demarrer_et_arreter.rs, silence.rs, proprietes.rs |
+| Propriété de la machine d'états (plan, étape 2) | ✅ fait | proptest dans crates/domain/tests/dictee/proprietes.rs |
+| Autres critères (étapes 3 à 9 du plan) | ❌ non fait | rendu au coordinateur après l'étape 2, à reprendre par un nouvel agent |
 
 ### Étape 1 du plan technique (domaine : texte reconnu, parole, niveau du micro)
 
@@ -133,8 +146,28 @@
   - Les morceaux vides sont sautés à la jonction (un texte fixé vide n'ajoute pas d'espace).
   - `MicLevel::new(NaN)` vaut 0 (nombre illisible), en plus des bornes.
   - Le fichier `crates/domain/tests/proptest-regressions/texte_reconnu.txt` garde le cas trouvé pendant le rouge, rejoué à chaque passage.
-- Non fait dans cette étape, laissé à l'étape 2 : le déplacement de `Moment` dans `domain::time` (rien ne s'en sert encore dans le domaine).
+- Non fait dans cette étape, laissé à l'étape 2 : le déplacement de `Moment` dans `domain::time` (rien ne s'en sert encore dans le domaine). Fait à l'étape 2.
+
+### Étape 2 du plan technique (domaine : machine d'états `Dictation`)
+
+- Remaniement d'abord, commit à part `c843a28` : `Moment` déplacé dans `domain::time`, réexporté par `application::ports` ; aucun comportement changé, barrière verte.
+- Rouge : tests écrits contre un `Dictation` à comportement vide (chaque entrée rend une liste d'effets vide), lancés et vus échouer : 41 tests sur 58 en échec, tous pour la même bonne raison, `le raccourci de dictée lance le moteur de dictée` (aucun `StartEngine` rendu par `request(Toggle)`). La propriété passait déjà (vraie aussi pour un domaine qui ne fait rien : filet, pas preuve). Rouge non commité seul (la barrière refuse un test qui échoue), accepté par le coordinateur ; test et code dans le commit de l'étape 2.
+- Vert : `domain::dictation::{Dictation, DictationState, Request, EngineEvent, EngineSignal, SessionId, EndCause, Notice, PanelView, IconState, Beep, Effect, Step, SILENCE_TIMEOUT, STARTING_TIMEOUT, NOTICE_DURATION}`, `domain::time::Moment` (plus `Moment::after`), `domain::settings::MicrophoneId` (seul type de ce module pour l'instant, porté par `EngineEvent::MicrophoneOpened` ; l'étape 3 complète le module).
+- Nettoyage : `DictationState::session()` seul endroit qui dit la dictée en cours ; traitement des événements coupé en « avant l'écoute » et « pendant l'écoute » (lint de longueur) ; aucune branche inaccessible.
+- Couverture de la barrière : code métier lignes 99,0 %, branches 98,5 % ; reste lignes 95,8 %, branches 92,9 %.
+- Mutation de `crates/domain/src/dictation.rs`, `time.rs`, `settings.rs` : 67 mutants, 33 détectés, 32 non viables, 2 survivants (`Moment::as_millis` remplacé par 0 ou 1 : code déplacé, que rien ne testait dans le domaine) ; traités aussitôt par un test de `Moment` (`crates/domain/tests/dictee/temps.rs`) puis rejoués : 5 mutants de `time.rs`, 2 détectés, 3 non viables, aucun survivant.
+- Choix de l'agent (détails mineurs, sans changement des critères) :
+  - Pistes de l'étape 1 reprises : le message du panneau d'écoute et son délai de 3 s (`NOTICE_DURATION`) sont gardés par `Dictation` (`notice_until`, pris en compte par `deadline()` et `tick()`), et non par `Dictate` comme l'écrit le plan ; `Dictation` garde aussi la vue montrée et l'état de l'icône, et n'émet `Show` ou `Icon` que s'ils changent (« préparation » annoncée deux fois : un seul `Show(Preparing)`). Raison : tout ce que disent les critères reste dans le domaine, prouvé au niveau 1. Le cas d'usage n'aura qu'à appliquer les effets.
+  - `written(session, now)` reçoit l'heure (le plan l'écrit sans) : elle fixe l'échéance du message qui suit l'écriture après un arrêt du moteur de dictée.
+  - Ordre des effets : démarrage `Show(Starting)`, `Icon(Dictating)`, puis `StartEngine` (le panneau d'abord, le lancement du programme ensuite) ; arrêt `StopEngine`, `Show`, `Icon`, `Beep(End)`, `Write`, puis `Ended(cause)`. Avec un texte à écrire, le panneau est caché à l'arrêt et l'icône reste « dictée en cours » jusqu'à `written` ; le message éventuel apparaît alors.
+  - `Beep` est toujours émis par le domaine selon `EndCause::end_beep()` ; le réglage « bips activés » sera appliqué par `Dictate` (le plan ne donne pas les réglages au domaine).
+  - `Effect::Level` seulement pendant l'écoute ; le démarrage n'émet pas de niveau (la vue `Starting` veut dire niveau 0, sans voyant).
+  - `StopEngine` à tout arrêt, y compris quand le moteur s'est arrêté seul (« fin », sortie fermée) : l'ordre d'arrêt à un programme fini est sans effet, et le délai de 2 s avant la fin forcée part ainsi de chaque arrêt.
+  - Textes et niveau reçus avant l'écoute : ignorés (le texte reconnu ne commence qu'à l'écoute) ; « micro ouvert » ignoré partout ; « préparation » ou « début de l'écoute » reçus pendant l'écoute : ignorés.
+  - Échéances comparées par « au moins » : le silence arrête à 30 s pile, le démarrage à 10 s pile, le message disparaît à 3 s pile (critères `trente-secondes`, `muet-au-demarrage`, `message-trois-secondes`).
+  - `SessionId` commence à 1 et augmente de 1 à chaque dictée ; son champ est public pour que les tests et le cas d'usage puissent nommer une dictée.
+- Pour l'étape 4 : traiter d'abord les délais échus (`tick`) à chaque entrée du cas d'usage avant l'entrée elle-même (piste de l'étape 1, non applicable au domaine seul) ; filtrer `Beep` par le réglage chargé au démarrage ; `launch_failed` après un `StartEngine` dont le lancement échoue.
 
 ## Rapport de cohérence
-- Écarts trouvés : aucun avec la spécification, l'ontologie ou les plans pour cette étape.
+- Écarts trouvés : aucun avec la spécification ni l'ontologie. Avec le plan technique, à l'étape 2 : message et délai de 3 s gardés par le domaine au lieu du cas d'usage, et `written` qui reçoit l'heure (détails tranchés par l'agent, ci-dessus).
 - Décisions à valider : aucune.

@@ -2,5 +2,6 @@
 
 pub mod dictation;
 pub mod keyboard;
+pub mod settings;
 pub mod shortcut;
 pub mod time;
