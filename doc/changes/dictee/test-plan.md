@@ -39,4 +39,6 @@ Concept touché : Dictée (et son affichage : panneau d'écoute, icône de la ba
 ## Vérifications manuelles
 Aucune par l'humain : la stratégie de test exclut toute vérification manuelle. Le rendu du panneau d'écoute est mesuré automatiquement (`dictee.echec-de-preparation.message-entier`, `dictee.echec-de-preparation.message-allonge`, `dictee.montrer-l-ecoute.position`, `dictee.montrer-l-ecoute.autre-ecran`).
 - [ ] Interface touchée (panneau d'écoute, application native, pas de navigateur) : à la passe finale, le QA mesure par l'accessibilité, sur l'application construite, chacun des quatre messages et le panneau pendant le démarrage, la préparation de la langue et l'écoute, sur l'écran le plus petit du Mac de test : cadre du panneau entièrement dans l'écran, aucun élément tronqué ni recouvert, aucun libellé réduit à moins de 3 caractères.
+  - Passe finale du 07/12/2026 : non jouée, au test de l'application finie (la mesure par l'accessibilité et le déclenchement du panneau d'écoute exigent l'autorisation Accessibilité).
 - [ ] Passe finale : les tests des niveaux 3 et 4 de ce changement ont tourné par le lanceur de tests autorisé (`scripts/ci.sh --fonction`), et leur résultat est relevé ici.
+  - Passe finale du 07/12/2026 : non jouée, au test de l'application finie (le lanceur de tests n'a pas encore les autorisations Accessibilité et Micro).
