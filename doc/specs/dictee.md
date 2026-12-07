@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-117 critères, 88 testés, 29 sans test.
+144 critères, 88 testés, 56 sans test.
 
 Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
@@ -778,6 +778,125 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Niveau : 3 (adaptateur : relevé des fichiers et des connexions du programme du moteur de dictée)
 - Test : ❌ aucun
 
+##### dictee.ecrire.retour-a-la-ligne
+- Étant donné l'application cible au premier plan, avec le curseur dans un champ de plusieurs lignes qui compte les frappes de la touche Entrée, et le texte reconnu « Ligne un. » suivi d'un retour à la ligne, puis « Ligne deux. »
+- Quand la dictée s'arrête
+- Alors l'application cible reçoit « Ligne un. Ligne deux. » suivi d'une espace : le retour à la ligne est écrit comme une espace
+- Et le champ ne contient aucun retour à la ligne, et aucune frappe de la touche Entrée n'a été reçue
+- Niveau : 1 (domaine), 2 (cas d'usage, faux écrivain) et 3 (adaptateur : application cible)
+- Test : ❌ aucun
+
+##### dictee.ecrire.retours-a-la-ligne-groupes
+- Étant donné, pour chaque cas, le texte reconnu « a », puis une suite de séparateurs, puis « b », la suite valant tour à tour : deux retours à la ligne (LF LF) ; un retour chariot suivi d'un retour à la ligne (CR LF) ; un retour chariot seul (CR) ; un séparateur de ligne Unicode (U+2028) ; un séparateur de paragraphe Unicode (U+2029) ; une espace, un retour à la ligne et une espace ; une tabulation
+- Quand la dictée s'arrête
+- Alors, dans chaque cas, le faux écrivain reçoit « a b » suivi d'une espace : 4 caractères, toute suite de retours à la ligne, de tabulations et des espaces qui les entourent devient une seule espace
+- Et deux espaces qui se suivent sans retour à la ligne ni tabulation, comme dans « a  b », restent telles quelles
+- Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain)
+- Test : ❌ aucun
+
+##### dictee.ecrire.retour-a-la-ligne-aux-bords
+- Étant donné, pour chaque cas, le texte reconnu « Bonjour. » précédé d'un retour à la ligne, puis le texte reconnu « Bonjour. » suivi d'un retour à la ligne
+- Quand la dictée s'arrête
+- Alors, dans les deux cas, le faux écrivain reçoit « Bonjour. » suivi d'une seule espace : 9 caractères, sans espace au début et jamais deux espaces à la fin
+- Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain)
+- Test : ❌ aucun
+
+##### dictee.ecrire.retour-a-la-ligne-a-la-jonction
+- Étant donné une dictée en écoute qui a reçu le texte fixé « Bonjour. » suivi d'un retour à la ligne, puis le texte provisoire « Merci. »
+- Quand l'utilisateur arrête la dictée
+- Alors le faux écrivain reçoit « Bonjour. Merci. » suivi d'une espace : une seule espace à la jonction, jamais deux
+- Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain)
+- Test : ❌ aucun
+
+##### dictee.ecrire.caracteres-de-controle
+- Étant donné le texte reconnu « a », le caractère nul (U+0000), « b », le caractère d'échappement (U+001B), « c », le caractère d'effacement (U+007F), « d »
+- Quand la dictée s'arrête
+- Alors le faux écrivain reçoit « abcd » suivi d'une espace : les caractères de contrôle autres que les retours à la ligne et la tabulation sont retirés, sans espace à leur place
+- Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain)
+- Test : ❌ aucun
+
+##### dictee.ecrire.graphemes-composes
+- Étant donné le texte reconnu fait, dans l'ordre, de « café » écrit avec un « e » suivi de l'accent aigu combinant (U+0065 U+0301), de l'émoji « 👩‍💻 » (trois points de code joints), de l'émoji « 👍🏽 » (avec sa couleur de peau), du drapeau « 🇫🇷 » et d'une espace fine insécable (U+202F) suivie de « : »
+- Quand la dictée s'arrête
+- Alors l'application cible reçoit exactement ces points de code, dans l'ordre, suivis d'une espace : rien n'est normalisé, coupé ni remplacé, et l'espace fine insécable reste une espace fine insécable
+- Niveau : 3 (adaptateur : application cible)
+- Test : ❌ aucun
+
+##### dictee.ecrire.emoji-a-cheval
+- Étant donné un texte reconnu de 2 000 caractères fait de motifs « aaaaaaaaaaaaaaaaaaa😀 » (19 « a » puis un émoji hors du plan de base), puis le même texte décalé d'un caractère par un « a » au début, pour que chaque émoji tombe à toutes les positions possibles d'un découpage de la frappe en morceaux
+- Quand la dictée s'arrête, une fois pour chacun des deux textes
+- Alors l'application cible reçoit exactement chaque texte suivi d'une espace : aucun émoji coupé en deux, aucun caractère de remplacement (U+FFFD), aucun caractère perdu ni doublé
+- Niveau : 3 (adaptateur : application cible)
+- Test : ❌ aucun
+
+##### dictee.ecrire.disposition-du-clavier
+- Étant donné la disposition du clavier de macOS réglée tour à tour sur « Français » (AZERTY), « ABC » (QWERTY) et « Dvorak »
+- Quand une dictée s'arrête avec le texte reconnu « azerty qwerty AZ 1234 @#&§ ;:!? »
+- Alors, pour chacune des trois dispositions, l'application cible reçoit exactement ce texte suivi d'une espace : la frappe ne dépend pas de la disposition du clavier
+- Niveau : 3 (adaptateur : application cible, disposition du clavier changée par le test puis remise)
+- Test : ❌ aucun
+
+##### dictee.ecrire.touche-de-modification-tenue
+- Étant donné l'application cible au premier plan, avec le curseur dans son champ, qui relève les raccourcis reçus, et la touche ⌘ (puis, à un second essai, Maj, puis Option) tenue enfoncée par un événement simulé pendant toute l'écriture
+- Quand une dictée s'arrête avec le texte reconnu « Bonjour. »
+- Alors l'application cible reçoit exactement « Bonjour. » suivi d'une espace, sans majuscule ni caractère de remplacement en plus
+- Et aucun raccourci n'est déclenché dans l'application cible : la frappe simulée ne porte aucune touche de modification
+- Niveau : 3 (adaptateur : application cible, événements simulés)
+- Test : ❌ aucun
+
+##### dictee.ecrire.presse-papiers-riche
+- Étant donné le presse-papiers contenant à la fois une image PNG et un texte riche (RTF) « avant », et son compteur de changements relevé
+- Quand une dictée s'arrête avec le texte reconnu « Bonjour. » et que ce texte est écrit
+- Alors le presse-papiers contient les mêmes types, dans le même ordre, avec les mêmes octets, et son compteur de changements n'a pas bougé
+- Niveau : 3 (adaptateur : application cible, presse-papiers relevé avant et après)
+- Test : ❌ aucun
+
+##### dictee.ecrire.presse-papiers-vide
+- Étant donné le presse-papiers vide, et son compteur de changements relevé
+- Quand une dictée s'arrête avec le texte reconnu « Bonjour. » et que ce texte est écrit
+- Alors le presse-papiers est toujours vide et son compteur de changements n'a pas bougé
+- Niveau : 3 (adaptateur : application cible)
+- Test : ❌ aucun
+
+##### dictee.ecrire.echec-de-la-frappe
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. », et un faux écrivain qui échoue
+- Quand l'utilisateur arrête la dictée
+- Alors l'écriture est tentée une seule fois, jamais rejouée, et la dictée revient au repos
+- Et le message « Le texte n'a pas pu être écrit. » apparaît
+- Et une nouvelle dictée peut démarrer ensuite
+- Niveau : 2 (cas d'usage, faux écrivain qui échoue)
+- Test : ❌ aucun
+
+##### dictee.ecrire.echec-de-la-frappe-apres-arret-du-moteur
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. », et un faux écrivain qui échoue
+- Quand le moteur de dictée s'arrête de lui-même (événement « échec »)
+- Alors seul le message « Le texte n'a pas pu être écrit. » apparaît, à la place de « La dictée s'est arrêtée. »
+- Niveau : 2 (cas d'usage, faux moteur, faux écrivain qui échoue)
+- Test : ❌ aucun
+
+##### dictee.ecrire.programme-du-clavier-absent
+- Étant donné le programme qui frappe le texte (`vox-clavier`) terminé de force pendant l'écoute
+- Quand la dictée s'arrête avec le texte reconnu « Bonjour. »
+- Alors l'application cible ne reçoit rien, la dictée revient au repos et le message « Le texte n'a pas pu être écrit. » apparaît
+- Et l'application MALOREAN_VOX tourne toujours
+- Niveau : 3 (adaptateur : programme du clavier terminé par le test)
+- Test : ❌ aucun
+
+##### dictee.ecrire.frappe-sans-reponse
+- Étant donné un faux écrivain qui ne répond pas, sur l'horloge de test
+- Quand une dictée s'arrête avec le texte reconnu « Bonjour. »
+- Alors la dictée reste en écriture jusqu'à 29,9 s, puis à 30 s revient au repos avec le message « Le texte n'a pas pu être écrit. »
+- Et une réponse du faux écrivain arrivée à 31 s est ignorée : aucun second message, l'état ne change pas
+- Niveau : 2 (cas d'usage, faux écrivain muet, horloge de test)
+- Test : ❌ aucun
+
+##### dictee.ecrire.une-seule-frappe-par-dictee
+- Étant donné deux dictées successives, arrêtées avec les textes reconnus « Bonjour. » puis « Merci. »
+- Quand chaque texte est écrit
+- Alors le faux écrivain reçoit exactement deux écritures, dans l'ordre, une par dictée, et chacune d'un bloc
+- Niveau : 2 (cas d'usage, faux écrivain)
+- Test : ❌ aucun
+
 ### dictee.rien-si-vide
 Règle appliquée : ontologie › ecriture.rien-si-texte-vide
 
@@ -797,6 +916,34 @@ Si le texte reconnu est vide à l'arrêt, alors le système ne doit rien écrire
 - Quand l'utilisateur l'arrête
 - Alors rien n'est écrit, pas même une espace, et aucun message n'apparaît
 - Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### dictee.rien-si-vide.seulement-des-retours-a-la-ligne
+- Étant donné une dictée dont le seul texte fixé est fait de deux retours à la ligne, d'une tabulation et d'une espace
+- Quand l'utilisateur l'arrête
+- Alors rien n'est écrit, pas même une espace, et aucun message n'apparaît
+- Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain)
+- Test : ❌ aucun
+
+##### dictee.rien-si-vide.espaces-insecables
+- Étant donné une dictée dont le seul texte fixé est fait d'une espace insécable (U+00A0) et d'une espace fine insécable (U+202F)
+- Quand l'utilisateur l'arrête
+- Alors rien n'est écrit, pas même une espace, et aucun message n'apparaît
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### dictee.rien-si-vide.seulement-des-caracteres-de-controle
+- Étant donné une dictée dont le seul texte fixé est fait du caractère nul (U+0000) et du caractère d'échappement (U+001B)
+- Quand l'utilisateur l'arrête
+- Alors rien n'est écrit, pas même une espace, et aucun message n'apparaît
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### dictee.rien-si-vide.ecrivain-jamais-appele
+- Étant donné une dictée en écoute sans aucun texte reconnu
+- Quand l'utilisateur l'arrête
+- Alors le faux écrivain n'est jamais appelé, pas même avec un texte vide, et la dictée revient au repos
+- Niveau : 2 (cas d'usage, faux écrivain)
 - Test : ❌ aucun
 
 ### dictee.refuser-en-saisie-securisee
@@ -826,6 +973,59 @@ Si la saisie sécurisée est active à l'arrêt, alors le système ne doit rien 
 - Quand une dictée s'arrête sans aucun texte reconnu
 - Alors rien n'est écrit et aucun message n'apparaît
 - Niveau : 2 (cas d'usage, faux état de la saisie sécurisée)
+- Test : ❌ aucun
+
+##### dictee.refuser-en-saisie-securisee.activee-pendant-l-ecoute
+- Étant donné la saisie sécurisée inactive au démarrage de la dictée, puis activée pendant l'écoute
+- Quand la dictée s'arrête avec le texte reconnu « Bonjour. »
+- Alors le faux écrivain n'est jamais appelé
+- Et le message « Champ de mot de passe : rien n'a été écrit. » apparaît : la saisie sécurisée est lue au moment de l'arrêt, juste avant la frappe
+- Niveau : 2 (cas d'usage, faux état de la saisie sécurisée)
+- Test : ❌ aucun
+
+##### dictee.refuser-en-saisie-securisee.etat-lu
+- Étant donné l'application cible au premier plan avec un champ de mot de passe et un champ ordinaire
+- Quand le focus passe dans le champ de mot de passe, puis dans le champ ordinaire
+- Alors l'application lit la saisie sécurisée active dans le premier cas, inactive dans le second
+- Niveau : 3 (adaptateur : saisie sécurisée, application cible)
+- Test : ❌ aucun
+
+##### dictee.refuser-en-saisie-securisee.champ-reste-vide
+- Étant donné l'application cible au premier plan, avec le focus dans son champ de mot de passe vide, et qui relève toutes les frappes reçues par sa fenêtre
+- Quand une dictée s'arrête par le menu de l'icône avec le texte reconnu « secret »
+- Alors le champ de mot de passe est toujours vide et la fenêtre n'a reçu aucune frappe
+- Et le message « Champ de mot de passe : rien n'a été écrit. » apparaît
+- Et le presse-papiers n'a pas changé
+- Niveau : 3 (adaptateur : saisie sécurisée, application cible)
+- Test : ❌ aucun
+
+##### dictee.refuser-en-saisie-securisee.tenue-par-une-autre-application
+- Étant donné la saisie sécurisée activée par un programme d'aide du test qui n'est pas au premier plan, et l'application cible au premier plan avec le curseur dans son champ ordinaire
+- Quand une dictée s'arrête par le menu de l'icône avec le texte reconnu « Bonjour. »
+- Alors l'application cible ne reçoit rien
+- Et le message « Champ de mot de passe : rien n'a été écrit. » apparaît
+- Niveau : 3 (adaptateur : saisie sécurisée tenue par un programme d'aide, application cible)
+- Test : ❌ aucun
+
+##### dictee.refuser-en-saisie-securisee.message-trois-secondes
+- Étant donné la saisie sécurisée active et l'horloge de test
+- Quand une dictée s'arrête avec le texte reconnu « Bonjour. »
+- Alors le message « Champ de mot de passe : rien n'a été écrit. » est visible à 2,9 s et a disparu à 3 s, et la dictée est au repos dès son apparition
+- Niveau : 2 (cas d'usage, faux état de la saisie sécurisée, horloge de test)
+- Test : ❌ aucun
+
+##### dictee.refuser-en-saisie-securisee.apres-arret-du-moteur
+- Étant donné la saisie sécurisée active et une dictée en écoute dont le texte fixé est « Bonjour. »
+- Quand le moteur de dictée s'arrête de lui-même (événement « échec »)
+- Alors rien n'est écrit, et seul le message « Champ de mot de passe : rien n'a été écrit. » apparaît, à la place de « La dictée s'est arrêtée. »
+- Niveau : 2 (cas d'usage, faux moteur, faux état de la saisie sécurisée)
+- Test : ❌ aucun
+
+##### dictee.refuser-en-saisie-securisee.etat-illisible
+- Étant donné un faux état de la saisie sécurisée qui échoue à la lecture
+- Quand une dictée s'arrête avec le texte reconnu « Bonjour. »
+- Alors rien n'est écrit et le message « Champ de mot de passe : rien n'a été écrit. » apparaît : un état illisible est traité comme une saisie sécurisée active
+- Niveau : 2 (cas d'usage, faux état de la saisie sécurisée qui échoue)
 - Test : ❌ aucun
 
 ### dictee.biper
@@ -1013,6 +1213,15 @@ Choix par défaut ajoutés par le QA le 07/12/2026 (détails délégués par l'u
 - Un message du panneau d'écoute n'est jamais tronqué : il passe sur deux lignes, dans un panneau de 520 points de large au plus (`doc/design/ecrans.md`).
 - Le panneau d'écoute apparaît sur l'écran où se trouve la fenêtre de l'application au premier plan.
 - L'icône de la barre des menus reste dans l'état « dictée en cours » jusqu'à la fin de l'écriture.
+
+Choix par défaut ajoutés par le QA de l'écriture le 07/12/2026 (détails délégués par l'utilisateur), chacun prouvé par son critère :
+- Un retour à la ligne est écrit comme une espace, pour ne jamais envoyer un message sans le vouloir : toute suite de retours à la ligne (LF, CR, CR LF, U+2028, U+2029), de tabulations et des espaces qui les entourent devient une seule espace ; les autres espaces restent telles quelles (`dictee.ecrire.retour-a-la-ligne`, `dictee.ecrire.retours-a-la-ligne-groupes`, `dictee.ecrire.retour-a-la-ligne-aux-bords`, `dictee.ecrire.retour-a-la-ligne-a-la-jonction`).
+- Les autres caractères de contrôle sont retirés du texte écrit (`dictee.ecrire.caracteres-de-controle`).
+- Un texte reconnu fait seulement de blancs (espaces, espaces insécables, retours à la ligne, tabulations) ou de caractères de contrôle est vide (`dictee.rien-si-vide.seulement-des-retours-a-la-ligne`, `dictee.rien-si-vide.espaces-insecables`, `dictee.rien-si-vide.seulement-des-caracteres-de-controle`). Une espace insécable au milieu du texte est écrite telle quelle (`dictee.ecrire.graphemes-composes`).
+- La frappe ne dépend ni de la disposition du clavier ni d'une touche de modification tenue (`dictee.ecrire.disposition-du-clavier`, `dictee.ecrire.touche-de-modification-tenue`).
+- Une écriture qui échoue, ou sans réponse au bout de 30 s, n'est jamais rejouée (pour ne jamais écrire deux fois) : la dictée revient au repos et le message « Le texte n'a pas pu être écrit. » apparaît, à la place de « La dictée s'est arrêtée. » ; une réponse tardive est ignorée (`dictee.ecrire.echec-de-la-frappe`, `dictee.ecrire.echec-de-la-frappe-apres-arret-du-moteur`, `dictee.ecrire.frappe-sans-reponse`, `dictee.ecrire.programme-du-clavier-absent`).
+- La saisie sécurisée est lue au moment de l'arrêt, juste avant la frappe ; elle compte quelle que soit l'application qui la tient ; un état illisible compte comme active (`dictee.refuser-en-saisie-securisee.activee-pendant-l-ecoute`, `dictee.refuser-en-saisie-securisee.tenue-par-une-autre-application`, `dictee.refuser-en-saisie-securisee.etat-illisible`).
+- Le message de la saisie sécurisée remplace « La dictée s'est arrêtée. » après un arrêt du moteur de dictée (`dictee.refuser-en-saisie-securisee.apres-arret-du-moteur`).
 
 Décidé le 07/12/2026 :
 - Pendant le démarrage (avant le premier événement du moteur de dictée), le panneau d'écoute montre le niveau du micro à 0, sans voyant (design validé, `doc/design/ecrans.md`).
