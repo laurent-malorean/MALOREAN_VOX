@@ -7,6 +7,7 @@
 // exception: clippy::expect_used — harnais de test sans libtest : le test qui échoue s'arrête, comme sous #[test] (clippy.toml) — revoir: 2027-03-01
 #![expect(clippy::expect_used, reason = "code de test")]
 
+mod accueil;
 mod affichage;
 mod icone;
 mod niveau3;
@@ -46,6 +47,7 @@ fn cases() -> Vec<Case> {
     cases.extend(icone::cases());
     cases.extend(affichage::cases());
     cases.extend(niveau3::cases());
+    cases.extend(accueil::cases());
     cases
 }
 

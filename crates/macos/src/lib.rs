@@ -20,3 +20,4 @@ pub mod status_item;
 pub mod system_settings;
 pub mod texts;
 pub mod welcome_presentation;
+pub mod welcome_window;

@@ -619,14 +619,14 @@ Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages, le systè
 - Quand l'utilisateur clique deux fois de suite, à 100 ms d'intervalle, sur « Ouvrir l'accueil »
 - Alors une seule fenêtre d'accueil est ouverte
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité ; prouvé avec la fonction Accueil)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/accueil.rs
 
 ##### reglages.rouvrir-l-accueil.deja-ouvert
 - Étant donné l'application construite lancée avec les deux autorisations accordées, l'accueil ouvert depuis les Réglages, puis caché derrière la fenêtre d'une autre application au premier plan
 - Quand l'utilisateur ramène les Réglages au premier plan par « Réglages… » et choisit de nouveau « Ouvrir l'accueil »
 - Alors MALOREAN_VOX est au premier plan avec la fenêtre « Accueil » devant, une seule fenêtre d'accueil est ouverte, et la fenêtre « Réglages » reste ouverte
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/accueil.rs
 
 ##### reglages.rouvrir-l-accueil.au-clavier
 - Étant donné l'application construite lancée avec les deux autorisations accordées, les Réglages ouverts au premier plan et l'accueil fermé

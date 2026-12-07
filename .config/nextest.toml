@@ -6,3 +6,8 @@ mac = { max-threads = 1 }
 [[profile.default.overrides]]
 filter = 'binary(mac)'
 test-group = 'mac'
+
+# L'accueil passé au premier plan (niveau 3) change l'application active du Mac, comme les tests de bout en bout.
+[[profile.default.overrides]]
+filter = 'binary(appkit) & test(/to_the_front/)'
+test-group = 'mac'

@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-207 critères, 187 testés, 20 sans test.
+207 critères, 193 testés, 14 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -295,7 +295,7 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Quand l'utilisateur ouvre l'accueil depuis les Réglages
 - Alors la fenêtre « Accueil », lue par l'accessibilité, ne contient aucun des boutons « Autoriser le micro », « Ouvrir les réglages du micro » et « Ouvrir les réglages d'accessibilité »
 - Niveau : 4 (bout en bout, Réglages et accueil pilotés et lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/accueil.rs
 
 ##### accueil.guider.titre
 - Étant donné l'application construite lancée avec les deux autorisations accordées (héritées du lanceur de tests)
@@ -310,7 +310,7 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Alors la fenêtre « Accueil », lue par l'accessibilité, contient dans cet ordre les textes « Bienvenue dans MALOREAN_VOX », « Micro : accordée. Pour entendre votre voix. », « Accessibilité : accordée. Pour écrire le texte et reconnaître le raccourci de dictée dans les autres applications. » et « Tout est prêt : tapotez ⌘ droite pour dicter. »
 - Et aucun élément de la fenêtre n'a un nom accessible vide
 - Niveau : 4 (bout en bout, Réglages et accueil pilotés et lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/accueil.rs
 
 ##### accueil.guider.micro-refuse-a-la-demande
 - Étant donné l'accueil ouvert et l'autorisation micro jamais demandée
@@ -318,7 +318,7 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Alors l'accueil montre « Micro : non accordée. Pour entendre votre voix. » avec le bouton « Ouvrir les réglages du micro » à la place de « Autoriser le micro », en 2 s au plus, sans relancer l'application
 - Et la ligne de conclusion reste vide
 - Niveau : 2 (cas d'usage, faux service des autorisations qui répond « refusée », faux d'interface, horloge de test)
-- Test : ✅ crates/application/tests/accueil/guider.rs, crates/domain/tests/accueil/suivi.rs
+- Test : ✅ crates/application/tests/accueil/guider.rs, crates/domain/tests/accueil/suivi.rs, crates/macos/tests/appkit/accueil.rs
 
 ##### accueil.guider.demande-micro-sans-reponse
 - Étant donné l'accueil ouvert, l'autorisation micro jamais demandée et un faux service des autorisations qui ne répond jamais à la demande d'accès au micro
@@ -354,14 +354,14 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Quand l'accueil s'ouvre
 - Alors aucun de ses boutons n'est le bouton par défaut et aucun bouton n'a le focus : un Retour ou un Espace machinal ne demande ni l'accès au micro ni une page des Réglages système
 - Niveau : 2 (cas d'usage, faux d'interface : la vue de l'accueil ne désigne ni bouton par défaut ni focus)
-- Test : ✅ crates/application/tests/accueil/lancement.rs, crates/domain/tests/accueil/vue.rs
+- Test : ✅ crates/application/tests/accueil/lancement.rs, crates/domain/tests/accueil/vue.rs, crates/macos/tests/appkit/accueil.rs
 
 ##### accueil.guider.cmd-w-ferme
 - Étant donné l'application construite lancée avec les deux autorisations accordées, les Réglages ouverts et l'accueil ouvert depuis les Réglages, au premier plan
 - Quand l'utilisateur presse Cmd+W
 - Alors la fenêtre « Accueil » se ferme, la fenêtre « Réglages » reste ouverte et aucun réglage ne change
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/accueil.rs
 
 ##### accueil.guider.accessibilite-sans-autre-demande
 - Étant donné l'accueil ouvert, l'autorisation micro jamais demandée et l'autorisation accessibilité non accordée
@@ -390,7 +390,7 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Quand la fenêtre reçoit les frappes simulées de l'écriture (marquées comme telles) Espace, puis Retour, puis « a »
 - Alors aucun bouton n'est actionné : aucune demande n'est postée au cas d'usage, et le focus reste sur « Autoriser le micro »
 - Niveau : 3 (adaptateur : fenêtre AppKit, événements clavier marqués)
-- Test : ✅ crates/macos/tests/presentation/accueil_vue.rs
+- Test : ✅ crates/macos/tests/appkit/accueil.rs, crates/macos/tests/presentation/accueil_vue.rs
 
 ##### accueil.guider.focus-apres-mise-a-jour
 - Étant donné la fenêtre « Accueil » visible qui montre les boutons « Autoriser le micro » et « Ouvrir les réglages d'accessibilité », un cas par essai :
@@ -403,14 +403,14 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Alors, dans l'ordre des cas : le focus est sur « Ouvrir les réglages d'accessibilité » ; le focus est sur « Autoriser le micro » ; aucun élément n'a le focus ; le focus est sur le même bouton, devenu « Ouvrir les réglages du micro » ; le focus reste sur « Ouvrir les réglages d'accessibilité »
 - Et jamais un bouton masqué n'a le focus
 - Niveau : 3 (adaptateur : fenêtre AppKit, vues données au port d'affichage)
-- Test : ✅ crates/macos/tests/presentation/accueil_vue.rs
+- Test : ✅ crates/macos/tests/appkit/accueil.rs, crates/macos/tests/presentation/accueil_vue.rs
 
 ##### accueil.guider.premier-plan-a-l-ouverture
 - Étant donné la fenêtre « Réglages » ouverte, et une autre application au premier plan, un cas par essai : accueil jamais ouvert ; accueil ouvert puis fermé ; accueil ouvert, caché derrière l'autre application
 - Quand le port d'affichage reçoit une demande d'ouverture de l'accueil
 - Alors MALOREAN_VOX est au premier plan avec la fenêtre « Accueil » devant la fenêtre « Réglages », une seule fenêtre d'accueil existe, et aucun bouton de l'accueil n'a le focus
 - Niveau : 3 (adaptateur : fenêtre AppKit, application d'essai)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/accueil.rs
 
 ### accueil.suivre
 Quand une autorisation devient accordée, le système doit le voir en interrogeant macOS régulièrement, mettre à jour l'accueil en 2 s au plus et mettre en route ce qui en dépend (écoute du clavier pour l'accessibilité), sans relancer l'application.
@@ -459,7 +459,7 @@ Quand une autorisation devient accordée, le système doit le voir en interrogea
 - Alors en 2 s au plus l'écoute du clavier est mise en route et le fichier des réglages garde « déjà autorisé »
 - Et l'accueil ne se rouvre pas : le port d'affichage ne reçoit aucune demande d'ouverture de l'accueil
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, fausse écoute du clavier, faux fichier des réglages, faux d'interface, horloge de test)
-- Test : ✅ crates/application/tests/accueil/suivre.rs
+- Test : ✅ crates/application/tests/accueil/suivre.rs, crates/macos/tests/appkit/accueil.rs
 
 ##### accueil.suivre.rouvert-a-jour
 - Étant donné l'accueil ouvert au lancement avec l'autorisation micro refusée, puis fermé par l'utilisateur
@@ -502,7 +502,7 @@ Quand une autorisation devient accordée, le système doit le voir en interrogea
 - Alors l'accueil est mis à jour deux fois (« Accessibilité : accordée. … » puis « Tout est prêt : pressez F5 pour dicter. ») sans aucune demande d'ouverture de l'accueil au port d'affichage
 - Et l'autre application reste au premier plan : l'accueil ne passe jamais devant de lui-même et ne prend pas le focus
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, faux d'interface, horloge de test : mises à jour sans ouverture) et 3 (adaptateur : fenêtre AppKit, une mise à jour ne rend pas MALOREAN_VOX active)
-- Test : ✅ crates/application/tests/accueil/suivre.rs
+- Test : ✅ crates/application/tests/accueil/suivre.rs, crates/macos/tests/appkit/accueil.rs
 
 ### accueil.conclure
 Quand les deux autorisations sont accordées, ou dès l'ouverture de l'accueil si elles le sont déjà, le système doit dire dans l'accueil « Tout est prêt : tapotez <touche> pour dicter. » pour une touche seule, et « Tout est prêt : pressez <raccourci> pour dicter. » pour une touche de fonction ou une combinaison.
@@ -598,7 +598,7 @@ Quand les deux autorisations sont accordées, ou dès l'ouverture de l'accueil s
 - Quand l'utilisateur le ferme, puis l'horloge de test avance de 60 s
 - Alors l'accueil reste fermé : le port d'affichage ne reçoit aucune demande d'ouverture de l'accueil
 - Niveau : 2 (cas d'usage, faux d'interface, horloge de test)
-- Test : ✅ crates/application/tests/accueil/conclure.rs
+- Test : ✅ crates/application/tests/accueil/conclure.rs, crates/macos/tests/appkit/accueil.rs
 
 ##### accueil.conclure.pret-meme-si-l-ecoute-du-clavier-echoue
 - Étant donné l'accueil ouvert, l'autorisation micro accordée, l'autorisation accessibilité non accordée et une fausse écoute du clavier dont les deux premières mises en route échouent
@@ -1222,14 +1222,14 @@ Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages, le systè
 - Quand l'utilisateur clique deux fois de suite, à 100 ms d'intervalle, sur « Ouvrir l'accueil »
 - Alors une seule fenêtre d'accueil est ouverte
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité ; prouvé avec la fonction Accueil)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/accueil.rs
 
 ##### reglages.rouvrir-l-accueil.deja-ouvert
 - Étant donné l'application construite lancée avec les deux autorisations accordées, l'accueil ouvert depuis les Réglages, puis caché derrière la fenêtre d'une autre application au premier plan
 - Quand l'utilisateur ramène les Réglages au premier plan par « Réglages… » et choisit de nouveau « Ouvrir l'accueil »
 - Alors MALOREAN_VOX est au premier plan avec la fenêtre « Accueil » devant, une seule fenêtre d'accueil est ouverte, et la fenêtre « Réglages » reste ouverte
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/accueil.rs
 
 ##### reglages.rouvrir-l-accueil.au-clavier
 - Étant donné l'application construite lancée avec les deux autorisations accordées, les Réglages ouverts au premier plan et l'accueil fermé
