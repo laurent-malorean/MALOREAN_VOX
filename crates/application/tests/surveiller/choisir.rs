@@ -51,21 +51,26 @@ fn shortcut(stored: &str) -> DictationShortcut {
 /// Fait passer `script` par la surveillance du raccourci reliée aux Réglages de `mac` ; rend le nombre de demandes de
 /// bascule reçues par la file de la dictée.
 fn watch(mac: &Mac, settings: &Arc<AdjustSettings>, script: Script) -> usize {
-    let (requests, inputs) = ShortcutRequests::channel();
-    let keyboard = ScriptedKeyboard::new(script.steps, requests.clone());
+    let choice = choice_of(mac, settings);
+    let keyboard = ScriptedKeyboard::new(script.steps, choice.requests.clone());
     let (dictation, dictation_inputs) = DictationRequests::channel();
-    let choice = ShortcutChoice {
-        settings: Arc::clone(settings),
-        system_shortcuts: Box::new(mac.system_shortcuts.clone()),
-        display: Box::new(mac.display.clone()),
-        requests,
-        inputs,
-    };
     WatchShortcut::choosing(choice, keyboard, dictation, FakeClock::default()).run();
     dictation_inputs
         .try_iter()
         .filter(|input| *input == DictationInput::Request(Request::Toggle))
         .count()
+}
+
+/// Ce qu'il faut pour choisir le raccourci dans les Réglages de `mac`.
+fn choice_of(mac: &Mac, settings: &Arc<AdjustSettings>) -> ShortcutChoice {
+    let (requests, inputs) = ShortcutRequests::channel();
+    ShortcutChoice {
+        settings: Arc::clone(settings),
+        system_shortcuts: Box::new(mac.system_shortcuts.clone()),
+        display: Box::new(mac.display.clone()),
+        requests,
+        inputs,
+    }
 }
 
 /// Ce qu'a montré le contrôle « Raccourci », dans l'ordre.
@@ -707,5 +712,25 @@ fn a_shortcut_chosen_is_written_to_the_settings_file() {
     assert_eq!(
         written.dictation_shortcut,
         Some(StoredValue::Text("F5".to_owned()))
+    );
+}
+
+#[test]
+fn the_watch_prints_its_shortcut_and_its_mode_but_not_its_ports() {
+    let (mac, settings) = launched();
+    let choice = choice_of(&mac, &settings);
+    assert_eq!(format!("{choice:?}"), "ShortcutChoice { .. }");
+
+    let (requests, _) = ShortcutRequests::channel();
+    let watch = WatchShortcut::choosing(
+        choice,
+        ScriptedKeyboard::new(Vec::new(), requests),
+        DictationRequests::channel().0,
+        FakeClock::default(),
+    );
+
+    assert_eq!(
+        format!("{watch:?}"),
+        format!("WatchShortcut {{ shortcut: {DEFAULT_SHORTCUT:?}, mode: Watching, .. }}")
     );
 }
