@@ -38,6 +38,7 @@ Choix de l'agent (droit donné par l'humain le 07/12/2026 : « je te donne les d
 - Spécification : à compléter par le QA.
 - Autres endroits qui supposaient l'ancienne règle : raccourci par défaut codé en dur (fonction 1), langue et micro par défaut (dictée).
 - Dépendances ajoutées : à proposer par l'architecte (format du fichier des réglages, lancement à l'ouverture de session).
+  - `objc2-service-management` 0.3.2 (crate `macos`, ajoutée à l'étape 10 le 07/12/2026) : liaisons de ServiceManagement (`SMAppService.mainApp`) pour `SystemLaunchAtLogin`. Même auteur et même génération qu'`objc2-app-kit` 0.3 ; compatible avec `objc2` 0.6.5 du projet. Licence « Zlib OR Apache-2.0 OR MIT », acceptée par `deny.toml`. Fonctions activées : `std`, `SMAppService`, `objc2`, `objc2-foundation` seulement (sans `SMLoginItem`, `SMErrors`, `block2`, `objc2-security`). Dépendances : `objc2`, `objc2-core-foundation`, `objc2-foundation`, déjà présentes ; `objc2-security` 0.3.2, facultative et non compilée, apparaît dans `Cargo.lock`. `cargo deny check` : licences, failles, interdictions et sources en ordre.
 
 ## Hors périmètre
 - Accueil (fonction 6).
