@@ -4,7 +4,9 @@
 use crate::fakes::{LONGEST_WAIT, WelcomeShown};
 use crate::support::{ALL_GRANTED, Bench, MICROPHONE_ONLY};
 use application::shortcut_requests::ShortcutInput;
+use application::welcome::WelcomePorts;
 use domain::welcome::{PermissionRow, RowState, WelcomeButton};
+use std::sync::Arc;
 use std::sync::mpsc::channel;
 use std::thread;
 
@@ -62,4 +64,27 @@ fn the_welcome_thread_polls_until_all_is_granted_then_stops_polling_and_ends_wit
             button: None,
         }
     );
+}
+
+#[test]
+fn the_use_case_and_its_ports_can_be_printed_for_debugging() {
+    let bench = Bench::new(MICROPHONE_ONLY);
+    let rig = bench.launch();
+    let ports = WelcomePorts {
+        permissions: Box::new(bench.permissions.clone()),
+        requester: Box::new(bench.requester.clone()),
+        opener: Box::new(bench.opener.clone()),
+        display: Box::new(bench.display.clone()),
+        clock: Box::new(bench.clock.clone()),
+        settings: Arc::clone(&rig.settings),
+        shortcut: rig.shortcut.clone(),
+    };
+
+    assert_eq!(format!("{ports:?}"), "WelcomePorts { .. }");
+    let printed = format!("{:?}", rig.welcome);
+    assert!(
+        printed.starts_with("Welcome { watch: PermissionWatch"),
+        "{printed}"
+    );
+    assert!(printed.contains("microphone: Idle"), "{printed}");
 }
