@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-144 critères, 88 testés, 56 sans test.
+144 critères, 100 testés, 44 sans test.
 
 Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
@@ -740,14 +740,14 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Quand la dictée s'arrête
 - Alors l'application cible reçoit « Bonjour. » suivi d'une espace : 9 caractères, sans aucune espace au début
 - Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/ecriture/texte_a_ecrire.rs
 
 ##### dictee.ecrire.espace-finale-deja-la
 - Étant donné une dictée dont le seul texte provisoire est « Bonjour. » suivi d'une espace
 - Quand la dictée s'arrête
 - Alors l'application cible reçoit « Bonjour. » suivi d'une seule espace : 9 caractères, jamais deux espaces à la fin
 - Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/ecriture/texte_a_ecrire.rs
 
 ##### dictee.ecrire.selection-remplacee
 - Étant donné l'application cible contenant « abc def » avec « def » sélectionné
@@ -784,7 +784,7 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Alors l'application cible reçoit « Ligne un. Ligne deux. » suivi d'une espace : le retour à la ligne est écrit comme une espace
 - Et le champ ne contient aucun retour à la ligne, et aucune frappe de la touche Entrée n'a été reçue
 - Niveau : 1 (domaine), 2 (cas d'usage, faux écrivain) et 3 (adaptateur : application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/ecriture/texte_a_ecrire.rs
 
 ##### dictee.ecrire.retours-a-la-ligne-groupes
 - Étant donné, pour chaque cas, le texte reconnu « a », puis une suite de séparateurs, puis « b », la suite valant tour à tour : deux retours à la ligne (LF LF) ; un retour chariot suivi d'un retour à la ligne (CR LF) ; un retour chariot seul (CR) ; un séparateur de ligne Unicode (U+2028) ; un séparateur de paragraphe Unicode (U+2029) ; une espace, un retour à la ligne et une espace ; une tabulation
@@ -792,28 +792,28 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Alors, dans chaque cas, le faux écrivain reçoit « a b » suivi d'une espace : 4 caractères, toute suite de retours à la ligne, de tabulations et des espaces qui les entourent devient une seule espace
 - Et deux espaces qui se suivent sans retour à la ligne ni tabulation, comme dans « a  b », restent telles quelles
 - Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/ecriture/texte_a_ecrire.rs
 
 ##### dictee.ecrire.retour-a-la-ligne-aux-bords
 - Étant donné, pour chaque cas, le texte reconnu « Bonjour. » précédé d'un retour à la ligne, puis le texte reconnu « Bonjour. » suivi d'un retour à la ligne
 - Quand la dictée s'arrête
 - Alors, dans les deux cas, le faux écrivain reçoit « Bonjour. » suivi d'une seule espace : 9 caractères, sans espace au début et jamais deux espaces à la fin
 - Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/ecriture/texte_a_ecrire.rs
 
 ##### dictee.ecrire.retour-a-la-ligne-a-la-jonction
 - Étant donné une dictée en écoute qui a reçu le texte fixé « Bonjour. » suivi d'un retour à la ligne, puis le texte provisoire « Merci. »
 - Quand l'utilisateur arrête la dictée
 - Alors le faux écrivain reçoit « Bonjour. Merci. » suivi d'une espace : une seule espace à la jonction, jamais deux
 - Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/ecriture/texte_a_ecrire.rs
 
 ##### dictee.ecrire.caracteres-de-controle
 - Étant donné le texte reconnu « a », le caractère nul (U+0000), « b », le caractère d'échappement (U+001B), « c », le caractère d'effacement (U+007F), « d »
 - Quand la dictée s'arrête
 - Alors le faux écrivain reçoit « abcd » suivi d'une espace : les caractères de contrôle autres que les retours à la ligne et la tabulation sont retirés, sans espace à leur place
 - Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/ecriture/texte_a_ecrire.rs
 
 ##### dictee.ecrire.graphemes-composes
 - Étant donné le texte reconnu fait, dans l'ordre, de « café » écrit avec un « e » suivi de l'accent aigu combinant (U+0065 U+0301), de l'émoji « 👩‍💻 » (trois points de code joints), de l'émoji « 👍🏽 » (avec sa couleur de peau), du drapeau « 🇫🇷 » et d'une espace fine insécable (U+202F) suivie de « : »
@@ -909,35 +909,35 @@ Si le texte reconnu est vide à l'arrêt, alors le système ne doit rien écrire
 - Quand l'utilisateur l'arrête
 - Alors rien n'est écrit, pas même une espace, et aucun message n'apparaît
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/ecriture/texte_a_ecrire.rs
 
 ##### dictee.rien-si-vide.seulement-des-espaces
 - Étant donné une dictée dont le seul texte fixé est fait de trois espaces
 - Quand l'utilisateur l'arrête
 - Alors rien n'est écrit, pas même une espace, et aucun message n'apparaît
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/ecriture/texte_a_ecrire.rs
 
 ##### dictee.rien-si-vide.seulement-des-retours-a-la-ligne
 - Étant donné une dictée dont le seul texte fixé est fait de deux retours à la ligne, d'une tabulation et d'une espace
 - Quand l'utilisateur l'arrête
 - Alors rien n'est écrit, pas même une espace, et aucun message n'apparaît
 - Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/ecriture/texte_a_ecrire.rs
 
 ##### dictee.rien-si-vide.espaces-insecables
 - Étant donné une dictée dont le seul texte fixé est fait d'une espace insécable (U+00A0) et d'une espace fine insécable (U+202F)
 - Quand l'utilisateur l'arrête
 - Alors rien n'est écrit, pas même une espace, et aucun message n'apparaît
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/ecriture/texte_a_ecrire.rs
 
 ##### dictee.rien-si-vide.seulement-des-caracteres-de-controle
 - Étant donné une dictée dont le seul texte fixé est fait du caractère nul (U+0000) et du caractère d'échappement (U+001B)
 - Quand l'utilisateur l'arrête
 - Alors rien n'est écrit, pas même une espace, et aucun message n'apparaît
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/ecriture/texte_a_ecrire.rs
 
 ##### dictee.rien-si-vide.ecrivain-jamais-appele
 - Étant donné une dictée en écoute sans aucun texte reconnu

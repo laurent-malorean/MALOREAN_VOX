@@ -6,3 +6,4 @@ pub mod permission;
 pub mod settings;
 pub mod shortcut;
 pub mod time;
+pub mod writing;
