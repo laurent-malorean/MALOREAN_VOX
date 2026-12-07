@@ -9,7 +9,7 @@ Le raccourci de dictée démarre et arrête la dictée depuis n'importe quelle a
 Raccourci de dictée, Touche seule, Tapotement, Application au premier plan, Réglages, Message, Dictée, Panneau d'écoute.
 
 ## Couverture
-76 critères, 40 testés, 36 sans test.
+77 critères, 40 testés, 37 sans test.
 
 Sauf mention contraire, les messages de cette spécification sont des messages des Réglages : ils s'affichent sous le contrôle « Raccourci » et y restent jusqu'au geste suivant dans ce contrôle ou à la fermeture des Réglages. Textes attendus pour un Mac dont la langue préférée est `fr-FR`.
 
@@ -26,6 +26,14 @@ Le système doit reconnaître le raccourci de dictée quelle que soit l'applicat
 - Alors une dictée démarre : la fenêtre « Panneau d'écoute » est visible, lue par l'accessibilité
 - Et l'application cible reste au premier plan
 - Niveau : 4 (bout en bout : application cible au premier plan, événements simulés)
+- Test : ❌ aucun
+
+##### raccourci.partout.arret-depuis-une-autre-application
+- Étant donné une dictée démarrée par le tapotement simulé de ⌘ droite alors que l'application cible A est au premier plan, puis l'application cible B passée au premier plan
+- Quand le tapotement de ⌘ droite est de nouveau simulé
+- Alors la dictée s'arrête : la fenêtre « Panneau d'écoute » n'est plus visible, lue par l'accessibilité
+- Et l'application cible B reste au premier plan
+- Niveau : 4 (bout en bout : deux applications cibles, événements simulés)
 - Test : ❌ aucun
 
 ### raccourci.tapoter
