@@ -1,12 +1,14 @@
 //! Propriétés de la machine d'états sur des suites quelconques d'entrées : au plus une dictée, au plus une écriture
 //! par dictée, aucun effet pour une dictée qui n'est pas celle en cours ; après « Quitter », aucune dictée ne démarre,
-//! rien n'est écrit et la fin de l'application n'est demandée qu'une fois.
+//! rien n'est écrit et la fin de l'application n'est demandée qu'une fois ; la langue d'une dictée est celle de la
+//! demande qui l'a démarrée et ne change pas pendant celle-ci.
 
-use crate::support::at_ms;
+use crate::support::{at_ms, french, language_of};
 use domain::dictation::{
     Dictation, DictationState, Effect, EngineEvent, EngineSignal, MicLevel, PanelView, Request,
     SessionId, Step,
 };
+use domain::settings::DictationLanguage;
 use domain::writing::WriteOutcome;
 use proptest::prelude::*;
 use proptest::test_runner::FileFailurePersistence;
@@ -14,7 +16,7 @@ use std::collections::HashMap;
 
 #[derive(Debug, Clone)]
 enum Input {
-    Request(Request),
+    Request(Request, DictationLanguage),
     Engine(u64, EngineSignal),
     LaunchFailed(u64),
     Written(u64, WriteOutcome),
@@ -46,9 +48,14 @@ fn input() -> impl Strategy<Value = Input> {
             Just(Request::Start),
             Just(Request::Stop),
             Just(Request::OpenSettings),
+            Just(Request::OpenWelcome),
             Just(Request::Quit)
         ]
-        .prop_map(Input::Request),
+        .prop_flat_map(|request| {
+            prop_oneof![Just("fr-FR"), Just("en-US"), Just("de-DE")].prop_map(move |language| {
+                Input::Request(request, DictationLanguage(language.to_owned()))
+            })
+        }),
         (0_u64..4, signal()).prop_map(|(session, signal)| Input::Engine(session, signal)),
         (0_u64..4).prop_map(Input::LaunchFailed),
         (
@@ -68,7 +75,9 @@ fn input() -> impl Strategy<Value = Input> {
 /// Les effets d'une entrée, et le numéro de dictée auquel elle s'adresse s'il y en a un.
 fn apply(dictation: &mut Dictation, input: Input, now: u64) -> (Step, Option<u64>) {
     match input {
-        Input::Request(request) => (dictation.request(request, at_ms(now)), None),
+        Input::Request(request, language) => {
+            (dictation.request(request, at_ms(now), &language), None)
+        }
         Input::Engine(session, signal) => (
             dictation.engine(SessionId(session), signal, at_ms(now)),
             Some(session),
@@ -96,6 +105,7 @@ proptest! {
 
     // @rule dictee.une-seule-a-la-fois
     // @rule dictee.tout-arret-ecrit
+    // @rule langue-de-dictee.fixe-pendant-la-dictee
     #[test]
     fn whatever_the_inputs_one_dictation_at_most_and_one_writing_per_dictation(
         inputs in prop::collection::vec((input(), 0_u64..40_000), 1..60)
@@ -107,15 +117,24 @@ proptest! {
             now += advance;
             let before = dictation.state().clone();
             let current = before.session();
+            let requested = match &input {
+                Input::Request(_, language) => Some(language.clone()),
+                _ => None,
+            };
             let (step, addressed) = apply(&mut dictation, input, now);
+            if current.is_some() && dictation.state().session() == current {
+                prop_assert_eq!(language_of(dictation.state()), language_of(&before), "langue changée pendant la dictée");
+            }
             if let Some(session) = addressed && current != Some(SessionId(session)) {
                 prop_assert!(step.is_empty(), "{session} n'est pas la dictée en cours : {step:?}");
                 prop_assert_eq!(dictation.state(), &before);
             }
             for effect in &step {
                 match effect {
-                    Effect::StartEngine(_) => {
+                    Effect::StartEngine(_, language) => {
                         prop_assert_eq!(&before, &DictationState::Idle, "une dictée démarre pendant une autre");
+                        prop_assert_eq!(Some(language), requested.as_ref(), "langue autre que celle de la demande");
+                        prop_assert_eq!(language_of(dictation.state()), Some(language.clone()));
                     }
                     Effect::Write(session, text) => {
                         prop_assert!(!text.as_str().trim().is_empty());
@@ -142,7 +161,7 @@ proptest! {
             now += advance;
             apply(&mut dictation, input, now);
         }
-        let mut steps = dictation.request(Request::Quit, at_ms(now));
+        let mut steps = dictation.request(Request::Quit, at_ms(now), &french());
         for (input, advance) in after_quit {
             now += advance;
             steps.extend(apply(&mut dictation, input, now).0);
@@ -151,12 +170,13 @@ proptest! {
             prop_assert!(
                 !matches!(
                     effect,
-                    Effect::StartEngine(_)
+                    Effect::StartEngine(..)
                         | Effect::Write(..)
                         | Effect::Beep(_)
                         | Effect::Show(PanelView::Notice(_))
                         | Effect::Icon(_)
                         | Effect::OpenSettings
+                        | Effect::OpenWelcome
                 ),
                 "{:?} après « Quitter »", effect
             );

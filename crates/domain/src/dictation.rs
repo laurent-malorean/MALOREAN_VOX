@@ -1,8 +1,9 @@
 //! Dictée : texte reconnu, parole (règle `dictee.silence-arrete`), niveau du micro, et la machine d'états `Dictation`
 //! qui décide de tout ce que fait une dictée (règles `raccourci.bascule`, `dictee.une-seule-a-la-fois`,
-//! `dictee.tout-arret-ecrit`, `dictee.pas-d-annulation`, `dictee.silence-arrete`).
+//! `dictee.tout-arret-ecrit`, `dictee.pas-d-annulation`, `dictee.silence-arrete`,
+//! `langue-de-dictee.fixe-pendant-la-dictee`).
 
-use crate::settings::MicrophoneId;
+use crate::settings::{DictationLanguage, MicrophoneId};
 use crate::time::Moment;
 use crate::writing::{TextToWrite, WRITE_TIMEOUT, WriteOutcome};
 use std::time::Duration;
@@ -138,6 +139,8 @@ pub enum Request {
     Stop,
     /// « Réglages… » dans le menu de l'icône.
     OpenSettings,
+    /// « Ouvrir l'accueil » dans les Réglages.
+    OpenWelcome,
     /// « Quitter » dans le menu de l'icône.
     Quit,
 }
@@ -153,11 +156,15 @@ pub enum DictationState {
         session: SessionId,
         /// La demande de démarrage.
         since: Moment,
+        /// La langue de dictée, fixée au démarrage.
+        language: DictationLanguage,
     },
     /// Préparation de la langue.
     Preparing {
         /// La dictée.
         session: SessionId,
+        /// La langue de dictée, fixée au démarrage.
+        language: DictationLanguage,
     },
     /// Écoute.
     Listening {
@@ -169,6 +176,8 @@ pub enum DictationState {
         level: MicLevel,
         /// Début de l'écoute ou dernière parole.
         last_speech: Moment,
+        /// La langue de dictée, fixée au démarrage.
+        language: DictationLanguage,
     },
     /// Écriture du texte reconnu.
     Writing {
@@ -178,6 +187,8 @@ pub enum DictationState {
         after: Option<Notice>,
         /// Début de l'écriture.
         since: Moment,
+        /// La langue de dictée, fixée au démarrage.
+        language: DictationLanguage,
     },
     /// Écriture du texte reconnu, « Quitter » choisi entre-temps : la fin de l'écriture, ou son délai, mène à la fin
     /// de l'application, sans message.
@@ -200,7 +211,7 @@ impl DictationState {
         match *self {
             Self::Idle | Self::Quitting | Self::Quit => None,
             Self::Starting { session, .. }
-            | Self::Preparing { session }
+            | Self::Preparing { session, .. }
             | Self::Listening { session, .. }
             | Self::Writing { session, .. }
             | Self::WritingBeforeQuit { session, .. } => Some(session),
@@ -293,8 +304,8 @@ pub enum Beep {
 /// Ce que la dictée demande de faire. Le domaine ne fait rien lui-même.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Effect {
-    /// Lancer le moteur de dictée pour cette dictée.
-    StartEngine(SessionId),
+    /// Lancer le moteur de dictée pour cette dictée, dans cette langue.
+    StartEngine(SessionId, DictationLanguage),
     /// Donner l'ordre d'arrêt au moteur de dictée de cette dictée.
     StopEngine(SessionId),
     /// Changer ce que montre le panneau d'écoute.
@@ -311,6 +322,8 @@ pub enum Effect {
     Ended(EndCause),
     /// Ouvrir les Réglages.
     OpenSettings,
+    /// Ouvrir l'accueil.
+    OpenWelcome,
     /// Terminer l'application : tous les moteurs de dictée sont finis.
     QuitApplication,
 }
@@ -356,20 +369,28 @@ impl Dictation {
 
     /// Une demande de l'utilisateur. Au repos, `Toggle` et `Start` démarrent une dictée ; pendant une dictée, `Toggle`
     /// et `Stop` l'arrêtent ; pendant l'écriture, ils sont ignorés (règles `raccourci.bascule`,
-    /// `dictee.une-seule-a-la-fois`). `OpenSettings` demande les Réglages sans toucher la dictée ; `Quit` mène à la fin
-    /// de l'application. Après `Quit`, toute demande est ignorée.
-    pub fn request(&mut self, request: Request, now: Moment) -> Step {
+    /// `dictee.une-seule-a-la-fois`). `OpenSettings` et `OpenWelcome` demandent les Réglages ou l'accueil sans toucher
+    /// la dictée ; `Quit` mène à la fin de l'application. Après `Quit`, toute demande est ignorée.
+    /// `next_language` est la langue de la prochaine dictée : seule une demande qui démarre une dictée la prend, et
+    /// la dictée la garde jusqu'à sa fin (règle `langue-de-dictee.fixe-pendant-la-dictee`).
+    pub fn request(
+        &mut self,
+        request: Request,
+        now: Moment,
+        next_language: &DictationLanguage,
+    ) -> Step {
         let mut step = Vec::new();
         if self.quit_chosen() {
             return step;
         }
         match (&self.state, request) {
-            _ if self.starts(request) => self.start(now, &mut step),
+            _ if self.starts(request) => self.start(now, next_language, &mut step),
             (_, Request::OpenSettings) => step.push(Effect::OpenSettings),
+            (_, Request::OpenWelcome) => step.push(Effect::OpenWelcome),
             (_, Request::Quit) => self.quit(&mut step),
             (
                 DictationState::Starting { session, .. }
-                | DictationState::Preparing { session }
+                | DictationState::Preparing { session, .. }
                 | DictationState::Listening { session, .. },
                 Request::Toggle | Request::Stop,
             ) => self.stop(*session, EndCause::Requested, now, &mut step),
@@ -398,7 +419,7 @@ impl Dictation {
                 self.state = DictationState::WritingBeforeQuit { session, since };
             }
             DictationState::Starting { session, .. }
-            | DictationState::Preparing { session }
+            | DictationState::Preparing { session, .. }
             | DictationState::Listening { session, .. } => step.push(Effect::StopEngine(session)),
             DictationState::Idle
             | DictationState::WritingBeforeQuit { .. }
@@ -433,47 +454,55 @@ impl Dictation {
     /// repos, est ignoré.
     pub fn engine(&mut self, session: SessionId, signal: EngineSignal, now: Moment) -> Step {
         let mut step = Vec::new();
-        let writing = matches!(
-            self.state,
-            DictationState::Writing { .. } | DictationState::WritingBeforeQuit { .. }
-        );
-        if writing || self.state.session() != Some(session) {
-            return step;
-        }
         let event = match signal {
             EngineSignal::Closed => None,
             EngineSignal::Event(event) => Some(event),
         };
-        if let DictationState::Listening {
-            text,
-            level,
-            last_speech,
-            ..
-        } = &mut self.state
-        {
-            if let Some(cause) = Self::hear(text, level, last_speech, event, now, &mut step) {
-                self.stop(session, cause, now, &mut step);
+        match &mut self.state {
+            DictationState::Listening {
+                session: current,
+                text,
+                level,
+                last_speech,
+                ..
+            } if *current == session => {
+                if let Some(cause) = Self::hear(text, level, last_speech, event, now, &mut step) {
+                    self.stop(session, cause, now, &mut step);
+                }
             }
-        } else {
-            self.before_listening(session, event, now, &mut step);
+            DictationState::Starting {
+                session: current,
+                language,
+                ..
+            }
+            | DictationState::Preparing {
+                session: current,
+                language,
+            } if *current == session => {
+                let language = language.clone();
+                self.before_listening(session, language, event, now, &mut step);
+            }
+            _ => {}
         }
         step
     }
 
-    /// Un événement du moteur de dictée (`None` : sortie fermée) en démarrage ou en préparation de la langue.
+    /// Un événement du moteur de dictée (`None` : sortie fermée) en démarrage ou en préparation de la langue ;
+    /// `language` est celle de la dictée, gardée par l'état suivant.
     fn before_listening(
         &mut self,
         session: SessionId,
+        language: DictationLanguage,
         event: Option<EngineEvent>,
         now: Moment,
         step: &mut Step,
     ) {
         match event {
             Some(EngineEvent::Preparing) => {
-                self.state = DictationState::Preparing { session };
+                self.state = DictationState::Preparing { session, language };
                 self.show(PanelView::Preparing, step);
             }
-            Some(EngineEvent::Listening) => self.listen(session, now, step),
+            Some(EngineEvent::Listening) => self.listen(session, language, now, step),
             Some(EngineEvent::PreparationFailed) => {
                 self.stop(session, EndCause::PreparationFailed, now, step)
             }
@@ -581,7 +610,9 @@ impl Dictation {
     pub fn tick(&mut self, now: Moment) -> Step {
         let mut step = Vec::new();
         match self.state {
-            DictationState::Starting { session, since } if now >= since.after(STARTING_TIMEOUT) => {
+            DictationState::Starting { session, since, .. }
+                if now >= since.after(STARTING_TIMEOUT) =>
+            {
                 self.stop(session, EndCause::EngineStopped, now, &mut step);
             }
             DictationState::Listening {
@@ -624,25 +655,33 @@ impl Dictation {
         state_deadline.into_iter().chain(self.notice_until).min()
     }
 
-    fn start(&mut self, now: Moment, step: &mut Step) {
+    fn start(&mut self, now: Moment, language: &DictationLanguage, step: &mut Step) {
         let session = SessionId(self.last_session.0 + 1);
         self.last_session = session;
         self.state = DictationState::Starting {
             session,
             since: now,
+            language: language.clone(),
         };
         self.notice_until = None;
         self.show(PanelView::Starting, step);
         self.set_icon(IconState::Dictating, step);
-        step.push(Effect::StartEngine(session));
+        step.push(Effect::StartEngine(session, language.clone()));
     }
 
-    fn listen(&mut self, session: SessionId, now: Moment, step: &mut Step) {
+    fn listen(
+        &mut self,
+        session: SessionId,
+        language: DictationLanguage,
+        now: Moment,
+        step: &mut Step,
+    ) {
         self.state = DictationState::Listening {
             session,
             text: RecognizedText::default(),
             level: MicLevel::ZERO,
             last_speech: now,
+            language,
         };
         self.show(PanelView::Listening, step);
         step.push(Effect::Beep(Beep::Start));
@@ -654,15 +693,18 @@ impl Dictation {
     fn stop(&mut self, session: SessionId, cause: EndCause, now: Moment, step: &mut Step) {
         let state = std::mem::replace(&mut self.state, DictationState::Idle);
         step.push(Effect::StopEngine(session));
-        let text = match state {
-            DictationState::Listening { text, .. } => TextToWrite::from_recognized(&text.text()),
+        let to_write = match state {
+            DictationState::Listening { text, language, .. } => {
+                TextToWrite::from_recognized(&text.text()).map(|text| (text, language))
+            }
             _ => None,
         };
-        if let Some(text) = text {
+        if let Some((text, language)) = to_write {
             self.state = DictationState::Writing {
                 session,
                 after: cause.notice(),
                 since: now,
+                language,
             };
             self.show(PanelView::Hidden, step);
             Self::end_beep(cause, step);

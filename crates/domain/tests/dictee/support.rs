@@ -3,6 +3,7 @@
 use domain::dictation::{
     Dictation, DictationState, Effect, EngineEvent, EngineSignal, Request, SessionId, Step,
 };
+use domain::settings::DictationLanguage;
 use domain::time::Moment;
 use domain::writing::TextToWrite;
 
@@ -16,14 +17,24 @@ pub(crate) fn at_ms(millis: u64) -> Moment {
     Moment::from_millis(millis)
 }
 
-/// Une dictée démarrée par le raccourci de dictée à `now`, et son numéro lu dans l'ordre de lancement du moteur.
+/// La langue de dictée `fr-FR`.
+pub(crate) fn french() -> DictationLanguage {
+    DictationLanguage("fr-FR".to_owned())
+}
+
+/// La langue de dictée `en-US`.
+pub(crate) fn english() -> DictationLanguage {
+    DictationLanguage("en-US".to_owned())
+}
+
+/// Une dictée en `fr-FR` démarrée par le raccourci de dictée à `now`, et son numéro lu dans l'ordre de lancement du moteur.
 pub(crate) fn started(now: Moment) -> (Dictation, SessionId) {
     let mut dictation = Dictation::new();
-    let step = dictation.request(Request::Toggle, now);
+    let step = dictation.request(Request::Toggle, now, &french());
     let session = step
         .iter()
         .find_map(|effect| match effect {
-            Effect::StartEngine(session) => Some(*session),
+            Effect::StartEngine(session, _) => Some(*session),
             _ => None,
         })
         .expect("le raccourci de dictée lance le moteur de dictée");
@@ -64,6 +75,20 @@ pub(crate) fn listening_with_bonjour(now: Moment) -> (Dictation, SessionId) {
         now,
     );
     (dictation, session)
+}
+
+/// La langue portée par l'état `state` de la dictée ; `None` hors dictée.
+pub(crate) fn language_of(state: &DictationState) -> Option<DictationLanguage> {
+    match state {
+        DictationState::Starting { language, .. }
+        | DictationState::Preparing { language, .. }
+        | DictationState::Listening { language, .. }
+        | DictationState::Writing { language, .. } => Some(language.clone()),
+        DictationState::Idle
+        | DictationState::WritingBeforeQuit { .. }
+        | DictationState::Quitting
+        | DictationState::Quit => None,
+    }
 }
 
 /// Vrai si la dictée est en écoute.

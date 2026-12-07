@@ -5,7 +5,13 @@ use domain::dictation::{
     Dictation, DictationState, Effect, EngineEvent, EngineSignal, PanelView, Request, SessionId,
     Step,
 };
+use domain::settings::DictationLanguage;
 use domain::time::Moment;
+
+/// La langue de dictée `fr-FR`.
+fn french() -> DictationLanguage {
+    DictationLanguage("fr-FR".to_owned())
+}
 
 /// L'instant `secs` secondes.
 fn at(secs: u64) -> Moment {
@@ -16,10 +22,10 @@ fn at(secs: u64) -> Moment {
 fn listening_with(fixed: Option<&str>, now: Moment) -> (Dictation, SessionId) {
     let mut dictation = Dictation::new();
     let session = dictation
-        .request(Request::Toggle, now)
+        .request(Request::Toggle, now, &french())
         .iter()
         .find_map(|effect| match effect {
-            Effect::StartEngine(session) => Some(*session),
+            Effect::StartEngine(session, _) => Some(*session),
             _ => None,
         })
         .expect("le raccourci de dictée lance le moteur de dictée");
@@ -61,8 +67,8 @@ fn stopping_writes_the_recognized_text_followed_by_one_space() {
     let (mut second, _) = listening_with(Some("Merci."), at(0));
 
     let written = [
-        writes(&first.request(Request::Toggle, at(5))),
-        writes(&second.request(Request::Toggle, at(5))),
+        writes(&first.request(Request::Toggle, at(5), &french())),
+        writes(&second.request(Request::Toggle, at(5), &french())),
     ]
     .concat();
 
@@ -75,7 +81,7 @@ fn stopping_writes_the_recognized_text_followed_by_one_space() {
 fn assert_nothing_written(fixed: Option<&str>) {
     let (mut dictation, session) = listening_with(fixed, at(0));
 
-    let step = dictation.request(Request::Toggle, at(5));
+    let step = dictation.request(Request::Toggle, at(5), &french());
 
     assert!(
         step.contains(&Effect::StopEngine(session)),

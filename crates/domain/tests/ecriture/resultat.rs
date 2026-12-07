@@ -5,9 +5,15 @@ use domain::dictation::{
     Dictation, DictationState, Effect, EngineEvent, EngineSignal, IconState, Notice, PanelView,
     Request, SessionId, Step,
 };
+use domain::settings::DictationLanguage;
 use domain::time::Moment;
 use domain::writing::{WRITE_TIMEOUT, WriteOutcome};
 use std::time::Duration;
+
+/// La langue de dictée `fr-FR`.
+fn french() -> DictationLanguage {
+    DictationLanguage("fr-FR".to_owned())
+}
 
 /// L'instant `millis` millisecondes.
 fn at_ms(millis: u64) -> Moment {
@@ -18,10 +24,10 @@ fn at_ms(millis: u64) -> Moment {
 fn listening_with_bonjour() -> (Dictation, SessionId) {
     let mut dictation = Dictation::new();
     let session = dictation
-        .request(Request::Toggle, at_ms(0))
+        .request(Request::Toggle, at_ms(0), &french())
         .iter()
         .find_map(|effect| match effect {
-            Effect::StartEngine(session) => Some(*session),
+            Effect::StartEngine(session, _) => Some(*session),
             _ => None,
         })
         .expect("le raccourci de dictée lance le moteur de dictée");
@@ -37,7 +43,7 @@ fn listening_with_bonjour() -> (Dictation, SessionId) {
 /// Une dictée en écriture depuis 5 s, arrêtée par l'utilisateur.
 fn writing_after_a_request() -> (Dictation, SessionId) {
     let (mut dictation, session) = listening_with_bonjour();
-    dictation.request(Request::Toggle, at_ms(5_000));
+    dictation.request(Request::Toggle, at_ms(5_000), &french());
     (dictation, session)
 }
 
@@ -67,6 +73,7 @@ fn the_writing_starts_when_the_dictation_stops() {
     assert_eq!(
         dictation.state(),
         &DictationState::Writing {
+            language: french(),
             session,
             after: None,
             since: at_ms(5_000),

@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-148 critères, 51 testés, 97 sans test.
+148 critères, 52 testés, 96 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -452,7 +452,7 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Quand l'utilisateur choisit la langue de dictée `en-US`
 - Alors la dictée en cours reste en `fr-FR` et la suivante sera en `en-US`
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/langue.rs
 
 ##### reglages.choisir-la-langue-de-dictee.choix-garde
 - Étant donné la langue de dictée « English (United States) » choisie par l'utilisateur sur un Mac dont la langue préférée est `fr-FR`

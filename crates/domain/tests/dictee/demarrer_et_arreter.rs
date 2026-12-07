@@ -1,7 +1,9 @@
 //! Démarrer et arrêter une dictée (règles `raccourci.bascule`, `dictee.une-seule-a-la-fois`,
 //! `dictee.tout-arret-ecrit`, `dictee.pas-d-annulation`).
 
-use crate::support::{at, event, listening, listening_with_bonjour, preparing, started, to_write};
+use crate::support::{
+    at, event, french, listening, listening_with_bonjour, preparing, started, to_write,
+};
 use domain::dictation::{
     Beep, Dictation, DictationState, Effect, EndCause, EngineEvent, IconState, PanelView, Request,
     SessionId,
@@ -24,7 +26,7 @@ fn requested_stop_without_text(session: SessionId) -> Vec<Effect> {
 fn the_dictation_shortcut_starts_a_dictation_when_there_is_none() {
     let mut dictation = Dictation::new();
 
-    let step = dictation.request(Request::Toggle, at(0));
+    let step = dictation.request(Request::Toggle, at(0), &french());
 
     let session = SessionId(1);
     assert_eq!(
@@ -32,12 +34,13 @@ fn the_dictation_shortcut_starts_a_dictation_when_there_is_none() {
         vec![
             Effect::Show(PanelView::Starting),
             Effect::Icon(IconState::Dictating),
-            Effect::StartEngine(session),
+            Effect::StartEngine(session, french()),
         ]
     );
     assert_eq!(
         dictation.state(),
         &DictationState::Starting {
+            language: french(),
             session,
             since: at(0)
         }
@@ -48,14 +51,14 @@ fn the_dictation_shortcut_starts_a_dictation_when_there_is_none() {
 fn start_from_the_menu_starts_a_dictation_when_there_is_none() {
     let mut dictation = Dictation::new();
 
-    let step = dictation.request(Request::Start, at(0));
+    let step = dictation.request(Request::Start, at(0), &french());
 
     assert_eq!(
         step,
         vec![
             Effect::Show(PanelView::Starting),
             Effect::Icon(IconState::Dictating),
-            Effect::StartEngine(SessionId(1)),
+            Effect::StartEngine(SessionId(1), french()),
         ]
     );
 }
@@ -64,7 +67,11 @@ fn start_from_the_menu_starts_a_dictation_when_there_is_none() {
 fn stop_from_the_menu_without_a_dictation_does_nothing() {
     let mut dictation = Dictation::new();
 
-    assert!(dictation.request(Request::Stop, at(0)).is_empty());
+    assert!(
+        dictation
+            .request(Request::Stop, at(0), &french())
+            .is_empty()
+    );
     assert_eq!(dictation.state(), &DictationState::Idle);
     assert_eq!(dictation.deadline(), None);
 }
@@ -75,12 +82,12 @@ fn stop_from_the_menu_without_a_dictation_does_nothing() {
 fn a_second_start_request_by_the_shortcut_stops_the_dictation_instead_of_starting_another() {
     let (mut dictation, session) = listening(at(0));
 
-    let step = dictation.request(Request::Toggle, at(5));
+    let step = dictation.request(Request::Toggle, at(5), &french());
 
     assert!(
         !step
             .iter()
-            .any(|effect| matches!(effect, Effect::StartEngine(_)))
+            .any(|effect| matches!(effect, Effect::StartEngine(..)))
     );
     assert_eq!(step, requested_stop_without_text(session));
     assert_eq!(dictation.state(), &DictationState::Idle);
@@ -92,7 +99,11 @@ fn start_from_the_menu_during_a_dictation_is_ignored() {
     for (mut dictation, _) in [started(at(0)), preparing(at(0)), listening(at(0))] {
         let before = dictation.state().clone();
 
-        assert!(dictation.request(Request::Start, at(1)).is_empty());
+        assert!(
+            dictation
+                .request(Request::Start, at(1), &french())
+                .is_empty()
+        );
         assert_eq!(dictation.state(), &before);
     }
 }
@@ -100,15 +111,16 @@ fn start_from_the_menu_during_a_dictation_is_ignored() {
 #[test]
 fn each_new_dictation_has_a_new_session_number() {
     let (mut dictation, first) = listening(at(0));
-    dictation.request(Request::Toggle, at(1));
+    dictation.request(Request::Toggle, at(1), &french());
 
-    let step = dictation.request(Request::Toggle, at(2));
+    let step = dictation.request(Request::Toggle, at(2), &french());
 
     let second = SessionId(first.0 + 1);
-    assert!(step.contains(&Effect::StartEngine(second)));
+    assert!(step.contains(&Effect::StartEngine(second, french())));
     assert_eq!(
         dictation.state(),
         &DictationState::Starting {
+            language: french(),
             session: second,
             since: at(2)
         }
@@ -120,7 +132,7 @@ fn each_new_dictation_has_a_new_session_number() {
 fn stopping_by_the_shortcut_writes_the_recognized_text() {
     let (mut dictation, session) = listening_with_bonjour(at(0));
 
-    let step = dictation.request(Request::Toggle, at(5));
+    let step = dictation.request(Request::Toggle, at(5), &french());
 
     assert_eq!(
         step,
@@ -135,6 +147,7 @@ fn stopping_by_the_shortcut_writes_the_recognized_text() {
     assert_eq!(
         dictation.state(),
         &DictationState::Writing {
+            language: french(),
             session,
             after: None,
             since: at(5),
@@ -155,7 +168,7 @@ fn stopping_from_the_menu_writes_the_recognized_text_with_the_provisional_text()
         at(1),
     );
 
-    let step = dictation.request(Request::Stop, at(5));
+    let step = dictation.request(Request::Stop, at(5), &french());
 
     assert!(step.contains(&Effect::Write(session, to_write("Bonjour. à tous "))));
 }
@@ -163,7 +176,7 @@ fn stopping_from_the_menu_writes_the_recognized_text_with_the_provisional_text()
 #[test]
 fn the_icon_returns_to_idle_once_the_text_is_written() {
     let (mut dictation, session) = listening_with_bonjour(at(0));
-    dictation.request(Request::Toggle, at(5));
+    dictation.request(Request::Toggle, at(5), &french());
 
     let step = dictation.written(session, WriteOutcome::Written, at(6));
 
@@ -175,7 +188,7 @@ fn the_icon_returns_to_idle_once_the_text_is_written() {
 #[test]
 fn the_end_of_another_writing_is_ignored() {
     let (mut dictation, session) = listening_with_bonjour(at(0));
-    dictation.request(Request::Toggle, at(5));
+    dictation.request(Request::Toggle, at(5), &french());
     let before = dictation.state().clone();
 
     assert!(
@@ -203,13 +216,14 @@ fn the_end_of_a_writing_outside_the_writing_is_ignored() {
 #[test]
 fn every_request_during_the_writing_is_ignored() {
     let (mut dictation, session) = listening_with_bonjour(at(0));
-    dictation.request(Request::Toggle, at(5));
+    dictation.request(Request::Toggle, at(5), &french());
 
     for request in [Request::Toggle, Request::Start, Request::Stop] {
-        assert!(dictation.request(request, at(6)).is_empty());
+        assert!(dictation.request(request, at(6), &french()).is_empty());
         assert_eq!(
             dictation.state(),
             &DictationState::Writing {
+                language: french(),
                 session,
                 after: None,
                 since: at(5),
@@ -223,7 +237,7 @@ fn every_request_during_the_writing_is_ignored() {
 fn stopping_during_the_language_preparation_writes_nothing_and_ends_the_dictation() {
     let (mut dictation, session) = preparing(at(0));
 
-    let step = dictation.request(Request::Toggle, at(5));
+    let step = dictation.request(Request::Toggle, at(5), &french());
 
     assert_eq!(step, requested_stop_without_text(session));
     assert_eq!(dictation.state(), &DictationState::Idle);
@@ -233,7 +247,7 @@ fn stopping_during_the_language_preparation_writes_nothing_and_ends_the_dictatio
 fn stopping_while_starting_writes_nothing_and_ends_the_dictation() {
     let (mut dictation, session) = started(at(0));
 
-    let step = dictation.request(Request::Toggle, at_300_ms());
+    let step = dictation.request(Request::Toggle, at_300_ms(), &french());
 
     assert_eq!(step, requested_stop_without_text(session));
     assert_eq!(dictation.state(), &DictationState::Idle);
@@ -253,7 +267,7 @@ fn stopping_with_spaces_only_writes_nothing() {
         at(1),
     );
 
-    let step = dictation.request(Request::Stop, at(5));
+    let step = dictation.request(Request::Stop, at(5), &french());
 
     assert_eq!(step, requested_stop_without_text(session));
 }

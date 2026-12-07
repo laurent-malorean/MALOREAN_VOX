@@ -1,7 +1,7 @@
 //! Arrêt au silence (règle `dictee.silence-arrete`) : seul un texte qui contient autre chose que des espaces relance
 //! le délai de 30 s, qui ne court que pendant l'écoute.
 
-use crate::support::{at, at_ms, event, is_listening, listening, preparing, to_write};
+use crate::support::{at, at_ms, event, french, is_listening, listening, preparing, to_write};
 use domain::dictation::{
     Beep, DictationState, Effect, EndCause, EngineEvent, IconState, MicLevel, PanelView,
 };
@@ -46,6 +46,7 @@ fn thirty_seconds_after_the_last_text_the_dictation_stops_and_writes() {
     assert_eq!(
         dictation.state(),
         &DictationState::Writing {
+            language: french(),
             session,
             after: None,
             since: at(40),
@@ -182,7 +183,13 @@ fn the_language_preparation_does_not_count_as_silence() {
     let step = dictation.tick(at(60));
 
     assert!(step.is_empty());
-    assert_eq!(dictation.state(), &DictationState::Preparing { session });
+    assert_eq!(
+        dictation.state(),
+        &DictationState::Preparing {
+            session,
+            language: french()
+        }
+    );
     event(&mut dictation, session, EngineEvent::Listening, at(60));
     assert_eq!(dictation.deadline(), Some(at(90)));
 }
