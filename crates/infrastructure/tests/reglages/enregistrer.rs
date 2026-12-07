@@ -382,3 +382,14 @@ fn without_a_home_the_file_cannot_be_read_nor_written() {
     assert!(file.write(&Settings::default()).is_err());
     assert!(file.set_aside(crate::support::LAUNCH_TIME).is_err());
 }
+
+#[test]
+fn the_file_shows_its_folder_for_debugging() {
+    let test = TestDir::new("debogage");
+    let dir = test.settings_dir();
+
+    let shown = format!("{:?}", JsonSettingsFile::in_dir(&dir));
+
+    assert!(shown.contains("JsonSettingsFile"), "{shown}");
+    assert!(shown.contains(&dir.display().to_string()), "{shown}");
+}

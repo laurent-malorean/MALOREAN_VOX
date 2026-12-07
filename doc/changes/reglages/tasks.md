@@ -155,33 +155,33 @@
 - [x] Reportés ici par les étapes 3, 4 et 6 : `next_dictation`, lecture des langues au lancement sur un fil à part, `open_welcome`, retrait des adaptations « Provisoire » de `Dictate`, refus de macOS sans message quand l'état relu est déjà celui voulu : rouge → vert → nettoyage
 
 ### Étape 8 — Adaptateur : fichier des réglages
-- [ ] reglages.appliquer.relance : rouge → vert → nettoyage
-- [ ] reglages.appliquer.valeurs-par-defaut (partie 3) : rouge → vert → nettoyage
-- [ ] reglages.appliquer.enregistrement-entier : rouge → vert → nettoyage
-- [ ] reglages.appliquer.premier-enregistrement : rouge → vert → nettoyage
-- [ ] reglages.appliquer.changements-rapproches : rouge → vert → nettoyage
-- [ ] reglages.appliquer.fichier-verrouille (partie 3) : rouge → vert → nettoyage
-- [ ] reglages.appliquer.modification-externe : rouge → vert → nettoyage
-- [ ] reglages.appliquer.modification-externe-puis-changement : rouge → vert → nettoyage
-- [ ] reglages.appliquer.champ-inconnu-garde (partie 3) : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.abime (partie 3) : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.vide (classement et partie 3) : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.tronque (classement et partie 3) : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.pas-un-objet (classement) : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.mis-de-cote-intact : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.deux-fois : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.valeur-invalide (partie 3) : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.encodage-invalide (classement et partie 3) : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.trop-gros (partie fichier) : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.meme-seconde : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.mise-de-cote-impossible : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.lecture-refusee : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.arret-brutal-pendant-la-mise-de-cote : rouge → vert → nettoyage
-- [ ] raccourci.choisir.garde-apres-relance : rouge → vert → nettoyage
-- [ ] raccourci.refuser-une-touche-de-texte.non-garde : rouge → vert → nettoyage
-- [ ] raccourci.retablir.s-applique-et-se-garde (partie 3) : rouge → vert → nettoyage
-- [ ] reglages.choisir-la-langue-de-dictee.choix-plus-transcrit-garde (partie 3) : rouge → vert → nettoyage
-- [ ] reglages.choisir-le-micro.retour-au-micro-de-macos (partie 3) : rouge → vert → nettoyage
+- [x] reglages.appliquer.relance : rouge → vert → nettoyage
+- [x] reglages.appliquer.valeurs-par-defaut (partie 3) : rouge → vert → nettoyage
+- [x] reglages.appliquer.enregistrement-entier : rouge → vert → nettoyage
+- [x] reglages.appliquer.premier-enregistrement : rouge → vert → nettoyage
+- [x] reglages.appliquer.changements-rapproches : rouge → vert → nettoyage
+- [x] reglages.appliquer.fichier-verrouille (partie 3) : rouge → vert → nettoyage
+- [x] reglages.appliquer.modification-externe : rouge → vert → nettoyage
+- [x] reglages.appliquer.modification-externe-puis-changement : rouge → vert → nettoyage
+- [x] reglages.appliquer.champ-inconnu-garde (partie 3) : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.abime (partie 3) : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.vide (classement et partie 3) : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.tronque (classement et partie 3) : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.pas-un-objet (classement) : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.mis-de-cote-intact : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.deux-fois : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.valeur-invalide (partie 3) : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.encodage-invalide (classement et partie 3) : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.trop-gros (partie fichier) : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.meme-seconde : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.mise-de-cote-impossible : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.lecture-refusee : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.arret-brutal-pendant-la-mise-de-cote : rouge → vert → nettoyage
+- [x] raccourci.choisir.garde-apres-relance : rouge → vert → nettoyage
+- [x] raccourci.refuser-une-touche-de-texte.non-garde : rouge → vert → nettoyage
+- [x] raccourci.retablir.s-applique-et-se-garde (partie 3) : rouge → vert → nettoyage
+- [x] reglages.choisir-la-langue-de-dictee.choix-plus-transcrit-garde (partie 3) : rouge → vert → nettoyage
+- [x] reglages.choisir-le-micro.retour-au-micro-de-macos (partie 3) : rouge → vert → nettoyage
 
 ### Étape 9 — Adaptateurs Swift
 - [ ] reglages.choisir-la-langue-de-dictee.catalogue-de-macos : rouge → vert → nettoyage
@@ -213,12 +213,12 @@
 
 ### Critères que le plan technique n'attribue à aucune étape
 - [x] reglages.appliquer.fichier-verrouille-sous-le-controle-change : rouge → vert → nettoyage (cas « Raccourci » fait à l'étape 5 ; cas « Micro » fait à l'étape 7)
-- [ ] reglages.recevoir-la-dictee.essai-jamais-enregistre : rouge → vert → nettoyage (partie 2 faite à l'étape 4 ; parties 3 aux étapes 8 et 10)
+- [ ] reglages.recevoir-la-dictee.essai-jamais-enregistre : rouge → vert → nettoyage (partie 2 faite à l'étape 4 ; partie 3 fichier faite à l'étape 8 ; partie 3 fenêtre : étape 10)
 - [ ] reglages.recevoir-la-dictee.raccourcis-d-edition : rouge → vert → nettoyage
 - [ ] reglages.recevoir-la-dictee.raccourcis-d-edition-champ-vide : rouge → vert → nettoyage
 - [x] reglages.lancer-a-l-ouverture-de-session.approbation-demandee-a-l-ouverture : rouge → vert → nettoyage (fait à l'étape 6)
-- [ ] reglages.lancer-a-l-ouverture-de-session.fichier-sans-effet : rouge → vert → nettoyage (partie 2 faite à l'étape 6 ; partie 3 : étape 8)
-- [ ] reglages.lire-un-fichier-illisible.taille-limite : rouge → vert → nettoyage
+- [x] reglages.lancer-a-l-ouverture-de-session.fichier-sans-effet : rouge → vert → nettoyage (partie 2 faite à l'étape 6 ; partie 3 faite à l'étape 8)
+- [x] reglages.lire-un-fichier-illisible.taille-limite : rouge → vert → nettoyage (fait à l'étape 8)
 - [ ] reglages.ouvrir-une-seule-fenetre.sans-focus-a-l-ouverture : rouge → vert → nettoyage
 - [ ] reglages.ouvrir-une-seule-fenetre.cmd-w-ferme : rouge → vert → nettoyage
 
@@ -536,6 +536,68 @@ Couverture mesurée (`cargo llvm-cov nextest --branch`, comme la barrière) : co
 | Langues lues au lancement sur un fil à part, attendues par une dictée qui démarre avant | ✅ fait (sans étiquette) | `prochaine_dictee::a_dictation_starting_before_the_languages_are_read_waits_for_the_launch_reading`, `…_serve_every_dictation_until_the_settings_open` |
 | Micros lus seulement si un micro est choisi | ✅ fait (sans étiquette) | `prochaine_dictee::the_microphones_are_read_only_when_one_is_chosen`, `demarrer::the_mac_default_microphone_does_not_ask_the_catalog` |
 | Refus de macOS alors que l'état relu est déjà celui voulu : aucun message (décision de la session principale) | ✅ fait (sans étiquette) | `basculer::a_registration_refused_while_macos_already_says_registered_shows_checked_without_a_message`, `…_removal_refused_while_macos_already_says_not_registered_…` |
+
+Étape 8 (adaptateur : fichier des réglages), faite par le développeur le 07/12/2026. Code : `crates/infrastructure/src/settings_file.rs` (nouveau : `JsonSettingsFile` avec `user`, `under_home`, `in_dir`, `with_steps`, `path` ; `parse_settings` ; `FileSteps`, `SystemFileSteps` ; `SETTINGS_FILE_NAME`), `crates/infrastructure/src/system_clock.rs` (`SystemClock::local_now` par `/bin/date +%Y%m%d%H%M%S`, attente maximale 2 s ; `local_time_from`, `parse_local_date_time`), `default_settings.rs` supprimé avec son test (`tests/assemblage/reglages.rs`), le comportement qu'il protégeait (aucun fichier) n'existant plus ; `crates/app/src/main.rs` prend `JsonSettingsFile::user()` (le commentaire « Provisoire » ne garde que la fenêtre et le fil du lancement) ; `tests/mac/assemblee.rs` prend un fichier absent dans `tmp/tests-assemblee/` du projet. Tests : `crates/infrastructure/tests/reglages/` (`lecture.rs`, `mise_de_cote.rs`, `enregistrer.rs`, `horloge.rs`, aides `support.rs` : dossier neuf par test dans `tmp/tests-reglages/`, droits rendus et dossier retiré à la fin ; `Mac::launch` = `AdjustSettings` réel sur un `JsonSettingsFile` neuf, faux catalogues ; `StopAfter` = opérations réelles arrêtées net après n opérations, l'écriture en cours n'en laissant que la moitié). Ils tournent dans la barrière (aucune autorisation du Mac). Commit `6e70689` (test et code ensemble, la barrière refusant un test rouge), puis le commit de ce bilan (survivants de mutation traités).
+
+Rouge vu (ébauche qui compilait : `read` rendant toujours « aucun fichier », `write` et `set_aside` toujours refusés, `parse_settings` rendant toujours « illisible », `local_now` et ses aides rendant toujours `None`), sortie relevée dans `tmp/rouge-etape8.txt` : 36 tests rouges sur 48, dont :
+- `relance`, `changements-rapproches`, `modification-externe` : `left: Off, right: On` ; `modification-externe-puis-changement` : `left: DictationLanguage("fr-FR"), right: DictationLanguage("en-US")` ; `premier-enregistrement` : `assertion failed: dir.join(SETTINGS_FILE_NAME).is_file()` ;
+- `enregistrement-entier`, `champ-inconnu-garde`, `fichier-sans-effet` : `arrêt après 0 | left: Missing, right: Kept` ;
+- `abime`, `vide`, `tronque`, `encodage-invalide`, `trop-gros` (sur disque), `mise-de-cote-impossible` : `left: Missing, right: SetAside` ; `taille-limite` : sans disque `left: Unreadable, right: Readable(StoredFields { beeps: Some(Bool(true)), … })`, sur disque `left: Missing, right: Kept` ; `valeur-invalide` : `left: Off, right: On` ; `lecture-refusee` : `left: Missing, right: Untouchable` ;
+- `mis-de-cote-intact` : `fichier mis de côté: … NotFound` ; `deux-fois` : `left: None, right: Some(SetAsideName("reglages.illisible-20261208-091500"))` ; `meme-seconde` : `left: None, right: Some("reglages.illisible-20261207-140305-2")` ; `arret-brutal-pendant-la-mise-de-cote` : `["settings.json"]` (contenu jamais mis de côté) ;
+- `garde-apres-relance`, `retablir.s-applique-et-se-garde` : `left: Tap(… Command, Right …), right: FunctionKey(5)` ; `choix-plus-transcrit-garde` : `left: DictationLanguage("fr-FR"), right: DictationLanguage("it-IT")` ; `retour-au-micro-de-macos` : `left: None, right: Some(MicrophoneId("micro-usb-1"))` (le micro choisi n'était même pas lu) ;
+- sans étiquette : forme des champs lus et écrits, emplacement sous le dossier de l'utilisateur, sans dossier de l'utilisateur, dossier à la place du fichier, 99 noms, heure locale lue et texte de `/bin/date` : rouges.
+- Pas de rouge possible contre cette ébauche (attendu « rien d'écrit », « illisible » ou « aucune heure », ce qu'elle donnait déjà) : `fichier-verrouille` (partie 3), `refuser-une-touche-de-texte.non-garde`, `essai-jamais-enregistre` (partie 3), `valeurs-par-defaut` (partie 3) ; classement sans disque de `vide`, `tronque`, `abime`, `pas-un-objet`, `encodage-invalide` ; heure locale d'un programme absent, d'une autre réponse, d'un programme muet. Chacun vérifie aussi ce qui reste vrai après le code (fichier inchangé octet pour octet, droits, aucun fichier mis de côté).
+
+Mutation des fichiers modifiés (`settings_file.rs`, `system_clock.rs`, `--test-package infrastructure`, `TMPDIR` dans `tmp/mutants-copie` du dépôt principal, `--test-tool nextest`) : 61 mutants, 46 détectés, 13 non compilables, 2 survivants, traités :
+- `Debug` de `JsonSettingsFile` remplacé par `Ok(())` : test ajouté (`enregistrer::the_file_shows_its_folder_for_debugging`) ; repassé : détecté.
+- Garde « nom absent » de la mise de côté remplacée par `true` : mutant équivalent (un nom qui ne peut pas être vérifié, dossier sans droit de parcours, ne peut pas non plus recevoir le renommage) ; la garde est retirée, le code tente le renommage dès que le nom n'est pas vu, avec ce motif en commentaire ; repassé : non compilable. Aucun code métier changé : pas de mutation du domaine ni des cas d'usage.
+
+Couverture mesurée (barrière, `cargo llvm-cov nextest --branch`) : code métier lignes 99,4 %, branches 96,1 % ; reste lignes 97,2 %, branches 89,6 % (lignes 96,8 % et branches 88,3 % à l’étape 7).
+
+Écarts et décisions de détail :
+- Mise de côté sans écrasement : macOS n'offre pas de renommage exclusif dans la bibliothèque standard ; le nom est vérifié puis le fichier renommé. Seule l'application écrit des noms `reglages.illisible-…`, une fois par lancement, sous le verrou d'`AdjustSettings` : pas de course. Un lien dur puis un retrait aurait laissé le contenu sous deux noms après un arrêt brutal (`arret-brutal-pendant-la-mise-de-cote`).
+- Sans dossier de l'utilisateur (`HOME` absent), le fichier se lit comme « lecture refusée » : valeurs par défaut, jamais écrit, message « Impossible d'enregistrer les réglages. » à chaque changement. Un chemin à la place du fichier qui est un dossier, ou une lecture qui échoue après l'ouverture, se classe de même (`Inaccessible`).
+- Lecture d'un micro : un objet avec `id` et `name` textes est un micro, même avec d'autres clés (perdues à la réécriture) ; toute autre forme est `Other`.
+- Fichier écrit en JSON indenté, clés par ordre alphabétique, fin de ligne finale.
+- `essai-jamais-enregistre` (partie 3 fichier) : prouvé ici sans fenêtre ; la partie fenêtre (champ vide à la réouverture) reste à l'étape 10.
+- `raccourci.refuser-une-touche-de-texte.non-garde` : le refus de Maj+A est décidé par le domaine avant tout enregistrement ; le test de niveau 3 vérifie le refus, puis la relance (« ⌘ droite ») et le fichier inchangé octet pour octet.
+- Noms nouveaux, à reporter dans l'ontologie : `FileSteps`, `SystemFileSteps`, `SETTINGS_FILE_NAME`, `JsonSettingsFile::{user, under_home, in_dir, with_steps, path}`, `local_time_from`, `parse_local_date_time`. `DefaultSettings` disparaît du code.
+
+| Exigence / critère / règle | État | Prouvé par |
+|---|---|---|
+| reglages.appliquer.relance | ✅ fait | `enregistrer::beeps_turned_on_are_still_on_after_a_relaunch` |
+| reglages.appliquer.valeurs-par-defaut | ✅ fait (partie 3) | `lecture::without_a_file_the_defaults_apply_and_nothing_is_written_or_set_aside` |
+| reglages.appliquer.enregistrement-entier | ✅ fait | `enregistrer::a_crash_at_any_step_of_a_save_leaves_a_whole_readable_file` |
+| reglages.appliquer.premier-enregistrement | ✅ fait | `enregistrer::the_first_save_creates_the_folder_and_the_file` |
+| reglages.appliquer.changements-rapproches | ✅ fait | `enregistrer::two_changes_made_together_are_both_kept` |
+| reglages.appliquer.fichier-verrouille | ✅ fait (partie 3) | `enregistrer::a_read_only_file_and_folder_keep_their_bytes_and_the_beeps_are_off_after_a_relaunch` |
+| reglages.appliquer.modification-externe | ✅ fait | `enregistrer::the_file_written_by_another_program_is_read_only_at_the_next_launch` |
+| reglages.appliquer.modification-externe-puis-changement | ✅ fait | `enregistrer::the_last_save_of_the_application_wins_over_the_other_program` |
+| reglages.appliquer.champ-inconnu-garde | ✅ fait (partie 3) | `enregistrer::an_unknown_field_is_written_back_as_it_was` |
+| reglages.lire-un-fichier-illisible.abime | ✅ fait (classement et partie 3) | `lecture::a_file_that_is_not_json_is_unreadable`, `lecture::a_damaged_file_is_set_aside_under_the_launch_time_with_its_content` |
+| reglages.lire-un-fichier-illisible.vide | ✅ fait (classement et partie 3) | `lecture::an_empty_file_is_unreadable`, `lecture::an_empty_file_is_set_aside_and_not_rewritten` |
+| reglages.lire-un-fichier-illisible.tronque | ✅ fait (classement et partie 3) | `lecture::a_truncated_file_is_unreadable`, `lecture::a_truncated_file_is_set_aside_and_the_beeps_are_off` |
+| reglages.lire-un-fichier-illisible.pas-un-objet | ✅ fait (classement) | `lecture::valid_json_that_is_not_an_object_is_unreadable` |
+| reglages.lire-un-fichier-illisible.mis-de-cote-intact | ✅ fait | `mise_de_cote::the_set_aside_file_keeps_its_bytes_when_the_beeps_are_turned_on` |
+| reglages.lire-un-fichier-illisible.deux-fois | ✅ fait | `mise_de_cote::two_unreadable_files_found_on_two_days_are_kept_side_by_side` |
+| reglages.lire-un-fichier-illisible.valeur-invalide | ✅ fait (partie 3) | `lecture::a_refused_shortcut_in_the_file_gives_the_default_shortcut_and_keeps_the_other_values` |
+| reglages.lire-un-fichier-illisible.encodage-invalide | ✅ fait (classement et partie 3) | `lecture::bytes_that_are_not_utf8_are_unreadable`, `lecture::a_file_that_is_not_utf8_is_set_aside_with_its_bytes` |
+| reglages.lire-un-fichier-illisible.trop-gros | ✅ fait (partie fichier ; icône en 2 s : étape 11) | `lecture::a_file_of_two_megabytes_is_set_aside_and_not_rewritten` |
+| reglages.lire-un-fichier-illisible.taille-limite | ✅ fait | `lecture::a_file_of_exactly_the_limit_is_read_and_one_byte_more_is_unreadable`, `lecture::on_disk_a_file_of_the_limit_is_kept_and_one_byte_more_is_set_aside` |
+| reglages.lire-un-fichier-illisible.meme-seconde | ✅ fait | `mise_de_cote::a_set_aside_name_already_taken_in_the_same_second_gets_a_number` |
+| reglages.lire-un-fichier-illisible.mise-de-cote-impossible | ✅ fait | `mise_de_cote::an_unreadable_file_in_a_read_only_folder_stays_and_is_never_rewritten` |
+| reglages.lire-un-fichier-illisible.lecture-refusee | ✅ fait | `lecture::a_file_the_application_may_not_read_is_never_touched` |
+| reglages.lire-un-fichier-illisible.arret-brutal-pendant-la-mise-de-cote | ✅ fait | `mise_de_cote::a_crash_at_any_step_of_the_set_aside_neither_loses_nor_duplicates_the_content` |
+| raccourci.choisir.garde-apres-relance | ✅ fait | `enregistrer::the_f5_shortcut_is_still_f5_after_a_relaunch` |
+| raccourci.refuser-une-touche-de-texte.non-garde | ✅ fait | `enregistrer::a_refused_shift_a_is_not_kept_after_a_relaunch` |
+| raccourci.retablir.s-applique-et-se-garde | ✅ fait (partie 3) | `enregistrer::the_restored_default_shortcut_is_kept_after_a_relaunch` |
+| reglages.choisir-la-langue-de-dictee.choix-plus-transcrit-garde | ✅ fait (partie 3) | `enregistrer::a_language_macos_no_longer_transcribes_stays_in_the_file_and_serves_again_later` |
+| reglages.choisir-le-micro.retour-au-micro-de-macos | ✅ fait (partie 3) | `enregistrer::going_back_to_the_mac_microphone_is_kept_while_usb_is_plugged` |
+| reglages.recevoir-la-dictee.essai-jamais-enregistre | ✅ fait (partie 3 fichier ; fenêtre : étape 10) | `enregistrer::opening_closing_and_reopening_the_settings_leave_the_file_byte_for_byte` |
+| reglages.lancer-a-l-ouverture-de-session.fichier-sans-effet | ✅ fait (partie 3 ; partie 2 : étape 6) | `enregistrer::the_launch_at_login_field_of_the_file_is_written_back_as_it_was` |
+| règle reglages.illisibles-mis-de-cote | ✅ exécutée par l'adaptateur (renommage sans écrasement, jamais de réécriture) ; décidée par le domaine et le cas d'usage | `lecture.rs`, `mise_de_cote.rs` |
+| Heure locale (`SystemClock::local_now`) | ✅ fait (sans étiquette) | `horloge::the_local_time_of_the_mac_is_read`, `…_the_text_of_date_is_read_digit_by_digit`, `…_a_text_that_is_not_a_local_time_gives_none`, `…_a_missing_program_…`, `…_answers_something_else_…`, `…_a_silent_program_is_given_up_after_the_wait` |
+| Forme du fichier, emplacement, dossier de l'utilisateur absent, dossier à la place du fichier, 99 noms | ✅ fait (sans étiquette) | `lecture::every_known_field_is_read_by_the_form_of_its_value`, `…_a_value_of_another_form_…`, `…_a_settings_path_that_is_a_folder_is_untouchable`, `enregistrer::every_choice_is_written_under_its_name_and_no_choice_is_absent`, `…_the_user_file_is_in_the_application_support_folder_of_the_home`, `…_without_a_home_the_file_cannot_be_read_nor_written`, `mise_de_cote::the_last_of_the_ninety_nine_names_is_tried_and_none_after_it` |
 
 ## Rapport de cohérence
 - Écarts trouvés :

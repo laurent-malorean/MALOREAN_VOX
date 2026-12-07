@@ -197,15 +197,13 @@ impl SettingsStore for JsonSettingsFile {
         for attempt in 1..=SETTINGS_SET_ASIDE_ATTEMPTS {
             let name = SetAsideName::new(at, attempt);
             let target = dir.join(name.as_str());
-            match fs::symlink_metadata(&target) {
-                Ok(_) => {}
-                Err(error) if error.kind() == io::ErrorKind::NotFound => {
-                    self.steps
-                        .rename(&settings, &target)
-                        .map_err(|_| SettingsFileError)?;
-                    return Ok(name);
-                }
-                Err(_) => return Err(SettingsFileError),
+            // Un nom qui ne peut pas être vérifié (dossier sans droit de parcours) ne peut pas non plus recevoir le
+            // renommage, qui échoue alors pour la même raison : rien n'est jamais écrasé.
+            if fs::symlink_metadata(&target).is_err() {
+                self.steps
+                    .rename(&settings, &target)
+                    .map_err(|_| SettingsFileError)?;
+                return Ok(name);
             }
         }
         Err(SettingsFileError)
