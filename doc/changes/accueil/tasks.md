@@ -201,6 +201,8 @@ Dépendance `block2` 0.6 (directe, `crates/macos`) : version 0.6.2 déjà résol
 - Constante `AVMediaTypeAudio` absente : `SystemPermissionRequester` répond aussitôt `Refused` (jamais `Granted`, jamais `NeverAsked` comme le veut le contrat du port) ; constante `kAXTrustedCheckOptionPrompt` absente : la page Accessibilité s'ouvre sans inscription. Détails non tranchés par le plan, décidés ici.
 - Mutation : aucun code métier changé (seule une déclaration de port, sans logique, dans `crates/application`) ; la mutation des cas d'usage ne porte rien de neuf.
 
+Commit de l'étape 6 (tests et code ensemble) : `8b4d367` (`feat(macos): ask macOS for the microphone and open the privacy pages of System Settings`), barrière `scripts/ci.sh` verte (couverture et `cargo deny` compris).
+
 ## Rapport de cohérence
 - Écarts trouvés :
   - `PermissionWatch::keyboard_outcome` ne rend rien (le plan dit `Vec<WatchEffect>`) : aucune issue de mise en route ne produit d'effet (« Tout est prêt » ne dépend que des autorisations ; une mise en route ratée est refaite à l'échéance par `tick`). Rendre une liste toujours vide laisserait un mutant équivalent. Doute mineur, à reprendre par l'étape 4 si elle tient à la signature du plan.
