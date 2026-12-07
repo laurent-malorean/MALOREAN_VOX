@@ -271,3 +271,18 @@ fn only_brazilian_portuguese_is_available() {
         InterfaceLanguage::Spanish
     );
 }
+
+// --- Panneau d'essai : langue et texte donnés par leur identifiant ---
+
+#[test]
+fn a_language_and_a_text_are_found_by_their_identifier() {
+    for language in InterfaceLanguage::ALL {
+        assert_eq!(InterfaceLanguage::from_tag(language.tag()), Some(language));
+    }
+    for key in TextKey::ALL {
+        assert_eq!(TextKey::from_id(key.id()), Some(key));
+    }
+    assert_eq!(InterfaceLanguage::from_tag("fr-FR"), None);
+    assert_eq!(InterfaceLanguage::from_tag(""), None);
+    assert_eq!(TextKey::from_id("inconnu"), None);
+}

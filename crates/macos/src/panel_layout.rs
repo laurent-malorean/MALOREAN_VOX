@@ -241,3 +241,13 @@ fn bars_content_start() -> f64 {
     let bars = BAR_WIDTH.mul_add(BAR_COUNT_F, BAR_GAP * (BAR_COUNT_F - 1.0));
     (BARS_WIDTH - (INDICATOR_SIZE + INDICATOR_GAP + bars)) / 2.0
 }
+
+/// Un cadre mesuré depuis le coin haut gauche de l'écran principal (liste des fenêtres de macOS), en coordonnées
+/// d'AppKit (depuis le coin bas gauche), pour un écran principal de hauteur `main_height`.
+#[must_use]
+pub fn from_top_left(frame: Rect, main_height: f64) -> Rect {
+    Rect {
+        y: main_height - (frame.y + frame.height),
+        ..frame
+    }
+}

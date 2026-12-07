@@ -3,8 +3,8 @@
 
 use domain::dictation::MicLevel;
 use macos::panel_layout::{
-    Placement, Rect, ScreenFrame, ScreenId, Shape, Size, bar_frames, bar_heights, indicator_frame,
-    panel_frame, panel_size, text_layout,
+    Placement, Rect, ScreenFrame, ScreenId, Shape, Size, bar_frames, bar_heights, from_top_left,
+    indicator_frame, panel_frame, panel_size, text_layout,
 };
 
 const MAIN: ScreenId = ScreenId(1);
@@ -345,4 +345,20 @@ proptest::proptest! {
         proptest::prop_assert!(frame.y >= visible.y);
         proptest::prop_assert!(frame.y + frame.height <= visible.y + visible.height / 2.0 + 1e-9);
     }
+}
+
+// --- Fenêtre de l'application au premier plan ---
+
+#[test]
+fn a_window_frame_measured_from_the_top_of_the_main_screen_is_turned_to_appkit_coordinates() {
+    // Écran principal de 1 080 pt de haut : une fenêtre à 100 pt du haut, de 300 pt de haut, a son bas à 680 pt.
+    assert_eq!(
+        from_top_left(rect(200.0, 100.0, 500.0, 300.0), 1080.0),
+        rect(200.0, 680.0, 500.0, 300.0)
+    );
+    // Second écran plus haut que le principal : au-dessous de son bas, l'ordonnée devient négative.
+    assert_eq!(
+        from_top_left(rect(2000.0, 1200.0, 400.0, 200.0), 1080.0),
+        rect(2000.0, -320.0, 400.0, 200.0)
+    );
 }

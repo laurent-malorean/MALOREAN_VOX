@@ -267,7 +267,7 @@ Si le moteur de dictée envoie l'événement « échec de la préparation » (t�
 - Quand le panneau d'écoute est affiché
 - Alors la valeur de l'élément « Message » est le texte complet, sur deux lignes au plus, son cadre est entièrement dans la fenêtre « Panneau d'écoute », et cette fenêtre fait 520 points de large au plus
 - Niveau : 3 (adaptateur d'interface, cadres lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/niveau3.rs
 
 ### dictee.arreter
 Règle appliquée : ontologie › raccourci.bascule, dictee.tout-arret-ecrit, dictee.pas-d-annulation

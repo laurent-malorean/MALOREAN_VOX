@@ -9,11 +9,25 @@ publish.workspace = true
 [dependencies]
 domain.workspace = true
 application.workspace = true
+dispatch2 = "0.3"
 fluent-bundle = "0.16"
+objc2 = "0.6"
+objc2-app-kit = "0.3"
+objc2-core-foundation = "0.3"
+objc2-core-graphics = "0.3"
+objc2-foundation = "0.3"
 unic-langid = "0.9"
+objc2-quartz-core = "0.3"
 
 [lints]
 workspace = true
 
 [dev-dependencies]
 proptest.workspace = true
+
+# Tests d'AppKit : AppKit ne se touche que depuis le fil principal, que le harnais de libtest ne donne pas à un test.
+# Ce harnais minimal fait tourner chaque test sur le fil principal et parle à nextest comme libtest.
+[[test]]
+name = "appkit"
+path = "tests/appkit/main.rs"
+harness = false

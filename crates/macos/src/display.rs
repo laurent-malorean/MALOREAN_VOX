@@ -1,0 +1,72 @@
+//! `AppKitDisplay` : l'adaptateur du port `DictationDisplay`. Chaque appel, fait depuis le fil de la dictée, est posté
+//! sur le fil principal, jamais attendu ; il ne fait qu'appliquer la vue décidée par le domaine.
+
+use crate::listening_panel::ListeningPanel;
+use crate::main_thread::post;
+use crate::status_item::StatusIcon;
+use crate::texts::Texts;
+use application::dictation_requests::DictationRequests;
+use application::ports::DictationDisplay;
+use dispatch2::MainThreadBound;
+use domain::dictation::{IconState, MicLevel, PanelView};
+use objc2::MainThreadMarker;
+use std::sync::Arc;
+
+/// Le panneau d'écoute et l'icône de la barre des menus, gardés pour le fil principal.
+#[derive(Debug)]
+pub struct Interface {
+    /// Le panneau d'écoute.
+    pub panel: ListeningPanel,
+    /// L'icône de la barre des menus et son menu.
+    pub icon: StatusIcon,
+}
+
+/// L'affichage de la dictée par AppKit.
+#[derive(Debug, Clone)]
+pub struct AppKitDisplay {
+    interface: Arc<MainThreadBound<Interface>>,
+}
+
+impl AppKitDisplay {
+    /// Crée le panneau d'écoute (caché) et l'icône (au repos), dont le menu envoie ses demandes à `requests`.
+    #[must_use]
+    pub fn new(mtm: MainThreadMarker, texts: &Texts, requests: DictationRequests) -> Self {
+        let interface = Interface {
+            panel: ListeningPanel::new(mtm, texts.clone()),
+            icon: StatusIcon::new(mtm, texts.clone(), requests),
+        };
+        Self {
+            interface: Arc::new(MainThreadBound::new(interface, mtm)),
+        }
+    }
+
+    /// Le panneau et l'icône, sur le fil principal (lus par les tests).
+    #[must_use]
+    pub fn interface(&self, mtm: MainThreadMarker) -> &Interface {
+        self.interface.get(mtm)
+    }
+
+    fn on_main(&self, work: impl FnOnce(&Interface) + Send + 'static) {
+        let interface = Arc::clone(&self.interface);
+        post(move |mtm| work(interface.get(mtm)));
+    }
+}
+
+impl DictationDisplay for AppKitDisplay {
+    fn show_panel(&self, view: PanelView) {
+        self.on_main(move |interface| interface.panel.show(view));
+    }
+
+    fn show_level(&self, level: MicLevel) {
+        self.on_main(move |interface| interface.panel.show_level(level));
+    }
+
+    fn show_icon(&self, state: IconState) {
+        self.on_main(move |interface| interface.icon.show(state));
+    }
+
+    fn open_welcome(&self) {
+        // L'accueil n'existe pas encore : il vient avec la fonction « Réglages et accueil » (hors périmètre de
+        // `doc/changes/dictee/proposal.md`). Un refus faute d'autorisation ne change alors rien à l'écran.
+    }
+}
