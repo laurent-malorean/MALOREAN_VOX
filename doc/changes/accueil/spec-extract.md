@@ -201,6 +201,36 @@ Le système doit enregistrer « déjà autorisé » dans le fichier des réglage
 - Niveau : 3 (adaptateur : fichier des réglages, arrêt brutal simulé)
 - Test : ❌ aucun
 
+##### accueil.nouvelle-version.valeur-fausse
+- Étant donné un fichier des réglages lisible qui contient les bips activés et « déjà autorisé » à la valeur `false`, et l'autorisation accessibilité non accordée
+- Quand l'application se lance, puis l'autorisation accessibilité devient accordée pendant que l'application tourne
+- Alors l'accueil s'ouvre sans le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. », le fichier n'est pas mis de côté et les bips sont activés
+- Et après l'accord, le fichier des réglages garde « déjà autorisé » à la valeur `true` et les bips activés
+- Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations qui change) et 3 (adaptateur : fichier des réglages)
+- Test : ❌ aucun
+
+##### accueil.nouvelle-version.valeur-mal-formee-remplacee
+- Étant donné un fichier des réglages lisible qui contient « déjà autorisé » avec la valeur mal formée `"oui"`, et l'autorisation accessibilité non accordée au lancement
+- Quand l'autorisation accessibilité devient accordée pendant que l'application tourne
+- Alors le fichier des réglages garde « déjà autorisé » à la valeur `true` : la valeur `"oui"` n'y figure plus
+- Niveau : 3 (adaptateur : fichier des réglages, cas d'usage réel)
+- Test : ❌ aucun
+
+##### accueil.nouvelle-version.jamais-ecrit-a-faux
+- Étant donné aucun fichier des réglages, l'autorisation accessibilité non accordée pendant tout le lancement, et les Réglages ouverts
+- Quand l'utilisateur coche « Bips au début et à la fin de la dictée »
+- Alors le fichier des réglages écrit contient les bips activés et ne contient aucun champ « déjà autorisé » : l'application n'écrit jamais « jamais autorisé »
+- Niveau : 1 (domaine : réglages vers le fichier) et 3 (adaptateur : fichier des réglages)
+- Test : ❌ aucun
+
+##### accueil.nouvelle-version.champ-casse-differente
+- Étant donné un fichier des réglages lisible qui contient le champ `"Accessibility_Granted_Before": true` (casse différente du nom attendu) et l'autorisation accessibilité non accordée
+- Quand l'application se lance
+- Alors l'accueil s'ouvre sans le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. » : ce champ est un champ inconnu, sans effet
+- Et au prochain enregistrement, il est gardé tel quel dans le fichier des réglages
+- Niveau : 3 (adaptateur : fichier des réglages, cas d'usage réel)
+- Test : ❌ aucun
+
 ### accueil.guider
 Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à quoi elle sert, et un bouton qui la demande ou ouvre la page des Réglages système où l'accorder.
 
