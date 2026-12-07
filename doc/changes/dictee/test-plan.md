@@ -6,6 +6,7 @@ Les critères vivent dans `doc/specs/dictee.md` (exigences de la rubrique « Exi
 - Suites d'événements du moteur de dictée écrites d'avance (faux moteur, niveau 2), chacune avec son heure sur l'horloge de test :
   - nominale : début de l'écoute, niveaux du micro, textes provisoires, textes fixés, fin ;
   - préparation : « préparation de la langue » (une ou deux fois), puis début de l'écoute, « échec de la préparation », « échec », « aucun micro » ou sortie fermée ;
+  - « échec de la préparation » seul, envoyé dès le démarrage sans « préparation de la langue » avant ;
   - arrêts du moteur : « échec », « fin » sans arrêt demandé, sortie fermée, programme impossible à lancer, moteur muet 10 s puis événement tardif à 11 s ;
   - hors de leur état : « échec de la préparation » et « aucun micro » pendant l'écoute ; événements envoyés après l'arrêt ; événements du moteur d'une dictée précédente.
 - Lignes du moteur de dictée abîmées : JSON tronqué `{"type": `, ligne vide, type inconnu, champ manquant, chaque champ avec un mauvais type (texte au lieu de nombre, nombre au lieu de texte, `null`).
@@ -17,6 +18,7 @@ Les critères vivent dans `doc/specs/dictee.md` (exigences de la rubrique « Exi
 - Écrans (calcul du cadre du panneau d'écoute) : écran principal 1 920 × 1 080 points seul ; deux écrans, second de 2 560 × 1 440 points à droite ; application cible en plein écran.
 - Messages du panneau d'écoute : les quatre messages français, et un message de test de 74 caractères (plus long message allongé de 30 %).
 - Voix : fichier audio produit par `say` (3 s de parole) pour les niveaux 3 et 4 ; jamais d'enregistrement d'une personne.
+- Relevé du programme du moteur de dictée (niveau 3, `dictee.arreter.moteur-sans-reseau-ni-fichier`) : liste de ses fichiers ouverts et de ses connexions prise pendant l'écoute et juste avant l'ordre d'arrêt ; liste des fichiers du dossier temporaire de l'utilisateur et du dossier des réglages, avec leur date de modification, prise avant le lancement et après la fin du programme. Langue de dictée déjà prête, pour qu'aucun téléchargement de modèle (qui passe par macOS, pas par le programme) ne brouille le relevé.
 - Niveaux 3 et 4 : application cible de test A et B, lancées par le lanceur de tests autorisé.
 
 ## Fonctions transversales
@@ -25,7 +27,7 @@ Concept touché : Dictée (et son affichage : panneau d'écoute, icône de la ba
 - Lire : l'état de la dictée se lit dans le panneau d'écoute (`dictee.montrer-l-ecoute.*`, `dictee.montrer-le-demarrage.*`, `dictee.montrer-la-preparation.*`) et dans l'icône (`dictee.montrer-l-etat-dans-l-icone.*`).
 - Modifier : textes reçus du moteur de dictée, `dictee.arreter.provisoire-*`, `dictee.arreter.jonction-*`, `dictee.arreter.unicode-intact`.
 - Supprimer : arrêt de la dictée, `dictee.arreter.*`, `dictee.arreter-au-silence.*`, `dictee.arret-du-moteur.*`, `dictee.aucun-micro.*` ; aucune annulation (`dictee.arreter.echap-n-annule-pas`).
-- Restaurer : non applicable, rien n'est gardé après une dictée (`dictee.son-reste-sur-le-mac`).
+- Restaurer : non applicable, rien n'est gardé après une dictée (`dictee.son-reste-sur-le-mac`, prouvée par `dictee.ecrire.rien-garde` et `dictee.arreter.moteur-sans-reseau-ni-fichier`).
 - Rechercher : non applicable, il y a au plus une dictée.
 - Ouvrir depuis une autre vue : démarrer et arrêter depuis le menu de l'icône (`dictee.demarrer.menu`, `dictee.arreter.menu`) et depuis n'importe quelle application (`raccourci.partout.*`).
 - Référencer : non applicable, rien ne désigne une dictée.

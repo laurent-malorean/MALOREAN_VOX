@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-115 critères, 0 testés, 115 sans test.
+117 critères, 0 testés, 117 sans test.
 
 Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
@@ -256,6 +256,15 @@ Si le moteur de dictée envoie l'événement « échec de la préparation » (t�
 - Niveau : 2 (cas d'usage, faux moteur qui envoie « préparation de la langue » puis « échec de la préparation », faux lecteur de sons)
 - Test : ❌ aucun
 
+##### dictee.echec-de-preparation.sans-annonce
+- Étant donné les bips activés et une dictée qui démarre
+- Quand le moteur de dictée envoie « échec de la préparation » sans avoir envoyé « préparation de la langue » auparavant
+- Alors le message « Impossible de préparer la langue : vérifiez la connexion. » apparaît dans le panneau d'écoute, et non « La dictée s'est arrêtée. »
+- Et aucun bip n'est joué, ni au démarrage ni au retour au repos
+- Et la dictée revient au repos sans rien écrire
+- Niveau : 2 (cas d'usage, faux moteur qui envoie seulement « échec de la préparation », faux lecteur de sons)
+- Test : ❌ aucun
+
 ##### dictee.echec-de-preparation.message-entier
 - Étant donné l'écran principal du Mac de test et une dictée dont la préparation de la langue échoue
 - Quand le message « Impossible de préparer la langue : vérifiez la connexion. » apparaît
@@ -410,6 +419,16 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Quand la dictée s'arrête, quelle qu'en soit la cause (raccourci de dictée, menu de l'icône, silence, aucun micro, 10 s sans événement)
 - Alors le moteur de dictée reçoit l'ordre d'arrêt, et son programme est terminé au plus 2 s après l'arrêt, de force s'il ne s'arrête pas seul
 - Niveau : 2 (cas d'usage, faux moteur, horloge de test) et 3 (adaptateur : programme Swift alimenté par un fichier audio)
+- Test : ❌ aucun
+
+##### dictee.arreter.moteur-sans-reseau-ni-fichier
+- Règle mise à l'épreuve : ontologie › dictee.son-reste-sur-le-mac
+- Étant donné le programme du moteur de dictée lancé seul, alimenté par un fichier audio de 3 s produit par `say`, la langue de dictée déjà prête
+- Quand la dictée est en écoute, puis reçoit l'ordre d'arrêt
+- Alors, relevé pendant l'écoute et juste avant l'ordre d'arrêt, le programme du moteur de dictée n'a aucune connexion réseau ouverte (ni TCP, ni UDP)
+- Et il n'a aucun fichier ouvert en écriture
+- Et aucun fichier n'a été créé ni modifié par lui dans le dossier temporaire de l'utilisateur ni dans le dossier où l'application garde ses réglages
+- Niveau : 3 (programme du moteur de dictée, relevé de ses fichiers ouverts et de ses connexions, par le lanceur de tests)
 - Test : ❌ aucun
 
 ##### dictee.arreter.menu-pendant-l-ecriture-ignore
@@ -987,6 +1006,7 @@ Choix par défaut ajoutés par le QA le 07/12/2026 (détails délégués par l'u
 - Un niveau du micro hors de 0 à 1 est ramené à la borne la plus proche.
 - « Échec de la préparation » ou « aucun micro » reçu pendant l'écoute est un arrêt du moteur de dictée : le texte reconnu est écrit et le message « La dictée s'est arrêtée. » apparaît.
 - « Aucun micro » reçu pendant la préparation de la langue est traité comme au démarrage : message « Aucun micro disponible. ».
+- « Échec de la préparation » reçu avant toute annonce de « préparation de la langue » est un échec de la préparation de la langue : message « Impossible de préparer la langue : vérifiez la connexion. », aucun bip (choix de l'architecte, 07/12/2026).
 - Un programme du moteur de dictée impossible à lancer est un arrêt du moteur de dictée au démarrage.
 - Un bip impossible à jouer n'arrête pas la dictée et ne montre aucun message.
 - « Arrêter la dictée » choisi pendant l'écriture est ignoré, comme le tapotement du raccourci de dictée.

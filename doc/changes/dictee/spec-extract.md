@@ -246,6 +246,15 @@ Si le moteur de dictée envoie l'événement « échec de la préparation » (t�
 - Niveau : 2 (cas d'usage, faux moteur qui envoie « préparation de la langue » puis « échec de la préparation », faux lecteur de sons)
 - Test : ❌ aucun
 
+##### dictee.echec-de-preparation.sans-annonce
+- Étant donné les bips activés et une dictée qui démarre
+- Quand le moteur de dictée envoie « échec de la préparation » sans avoir envoyé « préparation de la langue » auparavant
+- Alors le message « Impossible de préparer la langue : vérifiez la connexion. » apparaît dans le panneau d'écoute, et non « La dictée s'est arrêtée. »
+- Et aucun bip n'est joué, ni au démarrage ni au retour au repos
+- Et la dictée revient au repos sans rien écrire
+- Niveau : 2 (cas d'usage, faux moteur qui envoie seulement « échec de la préparation », faux lecteur de sons)
+- Test : ❌ aucun
+
 ##### dictee.echec-de-preparation.message-entier
 - Étant donné l'écran principal du Mac de test et une dictée dont la préparation de la langue échoue
 - Quand le message « Impossible de préparer la langue : vérifiez la connexion. » apparaît
@@ -400,6 +409,16 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Quand la dictée s'arrête, quelle qu'en soit la cause (raccourci de dictée, menu de l'icône, silence, aucun micro, 10 s sans événement)
 - Alors le moteur de dictée reçoit l'ordre d'arrêt, et son programme est terminé au plus 2 s après l'arrêt, de force s'il ne s'arrête pas seul
 - Niveau : 2 (cas d'usage, faux moteur, horloge de test) et 3 (adaptateur : programme Swift alimenté par un fichier audio)
+- Test : ❌ aucun
+
+##### dictee.arreter.moteur-sans-reseau-ni-fichier
+- Règle mise à l'épreuve : ontologie › dictee.son-reste-sur-le-mac
+- Étant donné le programme du moteur de dictée lancé seul, alimenté par un fichier audio de 3 s produit par `say`, la langue de dictée déjà prête
+- Quand la dictée est en écoute, puis reçoit l'ordre d'arrêt
+- Alors, relevé pendant l'écoute et juste avant l'ordre d'arrêt, le programme du moteur de dictée n'a aucune connexion réseau ouverte (ni TCP, ni UDP)
+- Et il n'a aucun fichier ouvert en écriture
+- Et aucun fichier n'a été créé ni modifié par lui dans le dossier temporaire de l'utilisateur ni dans le dossier où l'application garde ses réglages
+- Niveau : 3 (programme du moteur de dictée, relevé de ses fichiers ouverts et de ses connexions, par le lanceur de tests)
 - Test : ❌ aucun
 
 ##### dictee.arreter.menu-pendant-l-ecriture-ignore
@@ -809,5 +828,6 @@ Le système doit reconnaître le raccourci de dictée quelle que soit l'applicat
 - `raccourci.bascule` : Le raccourci de dictée démarre une dictée s'il n'y en a pas, et l'arrête sinon.
 - `autorisation.requise-pour-dicter` : Une dictée ne démarre que si les autorisations micro et accessibilité sont accordées.
 - `panneau-d-ecoute.sans-focus` : Le panneau d'écoute ne prend jamais le focus.
+- `dictee.son-reste-sur-le-mac` : Le son est traité sur le Mac, jamais envoyé ni enregistré sur le disque ; rien n'est gardé après l'écriture.
 - `dictee.silence-arrete` : Après trente secondes de silence, la dictée s'arrête.
 - `dictee.tout-arret-ecrit` : Tout arrêt d'une dictée (raccourci, menu, silence, arrêt du moteur de dictée) écrit le texte reconnu. Seul « Quitter » arrête sans écrire.
