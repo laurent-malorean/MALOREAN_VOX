@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-100 critères, 15 testés, 85 sans test.
+138 critères, 15 testés, 123 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -278,6 +278,60 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Niveau : 3 (adaptateur : fichier des réglages, arrêt brutal simulé)
 - Test : ❌ aucun
 
+##### reglages.appliquer.premier-enregistrement
+- Étant donné aucun fichier des réglages et aucun dossier des réglages
+- Quand l'utilisateur active les bips dans les Réglages, puis relance l'application
+- Alors le dossier et le fichier des réglages sont créés, et les bips sont toujours activés
+- Niveau : 3 (adaptateur : fichier des réglages)
+- Test : ❌ aucun
+
+##### reglages.appliquer.changements-rapproches
+- Étant donné les bips désactivés et la langue de dictée `fr-FR`
+- Quand l'utilisateur active les bips, puis choisit la langue de dictée `en-US` moins de 10 ms après, puis relance l'application
+- Alors les bips sont activés et la langue de dictée est `en-US` : aucun des deux changements n'est perdu
+- Niveau : 3 (adaptateur : fichier des réglages, deux enregistrements rapprochés)
+- Test : ❌ aucun
+
+##### reglages.appliquer.fichier-verrouille
+- Étant donné un fichier des réglages lisible avec les bips désactivés, que l'application ne peut pas réécrire (fichier et dossier en lecture seule)
+- Quand l'utilisateur active les bips dans les Réglages, puis démarre une dictée sans relancer l'application
+- Alors un bip est joué au début de l'écoute : le changement s'applique pendant ce lancement
+- Et le message « Impossible d'enregistrer les réglages. » s'affiche sous la case « Bips au début et à la fin de la dictée »
+- Et le fichier des réglages garde exactement son contenu d'origine, octet pour octet, et aucun fichier n'est mis de côté
+- Et, après une relance, les bips sont désactivés
+- Niveau : 2 (cas d'usage, faux fichier des réglages qui refuse l'écriture) et 3 (adaptateur : fichier et dossier en lecture seule)
+- Test : ❌ aucun
+
+##### reglages.appliquer.bips-pendant-la-dictee
+- Étant donné les bips désactivés et une dictée en écoute, démarrée sans bip
+- Quand l'utilisateur active les bips dans les Réglages, puis arrête la dictée
+- Alors le bip de fin est joué : chaque bip suit le réglage au moment où il est dû
+- Niveau : 2 (cas d'usage, faux lecteur de sons)
+- Test : ❌ aucun
+
+##### reglages.appliquer.modification-externe
+- Étant donné l'application lancée avec les bips désactivés
+- Quand un autre programme écrit les bips activés dans le fichier des réglages, puis une dictée démarre
+- Alors aucun bip n'est joué : l'application ne relit pas le fichier des réglages pendant qu'elle tourne
+- Et, après une relance sans autre changement, les bips sont activés
+- Niveau : 3 (adaptateur : fichier des réglages modifié par le test)
+- Test : ❌ aucun
+
+##### reglages.appliquer.modification-externe-puis-changement
+- Étant donné l'application lancée avec les bips désactivés et la langue de dictée `fr-FR`, et un autre programme qui a écrit les bips activés dans le fichier des réglages
+- Quand l'utilisateur choisit la langue de dictée `en-US` dans les Réglages, puis relance l'application
+- Alors la langue de dictée est `en-US` et les bips sont désactivés : le dernier enregistrement, celui de l'application, l'emporte en entier
+- Et le fichier des réglages est lisible et n'est pas mis de côté
+- Niveau : 3 (adaptateur : fichier des réglages modifié par le test)
+- Test : ❌ aucun
+
+##### reglages.appliquer.champ-inconnu-garde
+- Étant donné un fichier des réglages lisible qui contient, en plus des réglages connus, un champ inconnu `"theme": "sombre"` (écrit par une version plus récente)
+- Quand l'application se lance, puis l'utilisateur active les bips
+- Alors le fichier n'est pas mis de côté, et le fichier réécrit contient les bips activés et toujours `"theme": "sombre"`
+- Niveau : 1 (domaine) et 3 (adaptateur : fichier des réglages)
+- Test : ❌ aucun
+
 ### reglages.recevoir-la-dictee
 Quand une dictée s'arrête alors que les Réglages de MALOREAN_VOX sont au premier plan, le système doit écrire le texte reconnu dans leur champ de texte qui a le curseur, comme dans toute autre application.
 
@@ -290,6 +344,21 @@ Origine : critère `dictee.ecrire.reglages-de-vox`, déplacé de la spécificati
 - Quand une dictée s'arrête avec le texte reconnu « Bonjour. »
 - Alors « Bonjour. » est écrit dans ce champ des Réglages
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité)
+- Test : ❌ aucun
+
+##### reglages.recevoir-la-dictee.aucun-reglage-change
+- Étant donné les Réglages de MALOREAN_VOX au premier plan, les bips et le lancement à l'ouverture de session décochés, et le focus sur un contrôle qui n'est pas un champ de texte : un cas par essai, la case « Bips au début et à la fin de la dictée », la case « Lancer à l'ouverture de session », le bouton « Rétablir le raccourci par défaut » avec le raccourci de dictée « ⌘ droite », le menu « Langue de dictée », le menu « Micro », le bouton « Ouvrir l'accueil »
+- Quand une dictée démarrée et arrêtée par le raccourci de dictée s'arrête avec le texte reconnu « Bonjour. », dont la frappe se termine par une espace
+- Alors aucun réglage ne change (cases toujours décochées, raccourci, langue de dictée et micro inchangés), aucune liste ne s'ouvre et l'accueil ne s'ouvre pas
+- Et le fichier des réglages est inchangé, octet pour octet
+- Niveau : 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés, fichier audio)
+- Test : ❌ aucun
+
+##### reglages.recevoir-la-dictee.controle-raccourci-en-attente
+- Étant donné les Réglages de MALOREAN_VOX au premier plan, le raccourci de dictée « ⌘ droite », une dictée en écoute, et le contrôle « Raccourci » en attente d'un geste
+- Quand la dictée s'arrête par le silence avec le texte reconnu « Bonjour. »
+- Alors la frappe du texte n'est pas prise pour un geste : le raccourci de dictée reste « ⌘ droite », aucun message n'apparaît sous le contrôle « Raccourci », et le contrôle reste en attente d'un geste
+- Niveau : 4 (bout en bout, Réglages lus par l'accessibilité, fichier audio suivi de silence)
 - Test : ❌ aucun
 
 ### reglages.choisir-la-langue-de-dictee
@@ -369,6 +438,35 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Niveau : 2 (cas d'usage, faux catalogue des langues de dictée)
 - Test : ❌ aucun
 
+##### reglages.choisir-la-langue-de-dictee.choix-plus-transcrit
+- Étant donné la langue de dictée `it-IT` enregistrée dans le fichier des réglages, la langue préférée du Mac `fr-FR`, et un faux catalogue des langues de dictée qui sait transcrire exactement `fr-FR`, `de-DE` et `en-US`
+- Quand l'utilisateur ouvre les Réglages, puis démarre une dictée
+- Alors la langue de dictée affichée est « Français (France) » et le faux moteur de dictée reçoit `fr-FR`
+- Et le fichier des réglages n'est pas mis de côté
+- Niveau : 2 (cas d'usage, faux catalogue des langues de dictée, faux moteur)
+- Test : ❌ aucun
+
+##### reglages.choisir-la-langue-de-dictee.choix-plus-transcrit-garde
+- Étant donné la langue de dictée `it-IT` enregistrée, que le faux catalogue des langues de dictée ne sait pas transcrire au lancement
+- Quand l'utilisateur active seulement les bips, puis l'application se relance avec un faux catalogue qui sait de nouveau transcrire `it-IT`
+- Alors la langue de dictée est `it-IT` : un choix de l'utilisateur n'est jamais remplacé par un défaut dans le fichier des réglages
+- Niveau : 2 (cas d'usage, faux catalogue des langues de dictée) et 3 (adaptateur : fichier des réglages)
+- Test : ❌ aucun
+
+##### reglages.choisir-la-langue-de-dictee.identifiant-casse-differente
+- Étant donné un fichier des réglages lisible qui contient les bips activés et la langue de dictée `en-us` (casse différente de `en-US`), la langue préférée du Mac `fr-FR`, et macOS qui sait transcrire `fr-FR` et `en-US`
+- Quand l'application se lance
+- Alors la langue de dictée utilisée est `fr-FR` (l'identifiant d'une langue de dictée se compare exactement), les bips sont activés et le fichier n'est pas mis de côté
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### reglages.choisir-la-langue-de-dictee.catalogue-vide
+- Étant donné un faux catalogue des langues de dictée vide (macOS ne sait transcrire aucune langue) et la langue préférée du Mac `fr-FR`
+- Quand l'utilisateur ouvre les Réglages, puis la liste des langues de dictée
+- Alors la langue de dictée est « English (United States) », seule dans la liste, et les Réglages s'ouvrent sans erreur
+- Niveau : 2 (cas d'usage, faux catalogue des langues de dictée, faux d'interface)
+- Test : ❌ aucun
+
 ### reglages.choisir-le-micro
 Le système doit proposer les micros branchés, celui de macOS par défaut.
 
@@ -410,6 +508,65 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Niveau : 3 (adaptateur : programme Swift, aucun second micro requis)
 - Test : ❌ aucun
 
+##### reglages.choisir-le-micro.aucun-micro-branche
+- Étant donné un faux catalogue des micros vide
+- Quand l'utilisateur ouvre la liste des micros dans les Réglages
+- Alors la liste propose exactement « Micro de macOS », choisi
+- Niveau : 2 (cas d'usage, faux catalogue des micros)
+- Test : ❌ aucun
+
+##### reglages.choisir-le-micro.noms-identiques
+- Étant donné un faux catalogue des micros qui contient, dans cet ordre, deux micros nommés « Micro USB », d'identifiants `micro-usb-1` et `micro-usb-2`
+- Quand l'utilisateur ouvre la liste des micros, choisit le second, puis démarre une dictée
+- Alors la liste propose « Micro de macOS », « Micro USB » et « Micro USB (2) », trois noms distincts
+- Et le faux moteur de dictée reçoit l'identifiant de micro `micro-usb-2`
+- Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
+- Test : ❌ aucun
+
+##### reglages.choisir-le-micro.nom-unicode
+- Étant donné un faux catalogue des micros qui contient « Micro de Léa 🎙 », d'identifiant `micro-lea`
+- Quand l'utilisateur ouvre la liste des micros
+- Alors la liste propose « Micro de Léa 🎙 », exactement
+- Niveau : 2 (cas d'usage, faux catalogue des micros)
+- Test : ❌ aucun
+
+##### reglages.choisir-le-micro.rebranche
+- Étant donné le micro « Micro USB », d'identifiant `micro-usb-1`, choisi dans les Réglages, débranché puis rebranché
+- Quand l'utilisateur ouvre les Réglages, puis démarre une dictée
+- Alors le micro choisi affiché est « Micro USB », sans mention « (débranché) », et le faux moteur de dictée reçoit l'identifiant de micro `micro-usb-1`
+- Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
+- Test : ❌ aucun
+
+##### reglages.choisir-le-micro.debranche-pendant-la-dictee
+- Étant donné le micro « Micro USB », d'identifiant `micro-usb-1`, choisi, et une dictée en écoute avec ce micro, avec le texte fixé « Bonjour. »
+- Quand le micro est débranché : le faux catalogue ne le contient plus et le faux moteur de dictée envoie l'événement « échec »
+- Alors « Bonjour. » est écrit et le message « La dictée s'est arrêtée. » apparaît dans le panneau d'écoute
+- Et la dictée suivante ne transmet aucun identifiant de micro au faux moteur de dictée, et les Réglages montrent « Micro USB (débranché) »
+- Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
+- Test : ❌ aucun
+
+##### reglages.choisir-le-micro.change-pendant-la-dictee
+- Étant donné le micro de macOS, un faux catalogue qui contient « Micro USB » (identifiant `micro-usb-1`), et une dictée en écoute
+- Quand l'utilisateur choisit « Micro USB » dans les Réglages
+- Alors la dictée en cours continue sans être relancée : le faux moteur de dictée n'a été lancé qu'une fois, sans identifiant de micro
+- Et la dictée suivante transmet l'identifiant de micro `micro-usb-1`
+- Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
+- Test : ❌ aucun
+
+##### reglages.choisir-le-micro.liste-relue-a-l-ouverture
+- Étant donné les Réglages ouverts et un faux catalogue des micros vide
+- Quand « Casque Bluetooth » est branché (ajouté au faux catalogue), puis l'utilisateur ouvre la liste des micros
+- Alors la liste propose « Micro de macOS » et « Casque Bluetooth » : la liste est relue à chaque ouverture
+- Niveau : 2 (cas d'usage, faux catalogue des micros, faux d'interface)
+- Test : ❌ aucun
+
+##### reglages.choisir-le-micro.retour-au-micro-de-macos
+- Étant donné « Micro USB », d'identifiant `micro-usb-1`, branché et choisi
+- Quand l'utilisateur choisit « Micro de macOS », relance l'application, puis démarre une dictée
+- Alors le micro affiché est « Micro de macOS » et le faux moteur de dictée ne reçoit aucun identifiant de micro, alors que « Micro USB » est toujours branché
+- Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur) et 3 (adaptateur : fichier des réglages)
+- Test : ❌ aucun
+
 ### reglages.lancer-a-l-ouverture-de-session
 Là où le lancement à l'ouverture de session est activé, le système doit démarrer l'application à l'ouverture de la session macOS.
 
@@ -442,6 +599,42 @@ Là où le lancement à l'ouverture de session est activé, le système doit dé
 - Alors la case revient décochée
 - Et le message « Impossible d'activer le lancement à l'ouverture de session. » s'affiche sous la case « Lancer à l'ouverture de session »
 - Niveau : 2 (cas d'usage, faux service de lancement qui refuse)
+- Test : ❌ aucun
+
+##### reglages.lancer-a-l-ouverture-de-session.echec-de-la-desactivation
+- Étant donné « Lancer à l'ouverture de session » coché et macOS qui refuse de retirer l'inscription
+- Quand l'utilisateur le décoche
+- Alors la case revient cochée
+- Et le message « Impossible de désactiver le lancement à l'ouverture de session. » s'affiche sous la case « Lancer à l'ouverture de session »
+- Niveau : 2 (cas d'usage, faux service de lancement qui refuse)
+- Test : ❌ aucun
+
+##### reglages.lancer-a-l-ouverture-de-session.message-efface
+- Étant donné le message « Impossible d'activer le lancement à l'ouverture de session. » sous la case décochée, et macOS qui accepte désormais l'inscription
+- Quand l'utilisateur coche la case
+- Alors la case est cochée, l'application est inscrite, et le message disparaît
+- Niveau : 2 (cas d'usage, faux service de lancement)
+- Test : ❌ aucun
+
+##### reglages.lancer-a-l-ouverture-de-session.etat-reel
+- Étant donné le lancement à l'ouverture de session activé dans les Réglages, puis l'application retirée par l'utilisateur dans les Réglages système (le faux service de lancement la dit non inscrite)
+- Quand l'utilisateur ouvre les Réglages
+- Alors la case « Lancer à l'ouverture de session » est décochée : elle montre l'état réel de l'inscription auprès de macOS
+- Niveau : 2 (cas d'usage, faux service de lancement)
+- Test : ❌ aucun
+
+##### reglages.lancer-a-l-ouverture-de-session.reponse-tardive
+- Étant donné « Lancer à l'ouverture de session » décoché et un faux service de lancement qui accepte l'inscription mais ne répond qu'après 5 s
+- Quand l'utilisateur coche la case, ferme les Réglages avant la réponse, puis les rouvre après la réponse
+- Alors la case est cochée et aucun message n'est affiché
+- Niveau : 2 (cas d'usage, faux service de lancement en retard, horloge de test)
+- Test : ❌ aucun
+
+##### reglages.lancer-a-l-ouverture-de-session.deux-clics-rapides
+- Étant donné « Lancer à l'ouverture de session » décoché
+- Quand l'utilisateur coche puis décoche la case à 100 ms d'intervalle
+- Alors la case est décochée, l'application n'est pas inscrite, et le faux service de lancement a reçu l'inscription puis le retrait, dans cet ordre
+- Niveau : 2 (cas d'usage, faux service de lancement)
 - Test : ❌ aucun
 
 ### reglages.lire-un-fichier-illisible
@@ -502,6 +695,66 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Niveau : 1 (domaine) et 3 (adaptateur : fichier des réglages)
 - Test : ❌ aucun
 
+##### reglages.lire-un-fichier-illisible.pas-un-objet
+- Étant donné un fichier des réglages dont le contenu est du JSON valide qui n'est pas un objet : un cas par essai, `[]`, `null`, `42`, `"bips"`
+- Quand l'application se lance
+- Alors le fichier est mis de côté, non réécrit, et les valeurs par défaut s'appliquent
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### reglages.lire-un-fichier-illisible.mauvais-type
+- Étant donné un fichier des réglages lisible qui contient la langue de dictée `en-US` et, pour les bips, la valeur `"oui"` au lieu d'un booléen
+- Quand l'application se lance
+- Alors les bips sont désactivés (valeur par défaut), la langue de dictée est `en-US`, et le fichier n'est pas mis de côté
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### reglages.lire-un-fichier-illisible.encodage-invalide
+- Étant donné un fichier des réglages dont les octets ne sont pas de l'UTF-8 valide (`FF FE 00 7B`)
+- Quand l'application se lance
+- Alors le fichier est mis de côté avec ses octets inchangés, et les valeurs par défaut s'appliquent
+- Niveau : 1 (domaine) et 3 (adaptateur)
+- Test : ❌ aucun
+
+##### reglages.lire-un-fichier-illisible.trop-gros
+- Étant donné un fichier des réglages de 2 Mo
+- Quand l'application se lance
+- Alors le fichier est mis de côté, non réécrit, les valeurs par défaut s'appliquent, et l'icône de la barre des menus apparaît en 2 s au plus après le lancement
+- Niveau : 3 (adaptateur : fichier des réglages)
+- Test : ❌ aucun
+
+##### reglages.lire-un-fichier-illisible.meme-seconde
+- Étant donné un fichier `reglages.illisible-20261207-140305` déjà présent, un fichier des réglages illisible de contenu `{autre`, et l'horloge de test au 07/12/2026 14:03:05
+- Quand l'application se lance
+- Alors le fichier illisible est mis de côté sous le nom `reglages.illisible-20261207-140305-2`, et `reglages.illisible-20261207-140305` garde son contenu d'origine : rien n'est écrasé
+- Niveau : 3 (adaptateur, horloge de test)
+- Test : ❌ aucun
+
+##### reglages.lire-un-fichier-illisible.mise-de-cote-impossible
+- Étant donné un fichier des réglages illisible dans un dossier en lecture seule
+- Quand l'application se lance, puis l'utilisateur active les bips
+- Alors les valeurs par défaut s'appliquent, puis les bips sont activés pour ce lancement
+- Et le message « Impossible d'enregistrer les réglages. » s'affiche sous la case « Bips au début et à la fin de la dictée »
+- Et le fichier illisible reste à sa place, octet pour octet : il n'est jamais réécrit
+- Niveau : 3 (adaptateur : dossier en lecture seule)
+- Test : ❌ aucun
+
+##### reglages.lire-un-fichier-illisible.lecture-refusee
+- Étant donné un fichier des réglages au contenu valide (bips activés) que l'application n'a pas le droit de lire
+- Quand l'application se lance, puis l'utilisateur choisit la langue de dictée `en-US`
+- Alors les valeurs par défaut s'appliquent, puis la langue de dictée `en-US` s'applique pour ce lancement
+- Et le message « Impossible d'enregistrer les réglages. » s'affiche sous le menu « Langue de dictée »
+- Et le fichier n'est ni mis de côté ni réécrit : son contenu et ses droits sont inchangés
+- Niveau : 3 (adaptateur : fichier sans droit de lecture)
+- Test : ❌ aucun
+
+##### reglages.lire-un-fichier-illisible.arret-brutal-pendant-la-mise-de-cote
+- Étant donné un fichier des réglages illisible de contenu `{pas du json`
+- Quand l'application est arrêtée brutalement à chaque étape possible de la mise de côté, puis relancée
+- Alors à chaque relance le contenu `{pas du json` existe exactement une fois, soit à la place du fichier des réglages (il est alors mis de côté), soit dans un fichier `reglages.illisible-…` : il n'est jamais perdu ni réécrit
+- Niveau : 3 (adaptateur : fichier des réglages, arrêt brutal simulé)
+- Test : ❌ aucun
+
 ### reglages.rouvrir-l-accueil
 Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages, le système doit ouvrir l'accueil.
 
@@ -512,6 +765,20 @@ Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages, le systè
 - Quand l'utilisateur choisit « Ouvrir l'accueil »
 - Alors l'accueil s'ouvre
 - Niveau : 2 (cas d'usage)
+- Test : ❌ aucun
+
+##### reglages.rouvrir-l-accueil.pendant-la-dictee
+- Étant donné les Réglages ouverts et une dictée en écoute
+- Quand l'utilisateur choisit « Ouvrir l'accueil »
+- Alors le port d'affichage reçoit une seule demande d'ouverture de l'accueil, et la dictée reste en écoute : rien n'est écrit et le faux moteur de dictée ne reçoit aucun ordre d'arrêt
+- Niveau : 2 (cas d'usage, faux affichage, faux moteur)
+- Test : ❌ aucun
+
+##### reglages.rouvrir-l-accueil.double-clic
+- Étant donné les Réglages ouverts et l'accueil fermé
+- Quand l'utilisateur clique deux fois de suite, à 100 ms d'intervalle, sur « Ouvrir l'accueil »
+- Alors une seule fenêtre d'accueil est ouverte
+- Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité ; prouvé avec la fonction Accueil)
 - Test : ❌ aucun
 
 ### reglages.ouvrir-une-seule-fenetre
@@ -526,6 +793,20 @@ Origine : critère `menu.proposer.reglages-une-seule-fenetre`, déplacé de l'ex
 - Quand l'utilisateur choisit de nouveau « Réglages… » dans le menu de l'icône
 - Alors une seule fenêtre de Réglages est ouverte
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité)
+- Test : ❌ aucun
+
+##### reglages.ouvrir-une-seule-fenetre.ramenee-au-premier-plan
+- Étant donné les Réglages ouverts, cachés derrière la fenêtre d'une autre application au premier plan
+- Quand l'utilisateur choisit « Réglages… » dans le menu de l'icône
+- Alors MALOREAN_VOX passe au premier plan avec la fenêtre des Réglages devant, et une seule fenêtre de Réglages est ouverte
+- Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité)
+- Test : ❌ aucun
+
+##### reglages.ouvrir-une-seule-fenetre.rouverte-a-jour
+- Étant donné les Réglages ouverts, le raccourci de dictée « ⌘ droite », Maj+A refusé dans le contrôle « Raccourci » avec son message
+- Quand l'utilisateur ferme les Réglages, puis les rouvre par « Réglages… »
+- Alors le contrôle « Raccourci » montre « ⌘ droite », n'est pas en attente d'un geste, et aucun message n'est affiché
+- Niveau : 2 (cas d'usage, faux d'interface)
 - Test : ❌ aucun
 
 ### menu.proposer
@@ -862,6 +1143,21 @@ Choix par défaut ajoutés par le QA du changement `icone-et-menu` le 07/12/2026
 - Après « Quitter », toute autre demande est ignorée (`menu.proposer.quitter-puis-raccourci`).
 - Langue de l'interface : un identifiant de langue préférée illisible est sauté ; la casse, le soulignement et les espaces autour de l'identifiant ne comptent pas ; `pt` seul est le portugais du Brésil (`interface.parler-la-langue-du-mac.identifiant-illisible`, `.ancien-format`, `.espace-finale`, `.portugais-seul`).
 - La langue de l'interface est choisie au lancement : un changement de la langue du Mac pendant que l'application tourne vaut au lancement suivant. Sans critère : changer la langue du Mac de test pendant un test toucherait tout le Mac ; à reprendre si un test peut le faire sans effet de bord.
+
+Choix du QA du changement `reglages`, retenus le 07/12/2026 (détails mineurs délégués par l'utilisateur), chacun prouvé par son critère :
+- Un réglage qui ne peut pas être enregistré (fichier ou dossier des réglages en lecture seule, fichier sans droit de lecture) s'applique quand même pendant ce lancement ; le message « Impossible d'enregistrer les réglages. » s'affiche sous le contrôle changé ; le fichier des réglages n'est jamais modifié (`reglages.appliquer.fichier-verrouille`, `reglages.lire-un-fichier-illisible.mise-de-cote-impossible`, `.lecture-refusee`).
+- Un fichier des réglages que l'application n'a pas le droit de lire n'est pas illisible au sens de la règle `reglages.illisibles-mis-de-cote` : son contenu peut être bon, il reste en place, sans être mis de côté ni réécrit (`reglages.lire-un-fichier-illisible.lecture-refusee`).
+- Est illisible, donc mis de côté : un fichier vide, tronqué, qui n'est pas du JSON, du JSON qui n'est pas un objet, des octets qui ne sont pas de l'UTF-8, ou un fichier de plus de 1 Mo, mis de côté sans être lu en entier (`reglages.lire-un-fichier-illisible.*`). Une valeur de mauvais type est une valeur invalide : elle seule prend sa valeur par défaut.
+- Deux mises de côté dans la même seconde ne s'écrasent pas : la seconde prend le suffixe `-2` (puis `-3`…) (`reglages.lire-un-fichier-illisible.meme-seconde`).
+- L'application lit le fichier des réglages au lancement seulement. Une modification par un autre programme vaut au lancement suivant ; si l'utilisateur change un réglage avant, l'enregistrement de l'application l'emporte en entier (`reglages.appliquer.modification-externe`, `.modification-externe-puis-changement`).
+- Un champ inconnu du fichier des réglages (écrit par une version plus récente) est gardé tel quel à chaque enregistrement (`reglages.appliquer.champ-inconnu-garde`).
+- Chaque bip suit le réglage au moment où il est dû : des bips activés pendant une dictée donnent le bip de fin (`reglages.appliquer.bips-pendant-la-dictee`).
+- Changer de micro pendant une dictée ne la relance pas : le nouveau micro vaut pour la dictée suivante, comme la langue de dictée (`reglages.choisir-le-micro.change-pendant-la-dictee`). La liste des micros est relue à chaque ouverture ; deux micros de même nom sont distingués par « (2) », « (3) »… dans l'ordre de macOS (`reglages.choisir-le-micro.noms-identiques`).
+- Une langue de dictée enregistrée que macOS ne sait plus transcrire reste enregistrée ; la langue de dictée par défaut est utilisée et affichée tant que macOS ne sait pas la transcrire. L'identifiant d'une langue de dictée se compare exactement, casse comprise (ontologie, identité de la Langue de dictée). Sans aucune langue transcrite par macOS, la liste ne montre que « English (United States) » (`reglages.choisir-la-langue-de-dictee.choix-plus-transcrit*`, `.identifiant-casse-differente`, `.catalogue-vide`).
+- La case « Lancer à l'ouverture de session » montre l'état réel de l'inscription auprès de macOS, relu à chaque ouverture des Réglages. Si macOS refuse le retrait, la case revient cochée avec le message « Impossible de désactiver le lancement à l'ouverture de session. ». Un geste réussi dans la case efface le message (`reglages.lancer-a-l-ouverture-de-session.*`).
+- La frappe de l'écriture dans les Réglages de MALOREAN_VOX ne change aucun réglage, n'actionne aucun bouton et n'est jamais prise pour un geste par le contrôle « Raccourci » en attente (`reglages.recevoir-la-dictee.aucun-reglage-change`, `.controle-raccourci-en-attente`).
+- « Réglages… » ramène au premier plan les Réglages déjà ouverts ; rouverts, ils montrent les valeurs en cours, sans attente ni message (`reglages.ouvrir-une-seule-fenetre.*`).
+- « Ouvrir l'accueil » ne touche pas la dictée en cours ; un double clic n'ouvre qu'un accueil (`reglages.rouvrir-l-accueil.*`).
 
 ## Hors périmètre
 - Retrait d'une autorisation pendant que l'application tourne.
