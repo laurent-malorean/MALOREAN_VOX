@@ -1,0 +1,148 @@
+//! Lecture des lignes de `vox-clavier` : une ligne illisible est ignorée, la lecture continue.
+
+use application::ports::KeyboardSignal;
+use domain::shortcut::{DEFAULT_SHORTCUT, Recognition, ShortcutDetector};
+use infrastructure::keyboard::reader::{read_signals, wait_ready};
+use std::io::Cursor;
+use std::sync::mpsc::channel;
+
+const PRESS_CMD_RIGHT: &str = r#"{"type":"key","action":"down","code":54,"character":null,"flags":["cmd-right"],"time_ns":1000000000}"#;
+const RELEASE_CMD_RIGHT: &str =
+    r#"{"type":"key","action":"up","code":54,"character":null,"flags":[],"time_ns":1100000000}"#;
+
+/// Chaque champ d'un message valide, remplacé tour à tour par une valeur du mauvais type.
+fn lines_with_a_wrong_field() -> Vec<String> {
+    let wrong_values: [(&str, &[&str]); 5] = [
+        ("action", &["1", "null", r#""pressed""#]),
+        ("code", &[r#""54""#, "null", "-1", "128", "1.5"]),
+        ("character", &["7", r#""ab""#]),
+        ("flags", &[r#""cmd-right""#, "null", r#"["hyper"]"#, "[3]"]),
+        ("time_ns", &[r#""1000""#, "null", "-1", "1.5"]),
+    ];
+    let mut lines = Vec::new();
+    for (field, values) in wrong_values {
+        for value in values {
+            let mut message: serde_json::Map<String, serde_json::Value> =
+                serde_json::from_str(PRESS_CMD_RIGHT).expect("message valide");
+            message.insert(
+                field.to_owned(),
+                serde_json::from_str(value).expect("valeur JSON"),
+            );
+            lines.push(serde_json::Value::Object(message).to_string());
+        }
+    }
+    lines
+}
+
+fn illegible_lines() -> Vec<String> {
+    let mut lines: Vec<String> = [
+        "",
+        r#"{"type":"key","action":"down","code":54"#,
+        "ceci n'est pas du JSON",
+        r#"{"type":"hello"}"#,
+        r#"{"type":"key","action":"down","code":54,"flags":["cmd-right"]}"#,
+        r#"{"action":"down","code":54,"character":null,"flags":["cmd-right"],"time_ns":1}"#,
+    ]
+    .iter()
+    .map(|l| (*l).to_owned())
+    .collect();
+    lines.push(format!(
+        r#"{{"type":"key","action":"down","code":54,"character":"{}","flags":[],"time_ns":1}}"#,
+        "x".repeat(1_100)
+    ));
+    lines.extend(lines_with_a_wrong_field());
+    lines
+}
+
+fn signals_of(text: &str) -> Vec<KeyboardSignal> {
+    let (sender, receiver) = channel();
+    read_signals(Cursor::new(text.as_bytes().to_vec()), &sender);
+    drop(sender);
+    receiver.into_iter().collect()
+}
+
+// @spec raccourci.tapoter.message-illisible
+#[test]
+fn illegible_lines_are_ignored_and_the_following_tap_toggles_once() {
+    let illegible = illegible_lines();
+    assert!(
+        illegible.len() >= 25,
+        "toutes les lignes abîmées sont essayées"
+    );
+    let text = format!(
+        "{}\n{PRESS_CMD_RIGHT}\n{RELEASE_CMD_RIGHT}\n",
+        illegible.join("\n")
+    );
+    let signals = signals_of(&text);
+    assert_eq!(
+        signals.len(),
+        3,
+        "deux événements puis l'arrêt : {signals:?}"
+    );
+    assert_eq!(signals.last(), Some(&KeyboardSignal::Stopped));
+    let mut detector = ShortcutDetector::new(DEFAULT_SHORTCUT);
+    let toggles = signals
+        .iter()
+        .filter(|s| matches!(s, KeyboardSignal::Event(e) if detector.on_event(e) == Recognition::Toggle))
+        .count();
+    assert_eq!(toggles, 1);
+}
+
+#[test]
+fn each_illegible_line_alone_gives_no_event() {
+    for line in illegible_lines() {
+        assert_eq!(
+            signals_of(&format!("{line}\n")),
+            vec![KeyboardSignal::Stopped],
+            "ligne : {line}"
+        );
+    }
+}
+
+#[test]
+fn a_line_that_is_not_utf8_is_ignored() {
+    let mut bytes = vec![0xff, 0xfe, b'\n'];
+    bytes.extend_from_slice(PRESS_CMD_RIGHT.as_bytes());
+    let (sender, receiver) = channel();
+    read_signals(Cursor::new(bytes), &sender);
+    drop(sender);
+    let signals: Vec<_> = receiver.into_iter().collect();
+    assert_eq!(signals.len(), 2, "{signals:?}");
+}
+
+#[test]
+fn ready_is_awaited_before_the_events() {
+    let text = format!("bruit\n{{\"type\":\"ready\"}}\n{PRESS_CMD_RIGHT}\n");
+    let mut input = Cursor::new(text.into_bytes());
+    assert!(wait_ready(&mut input));
+    let (sender, receiver) = channel();
+    read_signals(input, &sender);
+    drop(sender);
+    assert_eq!(receiver.into_iter().count(), 2);
+}
+
+#[test]
+fn an_end_before_ready_is_not_ready() {
+    let mut input = Cursor::new(format!("{PRESS_CMD_RIGHT}\n").into_bytes());
+    assert!(!wait_ready(&mut input));
+}
+
+#[test]
+fn ready_inside_the_events_is_ignored() {
+    let text = format!("{{\"type\":\"ready\"}}\n{PRESS_CMD_RIGHT}\n");
+    assert_eq!(signals_of(&text).len(), 2);
+}
+
+#[test]
+fn reading_stops_when_nobody_listens() {
+    let text = format!("{PRESS_CMD_RIGHT}\n{RELEASE_CMD_RIGHT}\n");
+    let (sender, receiver) = channel();
+    drop(receiver);
+    let mut input = Cursor::new(text.into_bytes());
+    read_signals(&mut input, &sender);
+    assert_eq!(
+        input.position(),
+        PRESS_CMD_RIGHT.len() as u64 + 1,
+        "la lecture s'arrête après le premier envoi"
+    );
+}

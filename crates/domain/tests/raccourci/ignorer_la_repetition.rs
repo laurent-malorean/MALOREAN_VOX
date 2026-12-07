@@ -4,11 +4,6 @@ use crate::common::{CONTROL_LEFT, Keyboard, SHIFT_LEFT, f, letter};
 use domain::keyboard::{FunctionKey, KeyCharacter, Modifier, Modifiers};
 use domain::shortcut::{CombinationKey, DictationShortcut, Recognition};
 
-// exception: clippy::expect_used — appui de test, même règle que les tests eux-mêmes (clippy.toml : allow-expect-in-tests)
-#[expect(
-    clippy::expect_used,
-    reason = "appui de test : un numéro hors de F1 à F19 est une erreur du test"
-)]
 pub(crate) fn f5_shortcut() -> DictationShortcut {
     DictationShortcut::FunctionKey {
         key: FunctionKey::new(5).expect("F5"),

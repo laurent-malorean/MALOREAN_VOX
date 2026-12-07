@@ -36,11 +36,6 @@ pub(crate) fn letter(c: char) -> Key {
     Key::Character(KeyCharacter::new(c))
 }
 
-// exception: clippy::expect_used — appui de test, même règle que les tests eux-mêmes (clippy.toml : allow-expect-in-tests)
-#[expect(
-    clippy::expect_used,
-    reason = "appui de test : un numéro hors de F1 à F19 est une erreur du test"
-)]
 pub(crate) fn f(n: u8) -> Key {
     Key::Function(FunctionKey::new(n).expect("touche de fonction F1 à F19"))
 }

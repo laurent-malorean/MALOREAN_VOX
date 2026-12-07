@@ -145,7 +145,7 @@ Quand l'utilisateur tapote la touche seule du raccourci de dictée, le système 
 - Quand le tapotement de ⌘ droite est simulé (100 ms)
 - Alors la dictée bascule : le verrouillage des majuscules n'est pas un modificateur
 - Niveau : 1 (domaine) et 3 (adaptateur : événements simulés portant l'indicateur du verrouillage des majuscules)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/clavier/traduction.rs
 
 ##### raccourci.tapoter.message-illisible
 - Étant donné le raccourci de dictée « ⌘ droite » et l'adaptateur de l'écoute du clavier qui lit des lignes écrites d'avance
@@ -153,7 +153,7 @@ Quand l'utilisateur tapote la touche seule du raccourci de dictée, le système 
 - Alors aucune ligne illisible ne déclenche rien ni n'arrête l'écoute du clavier
 - Et le tapotement valide qui suit bascule la dictée une seule fois
 - Niveau : 3 (adaptateur : lignes écrites d'avance)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/clavier/lignes.rs
 
 ##### raccourci.tapoter.ecoute-relancee
 - Étant donné le raccourci de dictée « ⌘ droite », ⌘ droite enfoncée, et le programme `vox-clavier` qui s'arrête à ce moment (arrêté par le test)
@@ -292,14 +292,14 @@ Le système doit basculer la dictée sur une combinaison seulement quand les mod
 - Quand une pression de F5 est simulée avec l'indicateur de la touche Fn, comme sur un clavier de portable où F5 se tape avec Fn
 - Alors la dictée bascule une fois : Fn n'est pas un modificateur du raccourci de dictée
 - Niveau : 1 (domaine) et 3 (adaptateur : événements simulés, vrai programme `vox-clavier`)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/clavier/traduction.rs
 
 ##### raccourci.reconnaitre-exactement.verrouillage-majuscules
 - Étant donné le raccourci de dictée « ⌃D » et le verrouillage des majuscules actif
 - Quand l'utilisateur presse Ctrl+D
 - Alors la dictée bascule : le verrouillage des majuscules n'est pas Maj
 - Niveau : 1 (domaine) et 3 (adaptateur : événements simulés portant l'indicateur du verrouillage des majuscules)
-- Test : ✅ crates/domain/tests/raccourci/reconnaitre_exactement.rs
+- Test : ✅ crates/domain/tests/raccourci/reconnaitre_exactement.rs, crates/infrastructure/tests/clavier/traduction.rs
 
 ##### raccourci.reconnaitre-exactement.evenements-transmis
 - Étant donné le vrai programme `vox-clavier` lancé par l'application
