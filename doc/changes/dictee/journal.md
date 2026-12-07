@@ -5,6 +5,8 @@ Tenu par la session principale (`/change`) : une ligne à la fin de chaque étap
 | Étape | Agent | Début | Fin | Durée (min) | Résultat |
 |---|---|---|---|---|---|
 | Isoler et confronter | session principale | 14:31 | 14:30 | — | proposition, 13 exigences, hypothèses validées |
+| QA, préparation | qa | 14:33 | 14:34 | — | 28 critères ajoutés, plan de test, aucun « À clarifier » |
+| Architecte | architect | 14:36 | 14:42 | — | plan technique en 9 étapes, ontologie complétée, 8 dépendances d'interface |
 
 ## Totaux
 - Durée totale : <min> ; dont attente de l'humain : <min>
