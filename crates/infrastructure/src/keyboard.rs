@@ -2,4 +2,5 @@
 
 pub mod contract;
 pub mod reader;
+pub mod swift_keyboard;
 pub mod translate;

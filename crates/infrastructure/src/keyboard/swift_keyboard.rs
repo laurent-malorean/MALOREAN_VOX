@@ -1,0 +1,117 @@
+//! `SwiftKeyboard`, adaptateur du port de l'écoute du clavier : lance le programme `vox-clavier`, attend qu'il soit
+//! prêt, puis lit sa sortie sur un fil dédié. La fin de son entrée standard le fait quitter : il ne survit jamais à
+//! l'application.
+
+use crate::keyboard::reader::{read_signals, wait_ready};
+use application::ports::{KeyboardEvents, KeyboardSignal, KeyboardUnavailable};
+use std::ffi::OsString;
+use std::io::BufReader;
+use std::path::PathBuf;
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::{Receiver, channel};
+use std::thread;
+use std::time::Duration;
+
+/// Attente maximale du message « prêt » après le lancement.
+pub const READY_TIMEOUT: Duration = Duration::from_secs(5);
+/// Attente maximale de la fin du programme après la fermeture de son entrée, avant de l'arrêter de force.
+const EXIT_TIMEOUT: Duration = Duration::from_secs(1);
+/// Intervalle entre deux vérifications de la fin du programme.
+const EXIT_POLL: Duration = Duration::from_millis(10);
+
+/// Écoute du clavier par un programme qui écrit des lignes JSON (`vox-clavier`).
+#[derive(Debug)]
+pub struct SwiftKeyboard {
+    program: PathBuf,
+    args: Vec<OsString>,
+    ready_timeout: Duration,
+    child: Option<Child>,
+}
+
+impl SwiftKeyboard {
+    /// Écoute du clavier par le programme `program`, lancé avec `args`.
+    pub fn with_program<I, S>(program: impl Into<PathBuf>, args: I) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<OsString>,
+    {
+        Self {
+            program: program.into(),
+            args: args.into_iter().map(Into::into).collect(),
+            ready_timeout: READY_TIMEOUT,
+            child: None,
+        }
+    }
+
+    /// Même écoute, avec une autre attente maximale du message « prêt ».
+    #[must_use]
+    pub fn with_ready_timeout(mut self, timeout: Duration) -> Self {
+        self.ready_timeout = timeout;
+        self
+    }
+
+    /// Identifiant du programme en cours, s'il y en a un.
+    #[must_use]
+    pub fn process_id(&self) -> Option<u32> {
+        self.child.as_ref().map(Child::id)
+    }
+
+    /// Ferme l'entrée du programme en cours, attend sa fin au plus `EXIT_TIMEOUT`, puis l'arrête de force.
+    fn stop(&mut self) {
+        let Some(mut child) = self.child.take() else {
+            return;
+        };
+        drop(child.stdin.take());
+        let mut waited = Duration::ZERO;
+        while waited < EXIT_TIMEOUT {
+            if !matches!(child.try_wait(), Ok(None)) {
+                return;
+            }
+            thread::sleep(EXIT_POLL);
+            waited += EXIT_POLL;
+        }
+        kill(&mut child);
+    }
+}
+
+/// Arrête le programme de force et attend sa fin. Un programme déjà terminé ne peut plus être arrêté : rien à faire.
+fn kill(child: &mut Child) {
+    child.kill().ok();
+    child.wait().ok();
+}
+
+impl KeyboardEvents for SwiftKeyboard {
+    fn start(&mut self) -> Result<Receiver<KeyboardSignal>, KeyboardUnavailable> {
+        self.stop();
+        let mut child = Command::new(&self.program)
+            .args(&self.args)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .map_err(|_| KeyboardUnavailable)?;
+        let Some(stdout) = child.stdout.take() else {
+            kill(&mut child);
+            return Err(KeyboardUnavailable);
+        };
+        let (ready_sender, ready) = channel();
+        let (sender, signals) = channel();
+        thread::spawn(move || {
+            let mut output = BufReader::new(stdout);
+            if wait_ready(&mut output) && ready_sender.send(()).is_ok() {
+                read_signals(output, &sender);
+            }
+        });
+        if ready.recv_timeout(self.ready_timeout).is_err() {
+            kill(&mut child);
+            return Err(KeyboardUnavailable);
+        }
+        self.child = Some(child);
+        Ok(signals)
+    }
+}
+
+impl Drop for SwiftKeyboard {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
