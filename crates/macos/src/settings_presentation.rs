@@ -1,9 +1,14 @@
 //! Ce que montrent les Réglages, sans fenêtre : texte d'un raccourci de dictée (une seule mise en forme, reprise par
-//! l'accueil). Aucune règle ici : une simple correspondance, prouvée sans fenêtre.
+//! l'accueil), libellés des micros, zone et texte de chaque message, raccourcis d'édition du champ d'essai et ⌘W.
+//! Aucune règle ici : une simple correspondance, prouvée sans fenêtre. L'ordre des langues de dictée vient du cas
+//! d'usage, jamais retrié ici.
 
+use crate::accessibility_ids;
 use crate::texts::{Phrase, TapSide, TextKey, Texts};
+use application::ports::{LaunchAtLoginNotice, SettingsControl, ShortcutNotice};
 use domain::keyboard::{Modifier, Modifiers, NamedKey, Side};
-use domain::shortcut::{CombinationKey, DictationShortcut};
+use domain::settings::MicrophoneLabel;
+use domain::shortcut::{CombinationKey, DictationShortcut, ShortcutRefusal};
 
 /// Les modificateurs dans l'ordre d'Apple (menus, Clavier › Raccourcis) : ⌃⌥⇧⌘.
 const APPLE_ORDER: [Modifier; 4] = [
@@ -70,5 +75,186 @@ fn combination_key(key: CombinationKey, texts: &Texts) -> String {
             NamedKey::UpArrow => "↑".to_owned(),
             NamedKey::DownArrow => "↓".to_owned(),
         },
+    }
+}
+
+/// Le texte d'un élément de la liste des micros.
+#[must_use]
+pub fn microphone_label(label: &MicrophoneLabel, texts: &Texts) -> String {
+    match label {
+        MicrophoneLabel::MacDefault => texts.get(TextKey::SettingsMacMicrophone).to_owned(),
+        MicrophoneLabel::Named(name) => name.clone(),
+        MicrophoneLabel::Numbered(name, number) => texts.phrase(Phrase::MicrophoneNumbered {
+            micro: name,
+            number: *number,
+        }),
+        MicrophoneLabel::Disconnected(name) => {
+            texts.phrase(Phrase::MicrophoneDisconnected { micro: name })
+        }
+    }
+}
+
+/// Une zone de message des Réglages, toujours réservée sous son contrôle.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum MessageZone {
+    /// Sous le contrôle « Raccourci ».
+    Shortcut,
+    /// Sous « Langue de dictée ».
+    Language,
+    /// Sous « Micro ».
+    Microphone,
+    /// Sous la case des bips.
+    Beeps,
+    /// Sous la case « Lancer à l'ouverture de session ».
+    LaunchAtLogin,
+}
+
+impl MessageZone {
+    /// Les cinq zones, dans l'ordre de la fenêtre.
+    pub const ALL: [Self; 5] = [
+        Self::Shortcut,
+        Self::Language,
+        Self::Microphone,
+        Self::Beeps,
+        Self::LaunchAtLogin,
+    ];
+
+    /// L'identifiant d'accessibilité de la zone.
+    #[must_use]
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::Shortcut => accessibility_ids::SETTINGS_SHORTCUT_MESSAGE,
+            Self::Language => accessibility_ids::SETTINGS_LANGUAGE_MESSAGE,
+            Self::Microphone => accessibility_ids::SETTINGS_MICROPHONE_MESSAGE,
+            Self::Beeps => accessibility_ids::SETTINGS_BEEPS_MESSAGE,
+            Self::LaunchAtLogin => accessibility_ids::SETTINGS_LAUNCH_AT_LOGIN_MESSAGE,
+        }
+    }
+
+    /// Le nombre de lignes réservées.
+    #[must_use]
+    pub const fn lines(self) -> usize {
+        match self {
+            Self::Beeps => 1,
+            Self::Shortcut | Self::Language | Self::Microphone | Self::LaunchAtLogin => 2,
+        }
+    }
+
+    /// La place de la zone dans `ALL`.
+    #[must_use]
+    pub const fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// La zone où va « Impossible d'enregistrer les réglages. » quand le changement de `control` n'a pas pu l'être.
+#[must_use]
+pub const fn message_zone(control: SettingsControl) -> MessageZone {
+    match control {
+        SettingsControl::Shortcut => MessageZone::Shortcut,
+        SettingsControl::Language => MessageZone::Language,
+        SettingsControl::Microphone => MessageZone::Microphone,
+        SettingsControl::Beeps => MessageZone::Beeps,
+    }
+}
+
+/// Le texte d'un message sous le contrôle « Raccourci ».
+#[must_use]
+pub const fn shortcut_notice_text(notice: ShortcutNotice) -> TextKey {
+    match notice {
+        ShortcutNotice::Refused(ShortcutRefusal::TypesText) => TextKey::ShortcutTypesText,
+        ShortcutNotice::Refused(ShortcutRefusal::SpecialKeyAlone) => {
+            TextKey::ShortcutSpecialKeyAlone
+        }
+        ShortcutNotice::Refused(ShortcutRefusal::NotAShortcut) => TextKey::ShortcutNotAShortcut,
+        ShortcutNotice::Refused(ShortcutRefusal::TakenByMacos) => TextKey::ShortcutTakenByMacos,
+        ShortcutNotice::SaveFailed => TextKey::SaveFailed,
+    }
+}
+
+/// Le texte d'un message sous la case « Lancer à l'ouverture de session ».
+#[must_use]
+pub const fn launch_at_login_notice_text(notice: LaunchAtLoginNotice) -> TextKey {
+    match notice {
+        LaunchAtLoginNotice::EnableFailed => TextKey::EnableLaunchAtLoginFailed,
+        LaunchAtLoginNotice::DisableFailed => TextKey::DisableLaunchAtLoginFailed,
+    }
+}
+
+/// Les modificateurs d'un événement clavier d'AppKit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "un booléen par touche de modificateur, comme les indicateurs d'AppKit"
+)]
+pub struct KeyFlags {
+    /// ⌘
+    pub command: bool,
+    /// ⇧
+    pub shift: bool,
+    /// ⌥
+    pub option: bool,
+    /// ⌃
+    pub control: bool,
+    /// Verrouillage des majuscules (ignoré).
+    pub caps_lock: bool,
+}
+
+/// Une action d'édition standard ou la fermeture de la fenêtre.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StandardKeyAction {
+    /// ⌘A
+    SelectAll,
+    /// ⌘C
+    Copy,
+    /// ⌘V
+    Paste,
+    /// ⌘X
+    Cut,
+    /// ⌘Z
+    Undo,
+    /// ⇧⌘Z
+    Redo,
+    /// ⌘W
+    Close,
+}
+
+impl StandardKeyAction {
+    /// Le sélecteur d'AppKit qui fait l'action, envoyé à la chaîne des répondeurs.
+    #[must_use]
+    pub const fn selector(self) -> &'static str {
+        match self {
+            Self::SelectAll => "selectAll:",
+            Self::Copy => "copy:",
+            Self::Paste => "paste:",
+            Self::Cut => "cut:",
+            Self::Undo => "undo:",
+            Self::Redo => "redo:",
+            Self::Close => "performClose:",
+        }
+    }
+}
+
+/// L'action d'un équivalent clavier des Réglages, d'après `charactersIgnoringModifiers` et les modificateurs : ⌘A,
+/// ⌘C, ⌘V, ⌘X, ⌘Z, ⇧⌘Z, ⌘W ; tout autre geste n'en a aucune. Casse et verrouillage des majuscules ignorés,
+/// modificateurs exacts.
+#[must_use]
+pub fn standard_key_action(characters: &str, flags: KeyFlags) -> Option<StandardKeyAction> {
+    if !flags.command || flags.option || flags.control {
+        return None;
+    }
+    let mut chars = characters.chars().flat_map(char::to_lowercase);
+    let (Some(character), None) = (chars.next(), chars.next()) else {
+        return None;
+    };
+    match (character, flags.shift) {
+        ('a', false) => Some(StandardKeyAction::SelectAll),
+        ('c', false) => Some(StandardKeyAction::Copy),
+        ('v', false) => Some(StandardKeyAction::Paste),
+        ('x', false) => Some(StandardKeyAction::Cut),
+        ('z', false) => Some(StandardKeyAction::Undo),
+        ('z', true) => Some(StandardKeyAction::Redo),
+        ('w', false) => Some(StandardKeyAction::Close),
+        _ => None,
     }
 }

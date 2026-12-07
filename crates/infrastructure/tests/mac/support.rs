@@ -40,6 +40,15 @@ impl Line {
 }
 
 impl Line {
+    /// Les frappes suivantes ne partent que si le processus `pid` est au premier plan (aucun : l'application cible) ;
+    /// le simulateur attend d'abord qu'il y soit.
+    pub(crate) fn expect_front(pid: Option<u32>) -> Self {
+        Self(format!(
+            "premier-plan-attendu {}",
+            pid.map_or_else(|| "cible".to_owned(), |pid| pid.to_string())
+        ))
+    }
+
     /// Ouvre une seconde instance de l'application cible, lancée avec `args`, et attend qu'elle passe au premier plan.
     pub(crate) fn open_target(args: &[&str]) -> Self {
         Self(

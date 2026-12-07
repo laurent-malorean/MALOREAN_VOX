@@ -8,7 +8,7 @@ use application::ports::DictationDisplay;
 use domain::dictation::{IconState, MicLevel, PanelView};
 use macos::accessibility_ids::MIC_LEVEL;
 use macos::application::accessory_application;
-use macos::display::AppKitDisplay;
+use macos::display::{AppKitDisplay, AppKitSettingsDisplay};
 use objc2::MainThreadMarker;
 use objc2_app_kit::NSApplicationActivationPolicy;
 use std::thread;
@@ -24,10 +24,6 @@ pub(crate) fn cases() -> Vec<Case> {
             opening_the_welcome_changes_nothing_yet,
         ),
         test(
-            "affichage::opening_the_settings_changes_nothing_yet",
-            opening_the_settings_changes_nothing_yet,
-        ),
-        test(
             "affichage::quitting_asks_appkit_to_end_the_application_on_the_main_thread",
             quitting_asks_appkit_to_end_the_application_on_the_main_thread,
         ),
@@ -40,7 +36,7 @@ pub(crate) fn cases() -> Vec<Case> {
 
 fn calls_from_another_thread_reach_the_main_thread_in_order(mtm: MainThreadMarker) {
     let (requests, _inputs) = DictationRequests::channel();
-    let display = AppKitDisplay::new(mtm, &french(), requests);
+    let display = AppKitDisplay::new(mtm, &french(), requests, AppKitSettingsDisplay::new(mtm));
     let from_dictation = display.clone();
 
     let sender = thread::spawn(move || {
@@ -68,7 +64,7 @@ fn calls_from_another_thread_reach_the_main_thread_in_order(mtm: MainThreadMarke
 
 fn opening_the_welcome_changes_nothing_yet(mtm: MainThreadMarker) {
     let (requests, _inputs) = DictationRequests::channel();
-    let display = AppKitDisplay::new(mtm, &french(), requests);
+    let display = AppKitDisplay::new(mtm, &french(), requests, AppKitSettingsDisplay::new(mtm));
 
     display.open_welcome();
 
@@ -92,30 +88,12 @@ fn the_application_has_no_dock_icon(mtm: MainThreadMarker) {
     );
 }
 
-fn opening_the_settings_changes_nothing_yet(mtm: MainThreadMarker) {
-    let (requests, _inputs) = DictationRequests::channel();
-    let display = AppKitDisplay::new(mtm, &french(), requests);
-
-    display.open_settings();
-
-    let interface = display.interface(mtm);
-    assert!(pump_until(|| true));
-    assert!(!interface.panel.window().isVisible());
-    assert_eq!(interface.icon.menu().numberOfItems(), 5);
-    let title = interface
-        .icon
-        .menu()
-        .itemAtIndex(0)
-        .map(|entry| entry.title().to_string());
-    assert_eq!(title.as_deref(), Some("Démarrer la dictée"));
-}
-
 // Appui de menu.proposer.quitter-au-repos (prouvé aux niveaux 2 et 4) : demandée depuis le fil de la dictée, la fin de
 // l'application passe par AppKit (`terminate:`), sur le fil principal. Le témoin, délégué de l'application, la relève
 // et l'annule : sans lui, le harnais des tests se terminerait.
 fn quitting_asks_appkit_to_end_the_application_on_the_main_thread(mtm: MainThreadMarker) {
     let (requests, _inputs) = DictationRequests::channel();
-    let display = AppKitDisplay::new(mtm, &french(), requests);
+    let display = AppKitDisplay::new(mtm, &french(), requests, AppKitSettingsDisplay::new(mtm));
     let witness = QuitWitness::install(mtm);
     let from_dictation = display.clone();
 

@@ -6,5 +6,6 @@
 
 mod accueil;
 mod autorisations;
+mod lancement;
 mod langues;
 mod sons;

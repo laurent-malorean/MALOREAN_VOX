@@ -24,6 +24,7 @@ mod micro;
 mod moteur;
 mod pilote;
 mod raccourci_choisi;
+mod reglages;
 mod support;
 
 use application::ports::{KeyboardEvents, KeyboardSignal};

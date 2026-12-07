@@ -38,7 +38,7 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Quand l'utilisateur ouvre les Réglages
 - Alors la fenêtre « Réglages », lue par l'accessibilité, contient les contrôles nommés « Raccourci », « Rétablir le raccourci par défaut », « Langue de dictée », « Micro », « Essai de la dictée », « Bips au début et à la fin de la dictée », « Lancer à l'ouverture de session » et « Ouvrir l'accueil »
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ##### reglages.appliquer.enregistrement-entier
 - Étant donné un fichier des réglages avec les bips désactivés
@@ -123,7 +123,7 @@ Origine : critère `dictee.ecrire.reglages-de-vox`, déplacé de la spécificati
 - Quand une dictée s'arrête avec le texte reconnu « Bonjour. »
 - Alors « Bonjour. » est écrit dans ce champ des Réglages
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ##### reglages.recevoir-la-dictee.aucun-reglage-change
 - Étant donné les Réglages de MALOREAN_VOX au premier plan, les bips et le lancement à l'ouverture de session décochés, et le focus sur un contrôle qui n'est pas un champ de texte : un cas par essai, la case « Bips au début et à la fin de la dictée », la case « Lancer à l'ouverture de session », le bouton « Rétablir le raccourci par défaut » avec le raccourci de dictée « ⌘ droite », le menu « Langue de dictée », le menu « Micro », le bouton « Ouvrir l'accueil »
@@ -131,14 +131,14 @@ Origine : critère `dictee.ecrire.reglages-de-vox`, déplacé de la spécificati
 - Alors aucun réglage ne change (cases toujours décochées, raccourci, langue de dictée et micro inchangés), aucune liste ne s'ouvre et l'accueil ne s'ouvre pas
 - Et le fichier des réglages est inchangé, octet pour octet
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés, fichier audio)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ##### reglages.recevoir-la-dictee.controle-raccourci-en-attente
 - Étant donné les Réglages de MALOREAN_VOX au premier plan, le raccourci de dictée « ⌘ droite », une dictée en écoute, et le contrôle « Raccourci » en attente d'un geste
 - Quand la dictée s'arrête par le silence avec le texte reconnu « Bonjour. »
 - Alors la frappe du texte n'est pas prise pour un geste : le raccourci de dictée reste « ⌘ droite », aucun message n'apparaît sous le contrôle « Raccourci », et le contrôle reste en attente d'un geste
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité, fichier audio suivi de silence)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ##### reglages.recevoir-la-dictee.essai-jamais-enregistre
 - Étant donné les Réglages ouverts et « Bonjour. » écrit dans le champ « Essai de la dictée »
@@ -146,7 +146,7 @@ Origine : critère `dictee.ecrire.reglages-de-vox`, déplacé de la spécificati
 - Alors à chaque réouverture le champ « Essai de la dictée » est vide
 - Et le fichier des réglages est inchangé, octet pour octet, et ne contient pas « Bonjour. »
 - Niveau : 2 (cas d'usage, faux d'interface : rien n'est enregistré), 3 (adaptateur : fichier des réglages) et 3 (fenêtre : champ vide à la réouverture)
-- Test : ✅ crates/application/tests/regler/ouvrir.rs, crates/infrastructure/tests/reglages/enregistrer.rs
+- Test : ✅ crates/application/tests/regler/ouvrir.rs, crates/infrastructure/tests/reglages/enregistrer.rs, crates/macos/tests/appkit/reglages.rs
 
 ##### reglages.recevoir-la-dictee.raccourcis-d-edition
 - Étant donné les Réglages au premier plan, le curseur dans le champ « Essai de la dictée » qui contient « Bonjour le monde », le presse-papiers qui contient « Salut » (sauvegardé et rendu par le test)
@@ -158,14 +158,14 @@ Origine : critère `dictee.ecrire.reglages-de-vox`, déplacé de la spécificati
 - ⌘A puis ⌘X puis ⌘Z : le champ contient de nouveau « Bonjour le monde »
 - Et aucun réglage ne change, et le fichier des réglages est inchangé, octet pour octet
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ##### reglages.recevoir-la-dictee.raccourcis-d-edition-champ-vide
 - Étant donné les Réglages au premier plan, le curseur dans le champ « Essai de la dictée » vide, le presse-papiers qui contient « Salut »
 - Quand l'utilisateur fait ⌘A, ⌘X, ⌘C, puis ⌘V
 - Alors ⌘A, ⌘X et ⌘C ne changent rien (champ vide, presse-papiers toujours « Salut »), puis ⌘V écrit « Salut » ; le champ garde le focus
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ### reglages.choisir-la-langue-de-dictee
 Règle appliquée : ontologie › langue-de-dictee.fixe-pendant-la-dictee
@@ -553,7 +553,7 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Quand l'application se lance
 - Alors le fichier est mis de côté, non réécrit, les valeurs par défaut s'appliquent, et l'icône de la barre des menus apparaît en 2 s au plus après le lancement
 - Niveau : 3 (adaptateur : fichier des réglages)
-- Test : ✅ crates/infrastructure/tests/reglages/lecture.rs
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs, crates/infrastructure/tests/reglages/lecture.rs
 
 ##### reglages.lire-un-fichier-illisible.taille-limite
 - Étant donné un fichier des réglages au contenu valide (bips activés) complété par des espaces, un cas par essai : 1 000 000 octets exactement ; 1 000 001 octets
@@ -668,14 +668,14 @@ Origine : critère `menu.proposer.reglages-une-seule-fenetre`, déplacé de l'ex
 - Quand l'utilisateur choisit de nouveau « Réglages… » dans le menu de l'icône
 - Alors une seule fenêtre de Réglages est ouverte
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ##### reglages.ouvrir-une-seule-fenetre.ramenee-au-premier-plan
 - Étant donné les Réglages ouverts, cachés derrière la fenêtre d'une autre application au premier plan
 - Quand l'utilisateur choisit « Réglages… » dans le menu de l'icône
 - Alors MALOREAN_VOX passe au premier plan avec la fenêtre des Réglages devant, et une seule fenêtre de Réglages est ouverte
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ##### reglages.ouvrir-une-seule-fenetre.rouverte-a-jour
 - Étant donné les Réglages ouverts, le raccourci de dictée « ⌘ droite », Maj+A refusé dans le contrôle « Raccourci » avec son message
@@ -689,14 +689,14 @@ Origine : critère `menu.proposer.reglages-une-seule-fenetre`, déplacé de l'ex
 - Quand l'utilisateur ouvre les Réglages par « Réglages… », presse Espace, puis presse Tab
 - Alors à l'ouverture aucun contrôle n'a le focus ; Espace ne met pas le contrôle « Raccourci » en attente d'un geste et ne change aucun réglage ; Tab donne le focus au contrôle « Raccourci »
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ##### reglages.ouvrir-une-seule-fenetre.cmd-w-ferme
 - Étant donné les Réglages au premier plan, le contrôle « Raccourci » qui n'est pas en attente d'un geste, un cas par essai : aucun focus ; le curseur dans le champ « Essai de la dictée » qui contient « Bonjour. »
 - Quand l'utilisateur presse Cmd+W, puis rouvre les Réglages par « Réglages… »
 - Alors les Réglages se ferment, sans changer aucun réglage ; rouverts, une seule fenêtre de Réglages est ouverte et le champ « Essai de la dictée » est vide
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ### raccourci.choisir
 Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Réglages, le système doit en faire le raccourci de dictée.
@@ -708,7 +708,7 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur presse Ctrl+Maj+D
 - Alors le raccourci de dictée devient « ⌃⇧D » et s'applique tout de suite
 - Niveau : 1 (domaine) et 4 (bout en bout, Réglages pilotés par l'accessibilité)
-- Test : ✅ crates/domain/tests/raccourci/choisir.rs
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs, crates/infrastructure/tests/mac/reglages.rs
 
 ##### raccourci.choisir.touche-de-fonction
 - Étant donné le contrôle « Raccourci » en attente d'un geste
@@ -750,7 +750,7 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur tapote ⌘ droite
 - Alors aucune dictée ne démarre et le panneau d'écoute n'apparaît pas
 - Niveau : 2 (cas d'usage) et 4 (bout en bout, Réglages pilotés par l'accessibilité, événements simulés)
-- Test : ✅ crates/application/tests/surveiller/choisir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/infrastructure/tests/mac/reglages.rs
 
 ##### raccourci.choisir.s-applique-tout-de-suite
 - Étant donné le raccourci de dictée « ⌘ droite », changé en « F5 » dans les Réglages
@@ -806,7 +806,7 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur presse Espace, puis Ctrl+Maj+D
 - Alors Espace met le contrôle en attente d'un geste (« Pressez un raccourci… ») sans changer le raccourci de dictée, puis le raccourci de dictée devient « ⌃⇧D »
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, Réglages pilotés par l'accessibilité, événements simulés)
-- Test : ✅ crates/application/tests/surveiller/choisir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/infrastructure/tests/mac/reglages.rs
 
 ##### raccourci.choisir.modificateurs-puis-touche
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -834,7 +834,7 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur presse ⌘, puis ⇧, puis ⌥, puis ⌃, puis F5
 - Alors le raccourci de dictée devient « ⌃⌥⇧⌘F5 » : les modificateurs s'affichent dans l'ordre ⌃⌥⇧⌘, quel que soit l'ordre de leur pression
 - Niveau : 1 (domaine : même raccourci quel que soit l'ordre de pression, ordre gardé dans le fichier) et 1 (présentation : libellé « ⌃⌥⇧⌘F5 »)
-- Test : ✅ crates/domain/tests/raccourci/choisir.rs
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs, crates/macos/tests/presentation/reglages.rs
 
 ##### raccourci.choisir.cmd-w-pendant-l-attente
 - Étant donné le raccourci de dictée « ⌘ droite », les Réglages au premier plan et le contrôle « Raccourci » en attente d'un geste
@@ -842,7 +842,7 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Alors le raccourci de dictée devient « ⌘W », sans message sous le contrôle « Raccourci »
 - Et les Réglages restent ouverts : pendant l'attente d'un geste, ⌘W est un geste et ne ferme pas la fenêtre
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés)
-- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/domain/tests/raccourci/choisir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/domain/tests/raccourci/choisir.rs, crates/infrastructure/tests/mac/reglages.rs, crates/macos/tests/appkit/reglages_clavier.rs
 
 ##### raccourci.choisir.cote-de-la-touche-seule
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -1140,7 +1140,7 @@ Quand l'utilisateur clique ailleurs dans les Réglages, ou clique une seconde fo
 - Alors le contrôle « Raccourci » n'est plus en attente d'un geste et montre « ⌘ droite »
 - Et le raccourci de dictée reste « ⌘ droite » : le tapotement de ⌘ droite démarre une dictée
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, Réglages pilotés par l'accessibilité, événements simulés)
-- Test : ✅ crates/application/tests/surveiller/choisir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/infrastructure/tests/mac/reglages.rs
 
 ##### raccourci.annuler-l-attente.fermeture
 - Étant donné le raccourci de dictée « ⌘ droite », aucune dictée en cours et le contrôle « Raccourci » en attente d'un geste
@@ -1148,14 +1148,14 @@ Quand l'utilisateur clique ailleurs dans les Réglages, ou clique une seconde fo
 - Alors le tapotement de ⌘ droite démarre une dictée
 - Et, aux Réglages rouverts, le contrôle « Raccourci » montre « ⌘ droite » et n'est pas en attente d'un geste
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, Réglages pilotés par l'accessibilité, événements simulés)
-- Test : ✅ crates/application/tests/surveiller/choisir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/infrastructure/tests/mac/reglages.rs
 
 ##### raccourci.annuler-l-attente.perte-du-premier-plan
 - Étant donné le raccourci de dictée « ⌘ droite », aucune dictée en cours et le contrôle « Raccourci » en attente d'un geste
 - Quand une autre application passe au premier plan, puis l'utilisateur y tapote ⌘ droite
 - Alors le contrôle « Raccourci » n'est plus en attente d'un geste, le raccourci de dictée reste « ⌘ droite », et le tapotement démarre une dictée
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, événements simulés)
-- Test : ✅ crates/application/tests/surveiller/choisir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/infrastructure/tests/mac/reglages.rs
 
 ### raccourci.retablir
 Quand l'utilisateur choisit « Rétablir le raccourci par défaut », le système doit remettre le raccourci de dictée à « ⌘ droite ».

@@ -13,6 +13,7 @@ use std::ffi::OsStr;
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::channel;
 use std::thread;
 use std::time::Duration;
@@ -25,6 +26,16 @@ pub(crate) const STATUS_ICON: &str = "vox.icone";
 pub(crate) const MENU_DICTATE: &str = "vox.menu.dicter";
 pub(crate) const MENU_SETTINGS: &str = "vox.menu.reglages";
 pub(crate) const MENU_QUIT: &str = "vox.menu.quitter";
+pub(crate) const SETTINGS: &str = "vox.reglages";
+pub(crate) const SETTINGS_SHORTCUT: &str = "vox.reglages.raccourci";
+pub(crate) const SETTINGS_SHORTCUT_MESSAGE: &str = "vox.reglages.raccourci.message";
+pub(crate) const SETTINGS_RESTORE_SHORTCUT: &str = "vox.reglages.retablir-le-raccourci";
+pub(crate) const SETTINGS_LANGUAGE: &str = "vox.reglages.langue-de-dictee";
+pub(crate) const SETTINGS_MICROPHONE: &str = "vox.reglages.micro";
+pub(crate) const SETTINGS_TRY_DICTATION: &str = "vox.reglages.essai-de-la-dictee";
+pub(crate) const SETTINGS_BEEPS: &str = "vox.reglages.bips";
+pub(crate) const SETTINGS_LAUNCH_AT_LOGIN: &str = "vox.reglages.lancer-a-l-ouverture-de-session";
+pub(crate) const SETTINGS_OPEN_WELCOME: &str = "vox.reglages.ouvrir-l-accueil";
 
 /// Attente maximale d'un changement à l'écran après un geste.
 pub(crate) const SCREEN_TIMEOUT_MS: u64 = 5_000;
@@ -118,11 +129,27 @@ pub(crate) fn essais_app() -> PathBuf {
     app
 }
 
-/// Ce que l'application d'essai écoute à la place du micro, et le moteur qu'elle lance.
+/// Ce que l'application d'essai écoute à la place du micro, le moteur qu'elle lance, et le dossier de ses réglages.
 #[derive(Debug, Default)]
 pub(crate) struct Seams {
     pub(crate) audio_file: Option<PathBuf>,
     pub(crate) engine: Option<&'static str>,
+    /// Le dossier des réglages (`MALOREAN_VOX_DOSSIER_REGLAGES`) ; aucun : un dossier neuf et vide. Jamais celui de
+    /// l'utilisateur.
+    pub(crate) settings_dir: Option<PathBuf>,
+}
+
+/// Un dossier des réglages neuf et vide, dans le dossier temporaire des tests (dans le projet).
+pub(crate) fn fresh_settings_dir(name: &str) -> PathBuf {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let n = NEXT.fetch_add(1, Ordering::Relaxed);
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("reglages-{name}-{}-{n}", std::process::id()));
+    if dir.exists() {
+        std::fs::remove_dir_all(&dir).expect("ancien dossier des réglages retiré");
+    }
+    std::fs::create_dir_all(&dir).expect("dossier des réglages créé");
+    dir
 }
 
 /// Un élément du menu de l'icône, tel que le lit l'accessibilité (commande `menu-elements` du pilote).
@@ -210,6 +237,10 @@ pub(crate) struct App {
     pid: u32,
     /// Absent une fois la fin de l'application attendue (`exits_within`).
     child: Option<Child>,
+    /// Le dossier de ses réglages.
+    settings_dir: PathBuf,
+    /// Du lancement du programme à son icône lue par l'accessibilité.
+    icon_after: Duration,
 }
 
 impl App {
@@ -226,23 +257,32 @@ impl App {
             serde_json::json!({"accessibilite": true, "micro": "accordee"}),
             "accorder l'accès au micro et l'accessibilité au lanceur de tests"
         );
+        let settings_dir = seams
+            .settings_dir
+            .unwrap_or_else(|| fresh_settings_dir("application"));
         let mut command = Command::new(essais_app().join("Contents/MacOS/malorean-vox"));
         command.args(["-AppleLanguages", languages]);
+        command.env("MALOREAN_VOX_DOSSIER_REGLAGES", &settings_dir);
         if let Some(file) = &seams.audio_file {
             command.env("MALOREAN_VOX_FICHIER_AUDIO", file);
         }
         if let Some(engine) = seams.engine {
             command.env("MALOREAN_VOX_MOTEUR", engine);
         }
+        let clock = SystemClock::new();
+        let spawned = clock.now();
         let child = command.spawn().expect("application d'essai lancée");
-        let app = Self {
+        let mut app = Self {
             pid: child.id(),
             child: Some(child),
+            settings_dir,
+            icon_after: Duration::ZERO,
         };
         assert!(
             app.wait_for(STATUS_ICON, true, SCREEN_TIMEOUT_MS),
             "icône de la barre des menus"
         );
+        app.icon_after = clock.now().since(spawned);
         let keyboard = pilot(&[
             "attendre-ecoute-clavier",
             &app.pid().to_string(),
@@ -257,6 +297,16 @@ impl App {
 
     pub(crate) fn pid(&self) -> u32 {
         self.pid
+    }
+
+    /// Le dossier des réglages de l'application.
+    pub(crate) fn settings_dir(&self) -> &Path {
+        &self.settings_dir
+    }
+
+    /// Du lancement du programme à son icône lue par l'accessibilité (majorant : compte aussi le lancement du pilote).
+    pub(crate) fn icon_after(&self) -> Duration {
+        self.icon_after
     }
 
     /// Les programmes lancés par l'application et qui tournent : numéro et nom.

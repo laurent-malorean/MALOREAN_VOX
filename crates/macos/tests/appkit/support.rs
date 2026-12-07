@@ -8,9 +8,12 @@ use objc2::rc::Retained;
 use objc2::runtime::ProtocolObject;
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send};
 use objc2_app_kit::{
-    NSAccessibility, NSApplication, NSApplicationDelegate, NSApplicationTerminateReply, NSView,
+    NSAccessibility, NSApplication, NSApplicationDelegate, NSApplicationTerminateReply, NSEvent,
+    NSEventModifierFlags, NSEventType, NSView,
 };
-use objc2_foundation::{NSDate, NSNumber, NSObject, NSObjectProtocol, NSRect, NSRunLoop, NSString};
+use objc2_foundation::{
+    NSDate, NSNumber, NSObject, NSObjectProtocol, NSPoint, NSRect, NSRunLoop, NSString,
+};
 use std::cell::Cell;
 
 /// Nombre de tours de la boucle principale, de 10 ms au plus chacun : 5 s en tout.
@@ -29,7 +32,8 @@ pub(crate) fn element(panel: &ListeningPanel, id: &str) -> Option<Retained<NSVie
     find(&*panel.window().contentView()?, id)
 }
 
-fn find(view: &NSView, id: &str) -> Option<Retained<NSView>> {
+/// L'élément d'identifiant d'accessibilité `id` sous `view`, s'il y est.
+pub(crate) fn find(view: &NSView, id: &str) -> Option<Retained<NSView>> {
     view.subviews().iter().find_map(|child| {
         if child
             .accessibilityIdentifier()
@@ -127,4 +131,49 @@ impl QuitWitness {
     pub(crate) fn uninstall(&self, mtm: MainThreadMarker) {
         NSApplication::sharedApplication(mtm).setDelegate(None);
     }
+}
+
+/// Une pression de touche d'AppKit : `characters` (aussi sans modificateurs), code de touche `code`, à `timestamp`
+/// secondes depuis le démarrage du Mac. Fenêtre 0 : l'événement est donné à la main, pas par la file d'AppKit.
+pub(crate) fn key_event(
+    characters: &str,
+    code: u16,
+    flags: NSEventModifierFlags,
+    timestamp: f64,
+) -> Retained<NSEvent> {
+    let characters = NSString::from_str(characters);
+    NSEvent::keyEventWithType_location_modifierFlags_timestamp_windowNumber_context_characters_charactersIgnoringModifiers_isARepeat_keyCode(
+        NSEventType::KeyDown,
+        NSPoint::new(0.0, 0.0),
+        flags,
+        timestamp,
+        0,
+        None,
+        &characters,
+        &characters,
+        false,
+        code,
+    )
+    .expect("événement clavier")
+}
+
+/// Un clic gauche d'AppKit à `timestamp` secondes depuis le démarrage du Mac, au point `(0, 0)` de la fenêtre 0.
+pub(crate) fn mouse_down(timestamp: f64) -> Retained<NSEvent> {
+    mouse_down_at(NSPoint::new(0.0, 0.0), 0, timestamp)
+}
+
+/// Un clic gauche d'AppKit au point `location` de la fenêtre `window`, à `timestamp` secondes.
+pub(crate) fn mouse_down_at(location: NSPoint, window: isize, timestamp: f64) -> Retained<NSEvent> {
+    NSEvent::mouseEventWithType_location_modifierFlags_timestamp_windowNumber_context_eventNumber_clickCount_pressure(
+        NSEventType::LeftMouseDown,
+        location,
+        NSEventModifierFlags::empty(),
+        timestamp,
+        window,
+        None,
+        0,
+        1,
+        1.0,
+    )
+    .expect("événement de la souris")
 }

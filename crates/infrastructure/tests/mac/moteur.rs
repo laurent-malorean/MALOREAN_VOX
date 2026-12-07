@@ -28,8 +28,8 @@ const SIGNAL_TIMEOUT: Duration = Duration::from_secs(5);
 /// Le programme est terminé au plus 2 s après l'ordre d'arrêt (`dictee.arreter.moteur-arrete`).
 const STOP_LIMIT_MS: u64 = 2_000;
 const FINISH_POLL: Duration = Duration::from_millis(5);
-/// Dossier où l'application gardera ses réglages, sous le dossier personnel. Hypothèse de ce test : la fonction
-/// Réglages ne l'a pas encore nommé (revue des spécifications, `dictee.ecrire.rien-garde`).
+/// Dossier où l'application garde ses réglages, sous le dossier personnel (confirmé par la fonction Réglages :
+/// `JsonSettingsFile::user`). Le test du moteur seul n'en lit que la liste des fichiers et leur date, jamais le contenu.
 pub(crate) const SETTINGS_DIR: &str = "Library/Application Support/MALOREAN_VOX";
 
 /// Le fichier audio des tests, produit par `say` dans `tmp/` du projet (jamais suivi par Git).
