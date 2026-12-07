@@ -18,8 +18,38 @@ pub const MENU_SETTINGS: &str = "vox.menu.reglages";
 /// L'élément « Quitter » du menu de l'icône.
 pub const MENU_QUIT: &str = "vox.menu.quitter";
 
+/// La fenêtre « Réglages ».
+pub const SETTINGS: &str = "vox.reglages";
+/// Le contrôle « Raccourci ».
+pub const SETTINGS_SHORTCUT: &str = "vox.reglages.raccourci";
+/// La zone de message sous le contrôle « Raccourci ».
+pub const SETTINGS_SHORTCUT_MESSAGE: &str = "vox.reglages.raccourci.message";
+/// Le bouton « Rétablir le raccourci par défaut ».
+pub const SETTINGS_RESTORE_SHORTCUT: &str = "vox.reglages.retablir-le-raccourci";
+/// Le menu local « Langue de dictée ».
+pub const SETTINGS_LANGUAGE: &str = "vox.reglages.langue-de-dictee";
+/// La zone de message sous « Langue de dictée ».
+pub const SETTINGS_LANGUAGE_MESSAGE: &str = "vox.reglages.langue-de-dictee.message";
+/// Le menu local « Micro ».
+pub const SETTINGS_MICROPHONE: &str = "vox.reglages.micro";
+/// La zone de message sous « Micro ».
+pub const SETTINGS_MICROPHONE_MESSAGE: &str = "vox.reglages.micro.message";
+/// Le champ « Essai de la dictée ».
+pub const SETTINGS_TRY_DICTATION: &str = "vox.reglages.essai-de-la-dictee";
+/// La case « Bips au début et à la fin de la dictée ».
+pub const SETTINGS_BEEPS: &str = "vox.reglages.bips";
+/// La zone de message sous la case des bips.
+pub const SETTINGS_BEEPS_MESSAGE: &str = "vox.reglages.bips.message";
+/// La case « Lancer à l'ouverture de session ».
+pub const SETTINGS_LAUNCH_AT_LOGIN: &str = "vox.reglages.lancer-a-l-ouverture-de-session";
+/// La zone de message sous la case « Lancer à l'ouverture de session ».
+pub const SETTINGS_LAUNCH_AT_LOGIN_MESSAGE: &str =
+    "vox.reglages.lancer-a-l-ouverture-de-session.message";
+/// Le bouton « Ouvrir l'accueil ».
+pub const SETTINGS_OPEN_WELCOME: &str = "vox.reglages.ouvrir-l-accueil";
+
 /// Tous les identifiants, pour vérifier qu'ils sont distincts.
-pub const ALL: [&str; 8] = [
+pub const ALL: [&str; 22] = [
     LISTENING_PANEL,
     LISTENING_INDICATOR,
     MIC_LEVEL,
@@ -28,4 +58,18 @@ pub const ALL: [&str; 8] = [
     MENU_DICTATE,
     MENU_SETTINGS,
     MENU_QUIT,
+    SETTINGS,
+    SETTINGS_SHORTCUT,
+    SETTINGS_SHORTCUT_MESSAGE,
+    SETTINGS_RESTORE_SHORTCUT,
+    SETTINGS_LANGUAGE,
+    SETTINGS_LANGUAGE_MESSAGE,
+    SETTINGS_MICROPHONE,
+    SETTINGS_MICROPHONE_MESSAGE,
+    SETTINGS_TRY_DICTATION,
+    SETTINGS_BEEPS,
+    SETTINGS_BEEPS_MESSAGE,
+    SETTINGS_LAUNCH_AT_LOGIN,
+    SETTINGS_LAUNCH_AT_LOGIN_MESSAGE,
+    SETTINGS_OPEN_WELCOME,
 ];

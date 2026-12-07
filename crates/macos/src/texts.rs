@@ -2,8 +2,10 @@
 //! binaire). Chaque texte est une phrase complète du catalogue : aucune concaténation.
 
 use domain::interface_language::InterfaceLanguage;
-use fluent_bundle::{FluentBundle, FluentResource};
+use fluent_bundle::concurrent::FluentBundle;
+use fluent_bundle::{FluentArgs, FluentResource};
 use std::fmt;
+use std::sync::Arc;
 use unic_langid::LanguageIdentifier;
 
 /// Le catalogue Fluent de `language`.
@@ -54,11 +56,69 @@ pub enum TextKey {
     MenuSettings,
     /// « Quitter »
     MenuQuit,
+    /// Titre et nom de la fenêtre « Réglages ».
+    SettingsTitle,
+    /// « Raccourci » (libellé et nom du contrôle).
+    SettingsShortcut,
+    /// Aide d'accessibilité du contrôle « Raccourci ».
+    SettingsShortcutHelp,
+    /// « Pressez un raccourci… » (contrôle « Raccourci » en attente d'un geste).
+    SettingsShortcutWaiting,
+    /// « Rétablir le raccourci par défaut »
+    SettingsRestoreShortcut,
+    /// « Langue de dictée »
+    SettingsLanguage,
+    /// « Micro »
+    SettingsMicrophone,
+    /// « Micro de macOS »
+    SettingsMacMicrophone,
+    /// « { $micro } (débranché) »
+    SettingsMicrophoneDisconnected,
+    /// « { $micro } ({ $numero }) »
+    SettingsMicrophoneNumbered,
+    /// « Essai de la dictée »
+    SettingsTryDictation,
+    /// « Bips au début et à la fin de la dictée »
+    SettingsBeeps,
+    /// « Lancer à l'ouverture de session »
+    SettingsLaunchAtLogin,
+    /// « Ouvrir l'accueil »
+    SettingsOpenWelcome,
+    /// « Autorisations micro et accessibilité » (aide du bouton « Ouvrir l'accueil »).
+    SettingsOpenWelcomeHelp,
+    /// « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. »
+    ShortcutTypesText,
+    /// « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. »
+    ShortcutSpecialKeyAlone,
+    /// « Ce geste ne peut pas servir de raccourci. »
+    ShortcutNotAShortcut,
+    /// « Ce raccourci est déjà pris par macOS. »
+    ShortcutTakenByMacos,
+    /// « Impossible d'enregistrer les réglages. »
+    SaveFailed,
+    /// « Impossible d'activer le lancement à l'ouverture de session. »
+    EnableLaunchAtLoginFailed,
+    /// « Impossible de désactiver le lancement à l'ouverture de session. »
+    DisableLaunchAtLoginFailed,
+    /// « { $modificateur } gauche » (touche seule).
+    TapLeft,
+    /// « { $modificateur } droite » (touche seule).
+    TapRight,
+    /// « Espace »
+    KeySpace,
+    /// « Retour »
+    KeyReturn,
+    /// « Suppr » (effacement arrière, ⌫).
+    KeyDelete,
+    /// « Tab »
+    KeyTab,
+    /// « Échap »
+    KeyEscape,
 }
 
 impl TextKey {
     /// Tous les textes.
-    pub const ALL: [Self; 16] = [
+    pub const ALL: [Self; 45] = [
         Self::ListeningPanel,
         Self::ListeningIndicator,
         Self::MicLevel,
@@ -75,6 +135,35 @@ impl TextKey {
         Self::MenuStop,
         Self::MenuSettings,
         Self::MenuQuit,
+        Self::SettingsTitle,
+        Self::SettingsShortcut,
+        Self::SettingsShortcutHelp,
+        Self::SettingsShortcutWaiting,
+        Self::SettingsRestoreShortcut,
+        Self::SettingsLanguage,
+        Self::SettingsMicrophone,
+        Self::SettingsMacMicrophone,
+        Self::SettingsMicrophoneDisconnected,
+        Self::SettingsMicrophoneNumbered,
+        Self::SettingsTryDictation,
+        Self::SettingsBeeps,
+        Self::SettingsLaunchAtLogin,
+        Self::SettingsOpenWelcome,
+        Self::SettingsOpenWelcomeHelp,
+        Self::ShortcutTypesText,
+        Self::ShortcutSpecialKeyAlone,
+        Self::ShortcutNotAShortcut,
+        Self::ShortcutTakenByMacos,
+        Self::SaveFailed,
+        Self::EnableLaunchAtLoginFailed,
+        Self::DisableLaunchAtLoginFailed,
+        Self::TapLeft,
+        Self::TapRight,
+        Self::KeySpace,
+        Self::KeyReturn,
+        Self::KeyDelete,
+        Self::KeyTab,
+        Self::KeyEscape,
     ];
 
     /// L'identifiant du texte dans les catalogues.
@@ -97,6 +186,46 @@ impl TextKey {
             Self::MenuStop => "menu-arreter-la-dictee",
             Self::MenuSettings => "menu-reglages",
             Self::MenuQuit => "menu-quitter",
+            Self::SettingsTitle => "reglages-titre",
+            Self::SettingsShortcut => "reglages-raccourci",
+            Self::SettingsShortcutHelp => "reglages-raccourci-aide",
+            Self::SettingsShortcutWaiting => "reglages-raccourci-en-attente",
+            Self::SettingsRestoreShortcut => "reglages-retablir-le-raccourci",
+            Self::SettingsLanguage => "reglages-langue-de-dictee",
+            Self::SettingsMicrophone => "reglages-micro",
+            Self::SettingsMacMicrophone => "reglages-micro-de-macos",
+            Self::SettingsMicrophoneDisconnected => "reglages-micro-debranche",
+            Self::SettingsMicrophoneNumbered => "reglages-micro-numerote",
+            Self::SettingsTryDictation => "reglages-essai-de-la-dictee",
+            Self::SettingsBeeps => "reglages-bips",
+            Self::SettingsLaunchAtLogin => "reglages-lancer-a-l-ouverture-de-session",
+            Self::SettingsOpenWelcome => "reglages-ouvrir-l-accueil",
+            Self::SettingsOpenWelcomeHelp => "reglages-ouvrir-l-accueil-aide",
+            Self::ShortcutTypesText => "message-raccourci-texte",
+            Self::ShortcutSpecialKeyAlone => "message-raccourci-touche-seule",
+            Self::ShortcutNotAShortcut => "message-raccourci-hors-des-formes",
+            Self::ShortcutTakenByMacos => "message-raccourci-de-macos",
+            Self::SaveFailed => "message-enregistrement-impossible",
+            Self::EnableLaunchAtLoginFailed => "message-activation-impossible",
+            Self::DisableLaunchAtLoginFailed => "message-desactivation-impossible",
+            Self::TapLeft => "raccourci-touche-seule-gauche",
+            Self::TapRight => "raccourci-touche-seule-droite",
+            Self::KeySpace => "touche-espace",
+            Self::KeyReturn => "touche-retour",
+            Self::KeyDelete => "touche-suppr",
+            Self::KeyTab => "touche-tab",
+            Self::KeyEscape => "touche-echap",
+        }
+    }
+
+    /// Les paramètres du texte, dans l'ordre : vide pour un texte fixe.
+    #[must_use]
+    pub const fn parameters(self) -> &'static [&'static str] {
+        match self {
+            Self::SettingsMicrophoneDisconnected => &["micro"],
+            Self::SettingsMicrophoneNumbered => &["micro", "numero"],
+            Self::TapLeft | Self::TapRight => &["modificateur"],
+            _ => &[],
         }
     }
 
@@ -146,17 +275,27 @@ impl fmt::Display for TextsError {
 impl std::error::Error for TextsError {}
 
 /// Les textes d'une langue, tous lus et vérifiés à la construction.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct Texts {
     language: InterfaceLanguage,
     values: Vec<String>,
+    bundle: Arc<FluentBundle<FluentResource>>,
+}
+
+impl fmt::Debug for Texts {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Texts")
+            .field("language", &self.language)
+            .finish_non_exhaustive()
+    }
 }
 
 impl Texts {
     /// Les textes de `language`.
     ///
     /// # Errors
-    /// `TextsError` si le catalogue est illisible ou s'il lui manque un texte.
+    /// `TextsError` si le catalogue est illisible, s'il lui manque un texte, ou si un texte n'a pas exactement ses
+    /// paramètres.
     pub fn new(language: InterfaceLanguage) -> Result<Self, TextsError> {
         let resource = FluentResource::try_new(catalog(language).to_owned())
             .map_err(|_| TextsError::Unreadable(language))?;
@@ -164,8 +303,9 @@ impl Texts {
             .tag()
             .parse()
             .map_err(|_| TextsError::Unreadable(language))?;
-        let mut bundle = FluentBundle::new(vec![tag]);
-        // Aucun texte n'a de variable : pas de marques d'isolement autour des valeurs.
+        let mut bundle = FluentBundle::new_concurrent(vec![tag]);
+        // Les paramètres (nom d'un micro, symbole d'un modificateur) sont insérés sans marques d'isolement : ils sont
+        // lus par VoiceOver et comparés tels quels par les tests.
         bundle.set_use_isolating(false);
         bundle
             .add_resource(resource)
@@ -173,21 +313,16 @@ impl Texts {
         let values = TextKey::ALL
             .iter()
             .map(|key| {
-                let missing = TextsError::Missing(language, key.id());
-                let pattern = bundle
-                    .get_message(key.id())
-                    .and_then(|message| message.value())
-                    .ok_or_else(|| missing.clone())?;
-                let mut errors = Vec::new();
-                let value = bundle.format_pattern(pattern, None, &mut errors);
-                if errors.is_empty() {
-                    Ok(value.into_owned())
-                } else {
-                    Err(missing)
-                }
+                // Un texte à paramètres est vérifié avec chaque paramètre remplacé par son nom.
+                let names: Vec<&str> = key.parameters().to_vec();
+                formatted(&bundle, *key, &names).ok_or(TextsError::Missing(language, key.id()))
             })
             .collect::<Result<Vec<_>, _>>()?;
-        Ok(Self { language, values })
+        Ok(Self {
+            language,
+            values,
+            bundle: Arc::new(bundle),
+        })
     }
 
     /// La langue de ces textes.
@@ -196,12 +331,101 @@ impl Texts {
         self.language
     }
 
-    /// Le texte `key`.
+    /// Le texte `key` ; pour un texte à paramètres, chaque paramètre remplacé par son nom.
     #[must_use]
     pub fn get(&self, key: TextKey) -> &str {
         // `values` suit `TextKey::ALL`, rempli en entier par `new` : l'indice existe toujours.
         &self.values[key.index()]
     }
+
+    /// Le texte d'une phrase à paramètres.
+    #[must_use]
+    pub fn phrase(&self, phrase: Phrase<'_>) -> String {
+        let (key, values) = phrase.parts();
+        // `new` a formé ce texte avec ses paramètres et `Phrase` en donne toujours le bon nombre : Fluent ne peut plus
+        // échouer ici. Le repli, jamais pris, montrerait le texte aux noms des paramètres plutôt qu'un texte vide.
+        formatted(&self.bundle, key, &values).unwrap_or_else(|| self.get(key).to_owned())
+    }
+}
+
+/// Une phrase à paramètres du catalogue, avec ses valeurs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Phrase<'a> {
+    /// « { $micro } (débranché) »
+    MicrophoneDisconnected {
+        /// Nom du micro.
+        micro: &'a str,
+    },
+    /// « { $micro } ({ $numero }) »
+    MicrophoneNumbered {
+        /// Nom du micro.
+        micro: &'a str,
+        /// Son rang parmi les micros de même nom.
+        number: usize,
+    },
+    /// « { $modificateur } gauche » ou « … droite » : touche seule.
+    Tap {
+        /// `TextKey::TapLeft` ou `TextKey::TapRight`.
+        side: TapSide,
+        /// Symbole du modificateur (⌘, ⌥, ⌃, ⇧).
+        modifier: &'a str,
+    },
+}
+
+/// Le côté d'une touche seule, dans le texte.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TapSide {
+    /// Gauche.
+    Left,
+    /// Droite.
+    Right,
+}
+
+impl Phrase<'_> {
+    fn parts(self) -> (TextKey, Vec<String>) {
+        match self {
+            Self::MicrophoneDisconnected { micro } => (
+                TextKey::SettingsMicrophoneDisconnected,
+                vec![micro.to_owned()],
+            ),
+            Self::MicrophoneNumbered { micro, number } => (
+                TextKey::SettingsMicrophoneNumbered,
+                vec![micro.to_owned(), number.to_string()],
+            ),
+            Self::Tap { side, modifier } => (
+                match side {
+                    TapSide::Left => TextKey::TapLeft,
+                    TapSide::Right => TextKey::TapRight,
+                },
+                vec![modifier.to_owned()],
+            ),
+        }
+    }
+}
+
+/// Le texte `key` de `bundle`, ses paramètres remplacés par `values` ; aucun si le texte manque, si le nombre de
+/// valeurs n'est pas celui des paramètres, ou si Fluent signale une erreur.
+fn formatted<S: AsRef<str>>(
+    bundle: &FluentBundle<FluentResource>,
+    key: TextKey,
+    values: &[S],
+) -> Option<String> {
+    let parameters = key.parameters();
+    if values.len() != parameters.len() {
+        return None;
+    }
+    let pattern = bundle.get_message(key.id())?.value()?;
+    let mut args = FluentArgs::new();
+    for (name, value) in parameters.iter().zip(values) {
+        args.set(*name, value.as_ref().to_owned());
+    }
+    let mut errors = Vec::new();
+    let text = bundle.format_pattern(
+        pattern,
+        (!parameters.is_empty()).then_some(&args),
+        &mut errors,
+    );
+    errors.is_empty().then(|| text.into_owned())
 }
 
 /// `text` allongé à `target` caractères au moins, par sa propre suite de mots répétée (largeur réaliste, coupures
