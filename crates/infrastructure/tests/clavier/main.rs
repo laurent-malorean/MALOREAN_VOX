@@ -10,6 +10,7 @@ mod lignes;
 mod marque;
 mod presse_papiers;
 mod programme;
+mod raccourcis_de_macos;
 mod saisie_securisee;
 mod support;
 mod traduction;

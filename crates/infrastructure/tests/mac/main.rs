@@ -11,10 +11,19 @@ mod assemblee;
 mod bout_en_bout;
 mod echap;
 mod ecriture;
+#[path = "../../../application/tests/regler/fakes.rs"]
+// exception: dead_code — faux des réglages du banc d'essai du cas d'usage, repris tels quels : ces tests n'en emploient qu'une partie — revoir: 2027-03-01
+#[expect(
+    dead_code,
+    reason = "banc d'essai partagé avec les tests du cas d'usage : seule une partie des faux des réglages sert ici"
+)]
+mod faux_reglages;
 mod marque;
 mod menu;
+mod micro;
 mod moteur;
 mod pilote;
+mod raccourci_choisi;
 mod support;
 
 use application::ports::{KeyboardEvents, KeyboardSignal};

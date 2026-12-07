@@ -305,14 +305,14 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Quand le programme du moteur de dictée démarre avec cet identifiant de micro
 - Alors il ouvre ce micro et rapporte, par l'événement « micro ouvert », exactement cet identifiant
 - Niveau : 3 (adaptateur : programme Swift, appareil d'entrée par défaut du Mac de test choisi explicitement par son identifiant, aucun second micro requis)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/micro.rs
 
 ##### reglages.choisir-le-micro.micro-de-macos-ouvert-par-le-moteur
 - Étant donné l'identifiant de l'appareil d'entrée par défaut du Mac de test, lu auprès de macOS par le test
 - Quand le programme du moteur de dictée démarre sans identifiant de micro
 - Alors il ouvre le micro par défaut de macOS et rapporte, par l'événement « micro ouvert », exactement cet identifiant
 - Niveau : 3 (adaptateur : programme Swift, aucun second micro requis)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/micro.rs
 
 ##### reglages.choisir-le-micro.aucun-micro-branche
 - Étant donné un faux catalogue des micros vide
@@ -722,7 +722,7 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur tapote ⌘ droite, puis presse F5, sans relancer l'application
 - Alors ⌘ droite ne déclenche rien et F5 bascule la dictée
 - Niveau : 2 (cas d'usage) et 3 (adaptateur : événements simulés)
-- Test : ✅ crates/application/tests/surveiller/choisir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/infrastructure/tests/mac/raccourci_choisi.rs
 
 ##### raccourci.choisir.garde-apres-relance
 - Étant donné le raccourci de dictée « F5 » choisi dans les Réglages
@@ -1040,7 +1040,7 @@ Si l'utilisateur choisit un raccourci déjà pris par macOS, alors le système d
 - Alors le raccourci de dictée ne change pas
 - Et le message « Ce raccourci est déjà pris par macOS. » apparaît sous le contrôle « Raccourci »
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS) et 3 (adaptateur : le test lit d'abord le vrai catalogue des raccourcis de macOS du Mac de test et presse un raccourci qui y figure, ⌘Espace s'il y est actif)
-- Test : ✅ crates/application/tests/surveiller/choisir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/infrastructure/tests/mac/raccourci_choisi.rs
 
 ##### raccourci.refuser-un-raccourci-de-macos.autre-application
 - Étant donné « ⌃⇧D » pris par une autre application, et absent du faux catalogue des raccourcis de macOS

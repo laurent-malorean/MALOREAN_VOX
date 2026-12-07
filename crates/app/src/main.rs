@@ -10,16 +10,16 @@ use application::dictate::{Dictate, DictationPorts};
 use application::dictation_requests::DictationRequests;
 use application::launch_at_login::LaunchAtLoginRequests;
 use application::ports::{
-    CatalogUnavailable, LaunchAtLoginView, SettingsControl, SettingsDisplay, SettingsView,
-    ShortcutControlView, SystemShortcutCatalog,
+    LaunchAtLoginView, SettingsControl, SettingsDisplay, SettingsView, ShortcutControlView,
 };
 use application::watch_shortcut::WatchShortcut;
-use domain::shortcut::{DEFAULT_SHORTCUT, SystemShortcut};
+use domain::shortcut::DEFAULT_SHORTCUT;
 use infrastructure::engine::swift_languages::SwiftLanguageCatalog;
 use infrastructure::engine::swift_microphones::SwiftMicrophoneCatalog;
 use infrastructure::engine::swift_transcriber::SwiftTranscriber;
 use infrastructure::keyboard::swift_keyboard::SwiftKeyboard;
 use infrastructure::keyboard::swift_secure_input::SwiftSecureInput;
+use infrastructure::keyboard::swift_system_shortcuts::SwiftSystemShortcutCatalog;
 use infrastructure::settings_file::JsonSettingsFile;
 use infrastructure::system_clock::SystemClock;
 use macos::application::{accessory_application, interface_language, preferred_languages};
@@ -52,16 +52,6 @@ fn transcriber() -> SwiftTranscriber {
     match std::env::var_os("MALOREAN_VOX_FICHIER_AUDIO") {
         Some(file) => engine.with_audio_file(file),
         None => engine,
-    }
-}
-
-/// Provisoire, jusqu'à l'étape 9 du changement `reglages` (`vox-clavier system-shortcuts`) : catalogue des raccourcis
-/// de macOS non lu, rien n'est refusé pour cette raison.
-struct SystemShortcutsNotRead;
-
-impl SystemShortcutCatalog for SystemShortcutsNotRead {
-    fn read(&self) -> Result<Vec<SystemShortcut>, CatalogUnavailable> {
-        Err(CatalogUnavailable)
     }
 }
 
@@ -102,7 +92,7 @@ fn main() -> Result<(), Startup> {
             clock: Box::new(SystemClock::new()),
             languages: Box::new(SwiftLanguageCatalog::vox_moteur()),
             microphones: Box::new(SwiftMicrophoneCatalog::vox_moteur()),
-            system_shortcuts: Box::new(SystemShortcutsNotRead),
+            system_shortcuts: Box::new(SwiftSystemShortcutCatalog::vox_clavier()),
             display: Box::new(SettingsWindowNotBuilt),
             launch_at_login: LaunchAtLoginRequests::channel().0,
             dictation: requests.feedback(),

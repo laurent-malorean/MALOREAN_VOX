@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-148 critères, 108 testés, 40 sans test.
+148 critères, 110 testés, 38 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -536,14 +536,14 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Quand le programme du moteur de dictée démarre avec cet identifiant de micro
 - Alors il ouvre ce micro et rapporte, par l'événement « micro ouvert », exactement cet identifiant
 - Niveau : 3 (adaptateur : programme Swift, appareil d'entrée par défaut du Mac de test choisi explicitement par son identifiant, aucun second micro requis)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/micro.rs
 
 ##### reglages.choisir-le-micro.micro-de-macos-ouvert-par-le-moteur
 - Étant donné l'identifiant de l'appareil d'entrée par défaut du Mac de test, lu auprès de macOS par le test
 - Quand le programme du moteur de dictée démarre sans identifiant de micro
 - Alors il ouvre le micro par défaut de macOS et rapporte, par l'événement « micro ouvert », exactement cet identifiant
 - Niveau : 3 (adaptateur : programme Swift, aucun second micro requis)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/micro.rs
 
 ##### reglages.choisir-le-micro.aucun-micro-branche
 - Étant donné un faux catalogue des micros vide

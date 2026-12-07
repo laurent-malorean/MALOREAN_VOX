@@ -10,6 +10,9 @@
 // s'arrête de taper si la saisie sécurisée est active. Ne touche jamais au presse-papiers ; le texte ne va que dans
 // les événements tapés, jamais dans un journal ni une erreur.
 // « vox-clavier secure-input » : écrit {"type":"secure-input","active":true|false} et quitte (code 0), sans écoute.
+// « vox-clavier system-shortcuts » : écrit {"type":"system-shortcuts","shortcuts":[{"code":49,"character":" "|null,
+// "flags":["cmd"],"enabled":true}…]} (CopySymbolicHotKeys ; indicateurs sans côté : cmd, option, control, shift), ou
+// {"type":"system-shortcuts","error":true} si le catalogue ne peut pas être lu, et quitte (code 0), sans écoute.
 // « vox-clavier --tag <n> » : chaque événement tapé porte la marque n (`eventSourceUserData`, la constante
 // SYNTHETIC_KEY_TAG de l'application) ; l'écoute n'écrit aucun événement qui porte n. Sans --tag : aucune marque.
 // Quitte à la fin de son entrée standard (code 0) ; code 2 si l'écoute ne peut pas être installée, pour une commande
@@ -73,6 +76,30 @@ func characterOf(_ code: Int64) -> String? {
     return String(utf16CodeUnits: chars, count: length)
 }
 
+/// Modificateurs des raccourcis de macOS (modificateurs de Carbon) et leur nom dans le contrat.
+let hotKeyFlags: [(bit: Int, name: String)] = [
+    (cmdKey, "cmd"), (optionKey, "option"), (controlKey, "control"), (shiftKey, "shift"),
+]
+
+/// Le catalogue des raccourcis de macOS, actifs ou non ; `nil` s'il ne peut pas être lu.
+func systemShortcuts() -> [[String: Any]]? {
+    var list: Unmanaged<CFArray>?
+    guard CopySymbolicHotKeys(&list) == noErr,
+          let entries = list?.takeRetainedValue() as? [[String: Any]] else { return nil }
+    return entries.compactMap { entry in
+        guard let code = (entry[kHISymbolicHotKeyCode as String] as? NSNumber)?.intValue,
+              let modifiers = (entry[kHISymbolicHotKeyModifiers as String] as? NSNumber)?.intValue,
+              let enabled = (entry[kHISymbolicHotKeyEnabled as String] as? NSNumber)?.boolValue else { return nil }
+        let character: Any = (0...127).contains(code) ? ((characterOf(Int64(code)) as Any?) ?? NSNull()) : NSNull()
+        return [
+            "code": code,
+            "character": character,
+            "flags": hotKeyFlags.filter { modifiers & $0.bit != 0 }.map(\.name),
+            "enabled": enabled,
+        ]
+    }
+}
+
 /// Unités de l'heure des événements → nanosecondes (sur Apple silicon, l'heure est en unités de mach_absolute_time).
 var timebase = mach_timebase_info_data_t()
 mach_timebase_info(&timebase)
@@ -110,9 +137,19 @@ do {
         }
     }
 }
-if let command, !["secure-input"].contains(command) {
+if let command, !["secure-input", "system-shortcuts"].contains(command) {
     FileHandle.standardError.write("vox-clavier : commande inconnue : \(command)\n".data(using: .utf8)!)
     exit(2)
+}
+
+// Raccourcis de macOS : lus, écrits, puis fin, avant toute écoute du clavier.
+if command == "system-shortcuts" {
+    if let shortcuts = systemShortcuts() {
+        write(["type": "system-shortcuts", "shortcuts": shortcuts])
+    } else {
+        write(["type": "system-shortcuts", "error": true])
+    }
+    exit(0)
 }
 
 // Saisie sécurisée : lue, écrite, puis fin, avant toute écoute du clavier.

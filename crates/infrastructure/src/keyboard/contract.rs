@@ -127,3 +127,45 @@ pub enum KeyFlag {
     /// Touche Fn : jamais un modificateur du raccourci de dictée.
     Fn,
 }
+
+/// La réponse de `vox-clavier system-shortcuts` : une ligne, puis fin du programme.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "kebab-case")]
+pub enum SystemShortcutsMessage {
+    /// Le catalogue des raccourcis de macOS (`CopySymbolicHotKeys`).
+    SystemShortcuts {
+        /// Les raccourcis, actifs ou non ; absent si le catalogue n'a pas pu être lu.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        shortcuts: Option<Vec<SystemShortcutFields>>,
+        /// Vrai si le catalogue n'a pas pu être lu.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        error: Option<bool>,
+    },
+}
+
+/// Un raccourci de macOS, dans la réponse de `vox-clavier system-shortcuts`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SystemShortcutFields {
+    /// Code de touche virtuel de macOS ; au-delà de 127, le raccourci n'a pas de touche.
+    pub code: u32,
+    /// Le caractère que donne la touche sans modificateur dans la disposition du clavier en cours, s'il y en a un.
+    pub character: Option<String>,
+    /// Ses modificateurs, sans côté.
+    pub flags: Vec<ShortcutFlag>,
+    /// Actif dans macOS.
+    pub enabled: bool,
+}
+
+/// Un modificateur d'un raccourci de macOS, sans côté (le catalogue n'en distingue pas).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ShortcutFlag {
+    /// ⌘
+    Cmd,
+    /// ⌥
+    Option,
+    /// ⌃
+    Control,
+    /// ⇧
+    Shift,
+}
