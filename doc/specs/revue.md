@@ -1,6 +1,6 @@
 # Revue des spécifications
 
-Specs jugées : `doc/specs/dictee.md` (72 critères), `doc/specs/raccourci.md` (31 critères), `doc/specs/accueil-et-reglages.md` (45 critères). Références : `doc/ontology/ontology.md`, `doc/decisions/*.md`, `doc/tests/strategie.md`.
+Specs jugées : `doc/specs/dictee.md` (72 critères), `doc/specs/raccourci.md` (31 critères), `doc/specs/accueil-et-reglages.md` (45 critères). Références : `doc/ontology/ontology.md`, `doc/changes/archive/*/decision.md`, `doc/tests/strategie.md`.
 
 ## Tour 1 — 07/12/2026
 

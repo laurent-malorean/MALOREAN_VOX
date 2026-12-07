@@ -30,7 +30,7 @@ Le cœur de VOX est fait d'interactions avec macOS (micro, raccourci global, fra
 
 ## Coutures prouvées (essai du 07/12/2026)
 
-Les trois coutures tiennent (détail : `doc/decisions/2026-12-07-choix-techniques-v1.md`) :
+Les trois coutures tiennent (détail : `archive/2026-12-07-choix-techniques-v1`) :
 
 1. Voix : un fichier produit par `say` est transcrit hors micro, à l'identique d'un passage à l'autre. Les tests comparent à une transcription de référence enregistrée, pas à la phrase dite.
 2. Clavier : un « ⌘ droite » simulé est vu par l'écoute bas niveau du clavier (`CGEventTap`), que VOX utilise donc.

@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 62 (aucun code).
+62 critères, 0 testés, 62 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -42,7 +42,7 @@ Quand l'application se lance alors qu'une autorisation n'est pas accordée, le s
 - Test : ❌ aucun
 
 ### accueil.nouvelle-version
-Décision : `doc/decisions/2026-12-07-cadrage-v1.md`, « Nouvelle version et autorisation accessibilité ».
+Décision : `archive/2026-12-07-cadrage-v1`, « Nouvelle version et autorisation accessibilité ».
 
 Si l'application se lance alors qu'elle a déjà été autorisée pour l'accessibilité et que l'autorisation accessibilité est non accordée, alors le système doit ouvrir l'accueil avec le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. ».
 

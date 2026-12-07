@@ -1,0 +1,14 @@
+{
+  "doc_dir": "doc",
+  "test_paths": [
+    "tests"
+  ],
+  "exclude_dirs": [
+    "tmp",
+    "worktrees",
+    "target"
+  ],
+  "exclude_globs": [],
+  "mutation_paths": [],
+  "commit_commands": []
+}

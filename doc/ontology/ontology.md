@@ -24,7 +24,7 @@
 
 | Mot | Code | Définition |
 |---|---|---|
-| Écriture | `TextWriter` (port), `write` | L'envoi du texte reconnu, d'un bloc, à la fin de la dictée, vers le champ actif, par une frappe simulée, sans espace au début et suivi d'une seule espace (ajoutée seulement s'il ne finit pas déjà par une espace). Ce n'est pas un collage : le presse-papiers n'est jamais touché. Règles : `ecriture.sans-presse-papiers`, `ecriture.toujours-envoyee`, `ecriture.vers-le-champ-actif-a-l-arret`, `ecriture.refusee-en-saisie-securisee`, `ecriture.rien-si-texte-vide`. |
+| Écriture | `TextWriter` (port), `write` | L'envoi du texte reconnu, d'un bloc, à la fin de la dictée, vers le champ actif, par une frappe simulée, sans espace au début et suivi d'une seule espace (ajoutée seulement s'il ne finit pas déjà par une espace). Le presse-papiers n'est jamais touché. Règles : `ecriture.sans-presse-papiers`, `ecriture.toujours-envoyee`, `ecriture.vers-le-champ-actif-a-l-arret`, `ecriture.refusee-en-saisie-securisee`, `ecriture.rien-si-texte-vide`. |
 | Champ actif | — | Le champ de texte qui a le focus dans l'application au premier plan. L'application ne le détecte pas : macOS ne sait pas le dire dans tous les logiciels (essai du 07/12/2026). L'écriture envoie la frappe à l'application au premier plan ; ce qu'elle en fait n'est pas observable par l'application. |
 | Application au premier plan | `frontmostApplication` | L'application qui reçoit le clavier. Le panneau d'écoute ne prend pas le focus : pendant une dictée, l'application au premier plan reste celle où l'utilisateur travaille, y compris MALOREAN_VOX quand un champ de ses Réglages a le focus. |
 | Saisie sécurisée | `SecureInput` | L'état de macOS pendant la frappe dans un champ de mot de passe : il bloque toute frappe simulée. |
@@ -149,5 +149,5 @@ Sans objet : l'application ne range aucun objet de l'utilisateur.
 
 | Date | Décision | Changement | Statut |
 |---|---|---|---|
-| 2026-12-07 | Cadrage de la V1 | `doc/decisions/2026-12-07-cadrage-v1.md` | En vigueur |
-| 2026-12-07 | Choix techniques de la V1 | `doc/decisions/2026-12-07-choix-techniques-v1.md` | En vigueur |
+| 2026-12-07 | Cadrage de la V1 | `archive/2026-12-07-cadrage-v1` | En vigueur |
+| 2026-12-07 | Choix techniques de la V1 | `archive/2026-12-07-choix-techniques-v1` | En vigueur |
