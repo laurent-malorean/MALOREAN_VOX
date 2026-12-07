@@ -19,9 +19,24 @@ use std::thread;
 pub struct SwiftTranscriber {
     program: PathBuf,
     args: Vec<OsString>,
+    /// Fichier audio écouté à la place du micro (couture des tests), passé par `--audio-file`.
+    audio_file: Option<PathBuf>,
 }
 
 impl SwiftTranscriber {
+    /// Même moteur, qui écoute ce fichier audio à la place du micro.
+    #[must_use]
+    pub fn with_audio_file(mut self, path: impl Into<PathBuf>) -> Self {
+        self.audio_file = Some(path.into());
+        self
+    }
+
+    /// Moteur de dictée par le programme `vox-moteur` construit avec l'application.
+    #[must_use]
+    pub fn vox_moteur() -> Self {
+        Self::with_program(env!("VOX_MOTEUR"), Vec::<OsString>::new())
+    }
+
     /// Moteur de dictée par le programme `program`, lancé avec `args` puis les arguments de `listen`.
     pub fn with_program<I, S>(program: impl Into<PathBuf>, args: I) -> Self
     where
@@ -31,18 +46,22 @@ impl SwiftTranscriber {
         Self {
             program: program.into(),
             args: args.into_iter().map(Into::into).collect(),
+            audio_file: None,
         }
     }
 }
 
 /// Les arguments de `vox-moteur listen` pour cette demande (plan technique, « Contrats »).
-fn listen_args(request: EngineRequest) -> Vec<OsString> {
+fn listen_args(request: EngineRequest, audio_file: Option<&PathBuf>) -> Vec<OsString> {
     let mut args = vec![OsString::from("listen")];
     if let Some(language) = request.language {
         args.extend([OsString::from("--language"), OsString::from(language.0)]);
     }
     if let Some(microphone) = request.microphone {
         args.extend([OsString::from("--microphone"), OsString::from(microphone.0)]);
+    }
+    if let Some(file) = audio_file {
+        args.extend([OsString::from("--audio-file"), file.into()]);
     }
     args
 }
@@ -55,7 +74,7 @@ impl Transcriber for SwiftTranscriber {
     ) -> Result<Box<dyn EngineSession + Send>, EngineUnavailable> {
         let mut child = Command::new(&self.program)
             .args(&self.args)
-            .args(listen_args(request))
+            .args(listen_args(request, self.audio_file.as_ref()))
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()

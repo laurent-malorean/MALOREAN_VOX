@@ -145,6 +145,29 @@ fn the_language_and_the_microphone_are_passed_as_options() {
 }
 
 #[test]
+fn the_audio_file_is_passed_after_the_options_of_the_request() {
+    let mut transcriber = shell(r#"echo "{\"type\":\"fixed\",\"text\":\"$0 $*\"}""#)
+        .with_audio_file("/chemin/voix à l’école.aiff");
+    let (_session, signals) = start(
+        &mut transcriber,
+        EngineRequest {
+            session: SessionId(2),
+            language: Some(DictationLanguage("fr-FR".to_owned())),
+            microphone: None,
+        },
+    );
+    assert_eq!(
+        until_closed(&signals),
+        vec![
+            event(EngineEvent::Fixed(
+                "listen --language fr-FR --audio-file /chemin/voix à l’école.aiff".to_owned()
+            )),
+            EngineSignal::Closed,
+        ]
+    );
+}
+
+#[test]
 fn stop_writes_stop_then_closes_the_input() {
     // Le faux programme renvoie la première ligne reçue, puis attend la fin de son entrée avant de finir.
     let mut transcriber = shell(concat!(
