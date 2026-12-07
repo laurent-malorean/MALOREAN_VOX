@@ -75,3 +75,33 @@ pub fn parse_line(line: &str) -> Option<EngineEvent> {
 pub fn parse_bytes(line: &[u8]) -> Option<EngineEvent> {
     json_message::<EngineMessage>(line).map(EngineEvent::from)
 }
+
+/// Réponse de `vox-moteur microphones` : une ligne, puis fin.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MicrophonesReply {
+    /// Les micros branchés.
+    pub microphones: Vec<MicrophoneEntry>,
+}
+
+/// Un micro branché, dans la réponse de `vox-moteur microphones`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MicrophoneEntry {
+    /// Identifiant du micro, donné par macOS.
+    pub id: String,
+    /// Nom du micro, pour les Réglages ; ignoré par la dictée.
+    #[serde(default)]
+    pub name: String,
+}
+
+/// Les identifiants des micros d'une réponse de `vox-moteur microphones` ; `None` pour une réponse illisible.
+#[must_use]
+pub fn parse_microphones(line: &[u8]) -> Option<Vec<MicrophoneId>> {
+    let reply = json_message::<MicrophonesReply>(line)?;
+    Some(
+        reply
+            .microphones
+            .into_iter()
+            .map(|entry| MicrophoneId(entry.id))
+            .collect(),
+    )
+}
