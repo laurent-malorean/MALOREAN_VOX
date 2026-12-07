@@ -58,7 +58,16 @@
 - [x] Mutation des lignes changées du domaine
 
 ### Étapes 2 à 8 (autres développeurs)
-- [ ] Étape 2 — Cas d'usage `AdjustSettings` : « déjà autorisé »
+- [x] Étape 2 — Cas d'usage `AdjustSettings` : « déjà autorisé »
+  - [x] accueil.nouvelle-version.retenir-pendant-un-changement (partie 2 : réglages sous verrou, deux ordres et simultané) : rouge → vert → nettoyage
+  - [x] accueil.nouvelle-version.retenir-fichier-verrouille (partie fichier) : rouge → vert → nettoyage
+  - [x] accueil.nouvelle-version.retenir-garde-les-reglages (partie 2 : champs connus) : rouge → vert → nettoyage
+  - [x] accueil.nouvelle-version.retenir-apres-mise-de-cote (partie 2) : rouge → vert → nettoyage
+  - [x] accueil.nouvelle-version.message-a-chaque-lancement (partie 2) : rouge → vert → nettoyage
+  - [x] accueil.nouvelle-version.retenir-une-seule-fois (partie 2 : `Unchanged` la seconde fois) : rouge → vert → nettoyage
+  - [x] accueil.nouvelle-version.valeur-mal-formee (partie 2) : vert dès l'écriture (décision du domaine, étape 1)
+  - [x] accueil.conclure.raccourci-change-accueil-ouvert (partie 2 : demande de remise à jour) : rouge → vert → nettoyage
+  - [x] accueil.conclure.raccourci-du-fichier-refuse (partie 2 : raccourci en vigueur) : vert dès l'écriture (code des Réglages)
 - [ ] Étape 3 — Cas d'usage `WatchShortcut` : mise en route sur demande
 - [ ] Étape 4 — Cas d'usage `Welcome`
 - [ ] Étape 5 — Adaptateur : fichier des réglages, « déjà autorisé »
@@ -204,6 +213,33 @@ Dépendance `block2` 0.6 (directe, `crates/macos`) : version 0.6.2 déjà résol
 Commit de l'étape 6 (tests et code ensemble) : `8b4d367` (`feat(macos): ask macOS for the microphone and open the privacy pages of System Settings`), barrière `scripts/ci.sh` verte (couverture et `cargo deny` compris).
 
 Fusion de `origin/reglages` (étapes 1 à 7 des Réglages) : conflits résolus dans les ports (les deux côtés gardés), l'ontologie (tous les noms gardés, marqueurs de conflit laissés par la fusion précédente retirés) et la spécification (couverture régénérée) ; aucune adaptation de code nécessaire, tout compile tel quel ; barrière `scripts/ci.sh` verte.
+
+### Étape 2 — Cas d'usage `AdjustSettings` : « déjà autorisé »
+
+Faite par le développeur le 07/12/2026. Tests et code dans un seul commit (la barrière refuse un test rouge). Rouge vu avant le code, sur des fonctions vides (`accessibility_history` toujours `NeverGranted`, `remember_accessibility_granted` toujours `Unchanged`, aucune demande de remise à jour de l'accueil) ; les tests qu'un faux vide laissait passer ont été vus rouges avec un second faux inverse (remise à jour à chaque choix, même égal ; lien fort vers la file de l'accueil dont l'envoi exige une file ouverte). Tests : `crates/application/tests/regler/deja_autorise.rs`.
+
+| Critère | État | Prouvé par | Rouge vu |
+|---|---|---|---|
+| accueil.nouvelle-version.retenir-pendant-un-changement | ✅ fait (partie 2 : deux ordres sur deux fils, et les deux à la fois) | deja_autorise.rs | `left: (Unchanged, Saved), right: (Saved, Saved)` et `left: (Saved, Unchanged), right: (Saved, Saved)` |
+| accueil.nouvelle-version.retenir-fichier-verrouille | ✅ fait (partie fichier : lecture seule et fichier interdit d'écriture pendant ce lancement ; aucun appel de l'affichage des Réglages, contenu inchangé, « déjà autorisé » gardé en mémoire) | deja_autorise.rs | `left: Unchanged, right: NotSaved` |
+| accueil.nouvelle-version.retenir-garde-les-reglages | ✅ fait (partie 2 : bips, « F5 », `en-US` ; `"theme": "sombre"` est à l'adaptateur, étape 5) | deja_autorise.rs | `left: Unchanged, right: Saved` |
+| accueil.nouvelle-version.retenir-apres-mise-de-cote | ✅ fait (partie 2 : défauts et « déjà autorisé » écrits après la mise de côté, une seule mise de côté) | deja_autorise.rs | `left: Unchanged, right: Saved` |
+| accueil.nouvelle-version.message-a-chaque-lancement | ✅ fait (partie 2 : relu à chaque lancement ; `Unchanged` sans écriture ; un autre enregistrement le garde) | deja_autorise.rs | `left: NeverGranted, right: GrantedBefore` |
+| accueil.nouvelle-version.retenir-une-seule-fois | ✅ fait (partie 2 : une écriture, puis `Unchanged`) | deja_autorise.rs | `left: Unchanged, right: Saved` |
+| accueil.nouvelle-version.valeur-mal-formee | ✅ fait (partie 2 : `"oui"` chargé `NeverGranted`, bips activés, fichier gardé, aucune mise de côté) | deja_autorise.rs | aucun : vert dès l'écriture, la décision est celle du domaine (étape 1) |
+| accueil.conclure.raccourci-change-accueil-ouvert | ✅ fait (partie 2 : un raccourci choisi, enregistré ou non, pose une seule `WelcomeInput::Refresh` ; le même raccourci n'en pose aucune ; file de l'accueil fermée : enregistré quand même ; les réglages ne gardent pas la file ouverte) | deja_autorise.rs | `left: Err(Empty), right: Ok(Refresh)` ; second faux : `left: Ok(Refresh), right: Err(Empty)`, `left: Err(Empty), right: Err(Disconnected)`, panique `file ouverte` |
+| accueil.conclure.raccourci-du-fichier-refuse | ✅ fait (partie 2 : « ⌘Espace » pris par macOS → `effective_shortcut` rend « ⌘ droite », le choix du fichier reste en mémoire) | deja_autorise.rs | aucun : vert dès l'écriture, code des Réglages (repris pour la conclusion, comme le prévoit le plan) |
+
+Mutation des lignes changées (`cargo mutants --package domain --package application --in-diff`, dossier `tmp/mutants-copie-accueil`) : 12 mutants, 4 détectés, 8 non viables, **0 survivant**.
+
+Commit de l'étape 2 (tests et code ensemble) : `f5e4a39` (`feat(application): remember the accessibility granted under the settings lock and refresh the welcome on a new shortcut`), barrière `scripts/ci.sh` verte (couverture comprise).
+
+Écarts :
+- Lien des réglages vers l'accueil : `SettingsPorts::welcome` est un `WelcomeFeedback` (lien faible, `WelcomeRequests::feedback()`), et non un `WelcomeRequests` comme le dit le plan. Même raison que `SettingsPorts::dictation` aux Réglages : `Welcome` gardera `Arc<AdjustSettings>` ; un `WelcomeRequests` gardé par les réglages tiendrait la file de l'accueil ouverte pour toujours et le fil de l'accueil ne finirait jamais. Prouvé par `the_settings_do_not_keep_the_welcome_queue_open`. Le plan nomme déjà un `WelcomeFeedback` (renvoi des réponses dans la file) : l'étape 4 peut le reprendre. Nom à reporter dans l'ontologie (« Accueil » : `WelcomeFeedback`, `SettingsPorts::welcome`).
+- `application::welcome_requests` créé au plus juste pour cette étape : `WelcomeRequests::{channel, feedback}`, `WelcomeFeedback::refresh`, `WelcomeInput::Refresh` seulement. `WelcomeRequests::{open, refresh, press}` et les autres entrées (`Open`, `Press`, `MicrophoneAnswered`, `KeyboardOutcome`, `Tick`) restent à l'étape 4 : sans appelant ni test ici, ils laisseraient des mutants et des lignes non couvertes.
+- La demande de remise à jour est posée après la libération du verrou des réglages (rien ne bloque l'envoi, mais aucune file n'est touchée sous le verrou).
+- `app::main` et l'assemblage de niveau 4 (`crates/infrastructure/tests/mac/assemblee.rs`) reçoivent provisoirement une file de l'accueil déjà fermée, jusqu'à l'assemblage (étape 8). Ce second fichier est dans `crates/infrastructure` : une ligne, sans toucher l'adaptateur du fichier des réglages ; conflit possible, mécanique, à la fusion de `reglages`.
+- `AdjustSettings::closed` absent du code (abandonné aux Réglages) : sans effet sur cette étape.
 
 ## Rapport de cohérence
 - Écarts trouvés :
