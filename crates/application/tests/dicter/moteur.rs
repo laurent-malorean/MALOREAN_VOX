@@ -75,6 +75,7 @@ fn a_failed_preparation_without_announcement_shows_its_message_without_beep() {
 }
 
 // @spec dictee.arret-du-moteur.texte-garde
+// @rule dictee.tout-arret-ecrit
 #[test]
 fn an_engine_failure_writes_the_text_then_shows_the_message() {
     let mut rig = Rig::new();
@@ -99,6 +100,7 @@ fn an_engine_failure_writes_the_provisional_text_too() {
 }
 
 // @spec dictee.arret-du-moteur.programme-termine
+// @rule dictee.tout-arret-ecrit
 #[test]
 fn an_engine_program_that_ends_without_event_writes_the_text_then_shows_the_message() {
     let mut rig = Rig::new();
