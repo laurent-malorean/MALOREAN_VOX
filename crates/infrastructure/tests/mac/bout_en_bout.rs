@@ -1,0 +1,368 @@
+//! Niveau 4 : l'application d'essai construite (`scripts/construire-app.sh --essais`), pilotée de bout en bout comme
+//! un utilisateur : tapotement simulé du raccourci de dictée dans l'application cible, menu de l'icône, clic simulé ;
+//! ce qu'elle montre est lu par l'accessibilité et le serveur de fenêtres (`vox-pilote`). Le moteur de dictée écoute
+//! un fichier audio produit par `say`, jamais le micro ni la voix d'une personne.
+//!
+//! Exigent les autorisations accessibilité et micro du lanceur de tests (`scripts/ci.sh --fonction`) : marqués non
+//! exécutés hors de lui, jamais réussis en silence. La partie « est écrit » des critères vient avec l'écrivain réel
+//! (fonction « Écriture dans le champ actif ») : l'application d'essai garde l'écrivain d'attente.
+
+use crate::moteur::{SPEECH, voice_file};
+use crate::pilote::{
+    App, Frame, LISTENING_INDICATOR, LISTENING_PANEL, LISTENING_TIMEOUT_MS, MESSAGE, MIC_LEVEL,
+    SCREEN_TIMEOUT_MS, Seams, frontmost, main_screen, pilot, window_levels,
+};
+use crate::support::{Line, Simulator};
+use crate::tap;
+use application::ports::Clock;
+use infrastructure::system_clock::SystemClock;
+use std::path::Path;
+use std::time::Duration;
+
+/// Rôle d'accessibilité du champ de texte de l'application cible.
+const TARGET_FIELD: &str = "AXTextArea";
+/// Niveau de fenêtre flottant du serveur de fenêtres (`kCGFloatingWindowLevel`).
+const FLOATING_LEVEL: i64 = 3;
+
+fn tap_right_command() -> Vec<Line> {
+    tap(54, "cmd-right")
+}
+
+/// L'application d'essai sur le fichier audio de `say`.
+fn app_on_voice(name: &str) -> App {
+    App::launch(Seams {
+        audio_file: Some(voice_file(name)),
+        engine: None,
+    })
+}
+
+/// Tapote le raccourci de dictée dans l'application cible et attend le voyant d'écoute ; rend la durée mesurée, du
+/// tapotement simulé au voyant lu par l'accessibilité.
+fn start_listening(app: &App, simulator: &mut Simulator) -> Duration {
+    let clock = SystemClock::new();
+    let tapped = clock.now();
+    simulator.play(&tap_right_command());
+    assert!(
+        app.wait_for(LISTENING_INDICATOR, true, LISTENING_TIMEOUT_MS),
+        "voyant d'écoute dans la fenêtre « Panneau d'écoute »"
+    );
+    clock.now().since(tapped)
+}
+
+/// Relevé non bloquant du critère de succès (début de l'écoute moins de 500 ms après le tapotement), gardé dans
+/// `tmp/mesures/` du projet. Majorant : il compte aussi le lancement du pilote.
+fn record_start_measure(measure: Duration) {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tmp/mesures");
+    std::fs::create_dir_all(&dir).expect("dossier des mesures");
+    let line = format!(
+        "{} ms du tapotement au voyant d'écoute\n",
+        measure.as_millis()
+    );
+    std::fs::write(dir.join("debut-de-l-ecoute.txt"), line).expect("mesure écrite");
+}
+
+// @spec dictee.demarrer.raccourci
+// @spec raccourci.partout.autre-application
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn a_tap_of_right_command_in_another_application_shows_the_listening_panel() {
+    let app = app_on_voice("raccourci");
+    let mut simulator = Simulator::start();
+    let (target, _) = frontmost();
+
+    simulator.play(&tap_right_command());
+
+    assert!(
+        app.wait_for(LISTENING_PANEL, true, SCREEN_TIMEOUT_MS),
+        "fenêtre « Panneau d'écoute » visible"
+    );
+    assert_eq!(
+        frontmost().0,
+        target,
+        "l'application cible reste au premier plan"
+    );
+    simulator.finish();
+}
+
+// @spec dictee.demarrer.menu
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn choosing_start_in_the_icon_menu_shows_the_listening_panel() {
+    let app = app_on_voice("menu");
+    let simulator = Simulator::start();
+
+    let (_, label) = app.menu(true);
+
+    assert_eq!(label, "Démarrer la dictée");
+    assert!(
+        app.wait_for(LISTENING_PANEL, true, SCREEN_TIMEOUT_MS),
+        "fenêtre « Panneau d'écoute » visible"
+    );
+    simulator.finish();
+}
+
+// @spec dictee.montrer-l-ecoute.voyant-reel
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn the_listening_indicator_is_in_the_panel_once_listening_starts() {
+    let app = app_on_voice("voyant");
+    let mut simulator = Simulator::start();
+
+    let measure = start_listening(&app, &mut simulator);
+
+    let indicator = app.element(LISTENING_INDICATOR);
+    let indicator_frame = Frame::of(&indicator["cadre"]);
+    assert!(
+        indicator_frame.inside(app.panel_frame()),
+        "voyant dans la fenêtre « Panneau d'écoute »"
+    );
+    record_start_measure(measure);
+    simulator.finish();
+}
+
+// @spec dictee.montrer-l-ecoute.focus-garde
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn the_target_application_keeps_the_focus_and_its_field_when_dictation_starts() {
+    let app = app_on_voice("focus");
+    let mut simulator = Simulator::start();
+    let before = frontmost();
+    assert_eq!(before.1, TARGET_FIELD, "curseur dans le champ de la cible");
+
+    start_listening(&app, &mut simulator);
+
+    assert_eq!(
+        frontmost(),
+        before,
+        "même application au premier plan, même champ"
+    );
+    simulator.finish();
+}
+
+// @spec dictee.montrer-l-ecoute.niveau-reel
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn the_microphone_level_rises_while_speaking_and_no_element_shows_the_text() {
+    const SPEECH_MS: u64 = 3_000;
+    let app = app_on_voice("niveau");
+    let mut simulator = Simulator::start();
+    start_listening(&app, &mut simulator);
+
+    let clock = SystemClock::new();
+    let started = clock.now();
+    let mut levels = Vec::new();
+    while clock.now().as_millis() - started.as_millis() < SPEECH_MS {
+        let level = app.element(MIC_LEVEL);
+        levels.push(level["valeur"].as_f64().expect("valeur du niveau du micro"));
+    }
+
+    assert!(
+        levels.iter().any(|level| *level > 0.0),
+        "un niveau au-dessus de 0 pendant la parole : {levels:?}"
+    );
+    let shown = app.texts(LISTENING_PANEL).join(" ").to_lowercase();
+    for word in SPEECH
+        .split(|c: char| !c.is_alphabetic())
+        .filter(|w| w.chars().count() >= 5)
+    {
+        assert!(
+            !shown.contains(&word.to_lowercase()),
+            "« {word} » montré dans le panneau d'écoute : {shown}"
+        );
+    }
+    simulator.finish();
+}
+
+// @spec dictee.montrer-l-ecoute.position
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn the_panel_floats_above_a_full_screen_target_centered_in_the_lower_half_of_the_main_screen() {
+    let app = app_on_voice("position");
+    let mut simulator = Simulator::start_with(&["--plein-ecran"]);
+    let (target, _) = frontmost();
+    let full = pilot(&["attendre-plein-ecran", &target.to_string(), "10000"]);
+    assert_eq!(full["atteint"], true, "application cible en plein écran");
+
+    simulator.play(&tap_right_command());
+    assert!(
+        app.wait_for(LISTENING_PANEL, true, SCREEN_TIMEOUT_MS),
+        "panneau visible"
+    );
+
+    let panel = app.panel_frame();
+    let screen = main_screen();
+    let panel_level = window_levels(app.pid())
+        .into_iter()
+        .find(|(_, frame)| (frame.x - panel.x).abs() <= 1.0 && (frame.y - panel.y).abs() <= 1.0)
+        .map(|(level, _)| level)
+        .expect("fenêtre du panneau d'écoute chez le serveur de fenêtres");
+    let target_level = window_levels(target)
+        .into_iter()
+        .map(|(level, _)| level)
+        .max()
+        .expect("fenêtre de l'application cible");
+    assert_eq!(panel_level, FLOATING_LEVEL, "niveau flottant");
+    assert!(
+        panel_level > target_level,
+        "{panel_level} au-dessus de {target_level}"
+    );
+    assert!(
+        (panel.center_x() - screen.center_x()).abs() <= 1.0,
+        "centré sur l'écran principal : {panel:?} sur {screen:?}"
+    );
+    assert!(
+        panel.y >= screen.center_y() && panel.inside(screen),
+        "dans la moitié basse de l'écran principal : {panel:?} sur {screen:?}"
+    );
+    simulator.finish();
+}
+
+// @spec dictee.montrer-l-ecoute.clic-sans-focus
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn a_click_on_the_panel_keeps_the_target_in_front_and_the_dictation_listening() {
+    const AFTER_CLICK_MS: u64 = 500;
+    let app = app_on_voice("clic");
+    let mut simulator = Simulator::start();
+    let before = frontmost();
+    start_listening(&app, &mut simulator);
+    let panel = app.panel_frame();
+
+    pilot(&[
+        "cliquer",
+        &panel.center_x().to_string(),
+        &panel.center_y().to_string(),
+    ]);
+
+    assert!(
+        !app.wait_for(LISTENING_PANEL, false, AFTER_CLICK_MS),
+        "le panneau d'écoute reste visible après le clic"
+    );
+    assert_eq!(
+        frontmost(),
+        before,
+        "même application au premier plan, même champ"
+    );
+    assert_eq!(
+        app.element(LISTENING_INDICATOR)["trouve"],
+        true,
+        "la dictée reste en écoute"
+    );
+    simulator.finish();
+}
+
+// @spec dictee.echec-de-preparation.message-entier
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn the_preparation_failure_message_is_whole_inside_the_panel_and_the_screen() {
+    let app = App::launch(Seams {
+        audio_file: None,
+        engine: Some("vox-moteur-echec"),
+    });
+    let mut simulator = Simulator::start();
+
+    simulator.play(&tap_right_command());
+
+    assert!(
+        app.wait_for(MESSAGE, true, SCREEN_TIMEOUT_MS),
+        "message montré"
+    );
+    let message = app.element(MESSAGE);
+    let panel = app.panel_frame();
+    assert_eq!(
+        message["valeur"],
+        "Impossible de préparer la langue : vérifiez la connexion."
+    );
+    let frame = Frame::of(&message["cadre"]);
+    assert!(
+        frame.inside(panel),
+        "message dans la fenêtre : {frame:?} dans {panel:?}"
+    );
+    assert!(
+        panel.inside(main_screen()),
+        "fenêtre dans l'écran : {panel:?}"
+    );
+    simulator.finish();
+}
+
+// @spec dictee.montrer-l-etat-dans-l-icone.en-cours
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn while_listening_the_icon_says_dictation_in_progress_and_the_menu_offers_stop() {
+    let app = app_on_voice("icone-en-cours");
+    let mut simulator = Simulator::start();
+    start_listening(&app, &mut simulator);
+
+    let (description, label) = app.menu(false);
+
+    assert_eq!(description, "MALOREAN_VOX — dictée en cours");
+    assert_eq!(label, "Arrêter la dictée");
+    simulator.finish();
+}
+
+// @spec dictee.arreter.raccourci
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn a_second_tap_hides_the_listening_panel() {
+    let app = app_on_voice("arret");
+    let mut simulator = Simulator::start();
+    start_listening(&app, &mut simulator);
+
+    simulator.play(&tap_right_command());
+
+    assert!(
+        app.wait_for(LISTENING_PANEL, false, SCREEN_TIMEOUT_MS),
+        "fenêtre « Panneau d'écoute » disparue"
+    );
+    simulator.finish();
+}
+
+// @spec dictee.montrer-l-etat-dans-l-icone.retour-au-repos
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn after_the_dictation_ends_the_icon_is_back_at_rest_and_the_menu_offers_start() {
+    let app = app_on_voice("retour-au-repos");
+    let mut simulator = Simulator::start();
+    start_listening(&app, &mut simulator);
+    simulator.play(&tap_right_command());
+    assert!(
+        app.wait_for(LISTENING_PANEL, false, SCREEN_TIMEOUT_MS),
+        "dictée arrêtée"
+    );
+
+    let (description, label) = app.menu(false);
+
+    assert_eq!(description, "MALOREAN_VOX");
+    assert_eq!(label, "Démarrer la dictée");
+    simulator.finish();
+}
+
+// @spec raccourci.partout.arret-depuis-une-autre-application
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn a_tap_in_a_second_target_stops_the_dictation_started_in_the_first() {
+    let app = app_on_voice("deux-cibles");
+    let mut simulator = Simulator::start();
+    let (first, _) = frontmost();
+    simulator.play(&tap_right_command());
+    assert!(
+        app.wait_for(LISTENING_PANEL, true, SCREEN_TIMEOUT_MS),
+        "dictée démarrée dans A"
+    );
+    simulator.play(&[Line::open_target(&["--titre", "Cible B"])]);
+    let (second, _) = frontmost();
+    assert_ne!(second, first, "l'application cible B est au premier plan");
+
+    simulator.play(&tap_right_command());
+
+    assert!(
+        app.wait_for(LISTENING_PANEL, false, SCREEN_TIMEOUT_MS),
+        "fenêtre « Panneau d'écoute » disparue"
+    );
+    assert_eq!(
+        frontmost().0,
+        second,
+        "l'application cible B reste au premier plan"
+    );
+    simulator.finish();
+}

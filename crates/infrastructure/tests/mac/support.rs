@@ -28,6 +28,17 @@ impl Line {
     }
 }
 
+impl Line {
+    /// Ouvre une seconde instance de l'application cible, lancée avec `args`, et attend qu'elle passe au premier plan.
+    pub(crate) fn open_target(args: &[&str]) -> Self {
+        Self(
+            format!("ouvrir-cible {}", args.join(" "))
+                .trim_end()
+                .to_owned(),
+        )
+    }
+}
+
 pub(crate) fn line(verb: &str, code: u8, flags: &[&str]) -> Line {
     Line(
         format!("{verb} {code} {}", flags.join(" "))
@@ -45,8 +56,14 @@ pub(crate) struct Simulator {
 
 impl Simulator {
     pub(crate) fn start() -> Self {
+        Self::start_with(&[])
+    }
+
+    /// Comme `start`, l'application cible lancée avec `args` (`--plein-ecran`, `--titre <titre>`).
+    pub(crate) fn start_with(args: &[&str]) -> Self {
         let mut child = Command::new(env!("VOX_SIMULATEUR"))
             .arg(env!("VOX_CIBLE"))
+            .args(args)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()

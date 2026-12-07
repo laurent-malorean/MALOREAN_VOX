@@ -1,9 +1,10 @@
 // Appui de test : envoie des événements simulés du clavier (CGEvent), écrits d'avance, ligne par ligne sur l'entrée
-// standard. Usage : vox-simulateur <Cible.app>
+// standard. Usage : vox-simulateur <Cible.app> [arguments de la cible…]
 // Met d'abord l'application cible au premier plan et refuse d'envoyer quoi que ce soit si elle n'y est pas.
+// La ligne « ouvrir-cible [arguments…] » ouvre une seconde instance de la cible et attend qu'elle passe au premier plan.
 // Écrit « pret » quand la cible est au premier plan, puis « fait » après chaque ligne « synchro ».
 // Lignes : « presser <code> [indicateurs…] », « relacher <code> [indicateurs…] », « repeter <code> [indicateurs…] »,
-// « attendre <ms> », « synchro ». Le code peut s'écrire « car:<caractère> » : la touche qui donne ce caractère sans
+// « attendre <ms> », « synchro », « ouvrir-cible [arguments…] ». Le code peut s'écrire « car:<caractère> » : la touche qui donne ce caractère sans
 // modificateur dans la disposition du clavier en cours. Indicateurs : cmd-left, cmd-right, option-left, …, shift-right, caps-lock, fn.
 // Les modificateurs restés enfoncés sont relâchés à la fin, même après un refus.
 import AppKit
@@ -36,7 +37,7 @@ func wait(_ seconds: Double) { RunLoop.current.run(until: Date().addingTimeInter
 
 let source = CGEventSource(stateID: .hidSystemState)
 var pressedModifiers: Set<Int64> = []
-var cible: NSRunningApplication?
+var cibles: [NSRunningApplication] = []
 
 func post(_ code: Int64, down: Bool, repeating: Bool, flags: UInt64) {
     guard let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: down) else {
@@ -82,18 +83,30 @@ func frontmostIsTarget() -> Bool { NSWorkspace.shared.frontmostApplication?.bund
 guard AXIsProcessTrusted() else { fail("autorisation accessibilité absente : lancer par scripts/lanceur-de-tests.sh") }
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
-guard CommandLine.arguments.count == 2 else { fail("usage : vox-simulateur <Cible.app>") }
-let configuration = NSWorkspace.OpenConfiguration()
-configuration.createsNewApplicationInstance = true
-NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: CommandLine.arguments[1]), configuration: configuration) {
-    running, error in
-    cible = running
-    if let error { FileHandle.standardError.write("ouverture de la cible : \(error)\n".data(using: .utf8)!) }
+guard CommandLine.arguments.count >= 2 else { fail("usage : vox-simulateur <Cible.app> [arguments de la cible…]") }
+/// Ouvre une nouvelle instance de la cible avec `arguments`, et attend qu'elle soit au premier plan (10 s au plus).
+func openTarget(_ arguments: [String]) {
+    let configuration = NSWorkspace.OpenConfiguration()
+    configuration.createsNewApplicationInstance = true
+    configuration.arguments = arguments
+    var opened: NSRunningApplication?
+    NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: CommandLine.arguments[1]), configuration: configuration) {
+        running, error in
+        opened = running
+        if let error { FileHandle.standardError.write("ouverture de la cible : \(error)\n".data(using: .utf8)!) }
+    }
+    let deadline = Date().addingTimeInterval(10)
+    func isFront() -> Bool {
+        guard let opened else { return false }
+        return NSWorkspace.shared.frontmostApplication?.processIdentifier == opened.processIdentifier
+    }
+    while Date() < deadline && !isFront() { wait(0.05) }
+    guard isFront(), let opened else { fail("l'application cible n'est pas au premier plan : rien n'est envoyé") }
+    cibles.append(opened)
+    wait(0.3)
 }
-let deadline = Date().addingTimeInterval(10)
-while Date() < deadline && !frontmostIsTarget() { wait(0.05) }
-guard frontmostIsTarget() else { fail("l'application cible n'est pas au premier plan : rien n'est envoyé") }
-wait(0.3)
+
+openTarget(Array(CommandLine.arguments.dropFirst(2)))
 say("pret")
 
 while let line = readLine() {
@@ -105,6 +118,8 @@ while let line = readLine() {
         Thread.sleep(forTimeInterval: ms / 1000)
     case "synchro":
         say("fait")
+    case "ouvrir-cible":
+        openTarget(Array(words.dropFirst()))
     case "presser", "relacher", "repeter":
         guard words.count >= 2, let code = parseCode(words[1]) else { fail("ligne illisible : \(line)") }
         var flags: UInt64 = 0
@@ -122,5 +137,5 @@ while let line = readLine() {
     }
 }
 releaseAll()
-cible?.terminate()
+for cible in cibles { cible.terminate() }
 exit(0)

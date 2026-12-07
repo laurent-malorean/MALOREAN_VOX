@@ -1,11 +1,15 @@
 //! Niveau 3 : le vrai programme `vox-clavier`, avec des événements du clavier simulés par `vox-simulateur` vers
-//! l'application cible de test ; le vrai programme `vox-moteur` sur un fichier audio (`moteur`). Exigent
+//! l'application cible de test (dont Échap pendant une dictée, `echap`) ; le vrai programme `vox-moteur` sur un
+//! fichier audio (`moteur`). Niveau 4 : l'application d'essai construite, pilotée de bout en bout (`bout_en_bout`). Exigent
 //! l'autorisation accessibilité ou la reconnaissance vocale du Mac : ces tests sont marqués non exécutés hors du
 //! lanceur de tests (`scripts/ci.sh --fonction`), jamais réussis en silence.
 // Code de test d'un bout à l'autre : `unwrap`, `expect` et `panic` y sont permis comme dans un test (clippy.toml).
 #![cfg(test)]
 
+mod bout_en_bout;
+mod echap;
 mod moteur;
+mod pilote;
 mod support;
 
 use application::ports::{KeyboardEvents, KeyboardSignal};

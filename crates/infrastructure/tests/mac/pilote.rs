@@ -1,0 +1,244 @@
+//! Appuis des tests du niveau 4 : l'application d'essai construite (`scripts/construire-app.sh --essais`), lancée
+//! comme un programme, et le pilote `vox-pilote`, qui la lit par l'accessibilité comme un utilisateur la voit.
+//!
+//! Les identifiants d'accessibilité sont ceux de `crates/macos/src/accessibility_ids.rs`, gardés ici en un seul
+//! endroit (une crate d'adaptateurs ne peut pas dépendre de l'interface) : une divergence rend l'élément introuvable
+//! et le test échoue.
+
+use serde_json::Value;
+use std::ffi::OsStr;
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+
+pub(crate) const LISTENING_PANEL: &str = "vox.panneau-d-ecoute";
+pub(crate) const LISTENING_INDICATOR: &str = "vox.voyant-d-ecoute";
+pub(crate) const MIC_LEVEL: &str = "vox.niveau-du-micro";
+pub(crate) const MESSAGE: &str = "vox.message";
+pub(crate) const STATUS_ICON: &str = "vox.icone";
+pub(crate) const MENU_DICTATE: &str = "vox.menu.dicter";
+
+/// Attente maximale d'un changement à l'écran après un geste.
+pub(crate) const SCREEN_TIMEOUT_MS: u64 = 5_000;
+/// Attente maximale du début de l'écoute (lancement du moteur, langue, analyseur).
+pub(crate) const LISTENING_TIMEOUT_MS: u64 = 30_000;
+
+/// Un rectangle dans les coordonnées de l'accessibilité (origine en haut à gauche de l'écran principal).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Frame {
+    pub(crate) x: f64,
+    pub(crate) y: f64,
+    pub(crate) width: f64,
+    pub(crate) height: f64,
+}
+
+impl Frame {
+    pub(crate) fn of(value: &Value) -> Self {
+        let get = |key: &str| {
+            value[key]
+                .as_f64()
+                .unwrap_or_else(|| panic!("cadre sans {key} : {value}"))
+        };
+        Self {
+            x: get("x"),
+            y: get("y"),
+            width: get("largeur"),
+            height: get("hauteur"),
+        }
+    }
+
+    pub(crate) fn center_x(self) -> f64 {
+        self.x + self.width / 2.0
+    }
+
+    pub(crate) fn center_y(self) -> f64 {
+        self.y + self.height / 2.0
+    }
+
+    /// Vrai si `self` est entièrement dans `outer` (à un demi-point près, arrondis de l'accessibilité).
+    pub(crate) fn inside(self, outer: Self) -> bool {
+        const EPSILON: f64 = 0.5;
+        self.x >= outer.x - EPSILON
+            && self.y >= outer.y - EPSILON
+            && self.x + self.width <= outer.x + outer.width + EPSILON
+            && self.y + self.height <= outer.y + outer.height + EPSILON
+    }
+}
+
+/// Lance `vox-pilote` avec `args` et rend sa ligne JSON. Un refus du pilote fait échouer le test.
+pub(crate) fn pilot<S: AsRef<OsStr>>(args: &[S]) -> Value {
+    let output = Command::new(env!("VOX_PILOTE"))
+        .args(args)
+        .stderr(Stdio::inherit())
+        .output()
+        .expect("vox-pilote lancé");
+    assert!(
+        output.status.success(),
+        "vox-pilote en échec : {}",
+        output.status
+    );
+    serde_json::from_slice(&output.stdout).expect("une ligne JSON de vox-pilote")
+}
+
+/// L'écran principal du Mac : son cadre entier.
+pub(crate) fn main_screen() -> Frame {
+    Frame::of(&pilot(&["ecrans"])["ecrans"][0]["cadre"])
+}
+
+/// L'application au premier plan : son processus et le rôle de l'élément qui a le focus.
+pub(crate) fn frontmost() -> (u32, String) {
+    let front = pilot(&["premier-plan"]);
+    let pid = front["pid"]
+        .as_u64()
+        .expect("une application au premier plan");
+    let role = front["role_du_focus"]
+        .as_str()
+        .unwrap_or_default()
+        .to_owned();
+    (u32::try_from(pid).expect("numéro de processus"), role)
+}
+
+/// Le paquet de l'application d'essai.
+fn essais_app() -> PathBuf {
+    let app =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/app-essais/MALOREAN_VOX.app");
+    assert!(
+        app.join("Contents/MacOS/malorean-vox").is_file(),
+        "application d'essai absente : la construire par scripts/construire-app.sh --essais ({})",
+        app.display()
+    );
+    app
+}
+
+/// Ce que l'application d'essai écoute à la place du micro, et le moteur qu'elle lance.
+#[derive(Debug, Default)]
+pub(crate) struct Seams {
+    pub(crate) audio_file: Option<PathBuf>,
+    pub(crate) engine: Option<&'static str>,
+}
+
+/// L'application d'essai en cours ; elle est arrêtée à la fin du test, même s'il échoue.
+#[derive(Debug)]
+pub(crate) struct App {
+    child: Child,
+}
+
+impl App {
+    /// Lance l'application d'essai en français (textes comparés) et attend son icône et son écoute du clavier.
+    pub(crate) fn launch(seams: Seams) -> Self {
+        // L'application d'essai hérite des autorisations du lanceur de tests : sans elles, la dictée est refusée.
+        assert_eq!(
+            pilot(&["autorisations"]),
+            serde_json::json!({"accessibilite": true, "micro": "accordee"}),
+            "accorder l'accès au micro et l'accessibilité au lanceur de tests"
+        );
+        let mut command = Command::new(essais_app().join("Contents/MacOS/malorean-vox"));
+        command.args(["-AppleLanguages", "(fr)"]);
+        if let Some(file) = &seams.audio_file {
+            command.env("MALOREAN_VOX_FICHIER_AUDIO", file);
+        }
+        if let Some(engine) = seams.engine {
+            command.env("MALOREAN_VOX_MOTEUR", engine);
+        }
+        let app = Self {
+            child: command.spawn().expect("application d'essai lancée"),
+        };
+        assert!(
+            app.wait_for(STATUS_ICON, true, SCREEN_TIMEOUT_MS),
+            "icône de la barre des menus"
+        );
+        let keyboard = pilot(&[
+            "attendre-ecoute-clavier",
+            &app.pid().to_string(),
+            &SCREEN_TIMEOUT_MS.to_string(),
+        ]);
+        assert_eq!(
+            keyboard["atteint"], true,
+            "écoute du clavier de l'application prête"
+        );
+        app
+    }
+
+    pub(crate) fn pid(&self) -> u32 {
+        self.child.id()
+    }
+
+    /// Attend que l'élément `id` soit présent (ou absent) ; vrai s'il l'est avant `ms`.
+    pub(crate) fn wait_for(&self, id: &str, present: bool, ms: u64) -> bool {
+        self.wait_ms(id, present, ms).is_some()
+    }
+
+    /// Comme `wait_for`, et rend la durée d'attente mesurée par le pilote.
+    pub(crate) fn wait_ms(&self, id: &str, present: bool, ms: u64) -> Option<f64> {
+        let state = if present { "present" } else { "absent" };
+        let reply = pilot(&[
+            "attendre",
+            &self.pid().to_string(),
+            id,
+            state,
+            &ms.to_string(),
+        ]);
+        reply["apres_ms"].as_f64()
+    }
+
+    /// L'élément `id` tel que le lit l'accessibilité (`trouve`, `valeur`, `titre`, `description`, `cadre`).
+    pub(crate) fn element(&self, id: &str) -> Value {
+        pilot(&["element", &self.pid().to_string(), id])
+    }
+
+    /// Tous les textes sous l'élément `id`.
+    pub(crate) fn texts(&self, id: &str) -> Vec<String> {
+        pilot(&["textes", &self.pid().to_string(), id])["textes"]
+            .as_array()
+            .expect("liste des textes")
+            .iter()
+            .filter_map(|text| text.as_str().map(str::to_owned))
+            .collect()
+    }
+
+    /// Le cadre de la fenêtre « Panneau d'écoute ».
+    pub(crate) fn panel_frame(&self) -> Frame {
+        let panel = self.element(LISTENING_PANEL);
+        assert_eq!(panel["trouve"], true, "fenêtre « Panneau d'écoute »");
+        Frame::of(&panel["cadre"])
+    }
+
+    /// Ouvre le menu de l'icône : la description de l'icône et le libellé de l'élément « dicter » ; le menu est
+    /// refermé, ou l'élément choisi si `choose`.
+    pub(crate) fn menu(&self, choose: bool) -> (String, String) {
+        let pid = self.pid().to_string();
+        let mut args = vec!["menu", &pid, STATUS_ICON, MENU_DICTATE];
+        if choose {
+            args.push("choisir");
+        }
+        let reply = pilot(&args);
+        assert_eq!(
+            reply["trouve"], true,
+            "icône de la barre des menus : {reply}"
+        );
+        let text = |key: &str| reply[key].as_str().unwrap_or_default().to_owned();
+        (text("description"), text("libelle"))
+    }
+}
+
+impl Drop for App {
+    fn drop(&mut self) {
+        // Arrêt de l'application d'essai : elle ne survit jamais au test ; déjà finie, il n'y a rien à arrêter.
+        self.child.kill().ok();
+        self.child.wait().ok();
+    }
+}
+
+/// Niveaux des fenêtres à l'écran du processus `pid`, avec leur cadre.
+pub(crate) fn window_levels(pid: u32) -> Vec<(i64, Frame)> {
+    pilot(&["niveaux", &pid.to_string()])["fenetres"]
+        .as_array()
+        .expect("liste des fenêtres")
+        .iter()
+        .map(|window| {
+            (
+                window["niveau"].as_i64().expect("niveau de fenêtre"),
+                Frame::of(&window["cadre"]),
+            )
+        })
+        .collect()
+}
