@@ -175,6 +175,8 @@ pub(crate) fn transcribable(id: &str) -> TranscribableLanguage {
         "de-DE" => "Deutsch (Deutschland)",
         "en-US" => "English (United States)",
         "it-IT" => "Italiano (Italia)",
+        "is-IS" => "Íslenska (Ísland)",
+        "cs-CZ" => "Čeština (Česko)",
         other => panic!("langue absente du faux catalogue : {other}"),
     };
     TranscribableLanguage {

@@ -282,7 +282,7 @@ impl AdjustSettings {
     }
 }
 
-/// Les langues proposées, par ordre alphabétique de leur nom (casse ignorée) ; l'anglais par défaut y est ajouté
+/// Les langues proposées, par ordre alphabétique de leur nom (casse et accents ignorés) ; l'anglais par défaut y est ajouté
 /// quand il est en vigueur sans que macOS le propose (catalogue vide).
 fn offered_languages(
     transcribable: &[TranscribableLanguage],
@@ -296,6 +296,42 @@ fn offered_languages(
             name: DictationLanguage::FALLBACK_NAME.to_owned(),
         });
     }
-    offered.sort_by_key(|known| known.name.to_lowercase());
+    offered.sort_by_key(|known| alphabetical_key(&known.name));
     offered
+}
+
+/// Lettres accentuées et lettre de base de chacune, en minuscules (alphabet latin).
+const ACCENTED_LETTERS: [(&str, char); 19] = [
+    ("àáâãäåāăą", 'a'),
+    ("çćĉċč", 'c'),
+    ("ďđ", 'd'),
+    ("èéêëēĕėęě", 'e'),
+    ("ĝğġģ", 'g'),
+    ("ĥħ", 'h'),
+    ("ìíîïĩīĭįı", 'i'),
+    ("ĵ", 'j'),
+    ("ķ", 'k'),
+    ("ĺļľŀł", 'l'),
+    ("ñńņňŉ", 'n'),
+    ("òóôõöøōŏő", 'o'),
+    ("ŕŗř", 'r'),
+    ("śŝşšș", 's'),
+    ("ţťŧț", 't'),
+    ("ùúûüũūŭůűų", 'u'),
+    ("ŵ", 'w'),
+    ("ýÿŷ", 'y'),
+    ("źżž", 'z'),
+];
+
+/// La clé de l'ordre alphabétique d'un nom : en minuscules, chaque lettre accentuée remplacée par sa lettre de base.
+fn alphabetical_key(name: &str) -> String {
+    name.to_lowercase()
+        .chars()
+        .map(|letter| {
+            ACCENTED_LETTERS
+                .iter()
+                .find(|(accented, _)| accented.contains(letter))
+                .map_or(letter, |&(_, base)| base)
+        })
+        .collect()
 }

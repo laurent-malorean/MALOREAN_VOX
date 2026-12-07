@@ -58,6 +58,27 @@ fn the_list_is_in_alphabetical_order_of_the_names() {
     );
 }
 
+/// Décision prise pendant le développement (plan technique) : le tri ne tient compte ni de la casse ni des accents.
+// @spec reglages.choisir-la-langue-de-dictee.ordre-alphabetique
+#[test]
+fn the_alphabetical_order_ignores_the_accents() {
+    let mut mac = Mac::without_file();
+    mac.languages = FakeLanguageCatalog::knowing(&["it-IT", "is-IS", "de-DE", "cs-CZ", "en-US"]);
+
+    let (_, view) = mac.open_settings();
+
+    assert_eq!(
+        names(&view),
+        vec![
+            "Čeština (Česko)",
+            "Deutsch (Deutschland)",
+            "English (United States)",
+            "Íslenska (Ísland)",
+            "Italiano (Italia)"
+        ]
+    );
+}
+
 // @spec reglages.choisir-la-langue-de-dictee.variante
 #[test]
 fn a_variant_of_the_mac_language_gives_the_closest_transcribed_language() {
