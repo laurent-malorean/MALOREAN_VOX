@@ -15,21 +15,21 @@ Quand l'application se lance alors qu'une autorisation n'est pas accordée, le s
 - Quand l'application se lance
 - Alors l'accueil s'ouvre
 - Niveau : 2 (cas d'usage, faux état des autorisations)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.montrer-au-lancement.micro-manquant
 - Étant donné l'autorisation accessibilité accordée et l'autorisation micro non accordée
 - Quand l'application se lance
 - Alors l'accueil s'ouvre
 - Niveau : 2 (cas d'usage, faux état des autorisations)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.montrer-au-lancement.tout-accorde
 - Étant donné les deux autorisations accordées
 - Quand l'application se lance
 - Alors l'accueil ne s'ouvre pas
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.montrer-au-lancement.les-deux-manquantes
 - Étant donné aucun fichier des réglages, l'autorisation micro jamais demandée et l'autorisation accessibilité non accordée
@@ -38,7 +38,7 @@ Quand l'application se lance alors qu'une autorisation n'est pas accordée, le s
 - Et l'accueil montre « Micro : non accordée. Pour entendre votre voix. » avec le bouton « Autoriser le micro », et « Accessibilité : non accordée. Pour écrire le texte et reconnaître le raccourci de dictée dans les autres applications. » avec le bouton « Ouvrir les réglages d'accessibilité »
 - Et la ligne de conclusion est vide
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.montrer-au-lancement.aucune-demande-au-lancement
 - Étant donné l'autorisation micro jamais demandée et l'autorisation accessibilité non accordée
@@ -53,14 +53,14 @@ Quand l'application se lance alors qu'une autorisation n'est pas accordée, le s
 - Quand l'application se lance
 - Alors l'accueil s'ouvre, l'écoute du clavier n'est pas mise en route, et l'application reste lancée : l'icône de la barre des menus est au repos et le menu de l'icône propose « Démarrer la dictée », « Réglages… » et « Quitter »
 - Niveau : 2 (cas d'usage, faux état des autorisations, fausse écoute du clavier, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/suivi.rs
 
 ##### accueil.montrer-au-lancement.ecoute-du-clavier-si-accordee
 - Étant donné l'autorisation micro non accordée et l'autorisation accessibilité accordée
 - Quand l'application se lance
 - Alors l'accueil s'ouvre et l'écoute du clavier est mise en route une seule fois, dès le lancement
 - Niveau : 2 (cas d'usage, faux état des autorisations, fausse écoute du clavier)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/suivi.rs
 
 ##### accueil.montrer-au-lancement.fichier-illisible
 - Étant donné un fichier des réglages de contenu `{pas du json` et l'autorisation accessibilité non accordée
@@ -91,42 +91,42 @@ Le système doit enregistrer « déjà autorisé » dans le fichier des réglage
 - Quand l'application se lance
 - Alors l'accueil s'ouvre et montre « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. »
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.nouvelle-version.bouton
 - Étant donné l'accueil ouvert avec le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. »
 - Quand l'utilisateur clique sur « Ouvrir les réglages d'accessibilité »
 - Alors la page « Confidentialité et sécurité › Accessibilité » des Réglages système est demandée au faux ouvreur des Réglages système
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/clics.rs
 
 ##### accueil.nouvelle-version.premiere-installation
 - Étant donné aucun fichier des réglages et l'autorisation accessibilité non accordée
 - Quand l'application se lance
 - Alors l'accueil s'ouvre sans le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. »
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.nouvelle-version.retenir
 - Étant donné un fichier des réglages sans « déjà autorisé », l'application lancée et l'autorisation accessibilité non accordée
 - Quand l'autorisation accessibilité devient accordée pendant que l'application tourne
 - Alors le fichier des réglages garde « déjà autorisé », sans attendre une relance
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change) et 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/suivi.rs
 
 ##### accueil.nouvelle-version.retenir-au-lancement
 - Étant donné un fichier des réglages sans « déjà autorisé », et l'autorisation accessibilité accordée alors que l'application était fermée
 - Quand l'application se lance
 - Alors le fichier des réglages garde « déjà autorisé »
 - Niveau : 2 (cas d'usage, faux état des autorisations) et 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/suivi.rs
 
 ##### accueil.nouvelle-version.reautorisee
 - Étant donné l'accueil ouvert avec le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. »
 - Quand l'autorisation accessibilité devient accordée
 - Alors l'accueil ne montre plus ce message et montre l'autorisation accessibilité accordée en 2 s au plus
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.nouvelle-version.micro-aussi-manquant
 - Étant donné un fichier des réglages qui garde « déjà autorisé », l'autorisation accessibilité non accordée et l'autorisation micro jamais demandée
@@ -134,14 +134,14 @@ Le système doit enregistrer « déjà autorisé » dans le fichier des réglage
 - Alors l'accueil s'ouvre et montre le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. » dans la ligne de l'autorisation accessibilité
 - Et la ligne du micro montre « Micro : non accordée. Pour entendre votre voix. » avec le bouton « Autoriser le micro »
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.nouvelle-version.accessibilite-accordee
 - Étant donné un fichier des réglages qui garde « déjà autorisé », l'autorisation accessibilité accordée et l'autorisation micro refusée
 - Quand l'application se lance
 - Alors l'accueil s'ouvre sans le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. »
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.nouvelle-version.message-a-chaque-lancement
 - Étant donné un fichier des réglages qui garde « déjà autorisé », l'autorisation accessibilité non accordée, l'application lancée avec le message, puis quittée sans que l'autorisation soit accordée
@@ -149,14 +149,14 @@ Le système doit enregistrer « déjà autorisé » dans le fichier des réglage
 - Alors l'accueil montre de nouveau le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. »
 - Et le fichier des réglages garde toujours « déjà autorisé » : l'application ne l'efface jamais
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/reglages/lecture.rs, crates/domain/tests/reglages/proprietes.rs
 
 ##### accueil.nouvelle-version.valeur-mal-formee
 - Étant donné un fichier des réglages lisible qui contient les bips activés et « déjà autorisé » avec une valeur mal formée (le texte `"oui"` à la place d'un booléen), et l'autorisation accessibilité non accordée
 - Quand l'application se lance
 - Alors l'accueil s'ouvre sans le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. », les bips sont activés et le fichier n'est pas mis de côté
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/reglages/lecture.rs
 
 ##### accueil.nouvelle-version.retenir-garde-les-reglages
 - Étant donné un fichier des réglages sans « déjà autorisé », qui contient les bips activés, le raccourci de dictée « F5 », la langue de dictée `en-US` et le champ inconnu `"theme": "sombre"`, et l'autorisation accessibilité non accordée
@@ -170,7 +170,7 @@ Le système doit enregistrer « déjà autorisé » dans le fichier des réglage
 - Quand l'autorisation accessibilité devient accordée, puis l'horloge de test avance de 60 s pendant que macOS la dit toujours accordée
 - Alors le fichier des réglages est écrit une seule fois pour « déjà autorisé »
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations qui change, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/suivi.rs
 
 ##### accueil.nouvelle-version.retenir-pendant-un-changement
 - Étant donné les Réglages ouverts, les bips désactivés, un fichier des réglages sans « déjà autorisé » et l'autorisation accessibilité non accordée
@@ -207,7 +207,7 @@ Le système doit enregistrer « déjà autorisé » dans le fichier des réglage
 - Alors l'accueil s'ouvre sans le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. », le fichier n'est pas mis de côté et les bips sont activés
 - Et après l'accord, le fichier des réglages garde « déjà autorisé » à la valeur `true` et les bips activés
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations qui change) et 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/reglages/lecture.rs
 
 ##### accueil.nouvelle-version.valeur-mal-formee-remplacee
 - Étant donné un fichier des réglages lisible qui contient « déjà autorisé » avec la valeur mal formée `"oui"`, et l'autorisation accessibilité non accordée au lancement
@@ -221,7 +221,7 @@ Le système doit enregistrer « déjà autorisé » dans le fichier des réglage
 - Quand l'utilisateur coche « Bips au début et à la fin de la dictée »
 - Alors le fichier des réglages écrit contient les bips activés et ne contient aucun champ « déjà autorisé » : l'application n'écrit jamais « jamais autorisé »
 - Niveau : 1 (domaine : réglages vers le fichier) et 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/reglages/lecture.rs
 
 ##### accueil.nouvelle-version.champ-casse-differente
 - Étant donné un fichier des réglages lisible qui contient le champ `"Accessibility_Granted_Before": true` (casse différente du nom attendu) et l'autorisation accessibilité non accordée
@@ -241,7 +241,7 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Quand l'utilisateur clique sur « Ouvrir les réglages d'accessibilité » dans l'accueil
 - Alors la page « Confidentialité et sécurité › Accessibilité » des Réglages système est demandée au faux ouvreur des Réglages système
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/clics.rs
 
 ##### accueil.guider.micro
 - Étant donné l'autorisation micro jamais demandée
@@ -249,28 +249,28 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Alors la demande d'accès au micro est faite une fois au faux service des autorisations
 - Et aucune page des Réglages système n'est demandée au faux ouvreur des Réglages système
 - Niveau : 2 (cas d'usage, faux service des autorisations, faux ouvreur des Réglages système)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/clics.rs
 
 ##### accueil.guider.etats
 - Étant donné l'autorisation micro accordée et l'autorisation accessibilité non accordée
 - Quand l'accueil s'ouvre
 - Alors il montre exactement « Micro : accordée. Pour entendre votre voix. » et « Accessibilité : non accordée. Pour écrire le texte et reconnaître le raccourci de dictée dans les autres applications. »
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface) : au niveau 4, les autorisations sont accordées et l'accord ne s'automatise pas
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.guider.micro-refuse
 - Étant donné l'autorisation micro refusée
 - Quand l'utilisateur clique sur « Ouvrir les réglages du micro » dans l'accueil
 - Alors la page « Confidentialité et sécurité › Micro » des Réglages système est demandée au faux ouvreur des Réglages système
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/clics.rs
 
 ##### accueil.guider.etats-inverses
 - Étant donné l'autorisation micro refusée et l'autorisation accessibilité accordée
 - Quand l'accueil s'ouvre
 - Alors il montre exactement « Micro : non accordée. Pour entendre votre voix. » et « Accessibilité : accordée. Pour écrire le texte et reconnaître le raccourci de dictée dans les autres applications. »
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface) : au niveau 4, les autorisations sont accordées et l'accord ne s'automatise pas
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.guider.bouton-absent-si-accordee
 - Étant donné l'autorisation micro accordée et l'autorisation accessibilité non accordée
@@ -278,7 +278,7 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Alors il montre le bouton « Ouvrir les réglages d'accessibilité »
 - Et il ne montre ni « Autoriser le micro » ni « Ouvrir les réglages du micro »
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.guider.sans-bouton-si-tout-accorde
 - Étant donné l'application construite lancée avec les deux autorisations accordées (héritées du lanceur de tests)
@@ -308,7 +308,7 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Alors l'accueil montre « Micro : non accordée. Pour entendre votre voix. » avec le bouton « Ouvrir les réglages du micro » à la place de « Autoriser le micro », en 2 s au plus, sans relancer l'application
 - Et la ligne de conclusion reste vide
 - Niveau : 2 (cas d'usage, faux service des autorisations qui répond « refusée », faux d'interface, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/suivi.rs
 
 ##### accueil.guider.demande-micro-sans-reponse
 - Étant donné l'accueil ouvert, l'autorisation micro jamais demandée et un faux service des autorisations qui ne répond jamais à la demande d'accès au micro
@@ -316,21 +316,21 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Alors une seule demande d'accès au micro est faite tant que la première n'a pas de réponse
 - Et l'accueil montre toujours « Micro : non accordée. Pour entendre votre voix. » et le bouton « Autoriser le micro » jusqu'à sa fermeture, qui se fait normalement
 - Niveau : 2 (cas d'usage, faux service des autorisations, faux d'interface, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/clics.rs
 
 ##### accueil.guider.double-clic
 - Étant donné l'accueil ouvert, l'autorisation micro refusée et l'autorisation accessibilité non accordée
 - Quand l'utilisateur clique deux fois de suite, à 100 ms d'intervalle, sur « Ouvrir les réglages d'accessibilité », puis deux fois de suite, à 100 ms d'intervalle, sur « Ouvrir les réglages du micro »
 - Alors le faux ouvreur des Réglages système reçoit exactement deux demandes : « Confidentialité et sécurité › Accessibilité », puis « Confidentialité et sécurité › Micro »
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/clics.rs
 
 ##### accueil.guider.second-clic-plus-tard
 - Étant donné l'accueil ouvert et l'autorisation accessibilité non accordée
 - Quand l'utilisateur clique sur « Ouvrir les réglages d'accessibilité », puis de nouveau 5 s plus tard
 - Alors le faux ouvreur des Réglages système reçoit deux demandes de la page « Confidentialité et sécurité › Accessibilité »
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/clics.rs
 
 ##### accueil.guider.ouverture-des-reglages-systeme-en-echec
 - Étant donné l'accueil ouvert, l'autorisation accessibilité non accordée et un faux ouvreur des Réglages système qui échoue
@@ -344,7 +344,7 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Quand l'accueil s'ouvre
 - Alors aucun de ses boutons n'est le bouton par défaut et aucun bouton n'a le focus : un Retour ou un Espace machinal ne demande ni l'accès au micro ni une page des Réglages système
 - Niveau : 2 (cas d'usage, faux d'interface : la vue de l'accueil ne désigne ni bouton par défaut ni focus)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.guider.cmd-w-ferme
 - Étant donné l'application construite lancée avec les deux autorisations accordées, les Réglages ouverts et l'accueil ouvert depuis les Réglages, au premier plan
@@ -365,7 +365,7 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Quand un clic sur « Ouvrir les réglages d'accessibilité », fait juste avant la mise à jour de l'accueil, arrive après elle
 - Alors aucune page des Réglages système n'est demandée au faux ouvreur des Réglages système, aucun message ne s'affiche, et l'accueil dit « Tout est prêt : tapotez ⌘ droite pour dicter. »
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, faux ouvreur des Réglages système, faux d'interface, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/clics.rs
 
 ##### accueil.guider.reponse-micro-accueil-ferme
 - Étant donné l'accueil ouvert, l'autorisation micro jamais demandée et un faux service des autorisations qui répond « accordée » seulement quand le test le décide
@@ -413,7 +413,7 @@ Quand une autorisation devient accordée, le système doit le voir en interrogea
 - Alors l'accueil la montre accordée en 2 s au plus
 - Et l'écoute du clavier est mise en route dans ces 2 s, sans relancer l'application : un tapotement du raccourci de dictée démarre ensuite une dictée
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, fausse écoute du clavier, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/suivi.rs
 
 ##### accueil.suivre.micro-accorde-dans-macos
 - Étant donné l'accueil ouvert et l'autorisation micro refusée
@@ -427,21 +427,21 @@ Quand une autorisation devient accordée, le système doit le voir en interrogea
 - Quand l'utilisateur clique sur « Autoriser le micro » et accepte la demande de macOS
 - Alors l'accueil montre « Micro : accordée. Pour entendre votre voix. » en 2 s au plus, sans relancer l'application
 - Niveau : 2 (cas d'usage, faux service des autorisations qui répond « accordée », horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/suivi.rs
 
 ##### accueil.suivre.limite-de-deux-secondes
 - Étant donné l'accueil ouvert depuis 10 s et l'autorisation accessibilité non accordée
 - Quand macOS la dit accordée juste après une interrogation, puis l'horloge de test avance de 2 s exactement
 - Alors l'accueil la montre accordée au plus tard à ces 2 s
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/suivi.rs
 
 ##### accueil.suivre.une-ligne-a-la-fois
 - Étant donné l'accueil ouvert, l'autorisation micro refusée et l'autorisation accessibilité non accordée
 - Quand l'utilisateur accorde l'autorisation micro dans les Réglages système
 - Alors en 2 s au plus l'accueil montre « Micro : accordée. Pour entendre votre voix. » sans bouton dans cette ligne, la ligne de l'autorisation accessibilité est inchangée (« non accordée », bouton « Ouvrir les réglages d'accessibilité ») et la ligne de conclusion reste vide
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, faux d'interface, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/suivi.rs
 
 ##### accueil.suivre.ferme-pendant-le-suivi
 - Étant donné l'accueil ouvert au lancement, l'autorisation micro accordée et l'autorisation accessibilité non accordée, puis l'accueil fermé par l'utilisateur
@@ -463,28 +463,28 @@ Quand une autorisation devient accordée, le système doit le voir en interrogea
 - Quand l'autorisation accessibilité devient accordée, puis l'horloge de test avance de 60 s, l'accueil est fermé puis rouvert depuis les Réglages
 - Alors l'écoute du clavier est mise en route une seule fois
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, fausse écoute du clavier, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/suivi.rs
 
 ##### accueil.suivre.ecoute-du-clavier-reessayee
 - Étant donné l'accueil ouvert, l'autorisation micro accordée, l'autorisation accessibilité non accordée et une fausse écoute du clavier dont la première mise en route échoue
 - Quand l'autorisation accessibilité devient accordée
 - Alors la mise en route de l'écoute du clavier est refaite chaque seconde (horloge de test) jusqu'à ce qu'elle réussisse, sans que le faux état des autorisations soit de nouveau interrogé une fois les deux autorisations vues accordées, et un tapotement du raccourci de dictée démarre ensuite une dictée
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, fausse écoute du clavier, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/suivi.rs
 
 ##### accueil.suivre.arrete-quand-tout-est-accorde
 - Étant donné l'accueil ouvert, l'autorisation micro accordée et l'autorisation accessibilité non accordée
 - Quand l'autorisation accessibilité devient accordée, puis l'horloge de test avance de 60 s sans action de l'utilisateur
 - Alors le faux état des autorisations n'est plus interrogé après la première interrogation qui voit les deux autorisations accordées
 - Niveau : 2 (cas d'usage, faux état des autorisations qui compte les interrogations, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/suivi.rs
 
 ##### accueil.suivre.sans-interrogation-si-tout-accorde
 - Étant donné les deux autorisations accordées au lancement
 - Quand l'application tourne pendant 60 s (horloge de test), sans demande de dictée ni ouverture de l'accueil
 - Alors le faux état des autorisations n'est interrogé qu'au lancement : aucun suivi régulier ne tourne
 - Niveau : 2 (cas d'usage, faux état des autorisations qui compte les interrogations, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/suivi.rs
 
 ##### accueil.suivre.mise-a-jour-sans-premier-plan
 - Étant donné l'accueil ouvert, l'autorisation micro accordée, l'autorisation accessibilité non accordée, puis une autre application passée au premier plan devant l'accueil
@@ -504,7 +504,7 @@ Quand les deux autorisations sont accordées, ou dès l'ouverture de l'accueil s
 - Quand la seconde autorisation devient accordée
 - Alors l'accueil dit « Tout est prêt : tapotez ⌘ droite pour dicter. »
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change) : au niveau 4, les autorisations sont accordées et l'accord ne s'automatise pas
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.conclure.reste-ouvert
 - Étant donné l'accueil ouvert, l'autorisation micro accordée et l'autorisation accessibilité non accordée
@@ -518,28 +518,28 @@ Quand les deux autorisations sont accordées, ou dès l'ouverture de l'accueil s
 - Quand la seconde autorisation devient accordée
 - Alors l'accueil dit « Tout est prêt : pressez F5 pour dicter. »
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.conclure.combinaison
 - Étant donné le raccourci de dictée « ⌃⇧D » et l'accueil ouvert
 - Quand la seconde autorisation devient accordée
 - Alors l'accueil dit « Tout est prêt : pressez ⌃⇧D pour dicter. »
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.conclure.touche-seule
 - Étant donné le raccourci de dictée « ⌥ gauche » et l'accueil ouvert
 - Quand la seconde autorisation devient accordée
 - Alors l'accueil dit « Tout est prêt : tapotez ⌥ gauche pour dicter. »
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.conclure.deja-pret
 - Étant donné les deux autorisations accordées et le raccourci de dictée par défaut « ⌘ droite »
 - Quand l'utilisateur ouvre l'accueil depuis les Réglages
 - Alors l'accueil affiche directement « Tout est prêt : tapotez ⌘ droite pour dicter. »
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.conclure.deja-pret-bout-en-bout
 - Étant donné l'application construite lancée avec les deux autorisations accordées (héritées du lanceur de tests) et le raccourci de dictée par défaut « ⌘ droite »
@@ -553,7 +553,7 @@ Quand les deux autorisations sont accordées, ou dès l'ouverture de l'accueil s
 - Quand l'accueil s'affiche
 - Alors la ligne de conclusion est vide : ni « tapotez » ni « pressez » n'y figure
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.conclure.raccourci-change-accueil-ouvert
 - Étant donné les deux autorisations accordées, l'accueil ouvert qui dit « Tout est prêt : tapotez ⌘ droite pour dicter. » et les Réglages ouverts
@@ -567,7 +567,7 @@ Quand les deux autorisations sont accordées, ou dès l'ouverture de l'accueil s
 - Quand l'utilisateur ouvre l'accueil depuis les Réglages
 - Alors l'accueil dit « Tout est prêt : pressez ⌃⌥⇧⌘F5 pour dicter. »
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/vue.rs
 
 ##### accueil.conclure.raccourci-du-fichier-refuse
 - Étant donné un fichier des réglages qui contient le raccourci de dictée « ⌘Espace », actif dans le faux catalogue des raccourcis de macOS, et les deux autorisations accordées
@@ -596,7 +596,7 @@ Quand les deux autorisations sont accordées, ou dès l'ouverture de l'accueil s
 - Alors l'accueil dit « Tout est prêt : tapotez ⌘ droite pour dicter. » en 2 s au plus, sans attendre que l'écoute du clavier soit en route : la conclusion dépend des seules autorisations
 - Et aucun message ne s'affiche dans l'accueil, la mise en route est refaite 1 s puis 2 s après le premier échec, et la troisième réussit
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, fausse écoute du clavier, faux d'interface, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/suivi.rs
 
 ### reglages.rouvrir-l-accueil
 Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages, le système doit ouvrir l'accueil.

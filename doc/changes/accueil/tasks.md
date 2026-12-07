@@ -1,0 +1,183 @@
+# Tâches — accueil
+
+## Tâches
+- [x] Ontologie mise à jour (session principale, avant le développement)
+- [x] Spécification mise à jour (QA, `spec-extract.md`)
+
+### Étape 1 — Domaine : accueil et « déjà autorisé »
+
+- [x] accueil.conclure.combinaison (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.conclure.deja-pret (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.conclure.pret (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.conclure.pret-meme-si-l-ecoute-du-clavier-echoue (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.conclure.raccourci-choisi (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.conclure.raccourci-le-plus-long (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.conclure.touche-seule (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.conclure.vide-tant-qu-il-manque (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.guider.accessibilite (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.guider.bouton-absent-si-accordee (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.guider.clic-sur-un-bouton-retire (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.guider.demande-micro-sans-reponse (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.guider.double-clic (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.guider.etats (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.guider.etats-inverses (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.guider.micro (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.guider.micro-refuse (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.guider.micro-refuse-a-la-demande (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.guider.sans-bouton-par-defaut (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.guider.second-clic-plus-tard (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.montrer-au-lancement.autorisation-manquante (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.montrer-au-lancement.ecoute-du-clavier-si-accordee (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.montrer-au-lancement.les-deux-manquantes (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.montrer-au-lancement.micro-manquant (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.montrer-au-lancement.sans-ecoute-du-clavier (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.montrer-au-lancement.tout-accorde (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.accessibilite-accordee (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.bouton (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.jamais-ecrit-a-faux (partie 1 : décision du domaine ; niveau 3 à l'étape 5 ou 7) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.message (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.message-a-chaque-lancement (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.micro-aussi-manquant (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.premiere-installation (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.reautorisee (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.retenir (partie 1 : décision du domaine ; niveau 2, niveau 3 à l'étape 2 à 4 / 5 ou 7) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.retenir-au-lancement (partie 1 : décision du domaine ; niveau 2, niveau 3 à l'étape 2 à 4 / 5 ou 7) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.retenir-une-seule-fois (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.valeur-fausse (partie 1 : décision du domaine ; niveau 2, niveau 3 à l'étape 2 à 4 / 5 ou 7) : rouge → vert → nettoyage
+- [x] accueil.nouvelle-version.valeur-mal-formee (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.suivre.accorde-dans-macos (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.suivre.arrete-quand-tout-est-accorde (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.suivre.ecoute-du-clavier-reessayee (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.suivre.ecoute-du-clavier-une-seule-fois (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.suivre.limite-de-deux-secondes (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.suivre.micro-accorde-a-la-demande (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.suivre.sans-interrogation-si-tout-accorde (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] accueil.suivre.une-ligne-a-la-fois (partie 1 : décision du domaine ; niveau 2 à l'étape 2 à 4) : rouge → vert → nettoyage
+- [x] `Settings::accessibility_history`, `StoredFields::accessibility_granted_before` (lecture : seul `true` donne `GrantedBefore` ; écriture : `true` ou rien)
+- [x] Propriétés : vue (aucun bouton sur une ligne accordée, conclusion vide si et seulement si une autorisation manque, message de nouvelle version seulement avec « déjà autorisé » et l'accessibilité non accordée) ; suivi (`StartKeyboard` jamais deux fois sans échec rapporté entre les deux, `RememberAccessibility` au plus une fois, aucune lecture des autorisations une fois les deux vues accordées) ; aller-retour `stored_fields` puis chargement
+- [x] Mutation des lignes changées du domaine
+
+### Étapes 2 à 8 (autres développeurs)
+- [ ] Étape 2 — Cas d'usage `AdjustSettings` : « déjà autorisé »
+- [ ] Étape 3 — Cas d'usage `WatchShortcut` : mise en route sur demande
+- [ ] Étape 4 — Cas d'usage `Welcome`
+- [ ] Étape 5 — Adaptateur : fichier des réglages, « déjà autorisé »
+- [ ] Étape 6 — Adaptateurs macOS : demande d'accès au micro et ouvreur des Réglages système
+- [ ] Étape 7 — Interface AppKit de l'accueil (dont `welcome_announcements`, rangée par le plan dans `macos::welcome_presentation`)
+- [ ] Étape 8 — Assemblage et bout en bout
+
+### Critères restants (un par critère, étape prévue)
+
+- [ ] accueil.montrer-au-lancement.aucune-demande-au-lancement (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] accueil.montrer-au-lancement.fichier-illisible (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] accueil.montrer-au-lancement.demande-de-dictee-accueil-ouvert (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] accueil.nouvelle-version.retenir-garde-les-reglages (étape 2 à 4 / 5 ou 7) : rouge → vert → nettoyage
+- [ ] accueil.nouvelle-version.retenir-pendant-un-changement (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] accueil.nouvelle-version.retenir-fichier-verrouille (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] accueil.nouvelle-version.retenir-apres-mise-de-cote (étape 2 à 4 / 5 ou 7) : rouge → vert → nettoyage
+- [ ] accueil.nouvelle-version.retenir-arret-brutal (étape 5 ou 7) : rouge → vert → nettoyage
+- [ ] accueil.nouvelle-version.valeur-mal-formee-remplacee (étape 5 ou 7) : rouge → vert → nettoyage
+- [ ] accueil.nouvelle-version.champ-casse-differente (étape 5 ou 7) : rouge → vert → nettoyage
+- [ ] accueil.guider.sans-bouton-si-tout-accorde (étape 8) : rouge → vert → nettoyage
+- [ ] accueil.guider.titre (étape 8) : rouge → vert → nettoyage
+- [ ] accueil.guider.lu-par-l-accessibilite (étape 8) : rouge → vert → nettoyage
+- [ ] accueil.guider.ouverture-des-reglages-systeme-en-echec (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] accueil.guider.cmd-w-ferme (étape 8) : rouge → vert → nettoyage
+- [ ] accueil.guider.accessibilite-sans-autre-demande (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] accueil.guider.reponse-micro-accueil-ferme (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] accueil.guider.frappe-de-la-dictee (étape 5 ou 7) : rouge → vert → nettoyage
+- [ ] accueil.guider.focus-apres-mise-a-jour (étape 5 ou 7) : rouge → vert → nettoyage
+- [ ] accueil.guider.premier-plan-a-l-ouverture (étape 5 ou 7) : rouge → vert → nettoyage
+- [ ] accueil.suivre.micro-accorde-dans-macos (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] accueil.suivre.ferme-pendant-le-suivi (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] accueil.suivre.rouvert-a-jour (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] accueil.suivre.mise-a-jour-sans-premier-plan (étape 2 à 4 / 5 ou 7) : rouge → vert → nettoyage
+- [ ] accueil.conclure.reste-ouvert (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] accueil.conclure.deja-pret-bout-en-bout (étape 8) : rouge → vert → nettoyage
+- [ ] accueil.conclure.raccourci-change-accueil-ouvert (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] accueil.conclure.raccourci-du-fichier-refuse (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] accueil.conclure.raccourci-en-attente (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] accueil.conclure.ferme-par-l-utilisateur (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] reglages.rouvrir-l-accueil.bouton (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] reglages.rouvrir-l-accueil.pendant-la-dictee (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] reglages.rouvrir-l-accueil.double-clic (étape 8) : rouge → vert → nettoyage
+- [ ] reglages.rouvrir-l-accueil.deja-ouvert (étape 8) : rouge → vert → nettoyage
+- [ ] reglages.rouvrir-l-accueil.au-clavier (étape 8) : rouge → vert → nettoyage
+- [ ] reglages.rouvrir-l-accueil.pendant-l-attente-d-un-geste (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] reglages.rouvrir-l-accueil.sans-autorisation (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] reglages.rouvrir-l-accueil.nouvelle-version-rouverte (étape 2 à 4) : rouge → vert → nettoyage
+- [ ] interface.parler-la-langue-du-mac.accueil-dans-les-six-langues (étape 7) : rouge → vert → nettoyage
+- [ ] interface.parler-la-langue-du-mac.conclusion-avec-le-raccourci (étape 7) : rouge → vert → nettoyage
+- [ ] interface.parler-la-langue-du-mac.accueil-en-italien (étape 8) : rouge → vert → nettoyage
+- [ ] interface.parler-la-langue-du-mac.conclusion-comme-les-reglages (étape 7) : rouge → vert → nettoyage
+- [ ] Suite complète, couverture, mutation au-dessus des seuils (fin de fonction)
+
+
+## Bilan
+
+Étape 1 faite par le développeur le 07/12/2026. Tests et code dans un seul commit : la barrière refuse un test rouge. Le rouge a été vu avant le code, sur le domaine compilé avec des fonctions vides (premier faux : vues sans bouton ni message, conclusion vide, `opens_at_launch` faux, suivi sans effet ni échéance, clics refusés, « déjà autorisé » jamais lu ni écrit) ; les tests qu'un faux vide laissait passer ont été vus rouges avec un second faux inverse (message et conclusion toujours montrés, ouverture toujours demandée, « déjà autorisé » toujours lu, `false` écrit). Fichiers de tests : `crates/domain/tests/accueil/` sauf mention. Commit : voir « Commit de l'étape 1 » plus bas.
+
+| Critère | État | Prouvé par | Rouge vu |
+|---|---|---|---|
+| accueil.conclure.combinaison | ✅ fait (partie domaine) | vue.rs | `left: Empty, right: Press(Ctrl+Shift+D)` |
+| accueil.conclure.deja-pret | ✅ fait (partie domaine) | vue.rs | même test que `conclure.pret` |
+| accueil.conclure.pret | ✅ fait (partie domaine) | vue.rs | `left: Empty, right: Tap(Cmd droite)` |
+| accueil.conclure.pret-meme-si-l-ecoute-du-clavier-echoue | ✅ fait (partie domaine) | suivi.rs | premier effet absent : `left: None, right: Some(Show)` |
+| accueil.conclure.raccourci-choisi | ✅ fait (partie domaine) | vue.rs | `left: Empty, right: Press(F5)` |
+| accueil.conclure.raccourci-le-plus-long | ✅ fait (partie domaine) | vue.rs | `left: Empty, right: Press(…F5)` |
+| accueil.conclure.touche-seule | ✅ fait (partie domaine) | vue.rs | `left: Empty, right: Tap(Option gauche)` |
+| accueil.conclure.vide-tant-qu-il-manque | ✅ fait (partie domaine) | vue.rs | second faux (conclusion toujours remplie) : `left: Tap(…), right: Empty` |
+| accueil.guider.accessibilite | ✅ fait (partie domaine) | clics.rs | `left: None, right: Some(Accessibility)` |
+| accueil.guider.bouton-absent-si-accordee | ✅ fait (partie domaine) | vue.rs | même test que `guider.etats` |
+| accueil.guider.clic-sur-un-bouton-retire | ✅ fait (partie domaine) | clics.rs | `assertion failed: before.shows(OpenAccessibilitySettings)` |
+| accueil.guider.demande-micro-sans-reponse | ✅ fait (partie domaine) | clics.rs | `assertion failed: request.ask()` |
+| accueil.guider.double-clic | ✅ fait (partie domaine) | clics.rs | `left: [], right: [Some(Accessibility), Some(Microphone)]` |
+| accueil.guider.etats | ✅ fait (partie domaine) | vue.rs | ligne de l'accessibilité `Granted` au lieu de `NotGranted` + bouton |
+| accueil.guider.etats-inverses | ✅ fait (partie domaine) | vue.rs | ligne du micro sans `OpenMicrophoneSettings` |
+| accueil.guider.micro | ✅ fait (partie domaine) | clics.rs | même test (aucune page pour « Autoriser le micro ») |
+| accueil.guider.micro-refuse | ✅ fait (partie domaine) | clics.rs | même test que la ligne précédente |
+| accueil.guider.micro-refuse-a-la-demande | ✅ fait (partie domaine) | suivi.rs | `left: [], right: [Show]` |
+| accueil.guider.sans-bouton-par-defaut | ✅ fait (partie domaine) | vue.rs (vue écrite en entier, sans champ de bouton par défaut ni de focus) | même test que la ligne précédente, même échec |
+| accueil.guider.second-clic-plus-tard | ✅ fait (partie domaine) | clics.rs | `assertion failed: presses.accept(…, second(0))` |
+| accueil.montrer-au-lancement.autorisation-manquante | ✅ fait (partie domaine) | vue.rs | `opens_at_launch` rend faux |
+| accueil.montrer-au-lancement.ecoute-du-clavier-si-accordee | ✅ fait (partie domaine) | suivi.rs | `left: [], right: [RememberAccessibility, StartKeyboard]` |
+| accueil.montrer-au-lancement.les-deux-manquantes | ✅ fait (partie domaine) | vue.rs | vue entière : boutons absents, `left: Granted/None` contre `right: NotGranted/AskMicrophone` |
+| accueil.montrer-au-lancement.micro-manquant | ✅ fait (partie domaine) | vue.rs | `opens_at_launch` rend faux |
+| accueil.montrer-au-lancement.sans-ecoute-du-clavier | ✅ fait (partie domaine) | suivi.rs | `left: None, right: Some(Moment(1000))` (aucune échéance) |
+| accueil.montrer-au-lancement.tout-accorde | ✅ fait (partie domaine) | vue.rs | second faux (toujours vrai) : `assertion failed: !opens_at_launch(&ALL_GRANTED)` |
+| accueil.nouvelle-version.accessibilite-accordee | ✅ fait (partie domaine) | vue.rs | second faux : `left: Shown, right: Hidden` ; premier : `opens_at_launch` faux |
+| accueil.nouvelle-version.bouton | ✅ fait (partie domaine) | clics.rs | même test que `guider.accessibilite` |
+| accueil.nouvelle-version.jamais-ecrit-a-faux | ✅ fait (partie domaine) | reglages/lecture.rs | second faux (écrit `false`) : `left: Some(Bool(false)), right: None` |
+| accueil.nouvelle-version.message | ✅ fait (partie domaine) | vue.rs | `left: Hidden, right: Shown` |
+| accueil.nouvelle-version.message-a-chaque-lancement | ✅ fait (partie domaine) | reglages/lecture.rs, reglages/proprietes.rs | `left: None, right: Some(Bool(true))` |
+| accueil.nouvelle-version.micro-aussi-manquant | ✅ fait (partie domaine) | vue.rs | `left: Hidden, right: Shown` |
+| accueil.nouvelle-version.premiere-installation | ✅ fait (partie domaine) | vue.rs | second faux (message toujours montré) : `left: Shown, right: Hidden` |
+| accueil.nouvelle-version.reautorisee | ✅ fait (partie domaine) | vue.rs | message jamais montré avant l'accord |
+| accueil.nouvelle-version.retenir | ✅ fait (partie domaine) | suivi.rs | même test que `suivre.accorde-dans-macos` |
+| accueil.nouvelle-version.retenir-au-lancement | ✅ fait (partie domaine) | suivi.rs | même test que la ligne précédente |
+| accueil.nouvelle-version.retenir-une-seule-fois | ✅ fait (partie domaine) | suivi.rs | même test que la ligne précédente |
+| accueil.nouvelle-version.valeur-fausse | ✅ fait (partie domaine) | reglages/lecture.rs | second faux : `left: GrantedBefore, right: NeverGranted` |
+| accueil.nouvelle-version.valeur-mal-formee | ✅ fait (partie domaine) | reglages/lecture.rs | second faux (tout lu « déjà autorisé ») : `left: GrantedBefore, right: NeverGranted` |
+| accueil.suivre.accorde-dans-macos | ✅ fait (partie domaine) | suivi.rs | `left: [], right: [Show, RememberAccessibility, StartKeyboard]` |
+| accueil.suivre.arrete-quand-tout-est-accorde | ✅ fait (partie domaine) | suivi.rs | `assertion failed: watch.reads_permissions()` avant l'accord |
+| accueil.suivre.ecoute-du-clavier-reessayee | ✅ fait (partie domaine) | suivi.rs | `left: None, right: Some(Moment(2010))` |
+| accueil.suivre.ecoute-du-clavier-une-seule-fois | ✅ fait (partie domaine) | suivi.rs | `left: 0, right: 1` (aucune mise en route) |
+| accueil.suivre.limite-de-deux-secondes | ✅ fait (partie domaine) | suivi.rs | `left: None, right: Some(Moment(11000))` |
+| accueil.suivre.micro-accorde-a-la-demande | ✅ fait (partie domaine) | suivi.rs | même test que la ligne précédente |
+| accueil.suivre.sans-interrogation-si-tout-accorde | ✅ fait (partie domaine) | suivi.rs | `left: [], right: [RememberAccessibility, StartKeyboard]` |
+| accueil.suivre.une-ligne-a-la-fois | ✅ fait (partie domaine) | suivi.rs | `left: [], right: [Show]` |
+
+Autres preuves de l'étape : propriétés `crates/domain/tests/accueil/proprietes.rs` (rouges sur le premier faux, `left: false, right: true`) ; aller-retour « déjà autorisé » dans `crates/domain/tests/reglages/proprietes.rs` (rouge sur le premier faux). `POLL_INTERVAL` et `CLICK_GUARD` sont vérifiés à 1 s (constantes, sans rouge propre).
+
+Mutation des lignes changées (`cargo mutants --package domain --in-diff`, dossier `tmp/mutants-copie-accueil`) : 59 mutants, 48 détectés, 11 non viables, **0 survivant**.
+
+Commit de l'étape 1 : à compléter après le commit.
+
+## Rapport de cohérence
+- Écarts trouvés :
+  - `PermissionWatch::keyboard_outcome` ne rend rien (le plan dit `Vec<WatchEffect>`) : aucune issue de mise en route ne produit d'effet (« Tout est prêt » ne dépend que des autorisations ; une mise en route ratée est refaite à l'échéance par `tick`). Rendre une liste toujours vide laisserait un mutant équivalent. Doute mineur, à reprendre par l'étape 4 si elle tient à la signature du plan.
+  - `WelcomeView::shows(button)` et `MicrophoneRequest::{ask, answered}` ajoutés : décisions du domaine (« clic sur un bouton retiré ignoré », « une seule demande d'accès au micro à la fois ») que le plan place dans le cas d'usage sans nommer de fonction. Noms à reporter dans l'ontologie (« Accueil »). Évolution voulue.
+  - `StoredValue::Microphone` porte désormais `Box<Microphone>` (au lieu de `{ id: String, name: String }`) : avec le cinquième champ lu, `SettingsRead` dépassait la taille admise par l'analyse (`clippy::large_enum_variant`, 240 octets). Choix fait pour ne toucher aucun code hors du domaine (aucun usage de `StoredValue::Microphone` hors du domaine dans `accueil` ni dans `reglages`), plutôt que `Readable(Box<StoredFields>)`, utilisé par les tests des cas d'usage des Réglages. Sans exception de contrôle. À signaler à l'adaptateur du fichier des réglages (étape 5 et adaptateur des Réglages). Évolution voulue.
+  - Fusion avec `reglages` : tout littéral `Settings { … }` ou `StoredFields { … }` complet écrit dans `reglages` après la création de cette branche devra recevoir `accessibility_history` ou `accessibility_granted_before`. Doute (conflit attendu, mécanique).
+  - `welcome_announcements` : rangée par le plan dans `macos::welcome_presentation` (étape 7), pas dans le domaine ; non faite ici.
+- Décisions à valider : aucune.

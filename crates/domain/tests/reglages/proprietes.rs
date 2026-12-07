@@ -7,6 +7,7 @@ use domain::settings::{
     default_dictation_language, microphone_options,
 };
 use domain::shortcut::{CombinationKey, DictationShortcut};
+use domain::welcome::AccessibilityHistory;
 use proptest::prelude::*;
 use std::collections::HashSet;
 
@@ -21,7 +22,12 @@ fn stored_value() -> impl Strategy<Value = StoredValue> {
     prop_oneof![
         any::<bool>().prop_map(StoredValue::Bool),
         TEXT.prop_map(StoredValue::Text),
-        (TEXT, TEXT).prop_map(|(id, name)| StoredValue::Microphone { id, name }),
+        (TEXT, TEXT).prop_map(|(id, name)| {
+            StoredValue::Microphone(Box::new(Microphone {
+                id: MicrophoneId(id),
+                name,
+            }))
+        }),
         Just(StoredValue::Other),
     ]
 }
@@ -32,13 +38,23 @@ fn stored_fields() -> impl Strategy<Value = StoredFields> {
         prop::option::of(stored_value()),
         prop::option::of(stored_value()),
         prop::option::of(stored_value()),
+        prop::option::of(stored_value()),
     )
         .prop_map(
-            |(beeps, dictation_language, microphone, dictation_shortcut)| StoredFields {
+            |(
                 beeps,
                 dictation_language,
                 microphone,
                 dictation_shortcut,
+                accessibility_granted_before,
+            )| {
+                StoredFields {
+                    beeps,
+                    dictation_language,
+                    microphone,
+                    dictation_shortcut,
+                    accessibility_granted_before,
+                }
             },
         )
 }
@@ -93,14 +109,20 @@ fn settings() -> impl Strategy<Value = Settings> {
         prop::option::of(shortcut()),
         prop::option::of(microphone()),
         prop::option::of("[a-zA-Z-]{1,8}"),
+        any::<bool>(),
     )
         .prop_map(
-            |(beeps, dictation_shortcut, microphone, language)| Settings {
+            |(beeps, dictation_shortcut, microphone, language, granted_before)| Settings {
                 beeps: if beeps { Beeps::On } else { Beeps::Off },
                 dictation_shortcut,
                 microphone: microphone
                     .map_or(MicrophoneChoice::MacDefault, MicrophoneChoice::Chosen),
                 dictation_language: language.map(DictationLanguage),
+                accessibility_history: if granted_before {
+                    AccessibilityHistory::GrantedBefore
+                } else {
+                    AccessibilityHistory::NeverGranted
+                },
             },
         )
 }
@@ -131,19 +153,22 @@ proptest! {
             _ => prop_assert_eq!(loaded.settings.dictation_language, None),
         }
         match fields.microphone {
-            Some(StoredValue::Microphone { id, name }) if !id.is_empty() => {
-                prop_assert_eq!(
-                    loaded.settings.microphone,
-                    MicrophoneChoice::Chosen(Microphone { id: MicrophoneId(id), name })
-                );
+            Some(StoredValue::Microphone(microphone)) if !microphone.id.0.is_empty() => {
+                prop_assert_eq!(loaded.settings.microphone, MicrophoneChoice::Chosen(*microphone));
             }
             _ => prop_assert_eq!(loaded.settings.microphone, MicrophoneChoice::MacDefault),
         }
         if !matches!(fields.dictation_shortcut, Some(StoredValue::Text(_))) {
             prop_assert_eq!(loaded.settings.dictation_shortcut, None);
         }
+        prop_assert_eq!(
+            loaded.settings.accessibility_history == AccessibilityHistory::GrantedBefore,
+            fields.accessibility_granted_before == Some(StoredValue::Bool(true))
+        );
     }
 
+    // « Déjà autorisé » écrit puis relu est gardé : rien ne le ramène à « jamais autorisé ».
+    // @spec accueil.nouvelle-version.message-a-chaque-lancement
     #[test]
     fn stored_fields_read_back_give_the_same_settings(settings in settings()) {
         let loaded = LoadedSettings::from_read(SettingsRead::Readable(settings.stored_fields()));

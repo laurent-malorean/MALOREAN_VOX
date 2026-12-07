@@ -5,6 +5,7 @@ use domain::permission::{AccessibilityState, PermissionState, Permissions, may_d
 use domain::settings::{
     Beeps, Microphone, MicrophoneChoice, MicrophoneId, Settings, microphone_to_open,
 };
+use domain::welcome::AccessibilityHistory;
 
 fn permissions(microphone: PermissionState, accessibility: AccessibilityState) -> Permissions {
     Permissions {
@@ -73,6 +74,7 @@ fn default_settings_have_beeps_off_the_mac_microphone_and_the_mac_language() {
             dictation_shortcut: None,
             microphone: MicrophoneChoice::MacDefault,
             dictation_language: None,
+            accessibility_history: AccessibilityHistory::NeverGranted,
         }
     );
 }

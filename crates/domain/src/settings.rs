@@ -3,6 +3,7 @@
 //! Le domaine ne lit pas de JSON : l'adaptateur du fichier lui passe les champs connus (`SettingsRead`).
 
 use crate::shortcut::DictationShortcut;
+use crate::welcome::AccessibilityHistory;
 
 /// Taille maximale d'un fichier des réglages lisible, en octets (1 Mo) ; au-delà, il est illisible.
 pub const SETTINGS_FILE_MAX_BYTES: u64 = 1_000_000;
@@ -72,6 +73,8 @@ pub struct Settings {
     pub microphone: MicrophoneChoice,
     /// Langue de dictée choisie ; `None` tant que l'utilisateur n'a rien choisi (jamais un défaut).
     pub dictation_language: Option<DictationLanguage>,
+    /// « Déjà autorisé » : jamais effacé, jamais écrit à faux.
+    pub accessibility_history: AccessibilityHistory,
 }
 
 /// Valeur d'un champ connu du fichier des réglages, telle que l'adaptateur l'a lue.
@@ -81,13 +84,9 @@ pub enum StoredValue {
     Bool(bool),
     /// Un texte.
     Text(String),
-    /// Un micro : un objet avec un identifiant et un nom, tous deux textes.
-    Microphone {
-        /// Identifiant du micro.
-        id: String,
-        /// Nom du micro.
-        name: String,
-    },
+    /// Un micro : un objet avec un identifiant et un nom, tous deux textes (en boîte : la valeur la plus grosse,
+    /// sans quoi chaque champ lu pèserait deux textes).
+    Microphone(Box<Microphone>),
     /// Toute autre valeur (nombre, liste, objet d'une autre forme, `null`).
     Other,
 }
@@ -104,6 +103,8 @@ pub struct StoredFields {
     pub microphone: Option<StoredValue>,
     /// `"dictation_shortcut"` (décodé par `DictationShortcut::from_stored`).
     pub dictation_shortcut: Option<StoredValue>,
+    /// `"accessibility_granted_before"` : seule la valeur `true` compte (« déjà autorisé »).
+    pub accessibility_granted_before: Option<StoredValue>,
 }
 
 /// Ce que l'adaptateur a trouvé en lisant le fichier des réglages.
@@ -174,11 +175,8 @@ impl Settings {
             _ => None,
         };
         let microphone = match fields.microphone {
-            Some(StoredValue::Microphone { id, name }) if !id.is_empty() => {
-                MicrophoneChoice::Chosen(Microphone {
-                    id: MicrophoneId(id),
-                    name,
-                })
+            Some(StoredValue::Microphone(microphone)) if !microphone.id.0.is_empty() => {
+                MicrophoneChoice::Chosen(*microphone)
             }
             _ => MicrophoneChoice::MacDefault,
         };
@@ -187,10 +185,15 @@ impl Settings {
             dictation_shortcut,
             microphone,
             dictation_language,
+            accessibility_history: match fields.accessibility_granted_before {
+                Some(StoredValue::Bool(true)) => AccessibilityHistory::GrantedBefore,
+                _ => AccessibilityHistory::NeverGranted,
+            },
         }
     }
 
-    /// Les champs à écrire dans le fichier des réglages : un champ absent pour ce que l'utilisateur n'a pas choisi.
+    /// Les champs à écrire dans le fichier des réglages : un champ absent pour ce que l'utilisateur n'a pas choisi, et
+    /// pour « jamais autorisé » (seul `true` s'écrit pour « déjà autorisé »).
     #[must_use]
     pub fn stored_fields(&self) -> StoredFields {
         StoredFields {
@@ -201,14 +204,17 @@ impl Settings {
                 .map(|language| StoredValue::Text(language.0.clone())),
             microphone: match &self.microphone {
                 MicrophoneChoice::MacDefault => None,
-                MicrophoneChoice::Chosen(microphone) => Some(StoredValue::Microphone {
-                    id: microphone.id.0.clone(),
-                    name: microphone.name.clone(),
-                }),
+                MicrophoneChoice::Chosen(microphone) => {
+                    Some(StoredValue::Microphone(Box::new(microphone.clone())))
+                }
             },
             dictation_shortcut: self
                 .dictation_shortcut
                 .map(|shortcut| StoredValue::Text(shortcut.to_stored())),
+            accessibility_granted_before: match self.accessibility_history {
+                AccessibilityHistory::GrantedBefore => Some(StoredValue::Bool(true)),
+                AccessibilityHistory::NeverGranted => None,
+            },
         }
     }
 }

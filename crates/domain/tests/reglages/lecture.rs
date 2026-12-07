@@ -9,6 +9,7 @@ use domain::settings::{
     StoredFields, StoredValue, effective_dictation_language, microphone_to_open,
 };
 use domain::shortcut::{DEFAULT_SHORTCUT, DictationShortcut, effective_dictation_shortcut};
+use domain::welcome::AccessibilityHistory;
 
 fn load(read: SettingsRead) -> LoadedSettings {
     LoadedSettings::from_read(read)
@@ -193,6 +194,7 @@ fn each_malformed_field_alone_takes_its_default() {
         dictation_language: Some(StoredValue::Bool(true)),
         microphone: text("micro-usb-1"),
         dictation_shortcut: Some(StoredValue::Other),
+        accessibility_granted_before: text("oui"),
     }));
 
     assert_eq!(loaded.file, SettingsFileFate::Kept);
@@ -203,10 +205,9 @@ fn each_malformed_field_alone_takes_its_default() {
 fn an_empty_language_or_microphone_identifier_is_malformed() {
     let loaded = load(SettingsRead::Readable(StoredFields {
         dictation_language: text(""),
-        microphone: Some(StoredValue::Microphone {
-            id: String::new(),
-            name: "Micro USB".to_owned(),
-        }),
+        microphone: Some(StoredValue::Microphone(Box::new(
+            crate::common::microphone("", "Micro USB"),
+        ))),
         ..beeps_on()
     }));
 
@@ -218,10 +219,9 @@ fn an_empty_language_or_microphone_identifier_is_malformed() {
 #[test]
 fn a_chosen_microphone_is_read_with_its_identifier_and_its_name() {
     let loaded = load(SettingsRead::Readable(StoredFields {
-        microphone: Some(StoredValue::Microphone {
-            id: "micro-usb-1".to_owned(),
-            name: "Micro USB".to_owned(),
-        }),
+        microphone: Some(StoredValue::Microphone(Box::new(
+            crate::common::microphone("micro-usb-1", "Micro USB"),
+        ))),
         ..StoredFields::default()
     }));
 
@@ -252,6 +252,7 @@ fn stored_fields_write_every_choice_of_the_user() {
         }),
         microphone: MicrophoneChoice::Chosen(crate::common::microphone("micro-usb-1", "Micro USB")),
         dictation_language: Some(language("en-US")),
+        accessibility_history: AccessibilityHistory::GrantedBefore,
     };
 
     assert_eq!(
@@ -259,11 +260,112 @@ fn stored_fields_write_every_choice_of_the_user() {
         StoredFields {
             beeps: Some(StoredValue::Bool(true)),
             dictation_language: text("en-US"),
-            microphone: Some(StoredValue::Microphone {
-                id: "micro-usb-1".to_owned(),
-                name: "Micro USB".to_owned(),
-            }),
+            microphone: Some(StoredValue::Microphone(Box::new(
+                crate::common::microphone("micro-usb-1", "Micro USB")
+            ))),
             dictation_shortcut: text("F5"),
+            accessibility_granted_before: Some(StoredValue::Bool(true)),
         }
     );
+}
+
+fn granted_before(value: StoredValue) -> LoadedSettings {
+    load(SettingsRead::Readable(StoredFields {
+        accessibility_granted_before: Some(value),
+        ..beeps_on()
+    }))
+}
+
+#[test]
+fn granted_before_true_is_read_as_granted_before() {
+    let loaded = granted_before(StoredValue::Bool(true));
+
+    assert_eq!(
+        loaded.settings.accessibility_history,
+        AccessibilityHistory::GrantedBefore
+    );
+    assert_eq!(loaded.settings.beeps, Beeps::On);
+}
+
+#[test]
+fn without_granted_before_the_history_is_never_granted() {
+    for read in [
+        SettingsRead::Missing,
+        SettingsRead::Unreadable,
+        SettingsRead::Inaccessible,
+        SettingsRead::Readable(beeps_on()),
+    ] {
+        assert_eq!(
+            load(read).settings.accessibility_history,
+            AccessibilityHistory::NeverGranted
+        );
+    }
+}
+
+// @spec accueil.nouvelle-version.valeur-mal-formee
+#[test]
+fn a_malformed_granted_before_is_never_granted_and_the_file_and_its_beeps_are_kept() {
+    for malformed in [
+        StoredValue::Text("oui".to_owned()),
+        StoredValue::Other,
+        StoredValue::Microphone(Box::new(crate::common::microphone("a", "b"))),
+    ] {
+        let loaded = granted_before(malformed.clone());
+
+        assert_eq!(loaded.file, SettingsFileFate::Kept, "{malformed:?}");
+        assert_eq!(loaded.settings.beeps, Beeps::On, "{malformed:?}");
+        assert_eq!(
+            loaded.settings.accessibility_history,
+            AccessibilityHistory::NeverGranted,
+            "{malformed:?}"
+        );
+    }
+}
+
+// @spec accueil.nouvelle-version.valeur-fausse
+#[test]
+fn granted_before_false_is_never_granted_and_the_file_and_its_beeps_are_kept() {
+    let loaded = granted_before(StoredValue::Bool(false));
+
+    assert_eq!(loaded.file, SettingsFileFate::Kept);
+    assert_eq!(loaded.settings.beeps, Beeps::On);
+    assert_eq!(
+        loaded.settings.accessibility_history,
+        AccessibilityHistory::NeverGranted
+    );
+}
+
+// @spec accueil.nouvelle-version.message-a-chaque-lancement
+#[test]
+fn granted_before_is_written_true_and_read_back_at_the_next_launch() {
+    let settings = Settings {
+        accessibility_history: AccessibilityHistory::GrantedBefore,
+        ..Settings::default()
+    };
+
+    let fields = settings.stored_fields();
+
+    assert_eq!(
+        fields.accessibility_granted_before,
+        Some(StoredValue::Bool(true))
+    );
+    let relaunched = load(SettingsRead::Readable(fields));
+    assert_eq!(
+        relaunched.settings.accessibility_history,
+        AccessibilityHistory::GrantedBefore
+    );
+}
+
+// @spec accueil.nouvelle-version.jamais-ecrit-a-faux
+#[test]
+fn never_granted_writes_no_granted_before_field() {
+    let settings = Settings {
+        beeps: Beeps::On,
+        ..Settings::default()
+    };
+
+    let fields = settings.stored_fields();
+
+    assert_eq!(fields.beeps, Some(StoredValue::Bool(true)));
+    assert_eq!(fields.accessibility_granted_before, None);
 }

@@ -1,0 +1,9 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 54c4c00623093d26ba457a374a100daa45866238fbbe0f8c9f89b406585d586d # shrinks to permissions = Permissions { microphone: NeverAsked, accessibility: NotGranted }, history = GrantedBefore, shortcut = Tap(Tap(SidedModifier { modifier: Command, side: Right }))
+cc 0e206148b6364577ce3ebeaa2792662ac2a349e324f9b3dd7a8cab6baacd3c62 # shrinks to at_launch = Permissions { microphone: NeverAsked, accessibility: NotGranted }, events = [Poll(Permissions { microphone: NeverAsked, accessibility: NotGranted })]
+cc 95348a62fe83e8ebd7501d1309d83057ecc5c60888b0485a5df36650e25ba917 # shrinks to at_launch = Permissions { microphone: NeverAsked, accessibility: NotGranted }, events = [Poll(Permissions { microphone: NeverAsked, accessibility: Granted }), MicrophoneAnswered(Granted), KeyboardOutcome(false), Tick, Poll(Permissions { microphone: NeverAsked, accessibility: NotGranted }), Poll(Permissions { microphone: NeverAsked, accessibility: NotGranted })]
