@@ -25,3 +25,25 @@ Réserve (non imputable au développeur) : les 9 tests du niveau 4 (`crates/infr
 - [mineur] crates/infrastructure/tests/mac/pilote.rs (`within`) — boucle sans pause qui lance `kill -0` en continu jusqu'à 3 s : des centaines de processus par vérification, sur le Mac de test. — Espacer les essais par une attente bornée sans `sleep` (par exemple `recv_timeout` sur un canal jamais alimenté) ou attendre la fin par un autre moyen.
 - [mineur] crates/domain/tests/proptest-regressions/proprietes.txt — un seul fichier de graines pour deux fichiers de propriétés de même nom (`dictee/proprietes.rs`, `langue_de_l_interface/proprietes.rs`) : la graine de « Quitter » est rejouée aussi dans la propriété de la langue, sans sens pour elle. — Donner des noms de fichiers distincts ou un fichier de graines par test (`failure_persistence`).
 - [mineur] doc/changes/icone-et-menu/tasks.md — ligne 29 « Mutation de `crates/domain/src/interface_language.rs` » orpheline, paragraphes des lignes 25 à 27 recopiés dans le bilan ; tâches « Noms de code reportés à l'ontologie » (faite : l'ontologie les contient) et « Suite complète, couverture, mutation » (mesures ci-dessus au-dessus des seuils) non cochées. — Nettoyer et cocher ce qui est fait ; seules restent ouvertes les tâches qui attendent le lanceur autorisé.
+
+## Passage 2
+Verdict : Accepté
+Révision : c87443465036d830228224e274eac426f080ec5c
+
+Mesures relevées par le juge sur cette révision (arbre propre, branche contenant `origin/main`) :
+- `scripts/ci.sh` : vert, mais sauté (« code inchangé depuis la dernière CI barrière verte ») ; étapes rejouées à la main : mise en forme, lints (`-D warnings`), dépendances (`cargo deny`), sens des dépendances, preuves des scripts, tests des niveaux 1 et 2 avec couverture : 535 tests passés, 66 ignorés (`mac:`).
+- Couverture : code métier lignes 99,28 %, branches 98,25 % (seuil 90 %) ; reste lignes 96,97 %, branches 88,28 % (seuil 80 %). Aucun recul.
+- Mutation des lignes changées de `domain` et `application` (`--in-diff` de `origin/main...HEAD`, `--cap-lints true`, `--test-tool nextest`, copie dans `tmp/mutants-copie` du dépôt principal) : 48 mutants, 43 détectés, 5 non compilables, aucun survivant.
+- `toolbox_checks.py release doc/changes/icone-et-menu` : ne restent que les refus attendus (verdict, quatre vérifications manuelles de la passe finale du QA, tâche du lanceur autorisé). Les hypothèses de `doc/specs/accueil-et-reglages.md` ne sont plus refusées. Les avertissements « rouge non prouvé » sont les mêmes qu'au passage 1, déjà lus et justifiés au bilan.
+
+Reprises vérifiées :
+- Point bloquant du passage 1 : les hypothèses de `doc/specs/accueil-et-reglages.md` sont dans « Choix validés », datées et attribuées au droit donné par l'utilisateur (commit 9b19f62). Levé.
+- Assertion circulaire : `FakeDisplay::menu_items` est retiré ; le niveau 2 ne compare plus que le premier élément, et un commentaire renvoie la preuve des deux autres au menu réel. Levé.
+- Attente bornée de `within` : pause de 50 ms au plus par `recv_timeout` sur un canal jamais alimenté, sans dépasser la limite ; aucun `sleep`. Levé.
+- Graines : un fichier par fichier de propriétés (`FileFailurePersistence::WithSource("regressions")`), l'ancien fichier commun déplacé vers `dictee/proprietes.regressions`. Levé.
+- `tasks.md` : nettoyé ; seule reste ouverte la tâche du lanceur autorisé. Levé.
+
+Réserve maintenue (non imputable au développeur) : les tests du niveau 4 du menu et la passe finale du plan de test attendent les autorisations du Mac, données au test final de l'application.
+
+### Points
+- [mineur] Les 11 lignes `exception:` (par exemple crates/macos/src/status_item.rs:4, crates/macos/tests/appkit/support.rs:110, crates/infrastructure/src/system_clock.rs:16) — le second séparateur est un tiret long mal encodé (octets `c3 a2 c2 80 c2 94`, affiché « â »), pas « — » : le contrôle des exceptions ne voit que deux parties, la date `revoir: 2027-03-01` reste dans le motif et n'est jamais lue ni vérifiée. — Remplacer ce caractère par « — » sur les 11 lignes, pour que la date de revue soit réellement contrôlée.
