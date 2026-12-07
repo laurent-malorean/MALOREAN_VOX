@@ -353,6 +353,55 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité, événements simulés)
 - Test : ❌ aucun
 
+##### accueil.guider.accessibilite-sans-autre-demande
+- Étant donné l'accueil ouvert, l'autorisation micro jamais demandée et l'autorisation accessibilité non accordée
+- Quand l'utilisateur clique sur « Ouvrir les réglages d'accessibilité »
+- Alors le faux ouvreur des Réglages système reçoit une seule demande, celle de la page « Confidentialité et sécurité › Accessibilité » (l'inscription de MALOREAN_VOX dans la liste Accessibilité en fait partie), et aucune demande d'accès au micro n'est faite au faux service des autorisations
+- Niveau : 2 (cas d'usage, faux ouvreur des Réglages système, faux service des autorisations)
+- Test : ❌ aucun
+
+##### accueil.guider.clic-sur-un-bouton-retire
+- Étant donné l'accueil ouvert qui montre le bouton « Ouvrir les réglages d'accessibilité », l'autorisation micro accordée, puis l'autorisation accessibilité vue accordée par le suivi
+- Quand un clic sur « Ouvrir les réglages d'accessibilité », fait juste avant la mise à jour de l'accueil, arrive après elle
+- Alors aucune page des Réglages système n'est demandée au faux ouvreur des Réglages système, aucun message ne s'affiche, et l'accueil dit « Tout est prêt : tapotez ⌘ droite pour dicter. »
+- Niveau : 2 (cas d'usage, faux état des autorisations qui change, faux ouvreur des Réglages système, faux d'interface, horloge de test)
+- Test : ❌ aucun
+
+##### accueil.guider.reponse-micro-accueil-ferme
+- Étant donné l'accueil ouvert, l'autorisation micro jamais demandée et un faux service des autorisations qui répond « accordée » seulement quand le test le décide
+- Quand l'utilisateur clique sur « Autoriser le micro », ferme l'accueil, puis la réponse « accordée » arrive, puis l'utilisateur ouvre l'accueil depuis les Réglages
+- Alors la réponse ne rouvre pas l'accueil : entre la fermeture et le choix « Ouvrir l'accueil », le port d'affichage ne reçoit aucune demande d'ouverture de l'accueil
+- Et l'accueil rouvert montre « Micro : accordée. Pour entendre votre voix. », sans bouton dans cette ligne
+- Niveau : 2 (cas d'usage, faux service des autorisations, faux d'interface, horloge de test)
+- Test : ❌ aucun
+
+##### accueil.guider.frappe-de-la-dictee
+- Étant donné la fenêtre « Accueil » au premier plan, le focus sur le bouton « Autoriser le micro »
+- Quand la fenêtre reçoit les frappes simulées de l'écriture (marquées comme telles) Espace, puis Retour, puis « a »
+- Alors aucun bouton n'est actionné : aucune demande n'est postée au cas d'usage, et le focus reste sur « Autoriser le micro »
+- Niveau : 3 (adaptateur : fenêtre AppKit, événements clavier marqués)
+- Test : ❌ aucun
+
+##### accueil.guider.focus-apres-mise-a-jour
+- Étant donné la fenêtre « Accueil » visible qui montre les boutons « Autoriser le micro » et « Ouvrir les réglages d'accessibilité », un cas par essai :
+  - le focus sur « Autoriser le micro », puis l'autorisation micro devient accordée ;
+  - le focus sur « Ouvrir les réglages d'accessibilité », puis l'autorisation accessibilité devient accordée ;
+  - le focus sur « Ouvrir les réglages d'accessibilité » seul visible (autorisation micro accordée), puis l'autorisation accessibilité devient accordée ;
+  - le focus sur « Autoriser le micro », puis l'autorisation micro devient refusée à la demande ;
+  - le focus sur « Ouvrir les réglages d'accessibilité », puis l'autorisation micro devient accordée
+- Quand l'accueil est mis à jour
+- Alors, dans l'ordre des cas : le focus est sur « Ouvrir les réglages d'accessibilité » ; le focus est sur « Autoriser le micro » ; aucun élément n'a le focus ; le focus est sur le même bouton, devenu « Ouvrir les réglages du micro » ; le focus reste sur « Ouvrir les réglages d'accessibilité »
+- Et jamais un bouton masqué n'a le focus
+- Niveau : 3 (adaptateur : fenêtre AppKit, vues données au port d'affichage)
+- Test : ❌ aucun
+
+##### accueil.guider.premier-plan-a-l-ouverture
+- Étant donné la fenêtre « Réglages » ouverte, et une autre application au premier plan, un cas par essai : accueil jamais ouvert ; accueil ouvert puis fermé ; accueil ouvert, caché derrière l'autre application
+- Quand le port d'affichage reçoit une demande d'ouverture de l'accueil
+- Alors MALOREAN_VOX est au premier plan avec la fenêtre « Accueil » devant la fenêtre « Réglages », une seule fenêtre d'accueil existe, et aucun bouton de l'accueil n'a le focus
+- Niveau : 3 (adaptateur : fenêtre AppKit, application d'essai)
+- Test : ❌ aucun
+
 ### accueil.suivre
 Quand une autorisation devient accordée, le système doit le voir en interrogeant macOS régulièrement, mettre à jour l'accueil en 2 s au plus et mettre en route ce qui en dépend (écoute du clavier pour l'accessibilité), sans relancer l'application.
 
@@ -419,7 +468,7 @@ Quand une autorisation devient accordée, le système doit le voir en interrogea
 ##### accueil.suivre.ecoute-du-clavier-reessayee
 - Étant donné l'accueil ouvert, l'autorisation micro accordée, l'autorisation accessibilité non accordée et une fausse écoute du clavier dont la première mise en route échoue
 - Quand l'autorisation accessibilité devient accordée
-- Alors la mise en route de l'écoute du clavier est refaite à chaque interrogation suivante jusqu'à ce qu'elle réussisse, et un tapotement du raccourci de dictée démarre ensuite une dictée
+- Alors la mise en route de l'écoute du clavier est refaite chaque seconde (horloge de test) jusqu'à ce qu'elle réussisse, sans que le faux état des autorisations soit de nouveau interrogé une fois les deux autorisations vues accordées, et un tapotement du raccourci de dictée démarre ensuite une dictée
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, fausse écoute du clavier, horloge de test)
 - Test : ❌ aucun
 
@@ -435,6 +484,14 @@ Quand une autorisation devient accordée, le système doit le voir en interrogea
 - Quand l'application tourne pendant 60 s (horloge de test), sans demande de dictée ni ouverture de l'accueil
 - Alors le faux état des autorisations n'est interrogé qu'au lancement : aucun suivi régulier ne tourne
 - Niveau : 2 (cas d'usage, faux état des autorisations qui compte les interrogations, horloge de test)
+- Test : ❌ aucun
+
+##### accueil.suivre.mise-a-jour-sans-premier-plan
+- Étant donné l'accueil ouvert, l'autorisation micro accordée, l'autorisation accessibilité non accordée, puis une autre application passée au premier plan devant l'accueil
+- Quand l'autorisation accessibilité devient accordée, puis le raccourci de dictée devient « F5 » dans les Réglages
+- Alors l'accueil est mis à jour deux fois (« Accessibilité : accordée. … » puis « Tout est prêt : pressez F5 pour dicter. ») sans aucune demande d'ouverture de l'accueil au port d'affichage
+- Et l'autre application reste au premier plan : l'accueil ne passe jamais devant de lui-même et ne prend pas le focus
+- Niveau : 2 (cas d'usage, faux état des autorisations qui change, faux d'interface, horloge de test : mises à jour sans ouverture) et 3 (adaptateur : fenêtre AppKit, une mise à jour ne rend pas MALOREAN_VOX active)
 - Test : ❌ aucun
 
 ### accueil.conclure
@@ -531,6 +588,14 @@ Quand les deux autorisations sont accordées, ou dès l'ouverture de l'accueil s
 - Quand l'utilisateur le ferme, puis l'horloge de test avance de 60 s
 - Alors l'accueil reste fermé : le port d'affichage ne reçoit aucune demande d'ouverture de l'accueil
 - Niveau : 2 (cas d'usage, faux d'interface, horloge de test)
+- Test : ❌ aucun
+
+##### accueil.conclure.pret-meme-si-l-ecoute-du-clavier-echoue
+- Étant donné l'accueil ouvert, l'autorisation micro accordée, l'autorisation accessibilité non accordée et une fausse écoute du clavier dont les deux premières mises en route échouent
+- Quand l'autorisation accessibilité devient accordée
+- Alors l'accueil dit « Tout est prêt : tapotez ⌘ droite pour dicter. » en 2 s au plus, sans attendre que l'écoute du clavier soit en route : la conclusion dépend des seules autorisations
+- Et aucun message ne s'affiche dans l'accueil, la mise en route est refaite 1 s puis 2 s après le premier échec, et la troisième réussit
+- Niveau : 2 (cas d'usage, faux état des autorisations qui change, fausse écoute du clavier, faux d'interface, horloge de test)
 - Test : ❌ aucun
 
 ### reglages.rouvrir-l-accueil
@@ -725,6 +790,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Alors le titre de la fenêtre (« Accueil »), le titre « Bienvenue dans MALOREAN_VOX », les quatre phrases d'état des autorisations, les trois boutons (« Autoriser le micro », « Ouvrir les réglages du micro », « Ouvrir les réglages d'accessibilité »), le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. », les deux phrases de conclusion et le bouton « Ouvrir l'accueil » des Réglages y ont chacun un texte non vide, sans espace au début ni à la fin
 - Et chacune des deux phrases de conclusion contient exactement une fois la place du raccourci de dictée, et le nom MALOREAN_VOX figure tel quel, non traduit, dans le titre et le message de nouvelle version
 - Et les trois boutons de l'accueil ont trois textes différents
+- Et le titre de la fenêtre est « Willkommen » en allemand, « Welcome » en anglais, « Bienvenida » en espagnol, « Accueil » en français, « Benvenuto » en italien et « Boas-vindas » en portugais du Brésil
 - Niveau : 1 (catalogues des textes)
 - Test : ❌ aucun
 
@@ -738,8 +804,17 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 ##### interface.parler-la-langue-du-mac.accueil-en-italien
 - Étant donné l'application construite lancée avec la langue préférée `it-IT` et les deux autorisations accordées
 - Quand l'utilisateur ouvre l'accueil depuis les Réglages
-- Alors le titre « Bienvenue dans MALOREAN_VOX » et la conclusion, lus par l'accessibilité, sont ceux du catalogue italien : conclusion de la touche seule (« tapotez »), avec le raccourci de dictée par défaut écrit comme le montre le contrôle « Raccourci » des Réglages en italien
+- Alors la fenêtre a le titre « Benvenuto », et elle montre, lus par l'accessibilité, le titre « Benvenuto in MALOREAN_VOX » et la conclusion « Tutto pronto: premi brevemente ⌘ destro per dettare. »
+- Et le raccourci de dictée de cette conclusion (« ⌘ destro ») est exactement le libellé du contrôle « Raccourci » lu dans les Réglages en italien
 - Niveau : 4 (bout en bout, Réglages et accueil lus par l'accessibilité)
+- Test : ❌ aucun
+
+##### interface.parler-la-langue-du-mac.conclusion-comme-les-reglages
+- Étant donné chacune des six langues de l'interface, et un raccourci de dictée par essai : « ⌘ droite » (par défaut), « ⌥ gauche », « F5 », « ⌃⌥⇧⌘F5 »
+- Quand la conclusion de l'accueil est formée
+- Alors elle contient exactement une fois le libellé que montre le contrôle « Raccourci » des Réglages dans cette langue pour ce raccourci de dictée
+- Et avec le raccourci par défaut, la conclusion est « All set: tap Right ⌘ to dictate. » en anglais et « Tutto pronto: premi brevemente ⌘ destro per dettare. » en italien
+- Niveau : 1 (catalogues des textes, mise en forme du raccourci)
 - Test : ❌ aucun
 
 ## Règles de l'ontologie appliquées
