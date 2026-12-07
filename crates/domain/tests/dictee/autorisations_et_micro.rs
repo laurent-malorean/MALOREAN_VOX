@@ -2,7 +2,9 @@
 //! (règle `autorisation.requise-pour-dicter` ; les critères sont prouvés au niveau 2 par le cas d'usage).
 
 use domain::permission::{AccessibilityState, PermissionState, Permissions, may_dictate};
-use domain::settings::{Beeps, MicrophoneChoice, MicrophoneId, Settings, microphone_to_open};
+use domain::settings::{
+    Beeps, Microphone, MicrophoneChoice, MicrophoneId, Settings, microphone_to_open,
+};
 
 fn permissions(microphone: PermissionState, accessibility: AccessibilityState) -> Permissions {
     Permissions {
@@ -13,6 +15,13 @@ fn permissions(microphone: PermissionState, accessibility: AccessibilityState) -
 
 fn usb_microphone() -> MicrophoneId {
     MicrophoneId("micro-usb-1".to_owned())
+}
+
+fn usb_choice() -> MicrophoneChoice {
+    MicrophoneChoice::Chosen(Microphone {
+        id: usb_microphone(),
+        name: "Micro USB".to_owned(),
+    })
 }
 
 // @rule autorisation.requise-pour-dicter
@@ -72,7 +81,7 @@ fn a_chosen_microphone_that_is_connected_is_opened_by_its_identifier() {
     let connected = [MicrophoneId("micro-integre".to_owned()), usb_microphone()];
 
     assert_eq!(
-        microphone_to_open(&MicrophoneChoice::Chosen(usb_microphone()), &connected),
+        microphone_to_open(&usb_choice(), &connected),
         Some(usb_microphone())
     );
 }
@@ -81,10 +90,7 @@ fn a_chosen_microphone_that_is_connected_is_opened_by_its_identifier() {
 fn a_chosen_microphone_that_is_unplugged_gives_way_to_the_mac_microphone() {
     let connected = [MicrophoneId("micro-integre".to_owned())];
 
-    assert_eq!(
-        microphone_to_open(&MicrophoneChoice::Chosen(usb_microphone()), &connected),
-        None
-    );
+    assert_eq!(microphone_to_open(&usb_choice(), &connected), None);
 }
 
 #[test]

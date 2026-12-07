@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-148 critères, 15 testés, 133 sans test.
+148 critères, 27 testés, 121 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -262,7 +262,7 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Et aucun fichier n'est mis de côté
 - Et le lancement à l'ouverture de session n'est pas lu dans les réglages : il vient de macOS seul (voir `reglages.lancer-a-l-ouverture-de-session.defaut`)
 - Niveau : 1 (domaine) et 3 (adaptateur : fichier des réglages absent)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/reglages/lecture.rs
 
 ##### reglages.appliquer.libelles
 - Étant donné l'application construite lancée
@@ -340,7 +340,7 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Quand l'application se lance, puis l'utilisateur active les bips
 - Alors le fichier n'est pas mis de côté, et le fichier réécrit contient les bips activés et toujours `"theme": "sombre"`
 - Niveau : 1 (domaine) et 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/reglages/lecture.rs
 
 ### reglages.recevoir-la-dictee
 Quand une dictée s'arrête alors que les Réglages de MALOREAN_VOX sont au premier plan, le système doit écrire le texte reconnu dans leur champ de texte qui a le curseur, comme dans toute autre application.
@@ -495,7 +495,7 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Quand l'application se lance
 - Alors la langue de dictée utilisée est `fr-FR` (l'identifiant d'une langue de dictée se compare exactement), les bips sont activés et le fichier n'est pas mis de côté
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/reglages/lecture.rs
 
 ##### reglages.choisir-la-langue-de-dictee.catalogue-vide
 - Étant donné un faux catalogue des langues de dictée vide (macOS ne sait transcrire aucune langue) et la langue préférée du Mac `fr-FR`
@@ -615,7 +615,7 @@ Là où le lancement à l'ouverture de session est activé, le système doit dé
 - Alors la case « Lancer à l'ouverture de session » est décochée, sans message
 - Et le service de lancement ne reçoit aucune demande d'inscription ni de retrait
 - Niveau : 2 (cas d'usage, faux service de lancement)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/reglages/lancement.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.activer
 - Étant donné « Lancer à l'ouverture de session » décoché
@@ -713,21 +713,21 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Alors le fichier est renommé `reglages.illisible-20261207-140305`, dans le même dossier, avec son contenu `{pas du json` inchangé
 - Et les valeurs par défaut s'appliquent
 - Niveau : 1 (domaine, horloge de test) et 3 (adaptateur : fichier mis de côté)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/reglages/lecture.rs, crates/domain/tests/reglages/mise_de_cote.rs
 
 ##### reglages.lire-un-fichier-illisible.vide
 - Étant donné un fichier des réglages de 0 octet
 - Quand l'application se lance
 - Alors le fichier est mis de côté, non réécrit, et les valeurs par défaut s'appliquent
 - Niveau : 1 (domaine) et 3 (adaptateur)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/reglages/lecture.rs
 
 ##### reglages.lire-un-fichier-illisible.tronque
 - Étant donné un fichier des réglages tronqué au milieu : `{"beeps": tru`
 - Quand l'application se lance
 - Alors le fichier est mis de côté, non réécrit, et les bips sont désactivés (valeur par défaut)
 - Niveau : 1 (domaine) et 3 (adaptateur)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/reglages/lecture.rs
 
 ##### reglages.lire-un-fichier-illisible.mis-de-cote-intact
 - Étant donné un fichier des réglages illisible mis de côté au lancement
@@ -748,7 +748,7 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Quand l'application se lance
 - Alors les bips sont activés, les autres réglages ont leur valeur par défaut, et le fichier n'est pas mis de côté
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/reglages/lecture.rs
 
 ##### reglages.lire-un-fichier-illisible.valeur-invalide
 - Étant donné un fichier des réglages lisible qui contient les bips activés, la langue de dictée `en-US` et le raccourci de dictée « Maj+A », refusé
@@ -756,28 +756,28 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Alors le raccourci de dictée est « ⌘ droite » (valeur par défaut), les bips sont activés et la langue de dictée est `en-US`
 - Et le fichier n'est pas mis de côté
 - Niveau : 1 (domaine) et 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/reglages/lecture.rs
 
 ##### reglages.lire-un-fichier-illisible.pas-un-objet
 - Étant donné un fichier des réglages dont le contenu est du JSON valide qui n'est pas un objet : un cas par essai, `[]`, `null`, `42`, `"bips"`
 - Quand l'application se lance
 - Alors le fichier est mis de côté, non réécrit, et les valeurs par défaut s'appliquent
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/reglages/lecture.rs
 
 ##### reglages.lire-un-fichier-illisible.mauvais-type
 - Étant donné un fichier des réglages lisible qui contient la langue de dictée `en-US` et, pour les bips, la valeur `"oui"` au lieu d'un booléen
 - Quand l'application se lance
 - Alors les bips sont désactivés (valeur par défaut), la langue de dictée est `en-US`, et le fichier n'est pas mis de côté
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/reglages/lecture.rs
 
 ##### reglages.lire-un-fichier-illisible.encodage-invalide
 - Étant donné un fichier des réglages dont les octets ne sont pas de l'UTF-8 valide (`FF FE 00 7B`)
 - Quand l'application se lance
 - Alors le fichier est mis de côté avec ses octets inchangés, et les valeurs par défaut s'appliquent
 - Niveau : 1 (domaine) et 3 (adaptateur)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/reglages/lecture.rs
 
 ##### reglages.lire-un-fichier-illisible.trop-gros
 - Étant donné un fichier des réglages de 2 Mo (la limite est de 1 Mo, soit 1 000 000 octets)

@@ -2,7 +2,14 @@
 
 use crate::support::{BONJOUR, BONJOUR_WRITTEN, Rig};
 use domain::dictation::{EngineEvent, EngineSignal, IconState, Notice, PanelView};
-use domain::settings::{MicrophoneChoice, MicrophoneId};
+use domain::settings::{Microphone, MicrophoneChoice, MicrophoneId};
+
+fn usb_choice(id: &MicrophoneId) -> MicrophoneChoice {
+    MicrophoneChoice::Chosen(Microphone {
+        id: id.clone(),
+        name: "Micro USB".to_owned(),
+    })
+}
 
 // @spec dictee.demarrer.raccourci
 #[test]
@@ -105,7 +112,7 @@ fn a_chosen_microphone_that_is_unplugged_gives_no_microphone_to_the_engine() {
     let mut rig = Rig::new();
     let usb = MicrophoneId("micro-usb-1".to_owned());
     rig.settings
-        .change(|settings| settings.microphone = MicrophoneChoice::Chosen(usb.clone()));
+        .change(|settings| settings.microphone = usb_choice(&usb));
     rig.catalog
         .connect(vec![MicrophoneId("micro-integre".to_owned())]);
 
@@ -115,7 +122,7 @@ fn a_chosen_microphone_that_is_unplugged_gives_no_microphone_to_the_engine() {
     assert_eq!(rig.catalog.asked(), 1);
     assert_eq!(
         application::ports::SettingsStore::load(&rig.settings).microphone,
-        MicrophoneChoice::Chosen(usb),
+        usb_choice(&usb),
         "le micro choisi reste dans les Réglages"
     );
 }
@@ -125,7 +132,7 @@ fn a_chosen_microphone_that_is_plugged_is_given_to_the_engine() {
     let mut rig = Rig::new();
     let usb = MicrophoneId("micro-usb-1".to_owned());
     rig.settings
-        .change(|settings| settings.microphone = MicrophoneChoice::Chosen(usb.clone()));
+        .change(|settings| settings.microphone = usb_choice(&usb));
     rig.catalog.connect(vec![usb.clone()]);
 
     rig.tap();
