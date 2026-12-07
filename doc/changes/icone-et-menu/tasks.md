@@ -60,7 +60,7 @@ Mutation de `crates/domain/src/interface_language.rs`
 - [x] menu.proposer.quitter-sans-autorisation : rouge → vert → nettoyage
 
 ### Étape 6 — Interface AppKit
-- [ ] `StatusIcon` construit depuis `status_menu_entries`, `AppKitDisplay::open_settings` et `quit_application` (niveau 3) : rouge → vert → nettoyage
+- [x] `StatusIcon` construit depuis `status_menu_entries`, `AppKitDisplay::open_settings` et `quit_application` (niveau 3) : rouge → vert → nettoyage
 
 ### Étape 7 — Bout en bout (niveau 4)
 - [ ] menu.proposer.repos (partie 4) : rouge → vert → nettoyage
@@ -140,12 +140,26 @@ Mutation de `crates/domain/src/dictation.rs` (lignes changées, `--in-diff`) : p
 
 Mutation des lignes changées de `crates/application` (`--in-diff`, étape 5) : 5 mutants, 5 détectés, aucun survivant.
 
+Étape 6 (commit 4d913f1) : `StatusIcon` construit depuis `status_menu_entries` (cinq lignes, `autoenablesItems = false`, une cible par élément, gardée par l'icône) ; `show` relit la même description et ne change en fait que le premier élément ; `AppKitDisplay::quit_application` poste `NSApplication::terminate` sur le fil principal, après les affichages déjà postés ; `AppKitDisplay::open_settings` reste sans effet (la fenêtre des Réglages vient avec la fonction Réglages, hors périmètre). `macos::application::interface_language` était déjà branché sur `from_preferred_languages` depuis l'étape 1. Tests dans `crates/macos/tests/appkit/` (harnais du fil principal, joués par la barrière comme les tests existants de l'icône) :
+- `icone::the_menu_is_dictation_separator_settings_separator_quit` (appui de `menu.proposer.ordre` et `.repos`) : titres, séparateurs, identifiants, `keyEquivalent` vides ; chaque élément actif, sans image, sans coche, sans sous-menu. Rouge vu : `left: [Item { title: "Démarrer la dictée", id: "vox.menu.dicter", key: "" }]`, `right: [… cinq lignes …]`.
+- `icone::while_dictating_only_the_first_item_changes` (appui de `menu.proposer.pendant-la-dictee`) : rouge vu `left: [Item { title: "Arrêter la dictée", … }]`, `right: [… cinq lignes …]`. Première version trop faible (comparaison de tranches vides, verte sans le code) : renforcée avant le code par la liste complète attendue.
+- `icone::settings_and_quit_send_their_own_request` : rouge vu `left: []`, `right: [Request(OpenSettings), Request(Quit), Request(Quit)]`.
+- `icone::at_rest_the_icon_says_malorean_vox_and_the_menu_starts` : nombre d'éléments passé de 1 à 5 (comportement changé) ; rouge vu `left: 1`, `right: 5`.
+- `affichage::quitting_asks_appkit_to_end_the_application_on_the_main_thread` (appui de `menu.proposer.quitter-au-repos`) : appel depuis un autre fil ; un délégué témoin (`QuitWitness`, `support.rs`) compte `applicationShouldTerminate:` et annule la fin, sinon le harnais se terminerait. Rouge vu : `fin de l'application demandée à AppKit une fois` (rien après 5 s).
+- `affichage::opening_the_settings_changes_nothing_yet` : panneau caché, menu inchangé ; rouge vu `left: 1`, `right: 5` (nombre d'éléments seulement : l'absence d'effet existait déjà).
+Test et code dans le même commit (barrière).
+
+Tests du Mac (`mac:`) : aucun nouveau à cette étape ; tout ce qui est vérifié se lit sans dessin à l'écran, donc dans la barrière. `cargo nextest run --workspace --run-ignored only --no-run` : compile. Lancé une fois hors du lanceur, `cargo nextest run -p macos --run-ignored only` : 4 sur 4 verts (dessin du panneau, symboles, bips) ; les tests ignorés des autres paquets (autorisations, niveau 4) ne sont pas lancés ici : ils attendent le lanceur autorisé.
+
+Mutation des lignes changées de `crates/macos` (`--in-diff`, étape 6) : 3 mutants, 2 détectés (`quit_application` et `StatusIcon::show` remplacés par `()`), 1 non compilable, aucun survivant.
+
 ## Rapport de cohérence
 - Écarts trouvés :
   - évolution voulue : `macos::application::interface_language` branché sur `from_preferred_languages` dès l'étape 1 (le plan le range à l'étape 6) : `pick_language` supprimée à l'étape 1, le lanceur ne compilait plus sans ce branchement.
   - évolution voulue : le plan décrit la lecture « première partie de 2 ou 3 lettres ASCII, sinon illisible » ; le contrôle de longueur et de lettres n'est pas écrit, car il ne change aucun résultat (seuls `de`, `en`, `es`, `fr`, `it`, `pt` donnent une langue). Comportement identique, prouvé par `a_first_part_of_one_or_four_letters_or_with_a_non_letter_is_unreadable`.
   - évolution voulue : `Request::OpenSettings`, `Request::Quit` (domaine) et `DictationRequests::open_settings`, `quit` (application) ajoutés dès l'étape 3 (le plan les range aux étapes 4 et 5) : le test de l'étape 3 lit ces demandes dans la file. Le domaine les ignore pour l'instant (aucune transition) ; leurs règles viennent à l'étape 4.
   - évolution voulue : les tests de l'étape 3 portent un commentaire « Appui de » et non `@spec`, comme les autres tests d'appui du projet : `menu.proposer.ordre` et `.pendant-la-dictee` restent à prouver aux niveaux 2 et 4.
-  - évolution voulue : `AppKitDisplay::open_settings` (sans effet, la fenêtre des Réglages n'existe pas, comme `open_welcome`, conforme au plan) et `AppKitDisplay::quit_application` ajoutés à l'étape 5 pour compiler ; `quit_application` est provisoirement sans effet : `NSApplication::terminate` vient à l'étape 6 avec son test de niveau 3. D'ici là, « Quitter » termine le fil de la dictée mais pas l'application.
+  - évolution voulue : `AppKitDisplay::open_settings` (sans effet, la fenêtre des Réglages n'existe pas, comme `open_welcome`, conforme au plan) et `AppKitDisplay::quit_application` ajoutés à l'étape 5 pour compiler ; `quit_application` poste `NSApplication::terminate` depuis l'étape 6 (commit 4d913f1). `open_settings` reste sans effet jusqu'à la fonction Réglages : choisir « Réglages… » ne montre encore rien.
+  - évolution voulue : le plan range les tests de l'étape 6 au niveau 3 ; ils ne dessinent rien à l'écran et sont joués par la barrière, dans le harnais du fil principal, comme les tests existants de l'icône. La fin réelle du processus n'est pas prouvée ici (le témoin l'annule) : elle l'est au niveau 4 (`menu.proposer.quitter-au-repos`, étape 7).
   - doute : « rouge commité seul » impossible avec la barrière de commit actuelle (elle joue tous les tests) ; rouge vu et relevé ici.
 - Décisions à valider : aucune.
