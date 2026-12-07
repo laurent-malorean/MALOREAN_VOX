@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-87 critères, 0 testés, 87 sans test.
+88 critères, 0 testés, 88 sans test.
 
 Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
@@ -138,6 +138,18 @@ Tant qu'une dictée est en écoute, le système doit montrer le panneau d'écout
 - Quand une dictée démarre
 - Alors la fenêtre « Panneau d'écoute » a un niveau de fenêtre flottant, supérieur à celui de la fenêtre de l'application cible, et son cadre est centré horizontalement sur cet écran (à 1 point près) et dans sa moitié basse
 - Niveau : 4 (bout en bout, cadre et niveau de fenêtre lus par l'accessibilité et le serveur de fenêtres)
+- Test : ❌ aucun
+
+### dictee.montrer-le-demarrage
+Tant qu'une dictée est en démarrage, le système doit montrer le panneau d'écoute avec le niveau du micro à 0 et sans voyant.
+
+#### Critères d'acceptation
+
+##### dictee.montrer-le-demarrage.sans-voyant
+- Étant donné les autorisations accordées, aucune dictée en cours et un faux moteur de dictée qui n'envoie encore aucun événement
+- Quand l'utilisateur tapote le raccourci de dictée
+- Alors la dictée est en démarrage et le faux panneau d'écoute est visible, avec le niveau du micro 0 et sans voyant
+- Niveau : 2 (cas d'usage, faux moteur, faux panneau d'écoute)
 - Test : ❌ aucun
 
 ### dictee.montrer-la-preparation
@@ -767,6 +779,7 @@ Choix par défaut retenus le 07/12/2026 (détails délégués par l'utilisateur)
 - La dictée écrit dans le champ actif quel qu'il soit, y compris un champ des Réglages de MALOREAN_VOX.
 
 Décidé le 07/12/2026 :
+- Pendant le démarrage (avant le premier événement du moteur de dictée), le panneau d'écoute montre le niveau du micro à 0, sans voyant (design validé, `doc/design/ecrans.md`).
 - Absence de micro : c'est le moteur de dictée qui la constate, par l'événement « aucun micro » ; l'application montre alors « Aucun micro disponible. ».
 - Micro de macOS : le moteur de dictée ne reçoit aucun identifiant de micro et ouvre le micro par défaut de macOS.
 - « Quitter » pendant une dictée : l'application quitte sans écrire, le texte reconnu est perdu (critère `menu.proposer.quitter-pendant-la-dictee`).

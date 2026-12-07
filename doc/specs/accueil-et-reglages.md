@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-62 critères, 0 testés, 62 sans test.
+69 critères, 0 testés, 69 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -59,7 +59,7 @@ Le système doit enregistrer « déjà autorisé » dans le fichier des réglage
 
 ##### accueil.nouvelle-version.bouton
 - Étant donné l'accueil ouvert avec le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. »
-- Quand l'utilisateur clique sur le bouton de l'autorisation accessibilité
+- Quand l'utilisateur clique sur « Ouvrir les réglages d'accessibilité »
 - Alors la page « Confidentialité et sécurité › Accessibilité » des Réglages système est demandée au faux ouvreur des Réglages système
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système)
 - Test : ❌ aucun
@@ -99,14 +99,14 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 
 ##### accueil.guider.accessibilite
 - Étant donné l'autorisation accessibilité non accordée
-- Quand l'utilisateur clique sur son bouton dans l'accueil
+- Quand l'utilisateur clique sur « Ouvrir les réglages d'accessibilité » dans l'accueil
 - Alors la page « Confidentialité et sécurité › Accessibilité » des Réglages système est demandée au faux ouvreur des Réglages système
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système)
 - Test : ❌ aucun
 
 ##### accueil.guider.micro
 - Étant donné l'autorisation micro jamais demandée
-- Quand l'utilisateur clique sur son bouton dans l'accueil
+- Quand l'utilisateur clique sur « Autoriser le micro » dans l'accueil
 - Alors la demande d'accès au micro est faite une fois au faux service des autorisations
 - Et aucune page des Réglages système n'est demandée au faux ouvreur des Réglages système
 - Niveau : 2 (cas d'usage, faux service des autorisations, faux ouvreur des Réglages système)
@@ -121,9 +121,38 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 
 ##### accueil.guider.micro-refuse
 - Étant donné l'autorisation micro refusée
-- Quand l'utilisateur clique sur son bouton dans l'accueil
+- Quand l'utilisateur clique sur « Ouvrir les réglages du micro » dans l'accueil
 - Alors la page « Confidentialité et sécurité › Micro » des Réglages système est demandée au faux ouvreur des Réglages système
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système)
+- Test : ❌ aucun
+
+##### accueil.guider.etats-inverses
+- Étant donné l'autorisation micro refusée et l'autorisation accessibilité accordée
+- Quand l'accueil s'ouvre
+- Alors il montre exactement « Micro : non accordée. Pour entendre votre voix. » et « Accessibilité : accordée. Pour écrire le texte et reconnaître le raccourci de dictée dans les autres applications. »
+- Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface) : au niveau 4, les autorisations sont accordées et l'accord ne s'automatise pas
+- Test : ❌ aucun
+
+##### accueil.guider.bouton-absent-si-accordee
+- Étant donné l'autorisation micro accordée et l'autorisation accessibilité non accordée
+- Quand l'accueil s'ouvre
+- Alors il montre le bouton « Ouvrir les réglages d'accessibilité »
+- Et il ne montre ni « Autoriser le micro » ni « Ouvrir les réglages du micro »
+- Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface)
+- Test : ❌ aucun
+
+##### accueil.guider.sans-bouton-si-tout-accorde
+- Étant donné l'application construite lancée avec les deux autorisations accordées (héritées du lanceur de tests)
+- Quand l'utilisateur ouvre l'accueil depuis les Réglages
+- Alors la fenêtre « Accueil », lue par l'accessibilité, ne contient aucun des boutons « Autoriser le micro », « Ouvrir les réglages du micro » et « Ouvrir les réglages d'accessibilité »
+- Niveau : 4 (bout en bout, Réglages et accueil pilotés et lus par l'accessibilité)
+- Test : ❌ aucun
+
+##### accueil.guider.titre
+- Étant donné l'application construite lancée avec les deux autorisations accordées (héritées du lanceur de tests)
+- Quand l'utilisateur ouvre l'accueil depuis les Réglages
+- Alors une fenêtre de titre « Accueil » s'ouvre, et elle montre, lu par l'accessibilité, le titre « Bienvenue dans MALOREAN_VOX »
+- Niveau : 4 (bout en bout, Réglages et accueil pilotés et lus par l'accessibilité)
 - Test : ❌ aucun
 
 ### accueil.suivre
@@ -148,7 +177,7 @@ Quand une autorisation devient accordée, le système doit le voir en interrogea
 
 ##### accueil.suivre.micro-accorde-a-la-demande
 - Étant donné l'accueil ouvert et l'autorisation micro jamais demandée
-- Quand l'utilisateur clique sur son bouton et accepte la demande de macOS
+- Quand l'utilisateur clique sur « Autoriser le micro » et accepte la demande de macOS
 - Alors l'accueil montre « Micro : accordée. Pour entendre votre voix. » en 2 s au plus, sans relancer l'application
 - Niveau : 2 (cas d'usage, faux service des autorisations qui répond « accordée », horloge de test)
 - Test : ❌ aucun
@@ -163,6 +192,13 @@ Quand les deux autorisations sont accordées, ou dès l'ouverture de l'accueil s
 - Quand la seconde autorisation devient accordée
 - Alors l'accueil dit « Tout est prêt : tapotez ⌘ droite pour dicter. »
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change) : au niveau 4, les autorisations sont accordées et l'accord ne s'automatise pas
+- Test : ❌ aucun
+
+##### accueil.conclure.reste-ouvert
+- Étant donné l'accueil ouvert, l'autorisation micro accordée et l'autorisation accessibilité non accordée
+- Quand l'autorisation accessibilité devient accordée, puis l'horloge de test avance de 60 s sans action de l'utilisateur
+- Alors l'accueil est toujours ouvert et dit « Tout est prêt : tapotez ⌘ droite pour dicter. »
+- Niveau : 2 (cas d'usage, faux état des autorisations qui change, faux d'interface, horloge de test)
 - Test : ❌ aucun
 
 ##### accueil.conclure.raccourci-choisi
@@ -227,6 +263,13 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Niveau : 1 (domaine) et 3 (adaptateur : fichier des réglages absent)
 - Test : ❌ aucun
 
+##### reglages.appliquer.libelles
+- Étant donné l'application construite lancée
+- Quand l'utilisateur ouvre les Réglages
+- Alors la fenêtre « Réglages », lue par l'accessibilité, contient les contrôles nommés « Raccourci », « Rétablir le raccourci par défaut », « Langue de dictée », « Micro », « Bips au début et à la fin de la dictée », « Lancer à l'ouverture de session » et « Ouvrir l'accueil »
+- Niveau : 4 (bout en bout, Réglages lus par l'accessibilité)
+- Test : ❌ aucun
+
 ##### reglages.appliquer.enregistrement-entier
 - Étant donné un fichier des réglages avec les bips désactivés
 - Quand l'utilisateur active les bips et que l'application est arrêtée brutalement à chaque étape possible de l'enregistrement, puis relancée
@@ -253,6 +296,13 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Étant donné un faux catalogue des langues de dictée qui sait transcrire exactement `fr-FR`, `de-DE` et `en-US`
 - Quand l'utilisateur ouvre la liste des langues de dictée dans les Réglages
 - Alors la liste proposée contient exactement `fr-FR`, `de-DE` et `en-US`, ni plus ni moins
+- Niveau : 2 (cas d'usage, faux catalogue des langues de dictée, faux d'interface)
+- Test : ❌ aucun
+
+##### reglages.choisir-la-langue-de-dictee.ordre-alphabetique
+- Étant donné un faux catalogue des langues de dictée qui rend, dans cet ordre, `fr-FR`, `en-US` et `de-DE`
+- Quand l'utilisateur ouvre la liste des langues de dictée dans les Réglages
+- Alors la liste montre, dans cet ordre, « Deutsch (Deutschland) », « English (United States) » et « Français (France) »
 - Niveau : 2 (cas d'usage, faux catalogue des langues de dictée, faux d'interface)
 - Test : ❌ aucun
 
@@ -550,6 +600,11 @@ Choix par défaut retenus le 07/12/2026 (détails délégués par l'utilisateur)
 - L'accueil conclu dit « Tout est prêt : tapotez <touche> pour dicter. » pour une touche seule, et « Tout est prêt : pressez <raccourci> pour dicter. » pour une touche de fonction ou une combinaison. Rouvert alors que tout est prêt, il affiche directement cette phrase.
 - Un message des Réglages s'affiche sous le contrôle concerné et y reste jusqu'au geste suivant dans ce contrôle ou à la fermeture des Réglages.
 - Un micro choisi débranché reste affiché dans les Réglages avec la mention « (débranché) », et la dictée utilise le micro de macOS : le moteur de dictée ne reçoit aucun identifiant de micro et ouvre le micro par défaut de macOS.
+
+Décidé le 07/12/2026 (design validé, `doc/design/ecrans.md`) :
+- Dans l'accueil, le bouton d'une autorisation accordée n'est pas montré.
+- L'accueil reste ouvert quand tout est prêt : c'est l'utilisateur qui le ferme.
+- Les langues de dictée sont listées par ordre alphabétique de leur nom affiché.
 
 ## Hors périmètre
 - Retrait d'une autorisation pendant que l'application tourne.

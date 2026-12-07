@@ -1,6 +1,6 @@
 # Plan d'interface — écrans de la V1
 
-État : **proposition du designer** (07/12/2026), à valider par l'utilisateur. Maquettes : `doc/design/maquettes.html` (chaque écran, chaque état, clair et sombre).
+État : **validé par l'utilisateur** (07/12/2026), avec les choix par défaut de la rubrique « Points tranchés ». Maquettes : `doc/design/maquettes.html` (chaque écran, chaque état, clair et sombre).
 
 Sources : `doc/specs/dictee.md`, `doc/specs/raccourci.md`, `doc/specs/accueil-et-reglages.md`, `doc/ontology/ontology.md`, décision `archive/2026-12-07-cadrage-v1`. Textes cités entre guillemets français : exacts des specs, pour un Mac en `fr-FR`. Un texte marqué **(proposé)** n'existe pas dans les specs : il attend une validation (voir « Points ouverts »).
 
@@ -132,7 +132,7 @@ Fenêtre « Réglages », une seule à la fois (`menu.proposer.reglages-une-seul
 - Clavier et accessibilité :
   - Ordre de tabulation : contrôle « Raccourci », « Rétablir le raccourci par défaut », « Langue de dictée », « Micro », case des bips, case « Lancer à l'ouverture de session », « Ouvrir l'accueil ».
   - Contrôle « Raccourci » : nom accessible « Raccourci », valeur = le raccourci affiché (« ⌘ droite »), rôle de bouton ; Espace ou clic le met en attente. Le message sous lui est relié (description d'accessibilité) et annoncé par VoiceOver à son apparition.
-  - En attente, toutes les touches sont des gestes (Tab, Échap compris) : on n'en sort au clavier qu'en choisissant un raccourci accepté (voir points ouverts).
+  - En attente, toutes les touches sont des gestes (Tab, Échap compris) : au clavier, on n'en sort qu'en choisissant un raccourci accepté ; un clic ailleurs dans les Réglages, un second clic sur le contrôle ou la fermeture des Réglages annule l'attente sans changer le raccourci (`raccourci.annuler-l-attente`).
   - Noms accessibles uniques : « Raccourci », « Rétablir le raccourci par défaut », « Langue de dictée », « Micro », « Bips au début et à la fin de la dictée », « Lancer à l'ouverture de session », « Ouvrir l'accueil ».
   - Cibles : au moins 24 × 24 pt (cases à cocher cliquables sur tout leur libellé).
   - Focus visible standard d'AppKit (anneau d'accent).
@@ -150,7 +150,16 @@ Fenêtre « Réglages », une seule à la fois (`menu.proposer.reglages-une-seul
 - Architecture de l'interface : taille fixe des Réglages et de l'accueil, calculée sur l'allemand +30 % ; zones de message et de conclusion à hauteur réservée ; pictogrammes à taille explicite ; noms accessibles uniques ; textes au catalogue, sans concaténation.
 - Ontologie : `panneau-d-ecoute.sans-focus` (panneau non activant, rien de cliquable).
 
-## Points ouverts (décision humaine)
+## Points tranchés (validés le 07/12/2026)
+
+1. Les textes marqués **(proposé)** sont adoptés tels qu'ils figurent dans les maquettes.
+2. Le contrôle « Raccourci » en attente d'un geste : un clic ailleurs dans les Réglages, ou un second clic sur le contrôle, annule l'attente sans changer le raccourci de dictée.
+3. Panneau d'écoute pendant le démarrage : barres du niveau à plat, sans voyant.
+4. Accueil : le bouton d'une autorisation accordée disparaît ; l'accueil reste ouvert quand tout est prêt.
+5. Icône : micro au contour au repos, micro plein avec ondes pendant une dictée. Langues de dictée listées par ordre alphabétique de leur nom affiché.
+
+<!-- Ancienne liste des points ouverts, conservée pour mémoire -->
+## Points ouverts au moment de la proposition
 
 1. **Textes absents des specs** : titre de la fenêtre et de l'accueil, libellés des trois boutons de l'accueil, libellés « Langue de dictée », « Micro » et de la case des bips, texte du contrôle « Raccourci » en attente, phrase d'aide près de « Ouvrir l'accueil ». Les maquettes montrent des propositions.
 2. **Sortir de l'attente du contrôle « Raccourci »** : Échap et Tab sont des gestes refusés, et ⌘W serait accepté comme raccourci au lieu de fermer la fenêtre. Seul le bouton de fermeture permet de sortir sans choisir. Un clic ailleurs dans les Réglages, ou un second clic sur le contrôle, doit-il annuler l'attente ?

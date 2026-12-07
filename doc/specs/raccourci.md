@@ -9,7 +9,7 @@ Le raccourci de dictée démarre et arrête la dictée depuis n'importe quelle a
 Raccourci de dictée, Touche seule, Tapotement, Application au premier plan, Réglages, Message, Dictée, Panneau d'écoute.
 
 ## Couverture
-45 critères, 0 testés, 45 sans test.
+47 critères, 0 testés, 47 sans test.
 
 Sauf mention contraire, les messages de cette spécification sont des messages des Réglages : ils s'affichent sous le contrôle « Raccourci » et y restent jusqu'au geste suivant dans ce contrôle ou à la fermeture des Réglages. Textes attendus pour un Mac dont la langue préférée est `fr-FR`.
 
@@ -393,6 +393,27 @@ Si l'utilisateur choisit un raccourci déjà pris par macOS, alors le système d
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS)
 - Test : ❌ aucun
 
+### raccourci.annuler-l-attente
+Quand l'utilisateur clique ailleurs dans les Réglages, ou clique une seconde fois sur le contrôle « Raccourci », pendant que ce contrôle attend un geste, le système doit mettre fin à l'attente sans changer le raccourci de dictée.
+
+#### Critères d'acceptation
+
+##### raccourci.annuler-l-attente.clic-ailleurs
+- Étant donné le raccourci de dictée « ⌘ droite », aucune dictée en cours et le contrôle « Raccourci » en attente d'un geste, qui montre « Pressez un raccourci… »
+- Quand l'utilisateur clique ailleurs dans les Réglages, puis tapote ⌘ droite
+- Alors le contrôle « Raccourci » n'est plus en attente d'un geste et montre « ⌘ droite »
+- Et le raccourci de dictée reste « ⌘ droite » : le tapotement de ⌘ droite démarre une dictée
+- Niveau : 2 (cas d'usage, faux d'interface)
+- Test : ❌ aucun
+
+##### raccourci.annuler-l-attente.second-clic
+- Étant donné le raccourci de dictée « ⌘ droite », aucune dictée en cours et le contrôle « Raccourci » en attente d'un geste, qui montre « Pressez un raccourci… »
+- Quand l'utilisateur clique de nouveau sur le contrôle « Raccourci », puis tapote ⌘ droite
+- Alors le contrôle « Raccourci » n'est plus en attente d'un geste et montre « ⌘ droite »
+- Et le raccourci de dictée reste « ⌘ droite » : le tapotement de ⌘ droite démarre une dictée
+- Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, Réglages pilotés par l'accessibilité, événements simulés)
+- Test : ❌ aucun
+
 ### raccourci.retablir
 Quand l'utilisateur choisit « Rétablir le raccourci par défaut », le système doit remettre le raccourci de dictée à « ⌘ droite ».
 
@@ -419,7 +440,7 @@ Choix par défaut retenus le 07/12/2026 (détails délégués par l'utilisateur)
 - F13 à F19, seules ou avec des modificateurs, sont refusées avec le message « Ce geste ne peut pas servir de raccourci. », et le contrôle « Raccourci » reste en attente d'un geste.
 - « Suppr » désigne la touche d'effacement arrière (⌫) ; l'effacement avant (⌦) donne le même résultat.
 - Tout autre geste (deux modificateurs tapotés ensemble, Suppr seule…) est refusé avec le message « Ce geste ne peut pas servir de raccourci. ».
-- Après un refus, le contrôle « Raccourci » reste en attente d'un geste. Échap seule étant refusée, seule la fermeture des Réglages fait sortir de cette attente sans choisir de raccourci.
+- Après un refus, le contrôle « Raccourci » reste en attente d'un geste. Échap seule étant refusée, on sort de cette attente sans choisir de raccourci par un clic ailleurs dans les Réglages, un second clic sur le contrôle « Raccourci » (décidé le 07/12/2026, `doc/design/ecrans.md`) ou la fermeture des Réglages ; le raccourci de dictée ne change pas.
 - L'écoute du clavier est en écoute seule (décision « Choix techniques de la V1 ») : le raccourci de dictée n'est pas retiré à l'application au premier plan, qui reçoit aussi une combinaison comme ⌃Retour ou une touche de fonction comme F5.
 
 ## Hors périmètre
