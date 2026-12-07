@@ -377,7 +377,7 @@ Origine : critère `dictee.ecrire.reglages-de-vox`, déplacé de la spécificati
 - Alors à chaque réouverture le champ « Essai de la dictée » est vide
 - Et le fichier des réglages est inchangé, octet pour octet, et ne contient pas « Bonjour. »
 - Niveau : 2 (cas d'usage, faux d'interface : rien n'est enregistré), 3 (adaptateur : fichier des réglages) et 3 (fenêtre : champ vide à la réouverture)
-- Test : ✅ crates/application/tests/regler/ouvrir.rs, crates/infrastructure/tests/reglages/enregistrer.rs
+- Test : ✅ crates/application/tests/regler/ouvrir.rs, crates/infrastructure/tests/reglages/enregistrer.rs, crates/macos/tests/appkit/reglages.rs
 
 ##### reglages.recevoir-la-dictee.raccourcis-d-edition
 - Étant donné les Réglages au premier plan, le curseur dans le champ « Essai de la dictée » qui contient « Bonjour le monde », le presse-papiers qui contient « Salut » (sauvegardé et rendu par le test)

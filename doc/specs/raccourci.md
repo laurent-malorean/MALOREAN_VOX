@@ -484,7 +484,7 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Alors le raccourci de dictée devient « ⌘W », sans message sous le contrôle « Raccourci »
 - Et les Réglages restent ouverts : pendant l'attente d'un geste, ⌘W est un geste et ne ferme pas la fenêtre
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés)
-- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/domain/tests/raccourci/choisir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/domain/tests/raccourci/choisir.rs, crates/macos/tests/appkit/reglages_clavier.rs
 
 ##### raccourci.choisir.cote-de-la-touche-seule
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste

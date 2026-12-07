@@ -1,16 +1,26 @@
 //! `AppKitDisplay` : l'adaptateur du port `DictationDisplay`. Chaque appel, fait depuis le fil de la dictée, est posté
 //! sur le fil principal, jamais attendu ; il ne fait qu'appliquer la vue décidée par le domaine.
+//!
+//! `AppKitSettingsDisplay` : l'adaptateur du port `SettingsDisplay`, et le gardien de l'unique fenêtre des Réglages
+//! (créée à la première ouverture). Même règle : chaque appel est posté sur le fil principal, dans l'ordre ; il est
+//! sans effet quand la fenêtre est fermée.
 
 use crate::listening_panel::ListeningPanel;
 use crate::main_thread::post;
+use crate::settings_window::{SettingsInputs, SettingsWindow};
 use crate::status_item::StatusIcon;
 use crate::texts::Texts;
 use application::dictation_requests::DictationRequests;
-use application::ports::DictationDisplay;
+use application::ports::{
+    DictationDisplay, LaunchAtLoginView, SettingsControl, SettingsDisplay, SettingsView,
+    ShortcutControlView,
+};
 use dispatch2::MainThreadBound;
 use domain::dictation::{IconState, MicLevel, PanelView};
 use objc2::MainThreadMarker;
+use objc2::rc::Retained;
 use objc2_app_kit::NSApplication;
+use std::cell::RefCell;
 use std::sync::Arc;
 
 /// Le panneau d'écoute et l'icône de la barre des menus, gardés pour le fil principal.
@@ -26,18 +36,26 @@ pub struct Interface {
 #[derive(Debug, Clone)]
 pub struct AppKitDisplay {
     interface: Arc<MainThreadBound<Interface>>,
+    settings: AppKitSettingsDisplay,
 }
 
 impl AppKitDisplay {
-    /// Crée le panneau d'écoute (caché) et l'icône (au repos), dont le menu envoie ses demandes à `requests`.
+    /// Crée le panneau d'écoute (caché) et l'icône (au repos), dont le menu envoie ses demandes à `requests` ;
+    /// « Réglages… » ouvre la fenêtre gardée par `settings`.
     #[must_use]
-    pub fn new(mtm: MainThreadMarker, texts: &Texts, requests: DictationRequests) -> Self {
+    pub fn new(
+        mtm: MainThreadMarker,
+        texts: &Texts,
+        requests: DictationRequests,
+        settings: AppKitSettingsDisplay,
+    ) -> Self {
         let interface = Interface {
             panel: ListeningPanel::new(mtm, texts.clone()),
             icon: StatusIcon::new(mtm, texts.clone(), requests),
         };
         Self {
             interface: Arc::new(MainThreadBound::new(interface, mtm)),
+            settings,
         }
     }
 
@@ -72,14 +90,98 @@ impl DictationDisplay for AppKitDisplay {
     }
 
     fn open_settings(&self) {
-        // La fenêtre des Réglages n'existe pas encore : elle vient avec la fonction « Réglages et accueil » (hors
-        // périmètre de `doc/changes/icone-et-menu/proposal.md`). Le choix de « Réglages… » ne change alors rien à
-        // l'écran.
+        let settings = self.settings.clone();
+        post(move |mtm| settings.open(mtm));
     }
 
     fn quit_application(&self) {
         // Posté après les appels précédents, donc après le dernier affichage demandé ; demandé par le cas d'usage une
         // fois tous les moteurs de dictée finis. AppKit termine alors le processus.
         post(|mtm| NSApplication::sharedApplication(mtm).terminate(None));
+    }
+}
+
+/// Ce qu'il faut pour créer la fenêtre des Réglages, et la fenêtre une fois créée.
+#[derive(Debug, Default)]
+struct SettingsSlot {
+    parts: RefCell<Option<(Texts, SettingsInputs)>>,
+    window: RefCell<Option<Retained<SettingsWindow>>>,
+}
+
+/// L'affichage des Réglages par AppKit, et l'unique fenêtre des Réglages.
+#[derive(Debug, Clone)]
+pub struct AppKitSettingsDisplay {
+    slot: Arc<MainThreadBound<SettingsSlot>>,
+}
+
+impl AppKitSettingsDisplay {
+    /// Un affichage sans fenêtre : la fenêtre est créée à la première ouverture, une fois `attach` fait.
+    #[must_use]
+    pub fn new(mtm: MainThreadMarker) -> Self {
+        Self {
+            slot: Arc::new(MainThreadBound::new(SettingsSlot::default(), mtm)),
+        }
+    }
+
+    /// Donne ce qu'il faut pour créer la fenêtre : ses textes et ce à quoi elle poste les choix. Le cas d'usage
+    /// `AdjustSettings` reçoit cet affichage avant d'exister : d'où ce second temps.
+    pub fn attach(&self, mtm: MainThreadMarker, texts: Texts, inputs: SettingsInputs) {
+        self.slot.get(mtm).parts.replace(Some((texts, inputs)));
+    }
+
+    /// Ouvre les Réglages : la fenêtre est créée la première fois, sinon ramenée devant. Rien avant `attach`.
+    pub fn open(&self, mtm: MainThreadMarker) {
+        let slot = self.slot.get(mtm);
+        if slot.window.borrow().is_none() {
+            let created = slot
+                .parts
+                .borrow()
+                .as_ref()
+                .map(|(texts, inputs)| SettingsWindow::new(mtm, texts.clone(), inputs.clone()));
+            slot.window.replace(created);
+        }
+        let window = slot.window.borrow().clone();
+        if let Some(window) = window {
+            window.present();
+        }
+    }
+
+    /// La fenêtre des Réglages, une fois créée (lue par les tests).
+    #[must_use]
+    pub fn window(&self, mtm: MainThreadMarker) -> Option<Retained<SettingsWindow>> {
+        self.slot.get(mtm).window.borrow().clone()
+    }
+
+    /// Poste `work` sur le fil principal, appliqué à la fenêtre si elle est ouverte.
+    fn on_window(&self, work: impl FnOnce(&SettingsWindow) + Send + 'static) {
+        let slot = Arc::clone(&self.slot);
+        post(move |mtm| {
+            let window = slot.get(mtm).window.borrow().clone();
+            if let Some(window) = window.filter(|window| window.isVisible()) {
+                work(&window);
+            }
+        });
+    }
+}
+
+impl SettingsDisplay for AppKitSettingsDisplay {
+    fn show_settings(&self, view: SettingsView) {
+        self.on_window(move |window| window.show_settings(&view));
+    }
+
+    fn show_shortcut_control(&self, view: ShortcutControlView) {
+        self.on_window(move |window| window.show_shortcut_control(&view));
+    }
+
+    fn show_save_failed(&self, control: SettingsControl) {
+        self.on_window(move |window| window.show_save_failed(control));
+    }
+
+    fn show_saved(&self, control: SettingsControl) {
+        self.on_window(move |window| window.show_saved(control));
+    }
+
+    fn show_launch_at_login(&self, view: LaunchAtLoginView) {
+        self.on_window(move |window| window.show_launch_at_login(&view));
     }
 }

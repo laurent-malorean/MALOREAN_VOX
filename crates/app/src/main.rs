@@ -9,9 +9,6 @@ use application::adjust_settings::{AdjustSettings, SettingsPorts};
 use application::dictate::{Dictate, DictationPorts};
 use application::dictation_requests::DictationRequests;
 use application::launch_at_login::LaunchAtLoginRequests;
-use application::ports::{
-    LaunchAtLoginView, SettingsControl, SettingsDisplay, SettingsView, ShortcutControlView,
-};
 use application::watch_shortcut::WatchShortcut;
 use domain::shortcut::DEFAULT_SHORTCUT;
 use infrastructure::engine::swift_languages::SwiftLanguageCatalog;
@@ -24,7 +21,7 @@ use infrastructure::settings_file::JsonSettingsFile;
 use infrastructure::system_clock::SystemClock;
 use macos::application::{accessory_application, interface_language, preferred_languages};
 use macos::beep_player::SystemBeepPlayer;
-use macos::display::AppKitDisplay;
+use macos::display::{AppKitDisplay, AppKitSettingsDisplay};
 use macos::permissions::SystemPermissions;
 use macos::texts::Texts;
 use objc2::MainThreadMarker;
@@ -55,18 +52,6 @@ fn transcriber() -> SwiftTranscriber {
     }
 }
 
-/// Provisoire, jusqu'à l'étape 10 du changement `reglages` (`AppKitSettingsDisplay`) : la fenêtre des Réglages
-/// n'existe pas encore, il n'y a rien à montrer.
-struct SettingsWindowNotBuilt;
-
-impl SettingsDisplay for SettingsWindowNotBuilt {
-    fn show_settings(&self, _view: SettingsView) {}
-    fn show_shortcut_control(&self, _view: ShortcutControlView) {}
-    fn show_save_failed(&self, _control: SettingsControl) {}
-    fn show_saved(&self, _control: SettingsControl) {}
-    fn show_launch_at_login(&self, _view: LaunchAtLoginView) {}
-}
-
 /// L'application n'a pas pu démarrer : la raison est écrite en sortie d'erreur.
 struct Startup(&'static str);
 
@@ -82,10 +67,12 @@ fn main() -> Result<(), Startup> {
     let texts = Texts::new(interface_language())
         .map_err(|_| Startup("catalogue des textes de l'interface illisible"))?;
     let (requests, inputs) = DictationRequests::channel();
-    let display = AppKitDisplay::new(mtm, &texts, requests.clone());
+    let settings_display = AppKitSettingsDisplay::new(mtm);
+    let display = AppKitDisplay::new(mtm, &texts, requests.clone(), settings_display.clone());
     let keyboard = SwiftKeyboard::vox_clavier();
-    // Provisoire, jusqu'à l'étape 11 du changement `reglages` (assemblage) : pas encore de fenêtre des Réglages ni de
-    // fil du lancement à l'ouverture de session.
+    // Provisoire, jusqu'à l'étape 11 du changement `reglages` (assemblage) : la fenêtre des Réglages n'est pas encore
+    // reliée (`AppKitSettingsDisplay::attach`, file du raccourci, fil du lancement à l'ouverture de session) ;
+    // « Réglages… » ne change alors rien à l'écran, comme avant l'étape 10.
     let (settings, _) = AdjustSettings::load(
         SettingsPorts {
             store: Box::new(JsonSettingsFile::user()),
@@ -93,7 +80,7 @@ fn main() -> Result<(), Startup> {
             languages: Box::new(SwiftLanguageCatalog::vox_moteur()),
             microphones: Box::new(SwiftMicrophoneCatalog::vox_moteur()),
             system_shortcuts: Box::new(SwiftSystemShortcutCatalog::vox_clavier()),
-            display: Box::new(SettingsWindowNotBuilt),
+            display: Box::new(settings_display),
             launch_at_login: LaunchAtLoginRequests::channel().0,
             dictation: requests.feedback(),
         },

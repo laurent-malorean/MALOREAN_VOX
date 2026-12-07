@@ -32,7 +32,8 @@ pub(crate) fn element(panel: &ListeningPanel, id: &str) -> Option<Retained<NSVie
     find(&*panel.window().contentView()?, id)
 }
 
-fn find(view: &NSView, id: &str) -> Option<Retained<NSView>> {
+/// L'élément d'identifiant d'accessibilité `id` sous `view`, s'il y est.
+pub(crate) fn find(view: &NSView, id: &str) -> Option<Retained<NSView>> {
     view.subviews().iter().find_map(|child| {
         if child
             .accessibilityIdentifier()

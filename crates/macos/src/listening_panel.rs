@@ -238,7 +238,7 @@ fn measured_width(mtm: MainThreadMarker, text: &NSString) -> f64 {
 }
 
 /// Annonce `text` par VoiceOver, priorité haute : le panneau ne prend jamais le focus.
-fn announce(mtm: MainThreadMarker, text: &NSString) {
+pub(crate) fn announce(mtm: MainThreadMarker, text: &NSString) {
     let application = NSApplication::sharedApplication(mtm);
     let priority = NSNumber::new_isize(NSAccessibilityPriorityLevel::High.0);
     let keys: [&NSString; 2] =
