@@ -799,7 +799,7 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur presse ⌘, puis ⇧, puis ⌥, puis ⌃, puis F5
 - Alors le raccourci de dictée devient « ⌃⌥⇧⌘F5 » : les modificateurs s'affichent dans l'ordre ⌃⌥⇧⌘, quel que soit l'ordre de leur pression
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.cmd-w-pendant-l-attente
 - Étant donné le raccourci de dictée « ⌘ droite », les Réglages au premier plan et le contrôle « Raccourci » en attente d'un geste
@@ -807,7 +807,7 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Alors le raccourci de dictée devient « ⌘W », sans message sous le contrôle « Raccourci »
 - Et les Réglages restent ouverts : pendant l'attente d'un geste, ⌘W est un geste et ne ferme pas la fenêtre
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.cote-de-la-touche-seule
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste

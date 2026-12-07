@@ -182,26 +182,45 @@ fn two_modifiers_held_800_ms_together_are_no_gesture_and_the_wait_goes_on() {
     assert_eq!(capture.gestures(), [Ok(function(5, &[]))]);
 }
 
+// @spec raccourci.choisir.ordre-des-modificateurs
 #[test]
 fn the_order_in_which_the_modifiers_are_pressed_does_not_matter() {
-    let mut capture = waiting();
-    capture.chord(
+    let mut command_first = waiting();
+    command_first.chord(
         &[CMD_LEFT, SHIFT_LEFT, OPTION_LEFT, CONTROL_LEFT],
         f(5),
         2_000,
     );
+    let mut control_first = waiting();
+    control_first.chord(
+        &[CONTROL_LEFT, OPTION_LEFT, SHIFT_LEFT, CMD_LEFT],
+        f(5),
+        2_000,
+    );
+
+    let all_four = function(
+        5,
+        &[
+            Modifier::Control,
+            Modifier::Option,
+            Modifier::Shift,
+            Modifier::Command,
+        ],
+    );
+    assert_eq!(command_first.only_gesture(), Ok(all_four));
+    assert_eq!(control_first.only_gesture(), Ok(all_four));
+    assert_eq!(all_four.to_stored(), "Ctrl+Option+Shift+Cmd+F5");
+}
+
+// @spec raccourci.choisir.cmd-w-pendant-l-attente
+#[test]
+fn command_w_is_a_gesture_like_any_combination() {
+    let mut capture = waiting();
+    capture.chord(&[CMD_LEFT], letter('w'), 2_000);
 
     assert_eq!(
         capture.only_gesture(),
-        Ok(function(
-            5,
-            &[
-                Modifier::Control,
-                Modifier::Option,
-                Modifier::Shift,
-                Modifier::Command
-            ]
-        ))
+        Ok(character('w', &[Modifier::Command]))
     );
 }
 

@@ -36,6 +36,9 @@
 - [x] raccourci.choisir.modificateurs-puis-touche : rouge → vert → nettoyage
 - [x] raccourci.choisir.modificateur-maintenu (partie 1) : rouge → vert → nettoyage
 - [x] raccourci.choisir.verrouillage-des-majuscules : rouge → vert → nettoyage
+- [x] raccourci.choisir.deux-modificateurs-maintenus (partie 1) : rouge → vert → nettoyage
+- [x] raccourci.choisir.ordre-des-modificateurs (partie 1) : rouge → vert → nettoyage
+- [x] raccourci.choisir.cmd-w-pendant-l-attente (partie 1) : rouge → vert → nettoyage
 - [x] raccourci.refuser-une-touche-de-texte.lettre : rouge → vert → nettoyage
 - [x] raccourci.refuser-une-touche-de-texte.seule : rouge → vert → nettoyage
 - [x] raccourci.refuser-une-touche-de-texte.option : rouge → vert → nettoyage
@@ -209,9 +212,6 @@
 - [ ] reglages.lire-un-fichier-illisible.taille-limite : rouge → vert → nettoyage
 - [ ] reglages.ouvrir-une-seule-fenetre.sans-focus-a-l-ouverture : rouge → vert → nettoyage
 - [ ] reglages.ouvrir-une-seule-fenetre.cmd-w-ferme : rouge → vert → nettoyage
-- [ ] raccourci.choisir.deux-modificateurs-maintenus : rouge → vert → nettoyage
-- [ ] raccourci.choisir.ordre-des-modificateurs : rouge → vert → nettoyage
-- [ ] raccourci.choisir.cmd-w-pendant-l-attente : rouge → vert → nettoyage
 
 ### Fin
 - [ ] Étape 12 — Ontologie et traçabilité (noms de code listés dans « Données » du plan technique, reportés par la session principale)
@@ -255,7 +255,7 @@ Mutation des lignes changées (`cargo mutants --package domain --in-diff`, diff 
 
 Étape 2 (domaine : raccourci), faite par le développeur le 07/12/2026. Tests : `crates/domain/tests/raccourci/` (`choisir.rs`, `refuser.rs`, `retablir.rs`, `enregistrer.rs`, `proprietes_du_choix.rs`, appui `common.rs`), `crates/domain/tests/reglages/` (`lecture.rs`, `proprietes.rs`). Code : `crates/domain/src/shortcut.rs` (`ShortcutRefusal`, `DictationShortcut::{from_gesture, to_stored, from_stored}`, `ShortcutCapture`, `CaptureStep`, `SystemShortcut`, `is_taken_by_macos`, `effective_dictation_shortcut`), `crates/domain/src/settings.rs` (`Settings::dictation_shortcut`, décodé par `from_stored`, écrit par `to_stored`), `crates/domain/src/keyboard.rs` (`Modifiers::union`, `KeyCharacter::character`).
 
-Rouge vu : la barrière de commit refuse un test rouge ; test et code sont donc commités ensemble (commit « feat(domain): choose the dictation shortcut from a gesture… », ce passage). Le rouge a été vu avant le code en deux temps : d'abord la compilation (`unresolved imports domain::shortcut::CaptureStep, ShortcutCapture, ShortcutRefusal`, `no method named to_stored found for enum DictationShortcut`, `no variant, associated function, or constant named from_gesture`, `struct Settings has no field named dictation_shortcut`), puis, sur une ébauche aux corps vides (attente toujours `Pending`, `from_stored` → rien, `to_stored` → texte vide, `is_taken_by_macos` → faux), 53 tests du raccourci sur 104 et 4 des réglages sur 46 en échec d'assertion, par exemple :
+Rouge vu : la barrière de commit refuse un test rouge ; test et code sont donc commités ensemble (commit `847fc45`, « feat(domain): choose the dictation shortcut from a gesture and store it in the settings »). Le rouge a été vu avant le code en deux temps : d'abord la compilation (`unresolved imports domain::shortcut::CaptureStep, ShortcutCapture, ShortcutRefusal`, `no method named to_stored found for enum DictationShortcut`, `no variant, associated function, or constant named from_gesture`, `struct Settings has no field named dictation_shortcut`), puis, sur une ébauche aux corps vides (attente toujours `Pending`, `from_stored` → rien, `to_stored` → texte vide, `is_taken_by_macos` → faux), 53 tests du raccourci sur 104 et 4 des réglages sur 46 en échec d'assertion, par exemple :
 - `raccourci.choisir.combinaison`, `.touche-de-fonction`, `-avec-maj`, `-avec-option`, `-avec-maj-et-option`, `-avec-cmd`, `.touche-seule`, `.touche-speciale-avec-ctrl`, `.ponctuation-avec-cmd`, `.autre-touche-avec-ctrl`, `.verrouillage-des-majuscules` : `left: 0, right: 1` (aucun geste rendu, un attendu) ;
 - `raccourci.choisir.modificateurs-puis-touche` : `left: [], right: [Ok(Combination { key: Character('d'), modifiers: Modifiers(12) })]` ;
 - `raccourci.choisir.modificateur-maintenu`, `.deux-modificateurs-maintenus` : `left: [], right: [Ok(FunctionKey(5) …)]` (le geste suivant n'était pas reconnu) ;
@@ -284,6 +284,8 @@ Mutation des lignes changées (`cargo mutants --package domain --in-diff`, diff 
 | raccourci.choisir.modificateur-maintenu | ✅ fait (partie 1) | `choisir::a_modifier_held_800_ms_alone_is_no_gesture_and_the_wait_goes_on` |
 | raccourci.choisir.deux-modificateurs-maintenus | ✅ fait (partie 1, domaine ; partie 2 au cas d'usage) | `choisir::two_modifiers_held_800_ms_together_are_no_gesture_and_the_wait_goes_on` |
 | raccourci.choisir.verrouillage-des-majuscules | ✅ fait | `choisir::caps_lock_gives_the_same_shortcut` |
+| raccourci.choisir.ordre-des-modificateurs | ✅ fait (partie 1 ; le libellé « ⌃⌥⇧⌘F5 » à l'étape 10) | `choisir::the_order_in_which_the_modifiers_are_pressed_does_not_matter` |
+| raccourci.choisir.cmd-w-pendant-l-attente | ✅ fait (partie 1 ; la fenêtre qui reste ouverte aux étapes 5, 10 et 11) | `choisir::command_w_is_a_gesture_like_any_combination` |
 | raccourci.refuser-une-touche-de-texte.lettre | ✅ fait | `refuser::shift_a_would_type_text` |
 | raccourci.refuser-une-touche-de-texte.seule | ✅ fait | `refuser::a_alone_would_type_text` |
 | raccourci.refuser-une-touche-de-texte.option | ✅ fait | `refuser::option_e_would_type_text` |
@@ -323,6 +325,6 @@ Mutation des lignes changées (`cargo mutants --package domain --in-diff`, diff 
   - `GestureState::Modifiers` porte aussi `first` (le premier modificateur pressé) en plus de `pressed`, `involved`, `first_press` du plan : c'est la touche seule du tapotement.
   - Hypothèses de détail (doute, à reporter par le QA s'il le juge utile) : la pression qui commence l'attente (heure égale à `since`) est ignorée comme les événements antérieurs ; un modificateur enfoncé avant l'attente et encore tenu au tapotement d'un autre rend le geste refusé (« Ce geste ne peut pas servir de raccourci. ») ; les deux ⌘ tapotés ensemble sont refusés comme deux modificateurs ; une touche sans caractère ni nom est refusée même avec ⌘. Prouvé par les tests sans étiquette de `choisir.rs` et `refuser.rs`.
   - Écriture d'un caractère : en capitale quand elle se relit comme la même touche (« Ctrl+Shift+D », comme l'exemple du contrat), sinon tel quel (« Cmd+ı »). Lecture : capitale ou minuscule, même touche.
-  - `raccourci.choisir.deux-modificateurs-maintenus` (non attribué par le plan) : sa partie domaine est prouvée ici ; sa partie « aucun message » et horloge de test revient au cas d'usage. `raccourci.choisir.ordre-des-modificateurs` : l'ensemble des modificateurs ne dépend pas de l'ordre des pressions et le fichier écrit `Ctrl+Option+Shift+Cmd+F5` (tests sans étiquette `the_order_in_which_the_modifiers_are_pressed_does_not_matter`, `each_form_is_written_as_the_contract_says`) ; le libellé « ⌃⌥⇧⌘F5 » revient à l'interface (étape 10), d'où l'absence d'étiquette.
+  - `raccourci.choisir.deux-modificateurs-maintenus`, `.ordre-des-modificateurs`, `.cmd-w-pendant-l-attente` : parties 1 attribuées à l'étape 2 par l'architecte pendant ce passage (commit `878f982`), faites ici. Rouge : `deux-modificateurs-maintenus` et `ordre-des-modificateurs` ont été vus rouges sur l'ébauche (`left: [], right: [Ok(FunctionKey(5) …)]` et `left: 0, right: 1`) avant le code ; l'étiquette et l'assertion `to_stored` de `ordre-des-modificateurs` ont été ajoutées après le code. `cmd-w-pendant-l-attente` a été écrit après le code (attribution arrivée après) : aucun rouge vu ; ⌘W suit la règle générale des combinaisons, déjà prouvée rouge puis verte par `ponctuation-avec-cmd` et `combinaison`.
   - Hors du domaine du raccourci : un champ ajouté dans l'aide de test `crates/domain/tests/dictee/autorisations_et_micro.rs` (`dictation_shortcut: None`), seule conséquence du nouveau champ de `Settings` ; aucun code de `domain::dictation` ni de l'application n'a changé.
 - Décisions à valider : report du champ du raccourci à l'étape 2 (fait à l'étape 2) ; nom nouveau `effective_dictation_shortcut`.
