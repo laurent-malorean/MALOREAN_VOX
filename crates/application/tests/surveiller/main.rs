@@ -1,9 +1,19 @@
 //! Niveau 2 : cas d'usage `WatchShortcut` (reconnaître le raccourci de dictée), avec une fausse écoute du clavier,
-//! une fausse horloge et un faux port de la dictée.
+//! une fausse horloge et un faux port de la dictée ; choix du raccourci de dictée dans les Réglages, avec le cas
+//! d'usage `AdjustSettings` réel et les faux de ses tests (fichier, catalogues, affichage des Réglages).
 // Code de test d'un bout à l'autre : `unwrap`, `expect` et `panic` y sont permis comme dans un test (clippy.toml).
 #![cfg(test)]
 
+mod choisir;
 mod fakes;
+#[path = "../regler/fakes.rs"]
+// exception: dead_code — faux des tests des réglages, repris tels quels : ces tests n'en emploient qu'une partie — revoir: 2027-03-01
+#[expect(
+    dead_code,
+    reason = "faux partagés avec les tests des réglages : seule une partie sert au choix du raccourci"
+)]
+mod reglages;
+mod script;
 
 use application::ports::{Clock, KeyboardSignal};
 use application::watch_shortcut::{WatchEnded, WatchShortcut};

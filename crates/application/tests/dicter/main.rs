@@ -13,6 +13,21 @@ mod ecrire;
 mod fakes;
 mod menu;
 mod moteur;
+mod raccourci;
 mod refuser;
+#[path = "../regler/fakes.rs"]
+// exception: dead_code — faux des tests des réglages, repris tels quels : ce test n'en emploie qu'une partie — revoir: 2027-03-01
+#[expect(
+    dead_code,
+    reason = "faux partagés avec les tests des réglages : seule une partie sert au choix du raccourci pendant la dictée"
+)]
+mod reglages;
 mod saisie_securisee;
+#[path = "../surveiller/script.rs"]
+// exception: dead_code — clavier écrit d'avance des tests du raccourci, repris tel quel : ce test n'en emploie qu'une partie — revoir: 2027-03-01
+#[expect(
+    dead_code,
+    reason = "clavier écrit d'avance partagé avec les tests du raccourci : seule une partie sert ici"
+)]
+mod script;
 mod support;

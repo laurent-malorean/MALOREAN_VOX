@@ -9,7 +9,7 @@ Le raccourci de dictée démarre et arrête la dictée depuis n'importe quelle a
 Raccourci de dictée, Touche seule, Tapotement, Application au premier plan, Réglages, Message, Dictée, Panneau d'écoute.
 
 ## Couverture
-104 critères, 79 testés, 25 sans test.
+104 critères, 102 testés, 2 sans test.
 
 Sauf mention contraire, les messages de cette spécification sont des messages des Réglages : ils s'affichent sous le contrôle « Raccourci » et y restent jusqu'au geste suivant dans ce contrôle ou à la fermeture des Réglages. Textes attendus pour un Mac dont la langue préférée est `fr-FR`.
 
@@ -392,14 +392,14 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur tapote ⌘ droite
 - Alors aucune dictée ne démarre et le panneau d'écoute n'apparaît pas
 - Niveau : 2 (cas d'usage) et 4 (bout en bout, Réglages pilotés par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.choisir.s-applique-tout-de-suite
 - Étant donné le raccourci de dictée « ⌘ droite », changé en « F5 » dans les Réglages
 - Quand l'utilisateur tapote ⌘ droite, puis presse F5, sans relancer l'application
 - Alors ⌘ droite ne déclenche rien et F5 bascule la dictée
 - Niveau : 2 (cas d'usage) et 3 (adaptateur : événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.choisir.garde-apres-relance
 - Étant donné le raccourci de dictée « F5 » choisi dans les Réglages
@@ -441,14 +441,14 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur presse F5, puis F6
 - Alors le raccourci de dictée devient « F5 » et le reste : après F5, le contrôle montre « F5 », n'est plus en attente d'un geste et garde le focus
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.choisir.au-clavier
 - Étant donné le raccourci de dictée « ⌘ droite » et le focus sur le contrôle « Raccourci », atteint par la touche Tab
 - Quand l'utilisateur presse Espace, puis Ctrl+Maj+D
 - Alors Espace met le contrôle en attente d'un geste (« Pressez un raccourci… ») sans changer le raccourci de dictée, puis le raccourci de dictée devient « ⌃⇧D »
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, Réglages pilotés par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.choisir.modificateurs-puis-touche
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -462,14 +462,14 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur presse ⌥ gauche, le maintient 800 ms, puis le relâche sans autre touche
 - Alors le raccourci de dictée reste « ⌘ droite », aucun message n'apparaît, et le contrôle reste en attente d'un geste
 - Niveau : 1 (domaine) et 2 (cas d'usage, horloge de test)
-- Test : ✅ crates/domain/tests/raccourci/choisir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.deux-modificateurs-maintenus
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse ⌘ gauche et ⇧ gauche ensemble, les maintient 800 ms, puis les relâche sans autre touche
 - Alors le raccourci de dictée reste « ⌘ droite », aucun message n'apparaît sous le contrôle « Raccourci », et le contrôle reste en attente d'un geste : une pression de F5 qui suit fait du raccourci de dictée « F5 »
 - Niveau : 1 (domaine) et 2 (cas d'usage, horloge de test)
-- Test : ✅ crates/domain/tests/raccourci/choisir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.ordre-des-modificateurs
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -484,14 +484,14 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Alors le raccourci de dictée devient « ⌘W », sans message sous le contrôle « Raccourci »
 - Et les Réglages restent ouverts : pendant l'attente d'un geste, ⌘W est un geste et ne ferme pas la fenêtre
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés)
-- Test : ✅ crates/domain/tests/raccourci/choisir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.cote-de-la-touche-seule
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur tapote ⌘ gauche, puis, hors des Réglages, tapote ⌘ droite, puis ⌘ gauche
 - Alors le raccourci de dictée devient « ⌘ gauche » ; le tapotement de ⌘ droite ne démarre aucune dictée, celui de ⌘ gauche en démarre une
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.choisir.verrouillage-des-majuscules
 - Étant donné le verrouillage des majuscules actif et le contrôle « Raccourci » en attente d'un geste
@@ -505,14 +505,14 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur tapote ⌘ droite
 - Alors le raccourci de dictée reste « ⌘ droite », sans message, et le contrôle n'est plus en attente d'un geste
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.choisir.pendant-la-dictee
 - Étant donné le raccourci de dictée « ⌘ droite » et une dictée en écoute, démarrée par ce raccourci, avec le texte fixé « Bonjour. »
 - Quand l'utilisateur choisit F5 dans le contrôle « Raccourci », puis tapote ⌘ droite, puis presse F5
 - Alors le choix de F5 n'arrête pas la dictée, le tapotement de ⌘ droite ne l'arrête pas, et la pression de F5 qui suit l'arrête et écrit « Bonjour. »
 - Niveau : 2 (cas d'usage, faux moteur, faux écrivain)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/raccourci.rs
 
 ### raccourci.refuser-une-touche-de-texte
 Si l'utilisateur choisit une lettre ou un chiffre sans ⌘ ni ⌃ (seul, ou avec Maj, Option ou les deux), alors le système doit refuser ce raccourci et montrer « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. ».
@@ -557,7 +557,7 @@ Si l'utilisateur choisit une lettre ou un chiffre sans ⌘ ni ⌃ (seul, ou avec
 - Alors le raccourci de dictée devient « F5 »
 - Et le message sous le contrôle « Raccourci » disparaît
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.refuser-une-touche-de-texte.non-garde
 - Étant donné le raccourci de dictée « ⌘ droite » et Maj+A refusé dans le contrôle « Raccourci »
@@ -671,7 +671,7 @@ Si l'utilisateur fait dans le contrôle « Raccourci » un geste qui n'est ni un
 - Et le message « Ce geste ne peut pas servir de raccourci. » apparaît sous le contrôle « Raccourci »
 - Et le contrôle « Raccourci » reste en attente d'un geste : une pression de F5 qui suit, sans cliquer de nouveau sur le contrôle, fait du raccourci de dictée « F5 »
 - Niveau : 1 (domaine) et 2 (cas d'usage, pour l'attente)
-- Test : ✅ crates/domain/tests/raccourci/refuser.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/domain/tests/raccourci/refuser.rs
 
 ##### raccourci.refuser-un-geste-hors-des-formes.reste-en-attente
 - Étant donné le raccourci de dictée « ⌘ droite » et ⌘ gauche et ⇧ gauche tapotés ensemble, refusés dans le contrôle « Raccourci »
@@ -679,7 +679,7 @@ Si l'utilisateur fait dans le contrôle « Raccourci » un geste qui n'est ni un
 - Alors le raccourci de dictée devient « F5 »
 - Et le message sous le contrôle « Raccourci » disparaît
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.refuser-un-geste-hors-des-formes.ponctuation-seule
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -702,7 +702,7 @@ Si l'utilisateur fait dans le contrôle « Raccourci » un geste qui n'est ni un
 - Quand l'utilisateur presse ensuite F13
 - Alors un seul message est affiché sous le contrôle « Raccourci » : « Ce geste ne peut pas servir de raccourci. »
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ### raccourci.refuser-un-raccourci-de-macos
 Règle appliquée : ontologie › raccourci.pas-celui-de-macos
@@ -717,14 +717,14 @@ Si l'utilisateur choisit un raccourci déjà pris par macOS, alors le système d
 - Alors le raccourci de dictée ne change pas
 - Et le message « Ce raccourci est déjà pris par macOS. » apparaît sous le contrôle « Raccourci »
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS) et 3 (adaptateur : le test lit d'abord le vrai catalogue des raccourcis de macOS du Mac de test et presse un raccourci qui y figure, ⌘Espace s'il y est actif)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.refuser-un-raccourci-de-macos.autre-application
 - Étant donné « ⌃⇧D » pris par une autre application, et absent du faux catalogue des raccourcis de macOS
 - Quand l'utilisateur presse Ctrl+Maj+D dans le contrôle « Raccourci »
 - Alors le raccourci de dictée devient « ⌃⇧D », sans message sous le contrôle « Raccourci »
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.refuser-un-raccourci-de-macos.reste-en-attente
 - Étant donné le raccourci de dictée « ⌘ droite » et ⌘Espace refusé dans le contrôle « Raccourci » car pris par macOS
@@ -732,21 +732,21 @@ Si l'utilisateur choisit un raccourci déjà pris par macOS, alors le système d
 - Alors le raccourci de dictée devient « F5 »
 - Et le message sous le contrôle « Raccourci » disparaît
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.refuser-un-raccourci-de-macos.desactive-dans-macos
 - Étant donné le raccourci de Spotlight « ⌘Espace » désactivé dans macOS (inactif dans le faux catalogue des raccourcis de macOS)
 - Quand l'utilisateur presse ⌘Espace dans le contrôle « Raccourci »
 - Alors le raccourci de dictée devient « ⌘Espace », sans message sous le contrôle « Raccourci »
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.refuser-un-raccourci-de-macos.modificateurs-differents
 - Étant donné « ⌘Espace » actif dans le faux catalogue des raccourcis de macOS, et « ⇧⌘Espace » absent
 - Quand l'utilisateur presse Maj+Cmd+Espace dans le contrôle « Raccourci »
 - Alors le raccourci de dictée devient « ⇧⌘Espace », sans message sous le contrôle « Raccourci »
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.refuser-un-raccourci-de-macos.dans-le-fichier
 - Étant donné un fichier des réglages lisible qui contient les bips activés et le raccourci de dictée « ⌘Espace », actif dans le faux catalogue des raccourcis de macOS
@@ -761,7 +761,7 @@ Si l'utilisateur choisit un raccourci déjà pris par macOS, alors le système d
 - Quand l'utilisateur presse Ctrl+Maj+D dans le contrôle « Raccourci »
 - Alors le raccourci de dictée devient « ⌃⇧D », sans message sous le contrôle « Raccourci »
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS en échec)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ### raccourci.annuler-l-attente
 Quand l'utilisateur clique ailleurs dans les Réglages, ou clique une seconde fois sur le contrôle « Raccourci », pendant que ce contrôle attend un geste, le système doit mettre fin à l'attente sans changer le raccourci de dictée.
@@ -774,7 +774,7 @@ Quand l'utilisateur clique ailleurs dans les Réglages, ou clique une seconde fo
 - Alors le contrôle « Raccourci » n'est plus en attente d'un geste et montre « ⌘ droite »
 - Et le raccourci de dictée reste « ⌘ droite » : le tapotement de ⌘ droite démarre une dictée
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.annuler-l-attente.second-clic
 - Étant donné le raccourci de dictée « ⌘ droite », aucune dictée en cours et le contrôle « Raccourci » en attente d'un geste, qui montre « Pressez un raccourci… »
@@ -782,7 +782,7 @@ Quand l'utilisateur clique ailleurs dans les Réglages, ou clique une seconde fo
 - Alors le contrôle « Raccourci » n'est plus en attente d'un geste et montre « ⌘ droite »
 - Et le raccourci de dictée reste « ⌘ droite » : le tapotement de ⌘ droite démarre une dictée
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, Réglages pilotés par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.annuler-l-attente.fermeture
 - Étant donné le raccourci de dictée « ⌘ droite », aucune dictée en cours et le contrôle « Raccourci » en attente d'un geste
@@ -790,14 +790,14 @@ Quand l'utilisateur clique ailleurs dans les Réglages, ou clique une seconde fo
 - Alors le tapotement de ⌘ droite démarre une dictée
 - Et, aux Réglages rouverts, le contrôle « Raccourci » montre « ⌘ droite » et n'est pas en attente d'un geste
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, Réglages pilotés par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.annuler-l-attente.perte-du-premier-plan
 - Étant donné le raccourci de dictée « ⌘ droite », aucune dictée en cours et le contrôle « Raccourci » en attente d'un geste
 - Quand une autre application passe au premier plan, puis l'utilisateur y tapote ⌘ droite
 - Alors le contrôle « Raccourci » n'est plus en attente d'un geste, le raccourci de dictée reste « ⌘ droite », et le tapotement démarre une dictée
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ### raccourci.retablir
 Quand l'utilisateur choisit « Rétablir le raccourci par défaut », le système doit remettre le raccourci de dictée à « ⌘ droite ».
@@ -816,28 +816,28 @@ Quand l'utilisateur choisit « Rétablir le raccourci par défaut », le systèm
 - Quand l'utilisateur choisit « Rétablir le raccourci par défaut »
 - Alors le raccourci de dictée reste « ⌘ droite », sans message, et une dictée démarre toujours au tapotement de ⌘ droite
 - Niveau : 1 (domaine) et 2 (cas d'usage)
-- Test : ✅ crates/domain/tests/raccourci/retablir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/domain/tests/raccourci/retablir.rs
 
 ##### raccourci.retablir.pendant-l-attente
 - Étant donné le raccourci de dictée « F5 » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur choisit « Rétablir le raccourci par défaut »
 - Alors le contrôle « Raccourci » n'est plus en attente d'un geste et montre « ⌘ droite », et le raccourci de dictée est « ⌘ droite »
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.retablir.efface-le-message
 - Étant donné le raccourci de dictée « F5 » et Maj+A refusé dans le contrôle « Raccourci », avec son message
 - Quand l'utilisateur choisit « Rétablir le raccourci par défaut »
 - Alors le raccourci de dictée est « ⌘ droite » et le message sous le contrôle « Raccourci » disparaît
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.retablir.s-applique-et-se-garde
 - Étant donné le raccourci de dictée « F5 »
 - Quand l'utilisateur choisit « Rétablir le raccourci par défaut », presse F5, tapote ⌘ droite, puis relance l'application
 - Alors F5 ne déclenche rien, le tapotement de ⌘ droite démarre une dictée, et après la relance le raccourci de dictée est toujours « ⌘ droite »
 - Niveau : 2 (cas d'usage) et 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ## Critères de succès
 - Le tapotement est reconnu dans toutes les applications de l'essai du 07/12/2026 (VS Code, Slack, Notes, Firefox).

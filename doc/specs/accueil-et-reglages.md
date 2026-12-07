@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-148 critères, 71 testés, 77 sans test.
+148 critères, 73 testés, 75 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -310,7 +310,7 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Et le message « Impossible d'enregistrer les réglages. » s'affiche sous le contrôle changé (« Raccourci » ou « Micro »), et sous aucun autre contrôle
 - Et le fichier des réglages garde exactement son contenu d'origine, octet pour octet
 - Niveau : 2 (cas d'usage, faux fichier des réglages qui refuse l'écriture, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### reglages.appliquer.bips-pendant-la-dictee
 - Étant donné les bips désactivés et une dictée en écoute, démarrée sans bip
@@ -878,7 +878,7 @@ Origine : critère `menu.proposer.reglages-une-seule-fenetre`, déplacé de l'ex
 - Quand l'utilisateur ferme les Réglages, puis les rouvre par « Réglages… »
 - Alors le contrôle « Raccourci » montre « ⌘ droite », n'est pas en attente d'un geste, et aucun message n'est affiché
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### reglages.ouvrir-une-seule-fenetre.sans-focus-a-l-ouverture
 - Étant donné le raccourci de dictée « ⌘ droite » et les Réglages fermés

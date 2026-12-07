@@ -5,7 +5,8 @@
 
 use crate::ports::{
     Clock, DictationLanguageCatalog, MicrophoneCatalog, SettingsControl, SettingsDisplay,
-    SettingsStore, SettingsView, ShortcutControlState, ShortcutControlView, SystemShortcutCatalog,
+    SettingsStore, SettingsView, ShortcutControlState, ShortcutControlView, ShortcutNotice,
+    SystemShortcutCatalog,
 };
 use domain::settings::{
     Beeps, DictationLanguage, LoadedSettings, Microphone, MicrophoneChoice, MicrophoneOptions,
@@ -190,27 +191,35 @@ impl AdjustSettings {
         })
     }
 
+    /// Le raccourci de dictée choisi dans le contrôle « Raccourci » (appelé par `WatchShortcut`, qui l'applique
+    /// lui-même à la reconnaissance) : l'enregistre et montre le contrôle au repos avec ce raccourci, avec « Impossible
+    /// d'enregistrer les réglages. » dessous s'il n'a pas pu être enregistré. Le même choix une seconde fois n'écrit
+    /// rien et montre le contrôle sans message.
+    pub fn shortcut_chosen(&self, shortcut: DictationShortcut) -> SaveOutcome {
+        let mut state = self.state();
+        let outcome = apply(&mut state, |settings| {
+            settings.dictation_shortcut = Some(shortcut);
+        });
+        let notice = (outcome == SaveOutcome::NotSaved).then_some(ShortcutNotice::SaveFailed);
+        state.display.show_shortcut_control(ShortcutControlView {
+            shortcut,
+            state: ShortcutControlState::Showing,
+            notice,
+        });
+        outcome
+    }
+
     /// Applique un changement fait sous `control`, l'écrit si le fichier peut l'être, et montre le résultat sous ce
     /// seul contrôle. Un changement à valeur égale n'écrit et ne montre rien.
     fn change(&self, control: SettingsControl, edit: impl FnOnce(&mut Settings)) -> SaveOutcome {
         let mut state = self.state();
-        let before = state.settings.clone();
-        edit(&mut state.settings);
-        if state.settings == before {
-            return SaveOutcome::Unchanged;
+        let outcome = apply(&mut state, edit);
+        match outcome {
+            SaveOutcome::Saved => state.display.show_saved(control),
+            SaveOutcome::NotSaved => state.display.show_save_failed(control),
+            SaveOutcome::Unchanged => {}
         }
-        let state = &mut *state;
-        let saved = match state.access {
-            FileAccess::Writable => state.store.write(&state.settings).is_ok(),
-            FileAccess::Blocked => false,
-        };
-        if saved {
-            state.display.show_saved(control);
-            SaveOutcome::Saved
-        } else {
-            state.display.show_save_failed(control);
-            SaveOutcome::NotSaved
-        }
+        outcome
     }
 
     /// Les Réglages viennent de s'ouvrir : relit les langues de dictée et les micros, puis montre tout le contenu,
@@ -279,6 +288,25 @@ impl AdjustSettings {
             &preferred,
             &transcribable,
         )
+    }
+}
+
+/// Applique `edit` aux réglages en mémoire (même si l'écriture échoue ensuite), puis écrit le fichier entier s'il peut
+/// l'être et si la valeur a changé.
+fn apply(state: &mut State, edit: impl FnOnce(&mut Settings)) -> SaveOutcome {
+    let before = state.settings.clone();
+    edit(&mut state.settings);
+    if state.settings == before {
+        return SaveOutcome::Unchanged;
+    }
+    let saved = match state.access {
+        FileAccess::Writable => state.store.write(&state.settings).is_ok(),
+        FileAccess::Blocked => false,
+    };
+    if saved {
+        SaveOutcome::Saved
+    } else {
+        SaveOutcome::NotSaved
     }
 }
 
