@@ -394,6 +394,8 @@ Fusion de `origin/reglages` (étapes 8 et 9 des Réglages : `JsonSettingsFile`, 
 
 Mutation : aucun code métier changé (seul l'adaptateur `crates/infrastructure`), pas de passage de mutation pour cette étape.
 
+Commits : fusion `422da02` ; étape 5 `6f30033` (`feat(infrastructure): read and write accessibility_granted_before in the settings file`, tests et code ensemble). Couverture (barrière) : code métier, lignes 99,4 %, branches 96,8 % ; reste du code, lignes 96,1 %, branches 84,5 %.
+
 ## Rapport de cohérence
 - Écarts trouvés :
   - `PermissionWatch::keyboard_outcome` ne rend rien (le plan dit `Vec<WatchEffect>`) : aucune issue de mise en route ne produit d'effet (« Tout est prêt » ne dépend que des autorisations ; une mise en route ratée est refaite à l'échéance par `tick`). Rendre une liste toujours vide laisserait un mutant équivalent. Doute mineur, à reprendre par l'étape 4 si elle tient à la signature du plan.
