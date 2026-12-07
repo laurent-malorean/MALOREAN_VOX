@@ -203,6 +203,8 @@ Dépendance `block2` 0.6 (directe, `crates/macos`) : version 0.6.2 déjà résol
 
 Commit de l'étape 6 (tests et code ensemble) : `8b4d367` (`feat(macos): ask macOS for the microphone and open the privacy pages of System Settings`), barrière `scripts/ci.sh` verte (couverture et `cargo deny` compris).
 
+Fusion de `origin/reglages` (étapes 1 à 7 des Réglages) : conflits résolus dans les ports (les deux côtés gardés), l'ontologie (tous les noms gardés, marqueurs de conflit laissés par la fusion précédente retirés) et la spécification (couverture régénérée) ; aucune adaptation de code nécessaire, tout compile tel quel ; barrière `scripts/ci.sh` verte.
+
 ## Rapport de cohérence
 - Écarts trouvés :
   - `PermissionWatch::keyboard_outcome` ne rend rien (le plan dit `Vec<WatchEffect>`) : aucune issue de mise en route ne produit d'effet (« Tout est prêt » ne dépend que des autorisations ; une mise en route ratée est refaite à l'échéance par `tick`). Rendre une liste toujours vide laisserait un mutant équivalent. Doute mineur, à reprendre par l'étape 4 si elle tient à la signature du plan.

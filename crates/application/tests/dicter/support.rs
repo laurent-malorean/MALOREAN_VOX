@@ -2,14 +2,16 @@
 //! test passe par la file, puis la file est vidée dans `handle`, dans l'ordre.
 
 use crate::fakes::{
-    FakeBeeps, FakeCatalog, FakeClock, FakeDisplay, FakeEngine, FakePermissions, FakeSecureInput,
-    FakeSettings, FakeWriter,
+    FakeBeeps, FakeClock, FakeDisplay, FakeEngine, FakePermissions, FakeSecureInput, FakeWriter,
 };
+use crate::faux_reglages::Mac;
+use application::adjust_settings::AdjustSettings;
 use application::dictate::{Dictate, DictationPorts};
 use application::dictation_requests::{DictationInput, DictationRequests};
 use application::ports::DictationToggle;
 use domain::dictation::{EngineEvent, EngineSignal};
 use domain::settings::Beeps;
+use std::sync::Arc;
 use std::sync::mpsc::Receiver;
 
 /// Le texte fixé du jeu de données nominal.
@@ -30,13 +32,21 @@ pub(crate) struct Rig {
     pub(crate) beeps: FakeBeeps,
     pub(crate) display: FakeDisplay,
     pub(crate) permissions: FakePermissions,
-    pub(crate) settings: FakeSettings,
-    pub(crate) catalog: FakeCatalog,
+    /// Les réglages en vigueur, chargés du Mac du test.
+    pub(crate) settings: Arc<AdjustSettings>,
+    /// Le Mac du test : fichier des réglages, catalogues des langues et des micros, affichage des Réglages.
+    pub(crate) mac: Mac,
 }
 
 impl Rig {
-    /// Autorisations accordées, réglages par défaut (bips désactivés, micro de macOS), horloge à 0.
+    /// Autorisations accordées, aucun fichier des réglages (bips désactivés, micro de macOS, Mac en `fr-FR`), horloge
+    /// à 0.
     pub(crate) fn new() -> Self {
+        Self::on(Mac::without_file())
+    }
+
+    /// Autorisations accordées, réglages chargés de `mac`, horloge à 0.
+    pub(crate) fn on(mut mac: Mac) -> Self {
         let clock = FakeClock::default();
         let engine = FakeEngine::new(clock.clone());
         let writer = FakeWriter::default();
@@ -44,9 +54,9 @@ impl Rig {
         let beeps = FakeBeeps::default();
         let display = FakeDisplay::default();
         let permissions = FakePermissions::default();
-        let settings = FakeSettings::default();
-        let catalog = FakeCatalog::default();
         let (requests, inputs) = DictationRequests::channel();
+        mac.dictation = requests.feedback();
+        let (settings, _) = mac.launch();
         let ports = DictationPorts {
             transcriber: Box::new(engine.clone()),
             writer: Box::new(writer.clone()),
@@ -54,8 +64,7 @@ impl Rig {
             beeps: Box::new(beeps.clone()),
             display: Box::new(display.clone()),
             permissions: Box::new(permissions.clone()),
-            settings: Box::new(settings.clone()),
-            microphones: Box::new(catalog.clone()),
+            settings: Arc::clone(&settings),
             clock: Box::new(clock.clone()),
         };
         let dictate = Dictate::new(ports, requests.feedback());
@@ -71,12 +80,12 @@ impl Rig {
             display,
             permissions,
             settings,
-            catalog,
+            mac,
         }
     }
 
     pub(crate) fn with_beeps(self) -> Self {
-        self.settings.change(|settings| settings.beeps = Beeps::On);
+        self.settings.set_beeps(Beeps::On);
         self
     }
 

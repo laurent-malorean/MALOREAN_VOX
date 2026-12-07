@@ -1,15 +1,23 @@
-//! `DefaultSettings`, adaptateur du port des réglages : rend les réglages par défaut tant que la fonction Réglages,
-//! qui décidera du format du fichier, n'existe pas.
+//! `DefaultSettings`, adaptateur provisoire du port du fichier des réglages : aucun fichier, rien n'est écrit, tant que
+//! l'adaptateur du fichier (`JsonSettingsFile`, étape 8 du changement `reglages`) n'existe pas.
 
-use application::ports::SettingsStore;
-use domain::settings::Settings;
+use application::ports::{SettingsFileError, SettingsStore};
+use domain::settings::{LocalDateTime, SetAsideName, Settings, SettingsRead};
 
-/// Les réglages par défaut : aucun bip, micro de macOS, langue de dictée du Mac.
+/// Aucun fichier des réglages : les réglages par défaut s'appliquent, et aucun changement n'est enregistré.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct DefaultSettings;
 
 impl SettingsStore for DefaultSettings {
-    fn load(&self) -> Settings {
-        Settings::default()
+    fn read(&mut self) -> SettingsRead {
+        SettingsRead::Missing
+    }
+
+    fn set_aside(&mut self, _at: LocalDateTime) -> Result<SetAsideName, SettingsFileError> {
+        Err(SettingsFileError)
+    }
+
+    fn write(&mut self, _settings: &Settings) -> Result<(), SettingsFileError> {
+        Err(SettingsFileError)
     }
 }

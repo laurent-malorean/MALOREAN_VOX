@@ -51,6 +51,8 @@ pub struct DictationLanguage(pub String);
 impl DictationLanguage {
     /// Langue de dictée faute de mieux : aucune langue préférée du Mac n'est transcrite.
     pub const FALLBACK: &'static str = "en-US";
+    /// Nom de `FALLBACK` dans sa propre langue, pour la liste des Réglages quand macOS ne la propose pas.
+    pub const FALLBACK_NAME: &'static str = "English (United States)";
 }
 
 /// Une langue que macOS sait transcrire, avec son nom affiché.

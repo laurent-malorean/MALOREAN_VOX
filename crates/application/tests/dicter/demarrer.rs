@@ -1,5 +1,6 @@
 //! Démarrer une dictée (`dictee.demarrer`) et micro à ouvrir (`dictee.aucun-micro.micro-choisi-debranche`).
 
+use crate::faux_reglages::{language, microphone};
 use crate::support::{BONJOUR, BONJOUR_WRITTEN, Rig};
 use domain::dictation::{EngineEvent, EngineSignal, IconState, Notice, PanelView};
 use domain::settings::{Microphone, MicrophoneChoice, MicrophoneId};
@@ -111,17 +112,17 @@ fn events_of_a_former_dictation_belong_to_no_dictation() {
 fn a_chosen_microphone_that_is_unplugged_gives_no_microphone_to_the_engine() {
     let mut rig = Rig::new();
     let usb = MicrophoneId("micro-usb-1".to_owned());
-    rig.settings
-        .change(|settings| settings.microphone = usb_choice(&usb));
-    rig.catalog
-        .connect(vec![MicrophoneId("micro-integre".to_owned())]);
+    rig.settings.choose_microphone(usb_choice(&usb));
+    rig.mac
+        .microphones
+        .connect(&[microphone("micro-integre", "Micro intégré")]);
 
     rig.tap();
 
     assert_eq!(rig.engine.requests()[0].microphone, None);
-    assert_eq!(rig.catalog.asked(), 1);
+    assert_eq!(rig.mac.microphones.asked(), 1);
     assert_eq!(
-        application::ports::SettingsStore::load(&rig.settings).microphone,
+        rig.settings.current().microphone,
         usb_choice(&usb),
         "le micro choisi reste dans les Réglages"
     );
@@ -131,9 +132,10 @@ fn a_chosen_microphone_that_is_unplugged_gives_no_microphone_to_the_engine() {
 fn a_chosen_microphone_that_is_plugged_is_given_to_the_engine() {
     let mut rig = Rig::new();
     let usb = MicrophoneId("micro-usb-1".to_owned());
-    rig.settings
-        .change(|settings| settings.microphone = usb_choice(&usb));
-    rig.catalog.connect(vec![usb.clone()]);
+    rig.settings.choose_microphone(usb_choice(&usb));
+    rig.mac
+        .microphones
+        .connect(&[microphone("micro-usb-1", "Micro USB")]);
 
     rig.tap();
 
@@ -143,21 +145,21 @@ fn a_chosen_microphone_that_is_plugged_is_given_to_the_engine() {
 #[test]
 fn the_mac_default_microphone_does_not_ask_the_catalog() {
     let mut rig = Rig::new();
-    rig.catalog
-        .connect(vec![MicrophoneId("micro-usb-1".to_owned())]);
+    rig.mac
+        .microphones
+        .connect(&[microphone("micro-usb-1", "Micro USB")]);
 
     rig.tap();
 
     assert_eq!(rig.engine.requests()[0].microphone, None);
-    assert_eq!(rig.catalog.asked(), 0);
+    assert_eq!(rig.mac.microphones.asked(), 0);
 }
 
 #[test]
 fn the_dictation_language_of_the_settings_is_given_to_the_engine() {
     let mut rig = Rig::new();
-    let language = domain::settings::DictationLanguage("fr-FR".to_owned());
-    rig.settings
-        .change(|settings| settings.dictation_language = Some(language.clone()));
+    let language = language("de-DE");
+    rig.settings.choose_language(language.clone());
 
     rig.tap();
 

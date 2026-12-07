@@ -11,6 +11,7 @@ use infrastructure::engine::contract::{parse_line, parse_microphones};
 use infrastructure::engine::swift_microphones::SwiftMicrophoneCatalog;
 use infrastructure::engine::swift_transcriber::SwiftTranscriber;
 use std::process::{Command, Output, Stdio};
+use std::sync::Arc;
 
 /// Lance `vox-moteur` avec ces arguments, entrée fermée, et rend ce qu'il a fait.
 fn vox_moteur(args: &[&str]) -> Output {
@@ -36,11 +37,11 @@ fn the_list_of_microphones_follows_the_contract() {
     assert!(output.status.success(), "{:?}", output.status);
     let lines = lines(&output);
     assert_eq!(lines.len(), 1, "une seule ligne : {lines:?}");
-    let ids = parse_microphones(lines[0].as_bytes())
+    let microphones = parse_microphones(lines[0].as_bytes())
         .unwrap_or_else(|| panic!("réponse lisible : {}", lines[0]));
     assert_eq!(
         SwiftMicrophoneCatalog::vox_moteur().connected(),
-        ids,
+        microphones,
         "le catalogue lit le vrai programme"
     );
 }
@@ -89,8 +90,7 @@ fn rig_with(transcriber: SwiftTranscriber) -> Rig {
         beeps: Box::new(rig.beeps.clone()),
         display: Box::new(rig.display.clone()),
         permissions: Box::new(rig.permissions.clone()),
-        settings: Box::new(rig.settings.clone()),
-        microphones: Box::new(rig.catalog.clone()),
+        settings: Arc::clone(&rig.settings),
         clock: Box::new(FakeClock::clone(&rig.clock)),
     };
     rig.dictate = Dictate::new(ports, rig.requests.feedback());

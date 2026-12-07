@@ -149,8 +149,7 @@ fn the_beeps_setting_is_read_at_each_start() {
     let mut rig = Rig::new();
     rig.listening();
     rig.tap();
-    rig.settings
-        .change(|settings| settings.beeps = domain::settings::Beeps::On);
+    rig.settings.set_beeps(domain::settings::Beeps::On);
 
     rig.listening();
 

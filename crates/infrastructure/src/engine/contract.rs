@@ -3,7 +3,7 @@
 
 use crate::bounded_lines::json_message;
 use domain::dictation::{EngineEvent, MicLevel};
-use domain::settings::MicrophoneId;
+use domain::settings::{Microphone, MicrophoneId};
 use serde::{Deserialize, Serialize};
 
 /// Un message de `vox-moteur`.
@@ -88,20 +88,23 @@ pub struct MicrophonesReply {
 pub struct MicrophoneEntry {
     /// Identifiant du micro, donné par macOS.
     pub id: String,
-    /// Nom du micro, pour les Réglages ; ignoré par la dictée.
+    /// Nom du micro, pour les Réglages ; vide s'il manque.
     #[serde(default)]
     pub name: String,
 }
 
-/// Les identifiants des micros d'une réponse de `vox-moteur microphones` ; `None` pour une réponse illisible.
+/// Les micros (identifiant et nom) d'une réponse de `vox-moteur microphones` ; `None` pour une réponse illisible.
 #[must_use]
-pub fn parse_microphones(line: &[u8]) -> Option<Vec<MicrophoneId>> {
+pub fn parse_microphones(line: &[u8]) -> Option<Vec<Microphone>> {
     let reply = json_message::<MicrophonesReply>(line)?;
     Some(
         reply
             .microphones
             .into_iter()
-            .map(|entry| MicrophoneId(entry.id))
+            .map(|entry| Microphone {
+                id: MicrophoneId(entry.id),
+                name: entry.name,
+            })
             .collect(),
     )
 }

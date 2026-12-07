@@ -3,12 +3,12 @@
 
 use application::ports::{
     BeepPlayer, BeepUnavailable, Clock, DictationDisplay, EngineRequest, EngineSession, EngineSink,
-    EngineUnavailable, MicrophoneCatalog, Moment, PermissionsSource, SecureInputState,
-    SettingsStore, TextWriter, Transcriber, WriteDone,
+    EngineUnavailable, Moment, PermissionsSource, SecureInputState, TextWriter, Transcriber,
+    WriteDone,
 };
 use domain::dictation::{Beep, EngineSignal, IconState, MicLevel, PanelView, SessionId};
 use domain::permission::{AccessibilityState, PermissionState, Permissions};
-use domain::settings::{MicrophoneId, Settings};
+use domain::settings::LocalDateTime;
 use domain::writing::{SecureInput, TextToWrite, WriteOutcome};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
@@ -93,6 +93,10 @@ impl Clock for FakeClock {
     fn wait(&self, duration: Duration) {
         let ms = u64::try_from(duration.as_millis()).expect("durée raisonnable");
         self.state.with(|clock| clock.now_ms += ms);
+    }
+
+    fn local_now(&self) -> Option<LocalDateTime> {
+        panic!("la dictée ne lit jamais l'heure locale")
     }
 }
 
@@ -618,54 +622,5 @@ impl FakePermissions {
 impl PermissionsSource for FakePermissions {
     fn current(&self) -> Permissions {
         self.state.with(|permissions| *permissions)
-    }
-}
-
-/// Faux réglages, changeables pendant le test.
-#[derive(Debug, Clone, Default)]
-pub(crate) struct FakeSettings {
-    state: Shared<Settings>,
-}
-
-impl FakeSettings {
-    pub(crate) fn change(&self, change: impl FnOnce(&mut Settings)) {
-        self.state.with(change);
-    }
-}
-
-impl SettingsStore for FakeSettings {
-    fn load(&self) -> Settings {
-        self.state.with(|settings| settings.clone())
-    }
-}
-
-#[derive(Debug, Default)]
-struct CatalogState {
-    connected: Vec<MicrophoneId>,
-    asked: usize,
-}
-
-/// Faux catalogue des micros : les micros branchés, et le nombre de fois où il a été interrogé.
-#[derive(Debug, Clone, Default)]
-pub(crate) struct FakeCatalog {
-    state: Shared<CatalogState>,
-}
-
-impl FakeCatalog {
-    pub(crate) fn connect(&self, microphones: Vec<MicrophoneId>) {
-        self.state.with(|catalog| catalog.connected = microphones);
-    }
-
-    pub(crate) fn asked(&self) -> usize {
-        self.state.with(|catalog| catalog.asked)
-    }
-}
-
-impl MicrophoneCatalog for FakeCatalog {
-    fn connected(&self) -> Vec<MicrophoneId> {
-        self.state.with(|catalog| {
-            catalog.asked += 1;
-            catalog.connected.clone()
-        })
     }
 }

@@ -22,7 +22,7 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Quand l'utilisateur active les bips dans les Réglages, puis démarre une dictée sans relancer l'application
 - Alors un bip est joué au début de l'écoute
 - Niveau : 2 (cas d'usage, faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.appliquer.valeurs-par-defaut
 - Étant donné aucun fichier des réglages, la langue préférée du Mac `fr-FR` et macOS qui sait transcrire `fr-FR`
@@ -70,7 +70,7 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Et le fichier des réglages garde exactement son contenu d'origine, octet pour octet, et aucun fichier n'est mis de côté
 - Et, après une relance, les bips sont désactivés
 - Niveau : 2 (cas d'usage, faux fichier des réglages qui refuse l'écriture) et 3 (adaptateur : fichier et dossier en lecture seule)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs, crates/application/tests/regler/enregistrer.rs
 
 ##### reglages.appliquer.fichier-verrouille-sous-le-controle-change
 - Étant donné un fichier des réglages lisible avec le raccourci de dictée « ⌘ droite » et le micro de macOS, que l'application ne peut pas réécrire (fichier et dossier en lecture seule), et le faux catalogue des micros avec « Micro USB » (`micro-usb-1`)
@@ -79,14 +79,14 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Et le message « Impossible d'enregistrer les réglages. » s'affiche sous le contrôle changé (« Raccourci » ou « Micro »), et sous aucun autre contrôle
 - Et le fichier des réglages garde exactement son contenu d'origine, octet pour octet
 - Niveau : 2 (cas d'usage, faux fichier des réglages qui refuse l'écriture, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs, crates/application/tests/surveiller/choisir.rs
 
 ##### reglages.appliquer.bips-pendant-la-dictee
 - Étant donné les bips désactivés et une dictée en écoute, démarrée sans bip
 - Quand l'utilisateur active les bips dans les Réglages, puis arrête la dictée
 - Alors le bip de fin est joué : chaque bip suit le réglage au moment où il est dû
 - Niveau : 2 (cas d'usage, faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.appliquer.modification-externe
 - Étant donné l'application lancée avec les bips désactivés
@@ -146,7 +146,7 @@ Origine : critère `dictee.ecrire.reglages-de-vox`, déplacé de la spécificati
 - Alors à chaque réouverture le champ « Essai de la dictée » est vide
 - Et le fichier des réglages est inchangé, octet pour octet, et ne contient pas « Bonjour. »
 - Niveau : 2 (cas d'usage, faux d'interface : rien n'est enregistré), 3 (adaptateur : fichier des réglages) et 3 (fenêtre : champ vide à la réouverture)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/ouvrir.rs
 
 ##### reglages.recevoir-la-dictee.raccourcis-d-edition
 - Étant donné les Réglages au premier plan, le curseur dans le champ « Essai de la dictée » qui contient « Bonjour le monde », le presse-papiers qui contient « Salut » (sauvegardé et rendu par le test)
@@ -179,21 +179,21 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Quand l'utilisateur ouvre les Réglages
 - Alors la langue de dictée est « Français (France) »
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/langue.rs
 
 ##### reglages.choisir-la-langue-de-dictee.liste
 - Étant donné un faux catalogue des langues de dictée qui sait transcrire exactement `fr-FR`, `de-DE` et `en-US`
 - Quand l'utilisateur ouvre la liste des langues de dictée dans les Réglages
 - Alors la liste proposée contient exactement `fr-FR`, `de-DE` et `en-US`, ni plus ni moins
 - Niveau : 2 (cas d'usage, faux catalogue des langues de dictée, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/langue.rs
 
 ##### reglages.choisir-la-langue-de-dictee.ordre-alphabetique
 - Étant donné un faux catalogue des langues de dictée qui rend, dans cet ordre, `fr-FR`, `en-US` et `de-DE`
 - Quand l'utilisateur ouvre la liste des langues de dictée dans les Réglages
 - Alors la liste montre, dans cet ordre, « Deutsch (Deutschland) », « English (United States) » et « Français (France) »
 - Niveau : 2 (cas d'usage, faux catalogue des langues de dictée, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/langue.rs
 
 ##### reglages.choisir-la-langue-de-dictee.catalogue-de-macos
 - Étant donné les langues que macOS sait transcrire sur ce Mac, lues directement auprès de macOS par le test
@@ -207,14 +207,14 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Quand une dictée démarre
 - Alors le faux moteur de dictée reçoit la langue de dictée `en-US`
 - Niveau : 2 (cas d'usage, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.choisir-la-langue-de-dictee.variante
 - Étant donné macOS qui sait transcrire `fr-FR`, `de-DE` et `en-US`, la seule langue préférée du Mac `fr-BE`, et aucun choix de l'utilisateur
 - Quand l'utilisateur ouvre les Réglages
 - Alors la langue de dictée est `fr-FR`
 - Niveau : 2 (cas d'usage, faux catalogue des langues de dictée)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/langue.rs
 
 ##### reglages.choisir-la-langue-de-dictee.pendant-la-dictee
 - Étant donné une dictée en cours avec la langue de dictée `fr-FR`
@@ -228,21 +228,21 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Quand la langue du Mac passe à l'allemand et que l'application se relance
 - Alors la langue de dictée est toujours « English (United States) »
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/langue.rs
 
 ##### reglages.choisir-la-langue-de-dictee.premiere-langue-transcrite
 - Étant donné macOS qui sait transcrire `fr-FR`, `de-DE` et `en-US`, les langues préférées du Mac « breton » puis « allemand (Allemagne) », et aucun choix de l'utilisateur
 - Quand l'utilisateur ouvre les Réglages
 - Alors la langue de dictée est `de-DE`
 - Niveau : 2 (cas d'usage, faux catalogue des langues de dictée)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/langue.rs
 
 ##### reglages.choisir-la-langue-de-dictee.anglais-a-defaut
 - Étant donné macOS qui sait transcrire `fr-FR`, `de-DE` et `en-US`, la seule langue préférée du Mac « breton », et aucun choix de l'utilisateur
 - Quand l'utilisateur ouvre les Réglages
 - Alors la langue de dictée est `en-US`
 - Niveau : 2 (cas d'usage, faux catalogue des langues de dictée)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/langue.rs
 
 ##### reglages.choisir-la-langue-de-dictee.choix-plus-transcrit
 - Étant donné la langue de dictée `it-IT` enregistrée dans le fichier des réglages, la langue préférée du Mac `fr-FR`, et un faux catalogue des langues de dictée qui sait transcrire exactement `fr-FR`, `de-DE` et `en-US`
@@ -250,14 +250,14 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Alors la langue de dictée affichée est « Français (France) » et le faux moteur de dictée reçoit `fr-FR`
 - Et le fichier des réglages n'est pas mis de côté
 - Niveau : 2 (cas d'usage, faux catalogue des langues de dictée, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.choisir-la-langue-de-dictee.choix-plus-transcrit-garde
 - Étant donné la langue de dictée `it-IT` enregistrée, que le faux catalogue des langues de dictée ne sait pas transcrire au lancement
 - Quand l'utilisateur active seulement les bips, puis l'application se relance avec un faux catalogue qui sait de nouveau transcrire `it-IT`
 - Alors la langue de dictée est `it-IT` : un choix de l'utilisateur n'est jamais remplacé par un défaut dans le fichier des réglages
 - Niveau : 2 (cas d'usage, faux catalogue des langues de dictée) et 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/langue.rs
 
 ##### reglages.choisir-la-langue-de-dictee.identifiant-casse-differente
 - Étant donné un fichier des réglages lisible qui contient les bips activés et la langue de dictée `en-us` (casse différente de `en-US`), la langue préférée du Mac `fr-FR`, et macOS qui sait transcrire `fr-FR` et `en-US`
@@ -271,7 +271,7 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Quand l'utilisateur ouvre les Réglages, puis la liste des langues de dictée
 - Alors la langue de dictée est « English (United States) », seule dans la liste, et les Réglages s'ouvrent sans erreur
 - Niveau : 2 (cas d'usage, faux catalogue des langues de dictée, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/langue.rs
 
 ### reglages.choisir-le-micro
 Le système doit proposer les micros branchés, celui de macOS par défaut.
@@ -283,7 +283,7 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Quand l'utilisateur ouvre les Réglages
 - Alors la liste propose exactement « Micro de macOS », choisi par défaut, « Micro USB » et « Casque Bluetooth »
 - Niveau : 2 (cas d'usage, faux catalogue des micros)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/micros.rs
 
 ##### reglages.choisir-le-micro.choisi-debranche
 - Étant donné le micro « Micro USB » choisi dans les Réglages, puis débranché
@@ -291,14 +291,14 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Alors le micro choisi affiché est « Micro USB (débranché) »
 - Et une dictée qui démarre ne transmet aucun identifiant de micro au faux moteur de dictée, qui ouvrira le micro par défaut de macOS
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs, crates/application/tests/regler/micros.rs
 
 ##### reglages.choisir-le-micro.choisi-branche
 - Étant donné un faux catalogue des micros qui contient « Micro USB », d'identifiant `micro-usb-1`, branché, et ce micro choisi dans les Réglages
 - Quand une dictée démarre
 - Alors le faux moteur de dictée reçoit l'identifiant de micro `micro-usb-1`
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.choisir-le-micro.micro-ouvert-par-le-moteur
 - Étant donné l'identifiant de l'appareil d'entrée par défaut du Mac de test, lu auprès de macOS par le test
@@ -319,7 +319,7 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Quand l'utilisateur ouvre la liste des micros dans les Réglages
 - Alors la liste propose exactement « Micro de macOS », choisi
 - Niveau : 2 (cas d'usage, faux catalogue des micros)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/micros.rs
 
 ##### reglages.choisir-le-micro.noms-identiques
 - Étant donné un faux catalogue des micros qui contient, dans cet ordre, deux micros nommés « Micro USB », d'identifiants `micro-usb-1` et `micro-usb-2`
@@ -327,21 +327,21 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Alors la liste propose « Micro de macOS », « Micro USB » et « Micro USB (2) », trois noms distincts
 - Et le faux moteur de dictée reçoit l'identifiant de micro `micro-usb-2`
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs, crates/application/tests/regler/micros.rs
 
 ##### reglages.choisir-le-micro.nom-unicode
 - Étant donné un faux catalogue des micros qui contient « Micro de Léa 🎙 », d'identifiant `micro-lea`
 - Quand l'utilisateur ouvre la liste des micros
 - Alors la liste propose « Micro de Léa 🎙 », exactement
 - Niveau : 2 (cas d'usage, faux catalogue des micros)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/micros.rs
 
 ##### reglages.choisir-le-micro.rebranche
 - Étant donné le micro « Micro USB », d'identifiant `micro-usb-1`, choisi dans les Réglages, débranché puis rebranché
 - Quand l'utilisateur ouvre les Réglages, puis démarre une dictée
 - Alors le micro choisi affiché est « Micro USB », sans mention « (débranché) », et le faux moteur de dictée reçoit l'identifiant de micro `micro-usb-1`
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs, crates/application/tests/regler/micros.rs
 
 ##### reglages.choisir-le-micro.debranche-pendant-la-dictee
 - Étant donné le micro « Micro USB », d'identifiant `micro-usb-1`, choisi, et une dictée en écoute avec ce micro, avec le texte fixé « Bonjour. »
@@ -349,7 +349,7 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Alors « Bonjour. » est écrit et le message « La dictée s'est arrêtée. » apparaît dans le panneau d'écoute
 - Et la dictée suivante ne transmet aucun identifiant de micro au faux moteur de dictée, et les Réglages montrent « Micro USB (débranché) »
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.choisir-le-micro.change-pendant-la-dictee
 - Étant donné le micro de macOS, un faux catalogue qui contient « Micro USB » (identifiant `micro-usb-1`), et une dictée en écoute
@@ -357,21 +357,21 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Alors la dictée en cours continue sans être relancée : le faux moteur de dictée n'a été lancé qu'une fois, sans identifiant de micro
 - Et la dictée suivante transmet l'identifiant de micro `micro-usb-1`
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.choisir-le-micro.liste-relue-a-l-ouverture
 - Étant donné les Réglages ouverts et un faux catalogue des micros vide
 - Quand « Casque Bluetooth » est branché (ajouté au faux catalogue), puis l'utilisateur ouvre la liste des micros
 - Alors la liste propose « Micro de macOS » et « Casque Bluetooth » : la liste est relue à chaque ouverture
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/micros.rs
 
 ##### reglages.choisir-le-micro.retour-au-micro-de-macos
 - Étant donné « Micro USB », d'identifiant `micro-usb-1`, branché et choisi
 - Quand l'utilisateur choisit « Micro de macOS », relance l'application, puis démarre une dictée
 - Alors le micro affiché est « Micro de macOS » et le faux moteur de dictée ne reçoit aucun identifiant de micro, alors que « Micro USB » est toujours branché
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur) et 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs, crates/application/tests/regler/micros.rs
 
 ### reglages.lancer-a-l-ouverture-de-session
 Là où le lancement à l'ouverture de session est activé, le système doit démarrer l'application à l'ouverture de la session macOS.
@@ -384,21 +384,21 @@ Là où le lancement à l'ouverture de session est activé, le système doit dé
 - Alors la case « Lancer à l'ouverture de session » est décochée, sans message
 - Et le service de lancement ne reçoit aucune demande d'inscription ni de retrait
 - Niveau : 2 (cas d'usage, faux service de lancement)
-- Test : ✅ crates/domain/tests/reglages/lancement.rs
+- Test : ✅ crates/application/tests/lancer/etat.rs, crates/domain/tests/reglages/lancement.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.activer
 - Étant donné « Lancer à l'ouverture de session » décoché
 - Quand l'utilisateur le coche
 - Alors l'application est inscrite auprès de macOS pour démarrer à l'ouverture de session
 - Niveau : 2 (cas d'usage, faux service de lancement)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/basculer.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.desactiver
 - Étant donné « Lancer à l'ouverture de session » coché
 - Quand l'utilisateur le décoche
 - Alors l'application n'est plus inscrite auprès de macOS pour démarrer à l'ouverture de session
 - Niveau : 2 (cas d'usage, faux service de lancement)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/basculer.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.echec
 - Étant donné « Lancer à l'ouverture de session » décoché et macOS qui refuse l'inscription
@@ -406,7 +406,7 @@ Là où le lancement à l'ouverture de session est activé, le système doit dé
 - Alors la case revient décochée
 - Et le message « Impossible d'activer le lancement à l'ouverture de session. » s'affiche sous la case « Lancer à l'ouverture de session »
 - Niveau : 2 (cas d'usage, faux service de lancement qui refuse)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/basculer.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.approbation-requise
 - Étant donné « Lancer à l'ouverture de session » décoché et un faux service de lancement qui accepte l'inscription mais rend ensuite l'état « approbation demandée » (MALOREAN_VOX désactivé dans Réglages système › Général › Ouverture)
@@ -415,14 +415,14 @@ Là où le lancement à l'ouverture de session est activé, le système doit dé
 - Et le message « Impossible d'activer le lancement à l'ouverture de session. » s'affiche sous la case « Lancer à l'ouverture de session »
 - Et aucune autre fenêtre ne s'ouvre (pas d'ouverture des Réglages système)
 - Niveau : 2 (cas d'usage, faux service de lancement)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/basculer.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.approbation-demandee-a-l-ouverture
 - Étant donné un faux service de lancement qui rend l'état « approbation demandée »
 - Quand l'utilisateur ouvre les Réglages
 - Alors la case « Lancer à l'ouverture de session » est décochée, sans message
 - Niveau : 2 (cas d'usage, faux service de lancement)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/etat.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.echec-de-la-desactivation
 - Étant donné « Lancer à l'ouverture de session » coché et macOS qui refuse de retirer l'inscription
@@ -430,21 +430,21 @@ Là où le lancement à l'ouverture de session est activé, le système doit dé
 - Alors la case revient cochée
 - Et le message « Impossible de désactiver le lancement à l'ouverture de session. » s'affiche sous la case « Lancer à l'ouverture de session »
 - Niveau : 2 (cas d'usage, faux service de lancement qui refuse)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/basculer.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.message-efface
 - Étant donné le message « Impossible d'activer le lancement à l'ouverture de session. » sous la case décochée, et macOS qui accepte désormais l'inscription
 - Quand l'utilisateur coche la case
 - Alors la case est cochée, l'application est inscrite, et le message disparaît
 - Niveau : 2 (cas d'usage, faux service de lancement)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/basculer.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.etat-reel
 - Étant donné le lancement à l'ouverture de session activé dans les Réglages, puis l'application retirée par l'utilisateur dans les Réglages système (le faux service de lancement la dit non inscrite)
 - Quand l'utilisateur ouvre les Réglages
 - Alors la case « Lancer à l'ouverture de session » est décochée : elle montre l'état réel de l'inscription auprès de macOS
 - Niveau : 2 (cas d'usage, faux service de lancement)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/etat.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.fichier-sans-effet
 - Étant donné un fichier des réglages lisible qui contient, en plus des bips activés, un champ de lancement à l'ouverture de session activé, et un faux service de lancement qui dit l'application non inscrite
@@ -453,21 +453,21 @@ Là où le lancement à l'ouverture de session est activé, le système doit dé
 - Et le faux service de lancement n'a reçu aucune demande d'inscription
 - Et le fichier réécrit garde ce champ tel quel, comme tout champ inconnu
 - Niveau : 2 (cas d'usage, faux service de lancement) et 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/etat.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.reponse-tardive
 - Étant donné « Lancer à l'ouverture de session » décoché et un faux service de lancement qui accepte l'inscription mais ne répond qu'après 5 s
 - Quand l'utilisateur coche la case, ferme les Réglages avant la réponse, puis les rouvre après la réponse
 - Alors la case est cochée et aucun message n'est affiché
 - Niveau : 2 (cas d'usage, faux service de lancement en retard, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/basculer.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.deux-clics-rapides
 - Étant donné « Lancer à l'ouverture de session » décoché
 - Quand l'utilisateur coche puis décoche la case à 100 ms d'intervalle
 - Alors la case est décochée, l'application n'est pas inscrite, et le faux service de lancement a reçu l'inscription puis le retrait, dans cet ordre
 - Niveau : 2 (cas d'usage, faux service de lancement)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/basculer.rs
 
 ### reglages.lire-un-fichier-illisible
 Règle appliquée : ontologie › reglages.illisibles-mis-de-cote
@@ -605,14 +605,14 @@ Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages, le systè
 - Quand l'utilisateur choisit « Ouvrir l'accueil »
 - Alors l'accueil s'ouvre
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.rouvrir-l-accueil.pendant-la-dictee
 - Étant donné les Réglages ouverts et une dictée en écoute
 - Quand l'utilisateur choisit « Ouvrir l'accueil »
 - Alors le port d'affichage reçoit une seule demande d'ouverture de l'accueil, et la dictée reste en écoute : rien n'est écrit et le faux moteur de dictée ne reçoit aucun ordre d'arrêt
 - Niveau : 2 (cas d'usage, faux affichage, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.rouvrir-l-accueil.double-clic
 - Étant donné les Réglages ouverts et l'accueil fermé
@@ -682,7 +682,7 @@ Origine : critère `menu.proposer.reglages-une-seule-fenetre`, déplacé de l'ex
 - Quand l'utilisateur ferme les Réglages, puis les rouvre par « Réglages… »
 - Alors le contrôle « Raccourci » montre « ⌘ droite », n'est pas en attente d'un geste, et aucun message n'est affiché
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### reglages.ouvrir-une-seule-fenetre.sans-focus-a-l-ouverture
 - Étant donné le raccourci de dictée « ⌘ droite » et les Réglages fermés
@@ -750,14 +750,14 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur tapote ⌘ droite
 - Alors aucune dictée ne démarre et le panneau d'écoute n'apparaît pas
 - Niveau : 2 (cas d'usage) et 4 (bout en bout, Réglages pilotés par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.choisir.s-applique-tout-de-suite
 - Étant donné le raccourci de dictée « ⌘ droite », changé en « F5 » dans les Réglages
 - Quand l'utilisateur tapote ⌘ droite, puis presse F5, sans relancer l'application
 - Alors ⌘ droite ne déclenche rien et F5 bascule la dictée
 - Niveau : 2 (cas d'usage) et 3 (adaptateur : événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.choisir.garde-apres-relance
 - Étant donné le raccourci de dictée « F5 » choisi dans les Réglages
@@ -799,14 +799,14 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur presse F5, puis F6
 - Alors le raccourci de dictée devient « F5 » et le reste : après F5, le contrôle montre « F5 », n'est plus en attente d'un geste et garde le focus
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.choisir.au-clavier
 - Étant donné le raccourci de dictée « ⌘ droite » et le focus sur le contrôle « Raccourci », atteint par la touche Tab
 - Quand l'utilisateur presse Espace, puis Ctrl+Maj+D
 - Alors Espace met le contrôle en attente d'un geste (« Pressez un raccourci… ») sans changer le raccourci de dictée, puis le raccourci de dictée devient « ⌃⇧D »
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, Réglages pilotés par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.choisir.modificateurs-puis-touche
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -820,14 +820,14 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur presse ⌥ gauche, le maintient 800 ms, puis le relâche sans autre touche
 - Alors le raccourci de dictée reste « ⌘ droite », aucun message n'apparaît, et le contrôle reste en attente d'un geste
 - Niveau : 1 (domaine) et 2 (cas d'usage, horloge de test)
-- Test : ✅ crates/domain/tests/raccourci/choisir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.deux-modificateurs-maintenus
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse ⌘ gauche et ⇧ gauche ensemble, les maintient 800 ms, puis les relâche sans autre touche
 - Alors le raccourci de dictée reste « ⌘ droite », aucun message n'apparaît sous le contrôle « Raccourci », et le contrôle reste en attente d'un geste : une pression de F5 qui suit fait du raccourci de dictée « F5 »
 - Niveau : 1 (domaine) et 2 (cas d'usage, horloge de test)
-- Test : ✅ crates/domain/tests/raccourci/choisir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.ordre-des-modificateurs
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -842,14 +842,14 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Alors le raccourci de dictée devient « ⌘W », sans message sous le contrôle « Raccourci »
 - Et les Réglages restent ouverts : pendant l'attente d'un geste, ⌘W est un geste et ne ferme pas la fenêtre
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés)
-- Test : ✅ crates/domain/tests/raccourci/choisir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.cote-de-la-touche-seule
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur tapote ⌘ gauche, puis, hors des Réglages, tapote ⌘ droite, puis ⌘ gauche
 - Alors le raccourci de dictée devient « ⌘ gauche » ; le tapotement de ⌘ droite ne démarre aucune dictée, celui de ⌘ gauche en démarre une
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.choisir.verrouillage-des-majuscules
 - Étant donné le verrouillage des majuscules actif et le contrôle « Raccourci » en attente d'un geste
@@ -863,14 +863,14 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur tapote ⌘ droite
 - Alors le raccourci de dictée reste « ⌘ droite », sans message, et le contrôle n'est plus en attente d'un geste
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.choisir.pendant-la-dictee
 - Étant donné le raccourci de dictée « ⌘ droite » et une dictée en écoute, démarrée par ce raccourci, avec le texte fixé « Bonjour. »
 - Quand l'utilisateur choisit F5 dans le contrôle « Raccourci », puis tapote ⌘ droite, puis presse F5
 - Alors le choix de F5 n'arrête pas la dictée, le tapotement de ⌘ droite ne l'arrête pas, et la pression de F5 qui suit l'arrête et écrit « Bonjour. »
 - Niveau : 2 (cas d'usage, faux moteur, faux écrivain)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/raccourci.rs
 
 ### raccourci.refuser-une-touche-de-texte
 Si l'utilisateur choisit une lettre ou un chiffre sans ⌘ ni ⌃ (seul, ou avec Maj, Option ou les deux), alors le système doit refuser ce raccourci et montrer « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. ».
@@ -915,7 +915,7 @@ Si l'utilisateur choisit une lettre ou un chiffre sans ⌘ ni ⌃ (seul, ou avec
 - Alors le raccourci de dictée devient « F5 »
 - Et le message sous le contrôle « Raccourci » disparaît
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.refuser-une-touche-de-texte.non-garde
 - Étant donné le raccourci de dictée « ⌘ droite » et Maj+A refusé dans le contrôle « Raccourci »
@@ -1029,7 +1029,7 @@ Si l'utilisateur fait dans le contrôle « Raccourci » un geste qui n'est ni un
 - Et le message « Ce geste ne peut pas servir de raccourci. » apparaît sous le contrôle « Raccourci »
 - Et le contrôle « Raccourci » reste en attente d'un geste : une pression de F5 qui suit, sans cliquer de nouveau sur le contrôle, fait du raccourci de dictée « F5 »
 - Niveau : 1 (domaine) et 2 (cas d'usage, pour l'attente)
-- Test : ✅ crates/domain/tests/raccourci/refuser.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/domain/tests/raccourci/refuser.rs
 
 ##### raccourci.refuser-un-geste-hors-des-formes.reste-en-attente
 - Étant donné le raccourci de dictée « ⌘ droite » et ⌘ gauche et ⇧ gauche tapotés ensemble, refusés dans le contrôle « Raccourci »
@@ -1037,7 +1037,7 @@ Si l'utilisateur fait dans le contrôle « Raccourci » un geste qui n'est ni un
 - Alors le raccourci de dictée devient « F5 »
 - Et le message sous le contrôle « Raccourci » disparaît
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.refuser-un-geste-hors-des-formes.ponctuation-seule
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -1060,7 +1060,7 @@ Si l'utilisateur fait dans le contrôle « Raccourci » un geste qui n'est ni un
 - Quand l'utilisateur presse ensuite F13
 - Alors un seul message est affiché sous le contrôle « Raccourci » : « Ce geste ne peut pas servir de raccourci. »
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ### raccourci.refuser-un-raccourci-de-macos
 Règle appliquée : ontologie › raccourci.pas-celui-de-macos
@@ -1075,14 +1075,14 @@ Si l'utilisateur choisit un raccourci déjà pris par macOS, alors le système d
 - Alors le raccourci de dictée ne change pas
 - Et le message « Ce raccourci est déjà pris par macOS. » apparaît sous le contrôle « Raccourci »
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS) et 3 (adaptateur : le test lit d'abord le vrai catalogue des raccourcis de macOS du Mac de test et presse un raccourci qui y figure, ⌘Espace s'il y est actif)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.refuser-un-raccourci-de-macos.autre-application
 - Étant donné « ⌃⇧D » pris par une autre application, et absent du faux catalogue des raccourcis de macOS
 - Quand l'utilisateur presse Ctrl+Maj+D dans le contrôle « Raccourci »
 - Alors le raccourci de dictée devient « ⌃⇧D », sans message sous le contrôle « Raccourci »
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.refuser-un-raccourci-de-macos.reste-en-attente
 - Étant donné le raccourci de dictée « ⌘ droite » et ⌘Espace refusé dans le contrôle « Raccourci » car pris par macOS
@@ -1090,21 +1090,21 @@ Si l'utilisateur choisit un raccourci déjà pris par macOS, alors le système d
 - Alors le raccourci de dictée devient « F5 »
 - Et le message sous le contrôle « Raccourci » disparaît
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.refuser-un-raccourci-de-macos.desactive-dans-macos
 - Étant donné le raccourci de Spotlight « ⌘Espace » désactivé dans macOS (inactif dans le faux catalogue des raccourcis de macOS)
 - Quand l'utilisateur presse ⌘Espace dans le contrôle « Raccourci »
 - Alors le raccourci de dictée devient « ⌘Espace », sans message sous le contrôle « Raccourci »
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.refuser-un-raccourci-de-macos.modificateurs-differents
 - Étant donné « ⌘Espace » actif dans le faux catalogue des raccourcis de macOS, et « ⇧⌘Espace » absent
 - Quand l'utilisateur presse Maj+Cmd+Espace dans le contrôle « Raccourci »
 - Alors le raccourci de dictée devient « ⇧⌘Espace », sans message sous le contrôle « Raccourci »
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.refuser-un-raccourci-de-macos.dans-le-fichier
 - Étant donné un fichier des réglages lisible qui contient les bips activés et le raccourci de dictée « ⌘Espace », actif dans le faux catalogue des raccourcis de macOS
@@ -1112,14 +1112,14 @@ Si l'utilisateur choisit un raccourci déjà pris par macOS, alors le système d
 - Alors le raccourci de dictée en vigueur est « ⌘ droite » (valeur par défaut), les bips sont activés, et le fichier n'est pas mis de côté
 - Et « ⌘Espace » reste dans le fichier des réglages, inchangé, tant que l'utilisateur ne choisit pas un autre raccourci
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/regler/raccourci.rs
 
 ##### raccourci.refuser-un-raccourci-de-macos.catalogue-illisible
 - Étant donné un faux catalogue des raccourcis de macOS qui ne peut pas être lu
 - Quand l'utilisateur presse Ctrl+Maj+D dans le contrôle « Raccourci »
 - Alors le raccourci de dictée devient « ⌃⇧D », sans message sous le contrôle « Raccourci »
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS en échec)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ### raccourci.annuler-l-attente
 Quand l'utilisateur clique ailleurs dans les Réglages, ou clique une seconde fois sur le contrôle « Raccourci », pendant que ce contrôle attend un geste, le système doit mettre fin à l'attente sans changer le raccourci de dictée.
@@ -1132,7 +1132,7 @@ Quand l'utilisateur clique ailleurs dans les Réglages, ou clique une seconde fo
 - Alors le contrôle « Raccourci » n'est plus en attente d'un geste et montre « ⌘ droite »
 - Et le raccourci de dictée reste « ⌘ droite » : le tapotement de ⌘ droite démarre une dictée
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.annuler-l-attente.second-clic
 - Étant donné le raccourci de dictée « ⌘ droite », aucune dictée en cours et le contrôle « Raccourci » en attente d'un geste, qui montre « Pressez un raccourci… »
@@ -1140,7 +1140,7 @@ Quand l'utilisateur clique ailleurs dans les Réglages, ou clique une seconde fo
 - Alors le contrôle « Raccourci » n'est plus en attente d'un geste et montre « ⌘ droite »
 - Et le raccourci de dictée reste « ⌘ droite » : le tapotement de ⌘ droite démarre une dictée
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, Réglages pilotés par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.annuler-l-attente.fermeture
 - Étant donné le raccourci de dictée « ⌘ droite », aucune dictée en cours et le contrôle « Raccourci » en attente d'un geste
@@ -1148,14 +1148,14 @@ Quand l'utilisateur clique ailleurs dans les Réglages, ou clique une seconde fo
 - Alors le tapotement de ⌘ droite démarre une dictée
 - Et, aux Réglages rouverts, le contrôle « Raccourci » montre « ⌘ droite » et n'est pas en attente d'un geste
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, Réglages pilotés par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.annuler-l-attente.perte-du-premier-plan
 - Étant donné le raccourci de dictée « ⌘ droite », aucune dictée en cours et le contrôle « Raccourci » en attente d'un geste
 - Quand une autre application passe au premier plan, puis l'utilisateur y tapote ⌘ droite
 - Alors le contrôle « Raccourci » n'est plus en attente d'un geste, le raccourci de dictée reste « ⌘ droite », et le tapotement démarre une dictée
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ### raccourci.retablir
 Quand l'utilisateur choisit « Rétablir le raccourci par défaut », le système doit remettre le raccourci de dictée à « ⌘ droite ».
@@ -1174,28 +1174,28 @@ Quand l'utilisateur choisit « Rétablir le raccourci par défaut », le systèm
 - Quand l'utilisateur choisit « Rétablir le raccourci par défaut »
 - Alors le raccourci de dictée reste « ⌘ droite », sans message, et une dictée démarre toujours au tapotement de ⌘ droite
 - Niveau : 1 (domaine) et 2 (cas d'usage)
-- Test : ✅ crates/domain/tests/raccourci/retablir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/domain/tests/raccourci/retablir.rs
 
 ##### raccourci.retablir.pendant-l-attente
 - Étant donné le raccourci de dictée « F5 » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur choisit « Rétablir le raccourci par défaut »
 - Alors le contrôle « Raccourci » n'est plus en attente d'un geste et montre « ⌘ droite », et le raccourci de dictée est « ⌘ droite »
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.retablir.efface-le-message
 - Étant donné le raccourci de dictée « F5 » et Maj+A refusé dans le contrôle « Raccourci », avec son message
 - Quand l'utilisateur choisit « Rétablir le raccourci par défaut »
 - Alors le raccourci de dictée est « ⌘ droite » et le message sous le contrôle « Raccourci » disparaît
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ##### raccourci.retablir.s-applique-et-se-garde
 - Étant donné le raccourci de dictée « F5 »
 - Quand l'utilisateur choisit « Rétablir le raccourci par défaut », presse F5, tapote ⌘ droite, puis relance l'application
 - Alors F5 ne déclenche rien, le tapotement de ⌘ droite démarre une dictée, et après la relance le raccourci de dictée est toujours « ⌘ droite »
 - Niveau : 2 (cas d'usage) et 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/surveiller/choisir.rs
 
 ## Règles de l'ontologie appliquées
 

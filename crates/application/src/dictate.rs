@@ -2,19 +2,18 @@
 //! file (demandes, signaux du moteur de dictée, fin de l'écriture, passage du temps) et traite une entrée à la fois :
 //! aucun état partagé, aucune vérification séparée de l'action.
 
+use crate::adjust_settings::AdjustSettings;
 use crate::dictation_requests::{DictationInput, Feedback, post};
 use crate::ports::{
-    BeepPlayer, BeepUnavailable, Clock, DictationDisplay, EngineRequest, EngineSession,
-    MicrophoneCatalog, Moment, PermissionsSource, SecureInputState, SettingsStore, TextWriter,
-    Transcriber,
+    BeepPlayer, BeepUnavailable, Clock, DictationDisplay, EngineRequest, EngineSession, Moment,
+    PermissionsSource, SecureInputState, TextWriter, Transcriber,
 };
 use domain::dictation::{Beep, Dictation, DictationState, Effect, Request, SessionId, Step};
 use domain::permission::may_dictate;
-use domain::settings::{
-    Beeps, DictationLanguage, MicrophoneChoice, MicrophoneId, Settings, microphone_to_open,
-};
+use domain::settings::{Beeps, DictationLanguage, MicrophoneId};
 use domain::writing::{TextToWrite, WriteOutcome};
 use std::fmt;
+use std::sync::Arc;
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::Duration;
 
@@ -35,10 +34,8 @@ pub struct DictationPorts {
     pub display: Box<dyn DictationDisplay + Send>,
     /// État des autorisations.
     pub permissions: Box<dyn PermissionsSource + Send>,
-    /// Réglages.
-    pub settings: Box<dyn SettingsStore + Send>,
-    /// Catalogue des micros.
-    pub microphones: Box<dyn MicrophoneCatalog + Send>,
+    /// Réglages en vigueur : langue et micro lus au démarrage de chaque dictée, bips au moment où chacun est dû.
+    pub settings: Arc<AdjustSettings>,
     /// Horloge.
     pub clock: Box<dyn Clock + Send>,
 }
@@ -66,7 +63,8 @@ pub struct Dictate {
     ports: DictationPorts,
     feedback: Feedback,
     dictation: Dictation,
-    settings: Settings,
+    /// Le micro à ouvrir, lu avec la langue au démarrage de la dictée et remis au moteur de dictée qui la lance.
+    microphone: Option<MicrophoneId>,
     engine: Option<Engine>,
     stopping: Vec<StoppingEngine>,
 }
@@ -88,7 +86,7 @@ impl Dictate {
             ports,
             feedback,
             dictation: Dictation::new(),
-            settings: Settings::default(),
+            microphone: None,
             engine: None,
             stopping: Vec::new(),
         }
@@ -148,31 +146,31 @@ impl Dictate {
     }
 
     /// Une demande de l'utilisateur. Une demande qui démarre une dictée exige les autorisations, lues à cet instant
-    /// (règle `autorisation.requise-pour-dicter`) : sans elles, l'accueil s'ouvre et rien d'autre ne change.
+    /// (règle `autorisation.requise-pour-dicter`) : sans elles, l'accueil s'ouvre et rien d'autre ne change. Avec
+    /// elles, la langue et le micro en vigueur sont lus une fois : la dictée les garde jusqu'à sa fin.
     fn request(&mut self, request: Request, now: Moment) {
-        if self.dictation.starts(request) {
+        let step = if self.dictation.starts(request) {
             if !may_dictate(&self.ports.permissions.current()) {
                 self.ports.display.open_welcome();
                 return;
             }
-            self.settings = self.ports.settings.load();
-        }
-        // Provisoire, jusqu'à l'étape 7 du changement `reglages` (`AdjustSettings::next_dictation`) : le moteur de
-        // dictée reçoit encore la langue lue dans les réglages (`None` : macOS choisit), et celle que le domaine porte
-        // dans `Effect::StartEngine` n'est pas encore lue.
-        let next_language = self
-            .settings
-            .dictation_language
-            .clone()
-            .unwrap_or_else(|| DictationLanguage(DictationLanguage::FALLBACK.to_owned()));
-        let step = self.dictation.request(request, now, &next_language);
+            let next = self.ports.settings.next_dictation();
+            self.microphone = next.microphone;
+            self.dictation.request(request, now, &next.language)
+        } else {
+            // Une demande qui ne démarre pas de dictée ne prend aucune langue : celle-ci n'est jamais lue.
+            let unused = DictationLanguage(DictationLanguage::FALLBACK.to_owned());
+            self.dictation.request(request, now, &unused)
+        };
         self.apply(step, now);
     }
 
     fn apply(&mut self, step: Step, now: Moment) {
         for effect in step {
             match effect {
-                Effect::StartEngine(session, _) => self.start_engine(session, now),
+                Effect::StartEngine(session, language) => {
+                    self.start_engine(session, language, now);
+                }
                 Effect::StopEngine(session) => self.stop_engine(session, now),
                 Effect::Show(view) => self.ports.display.show_panel(view),
                 Effect::Level(level) => self.ports.display.show_level(level),
@@ -180,22 +178,20 @@ impl Dictate {
                 Effect::Beep(beep) => self.beep(beep),
                 Effect::Write(session, text) => self.write(session, text, now),
                 Effect::OpenSettings => self.ports.display.open_settings(),
-                // Provisoire, jusqu'à l'étape 7 du changement `reglages` : aucune demande « Ouvrir l'accueil » n'est
-                // encore postée (`DictationRequests::open_welcome` vient avec `AdjustSettings`).
-                Effect::OpenWelcome => {}
+                Effect::OpenWelcome => self.ports.display.open_welcome(),
                 Effect::QuitApplication => self.ports.display.quit_application(),
                 Effect::Ended(_) => {}
             }
         }
     }
 
-    /// Lance le moteur de dictée ; un lancement impossible (ou une file déjà fermée, qui ne pourrait recevoir aucun
-    /// signal) est un arrêt du moteur de dictée.
-    fn start_engine(&mut self, session: SessionId, now: Moment) {
+    /// Lance le moteur de dictée dans la langue fixée au démarrage, avec le micro lu au même instant ; un lancement
+    /// impossible (ou une file déjà fermée, qui ne pourrait recevoir aucun signal) est un arrêt du moteur de dictée.
+    fn start_engine(&mut self, session: SessionId, language: DictationLanguage, now: Moment) {
         let request = EngineRequest {
             session,
-            language: self.settings.dictation_language.clone(),
-            microphone: self.microphone(),
+            language: Some(language),
+            microphone: self.microphone.take(),
         };
         let launched = self.feedback.sender().and_then(|sender| {
             let sink = Box::new(move |signal| {
@@ -208,16 +204,6 @@ impl Dictate {
             None => {
                 let step = self.dictation.launch_failed(session, now);
                 self.apply(step, now);
-            }
-        }
-    }
-
-    /// Le micro à ouvrir ; le catalogue n'est interrogé que si un micro est choisi.
-    fn microphone(&self) -> Option<MicrophoneId> {
-        match &self.settings.microphone {
-            MicrophoneChoice::MacDefault => None,
-            chosen @ MicrophoneChoice::Chosen(_) => {
-                microphone_to_open(chosen, &self.ports.microphones.connected())
             }
         }
     }
@@ -247,9 +233,10 @@ impl Dictate {
         });
     }
 
-    /// Joue le bip là où les bips sont activés. Un bip impossible ne change rien : aucun message, la dictée continue.
+    /// Joue le bip si les bips sont activés à cet instant (un changement dans les Réglages vaut pour le bip suivant,
+    /// même pendant une dictée). Un bip impossible ne change rien : aucun message, la dictée continue.
     fn beep(&self, beep: Beep) {
-        if self.settings.beeps == Beeps::On {
+        if self.ports.settings.beeps() == Beeps::On {
             match self.ports.beeps.play(beep) {
                 Ok(()) | Err(BeepUnavailable) => {}
             }

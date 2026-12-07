@@ -4,17 +4,21 @@
 //! et chaque état de l'icône. L'écrivain et la saisie sécurisée sont choisis par le test : réels, ou faux.
 
 use crate::support::{ChannelToggle, SignalingKeyboard};
+use application::adjust_settings::{AdjustSettings, SettingsPorts};
 use application::dictate::{Dictate, DictationPorts};
 use application::dictation_requests::DictationRequests;
+use application::launch_at_login::LaunchAtLoginRequests;
 use application::ports::{
-    BeepPlayer, BeepUnavailable, DictationDisplay, DictationToggle, MicrophoneCatalog,
-    PermissionsSource, SecureInputState, TextWriter,
+    BeepPlayer, BeepUnavailable, CatalogUnavailable, DictationDisplay, DictationLanguageCatalog,
+    DictationToggle, LaunchAtLoginView, MicrophoneCatalog, PermissionsSource, SecureInputState,
+    SettingsControl, SettingsDisplay, SettingsView, ShortcutControlView, SystemShortcutCatalog,
+    TextWriter,
 };
 use application::watch_shortcut::WatchShortcut;
 use domain::dictation::{Beep, IconState, MicLevel, PanelView};
 use domain::permission::{AccessibilityState, PermissionState, Permissions};
-use domain::settings::MicrophoneId;
-use domain::shortcut::DEFAULT_SHORTCUT;
+use domain::settings::{DictationLanguage, Microphone, TranscribableLanguage};
+use domain::shortcut::{DEFAULT_SHORTCUT, SystemShortcut};
 use infrastructure::default_settings::DefaultSettings;
 use infrastructure::engine::swift_transcriber::SwiftTranscriber;
 use infrastructure::keyboard::swift_keyboard::SwiftKeyboard;
@@ -83,9 +87,44 @@ impl PermissionsSource for Granted {
 struct NoMicrophone;
 
 impl MicrophoneCatalog for NoMicrophone {
-    fn connected(&self) -> Vec<MicrophoneId> {
+    fn connected(&self) -> Vec<Microphone> {
         Vec::new()
     }
+}
+
+/// Langue de la voix de test (`say -v Thomas`) : seule langue de dictée du test, et langue préférée du Mac du test.
+const FRENCH: &str = "fr-FR";
+
+/// Catalogue des langues de dictée du test : le français seul.
+struct FrenchOnly;
+
+impl DictationLanguageCatalog for FrenchOnly {
+    fn transcribable(&self) -> Vec<TranscribableLanguage> {
+        vec![TranscribableLanguage {
+            language: DictationLanguage(FRENCH.to_owned()),
+            name: "Français (France)".to_owned(),
+        }]
+    }
+}
+
+/// Aucun raccourci de macOS lu : le test garde « ⌘ droite ».
+struct NoSystemShortcut;
+
+impl SystemShortcutCatalog for NoSystemShortcut {
+    fn read(&self) -> Result<Vec<SystemShortcut>, CatalogUnavailable> {
+        Err(CatalogUnavailable)
+    }
+}
+
+/// Aucune fenêtre des Réglages dans ce test.
+struct NoSettingsWindow;
+
+impl SettingsDisplay for NoSettingsWindow {
+    fn show_settings(&self, _view: SettingsView) {}
+    fn show_shortcut_control(&self, _view: ShortcutControlView) {}
+    fn show_save_failed(&self, _control: SettingsControl) {}
+    fn show_saved(&self, _control: SettingsControl) {}
+    fn show_launch_at_login(&self, _view: LaunchAtLoginView) {}
 }
 
 /// Port de la dictée du raccourci : transmet la bascule à la file de la dictée et la signale au test.
@@ -121,6 +160,19 @@ impl Assembled {
         let keyboard = SwiftKeyboard::vox_clavier();
         let (sender, shown) = channel();
         let (requests, inputs) = DictationRequests::channel();
+        let (settings, _) = AdjustSettings::load(
+            SettingsPorts {
+                store: Box::new(DefaultSettings),
+                clock: Box::new(SystemClock::new()),
+                languages: Box::new(FrenchOnly),
+                microphones: Box::new(NoMicrophone),
+                system_shortcuts: Box::new(NoSystemShortcut),
+                display: Box::new(NoSettingsWindow),
+                launch_at_login: LaunchAtLoginRequests::channel().0,
+                dictation: requests.feedback(),
+            },
+            vec![FRENCH.to_owned()],
+        );
         let ports = DictationPorts {
             transcriber: Box::new(engine),
             writer: writer(&keyboard),
@@ -128,8 +180,7 @@ impl Assembled {
             beeps: Box::new(Silent),
             display: Box::new(RecordingDisplay(sender)),
             permissions: Box::new(Granted),
-            settings: Box::new(DefaultSettings),
-            microphones: Box::new(NoMicrophone),
+            settings,
             clock: Box::new(SystemClock::new()),
         };
         let dictate = Dictate::new(ports, requests.feedback());

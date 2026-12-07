@@ -37,6 +37,10 @@ impl Clock for FakeClock {
         self.waits_ms.borrow_mut().push(ms);
         self.advance_ms(ms);
     }
+
+    fn local_now(&self) -> Option<domain::settings::LocalDateTime> {
+        panic!("la surveillance du raccourci ne lit jamais l'heure locale")
+    }
 }
 
 /// Une session de l'écoute du clavier : elle ne démarre pas, ou elle transmet des signaux puis le canal se ferme.

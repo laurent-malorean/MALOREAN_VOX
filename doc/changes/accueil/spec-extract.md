@@ -608,14 +608,14 @@ Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages, le systè
 - Quand l'utilisateur choisit « Ouvrir l'accueil »
 - Alors l'accueil s'ouvre
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.rouvrir-l-accueil.pendant-la-dictee
 - Étant donné les Réglages ouverts et une dictée en écoute
 - Quand l'utilisateur choisit « Ouvrir l'accueil »
 - Alors le port d'affichage reçoit une seule demande d'ouverture de l'accueil, et la dictée reste en écoute : rien n'est écrit et le faux moteur de dictée ne reçoit aucun ordre d'arrêt
 - Niveau : 2 (cas d'usage, faux affichage, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/reglages.rs
 
 ##### reglages.rouvrir-l-accueil.double-clic
 - Étant donné les Réglages ouverts et l'accueil fermé

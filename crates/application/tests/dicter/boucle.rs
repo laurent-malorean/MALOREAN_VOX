@@ -1,9 +1,9 @@
 //! La boucle du fil de la dictée (`Dictate::run`) et sa file d'entrée.
 
 use crate::fakes::{
-    FakeBeeps, FakeCatalog, FakeClock, FakeDisplay, FakeEngine, FakePermissions, FakeSecureInput,
-    FakeSettings, FakeWriter,
+    FakeBeeps, FakeClock, FakeDisplay, FakeEngine, FakePermissions, FakeSecureInput, FakeWriter,
 };
+use crate::faux_reglages::Mac;
 use crate::support::{BONJOUR, BONJOUR_WRITTEN, Rig};
 use application::dictate::{Dictate, DictationPorts};
 use application::dictation_requests::{DictationInput, DictationRequests};
@@ -105,8 +105,7 @@ fn the_dictation_thread_runs_until_the_queue_closes() {
         beeps: Box::new(FakeBeeps::default()),
         display: Box::new(display.clone()),
         permissions: Box::new(FakePermissions::default()),
-        settings: Box::new(FakeSettings::default()),
-        microphones: Box::new(FakeCatalog::default()),
+        settings: Mac::without_file().launch().0,
         clock: Box::new(clock),
     };
     let dictate = Dictate::new(ports, requests.feedback());
@@ -148,8 +147,7 @@ fn the_ports_can_be_printed_for_debugging() {
         beeps: Box::new(FakeBeeps::default()),
         display: Box::new(FakeDisplay::default()),
         permissions: Box::new(FakePermissions::default()),
-        settings: Box::new(FakeSettings::default()),
-        microphones: Box::new(FakeCatalog::default()),
+        settings: Mac::without_file().launch().0,
         clock: Box::new(FakeClock::default()),
     };
     assert_eq!(format!("{ports:?}"), "DictationPorts { .. }");

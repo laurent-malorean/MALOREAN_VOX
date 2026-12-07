@@ -1,6 +1,7 @@
 //! `SystemClock`, adaptateur du port de l'horloge : seul endroit du code qui lit l'heure.
 
 use application::ports::{Clock, Moment};
+use domain::settings::LocalDateTime;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -36,5 +37,12 @@ impl Clock for SystemClock {
 
     fn wait(&self, duration: Duration) {
         thread::sleep(duration);
+    }
+
+    /// Provisoire, jusqu'à l'étape 8 du changement `reglages` (lecture par `/bin/date`) : l'heure locale n'est pas
+    /// encore lue, donc un fichier des réglages illisible n'est jamais mis de côté (il reste intact). Sans effet tant
+    /// que l'application n'a pas de fichier des réglages (`DefaultSettings`).
+    fn local_now(&self) -> Option<LocalDateTime> {
+        None
     }
 }
