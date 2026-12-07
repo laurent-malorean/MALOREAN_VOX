@@ -15,6 +15,9 @@ use std::sync::mpsc::Receiver;
 /// Le texte fixé du jeu de données nominal.
 pub(crate) const BONJOUR: &str = "Bonjour.";
 
+/// Ce que reçoit l'écrivain pour le texte fixé « Bonjour. » : le texte suivi d'une espace (`dictee.ecrire.espace-finale`).
+pub(crate) const BONJOUR_WRITTEN: &str = "Bonjour. ";
+
 #[derive(Debug)]
 pub(crate) struct Rig {
     pub(crate) dictate: Dictate,

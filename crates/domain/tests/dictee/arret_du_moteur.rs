@@ -1,7 +1,7 @@
 //! Événements du moteur de dictée : préparation, écoute, niveau, arrêts du moteur, délais du démarrage et du message.
 
 use crate::support::{
-    at, at_ms, event, is_listening, listening, listening_with_bonjour, preparing, started,
+    at, at_ms, event, is_listening, listening, listening_with_bonjour, preparing, started, to_write,
 };
 use domain::dictation::{
     Beep, Dictation, DictationState, Effect, EndCause, EngineEvent, EngineSignal, IconState,
@@ -168,7 +168,7 @@ fn an_engine_failure_during_the_listening_writes_the_text_then_shows_the_notice_
             Effect::StopEngine(session),
             Effect::Show(PanelView::Hidden),
             Effect::Beep(Beep::End),
-            Effect::Write(session, "Bonjour.".to_owned()),
+            Effect::Write(session, to_write("Bonjour. ")),
             Effect::Ended(EndCause::EngineStopped),
         ]
     );

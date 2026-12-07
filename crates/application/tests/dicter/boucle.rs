@@ -4,7 +4,7 @@ use crate::fakes::{
     FakeBeeps, FakeCatalog, FakeClock, FakeDisplay, FakeEngine, FakePermissions, FakeSettings,
     FakeWriter,
 };
-use crate::support::{BONJOUR, Rig};
+use crate::support::{BONJOUR, BONJOUR_WRITTEN, Rig};
 use application::dictate::{Dictate, DictationPorts};
 use application::dictation_requests::{DictationInput, DictationRequests};
 use application::ports::DictationToggle;
@@ -125,7 +125,7 @@ fn the_dictation_thread_runs_until_the_queue_closes() {
         .recv_timeout(Duration::from_secs(5))
         .expect("le fil de la dictée s'arrête quand la file se ferme");
     thread.join().expect("fil de la dictée sans panique");
-    assert_eq!(writer.texts(), vec![BONJOUR]);
+    assert_eq!(writer.texts(), vec![BONJOUR_WRITTEN]);
 }
 
 #[test]

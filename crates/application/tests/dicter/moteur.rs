@@ -1,7 +1,7 @@
 //! Le moteur de dictée : échec de la préparation (`dictee.echec-de-preparation`), arrêt du moteur de dictée
 //! (`dictee.arret-du-moteur`), aucun micro (`dictee.aucun-micro`).
 
-use crate::support::{BONJOUR, Rig};
+use crate::support::{BONJOUR, BONJOUR_WRITTEN, Rig};
 use domain::dictation::{Beep, EngineEvent, EngineSignal, IconState, Notice, PanelView};
 
 const STOPPED: PanelView = PanelView::Notice(Notice::DictationStopped);
@@ -82,7 +82,7 @@ fn an_engine_failure_writes_the_text_then_shows_the_message() {
 
     rig.sends(EngineEvent::Failed);
 
-    assert_eq!(rig.writer.texts(), vec![BONJOUR]);
+    assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
     assert_eq!(rig.display.panel(), STOPPED);
 }
 
@@ -95,7 +95,7 @@ fn an_engine_failure_writes_the_provisional_text_too() {
 
     rig.sends(EngineEvent::Failed);
 
-    assert_eq!(rig.writer.texts(), vec!["Bonjour. à tous"]);
+    assert_eq!(rig.writer.texts(), vec!["Bonjour. à tous "]);
 }
 
 // @spec dictee.arret-du-moteur.programme-termine
@@ -106,7 +106,7 @@ fn an_engine_program_that_ends_without_event_writes_the_text_then_shows_the_mess
 
     rig.closes();
 
-    assert_eq!(rig.writer.texts(), vec![BONJOUR]);
+    assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
     assert_eq!(rig.display.panel(), STOPPED);
 }
 
@@ -204,7 +204,7 @@ fn an_unplugged_microphone_while_listening_writes_the_text_then_shows_the_messag
 
     rig.sends(EngineEvent::Failed);
 
-    assert_eq!(rig.writer.texts(), vec![BONJOUR]);
+    assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
     assert_eq!(rig.display.panel(), STOPPED);
     assert!(at_rest(&rig));
 }
@@ -217,7 +217,7 @@ fn an_unrequested_end_writes_the_text_then_shows_the_message() {
 
     rig.sends(EngineEvent::Ended);
 
-    assert_eq!(rig.writer.texts(), vec![BONJOUR]);
+    assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
     assert_eq!(rig.display.panel(), STOPPED);
 }
 
@@ -268,7 +268,7 @@ fn a_failed_preparation_while_listening_is_an_engine_stop() {
 
     rig.sends(EngineEvent::PreparationFailed);
 
-    assert_eq!(rig.writer.texts(), vec![BONJOUR]);
+    assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
     assert_eq!(rig.display.panel(), STOPPED);
     assert!(!rig.display.panels().contains(&PREPARATION_FAILED));
 }
@@ -281,7 +281,7 @@ fn no_microphone_while_listening_is_an_engine_stop() {
 
     rig.sends(EngineEvent::NoMicrophone);
 
-    assert_eq!(rig.writer.texts(), vec![BONJOUR]);
+    assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
     assert_eq!(rig.display.panel(), STOPPED);
     assert!(!rig.display.panels().contains(&NO_MICROPHONE));
 }
@@ -329,5 +329,5 @@ fn a_microphone_opened_event_changes_nothing() {
 
     assert_eq!(rig.display.log(), shown);
     rig.tap();
-    assert_eq!(rig.writer.texts(), vec![BONJOUR]);
+    assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
 }

@@ -1,7 +1,7 @@
 //! Arrêt au silence (règle `dictee.silence-arrete`) : seul un texte qui contient autre chose que des espaces relance
 //! le délai de 30 s, qui ne court que pendant l'écoute.
 
-use crate::support::{at, at_ms, event, is_listening, listening, preparing};
+use crate::support::{at, at_ms, event, is_listening, listening, preparing, to_write};
 use domain::dictation::{
     Beep, DictationState, Effect, EndCause, EngineEvent, IconState, MicLevel, PanelView,
 };
@@ -38,7 +38,7 @@ fn thirty_seconds_after_the_last_text_the_dictation_stops_and_writes() {
             Effect::StopEngine(session),
             Effect::Show(PanelView::Hidden),
             Effect::Beep(Beep::End),
-            Effect::Write(session, "Bonjour.".to_owned()),
+            Effect::Write(session, to_write("Bonjour. ")),
             Effect::Ended(EndCause::Silence),
         ]
     );
@@ -103,7 +103,7 @@ fn a_provisional_text_restarts_the_silence_delay() {
     assert!(is_listening(&dictation));
     let step = dictation.tick(at(50));
 
-    assert!(step.contains(&Effect::Write(session, "bonjour".to_owned())));
+    assert!(step.contains(&Effect::Write(session, to_write("bonjour "))));
     assert!(step.contains(&Effect::Ended(EndCause::Silence)));
 }
 
@@ -122,7 +122,7 @@ fn a_fixed_text_restarts_the_silence_delay() {
     assert!(is_listening(&dictation));
     let step = dictation.tick(at(50));
 
-    assert!(step.contains(&Effect::Write(session, "Bonjour.".to_owned())));
+    assert!(step.contains(&Effect::Write(session, to_write("Bonjour. "))));
     assert!(step.contains(&Effect::Ended(EndCause::Silence)));
 }
 

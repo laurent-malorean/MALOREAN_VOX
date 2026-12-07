@@ -1,7 +1,7 @@
 //! Démarrer et arrêter une dictée (règles `raccourci.bascule`, `dictee.une-seule-a-la-fois`,
 //! `dictee.tout-arret-ecrit`, `dictee.pas-d-annulation`).
 
-use crate::support::{at, event, listening, listening_with_bonjour, preparing, started};
+use crate::support::{at, event, listening, listening_with_bonjour, preparing, started, to_write};
 use domain::dictation::{
     Beep, Dictation, DictationState, Effect, EndCause, EngineEvent, IconState, PanelView, Request,
     SessionId,
@@ -127,7 +127,7 @@ fn stopping_by_the_shortcut_writes_the_recognized_text() {
             Effect::StopEngine(session),
             Effect::Show(PanelView::Hidden),
             Effect::Beep(Beep::End),
-            Effect::Write(session, "Bonjour.".to_owned()),
+            Effect::Write(session, to_write("Bonjour. ")),
             Effect::Ended(EndCause::Requested),
         ]
     );
@@ -154,7 +154,7 @@ fn stopping_from_the_menu_writes_the_recognized_text_with_the_provisional_text()
 
     let step = dictation.request(Request::Stop, at(5));
 
-    assert!(step.contains(&Effect::Write(session, "Bonjour. à tous".to_owned())));
+    assert!(step.contains(&Effect::Write(session, to_write("Bonjour. à tous "))));
 }
 
 #[test]

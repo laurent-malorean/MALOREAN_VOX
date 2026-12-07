@@ -4,6 +4,7 @@
 
 use crate::settings::MicrophoneId;
 use crate::time::Moment;
+use crate::writing::TextToWrite;
 use std::time::Duration;
 
 /// Le texte reconnu d'une dictée : les textes fixés, dans l'ordre, suivis du texte provisoire en cours, fixé tel quel
@@ -44,12 +45,6 @@ impl RecognizedText {
             text.push_str(piece);
         }
         text
-    }
-
-    /// Vrai si le texte reconnu n'a que des espaces (ou rien) : il n'y a alors rien à écrire.
-    #[must_use]
-    pub fn is_empty(&self) -> bool {
-        !is_speech(&self.text())
     }
 }
 
@@ -287,8 +282,8 @@ pub enum Effect {
     Icon(IconState),
     /// Jouer un bip (là où les bips sont activés).
     Beep(Beep),
-    /// Écrire le texte reconnu de cette dictée.
-    Write(SessionId, String),
+    /// Écrire le texte de cette dictée, préparé pour la frappe.
+    Write(SessionId, TextToWrite),
     /// La dictée s'arrête, pour cette cause.
     Ended(EndCause),
 }
@@ -550,13 +545,14 @@ impl Dictation {
         step.push(Effect::Beep(Beep::Start));
     }
 
-    /// Arrête la dictée en cours : ordre d'arrêt au moteur de dictée, bip de fin, et écriture du texte reconnu s'il
-    /// n'est pas vide (règle `dictee.tout-arret-ecrit`) ; sinon retour au repos tout de suite.
+    /// Arrête la dictée en cours : ordre d'arrêt au moteur de dictée, bip de fin, et écriture du texte reconnu s'il y
+    /// a quelque chose à écrire (règles `dictee.tout-arret-ecrit`, `ecriture.rien-si-texte-vide`) ; sinon retour au
+    /// repos tout de suite.
     fn stop(&mut self, session: SessionId, cause: EndCause, now: Moment, step: &mut Step) {
         let state = std::mem::replace(&mut self.state, DictationState::Idle);
         step.push(Effect::StopEngine(session));
         let text = match state {
-            DictationState::Listening { text, .. } if !text.is_empty() => Some(text.text()),
+            DictationState::Listening { text, .. } => TextToWrite::from_recognized(&text.text()),
             _ => None,
         };
         if let Some(text) = text {

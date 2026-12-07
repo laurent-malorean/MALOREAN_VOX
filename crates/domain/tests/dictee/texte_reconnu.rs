@@ -79,14 +79,6 @@ fn a_fixed_text_replaces_the_provisional_text_in_progress() {
 fn an_empty_provisional_text_erases_the_previous_one() {
     let text = recognized(&[Provisional("bonjour"), Provisional("")]);
     assert_eq!(text.text(), "");
-    assert!(text.is_empty());
-}
-
-#[test]
-fn a_text_with_words_is_not_empty_and_one_with_spaces_only_is() {
-    assert!(!recognized(&[Fixed("Bonjour.")]).is_empty());
-    assert!(recognized(&[Provisional("   ")]).is_empty());
-    assert!(RecognizedText::default().is_empty());
 }
 
 // @spec dictee.arreter.unicode-intact

@@ -4,6 +4,7 @@ use domain::dictation::{
     Dictation, DictationState, Effect, EngineEvent, EngineSignal, Request, SessionId, Step,
 };
 use domain::time::Moment;
+use domain::writing::TextToWrite;
 
 /// L'instant `secs` secondes.
 pub(crate) fn at(secs: u64) -> Moment {
@@ -68,4 +69,16 @@ pub(crate) fn listening_with_bonjour(now: Moment) -> (Dictation, SessionId) {
 /// Vrai si la dictée est en écoute.
 pub(crate) fn is_listening(dictation: &Dictation) -> bool {
     matches!(dictation.state(), DictationState::Listening { .. })
+}
+
+/// Le texte à écrire `expected`, tel qu'il doit être tapé (déjà suivi de son espace finale, règle
+/// `ecriture.espace-finale`).
+pub(crate) fn to_write(expected: &str) -> TextToWrite {
+    let text = TextToWrite::from_recognized(expected).expect("un texte à écrire");
+    assert_eq!(
+        text.as_str(),
+        expected,
+        "texte attendu déjà prêt pour la frappe"
+    );
+    text
 }

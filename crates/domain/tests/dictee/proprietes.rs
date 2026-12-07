@@ -84,7 +84,7 @@ proptest! {
                         prop_assert_eq!(&before, &DictationState::Idle, "une dictée démarre pendant une autre");
                     }
                     Effect::Write(session, text) => {
-                        prop_assert!(!text.trim().is_empty());
+                        prop_assert!(!text.as_str().trim().is_empty());
                         let count = writes.entry(*session).or_default();
                         *count += 1;
                         prop_assert_eq!(*count, 1, "deux écritures pour {:?}", session);

@@ -159,7 +159,7 @@ impl Dictate {
                 Effect::Level(level) => self.ports.display.show_level(level),
                 Effect::Icon(icon) => self.ports.display.show_icon(icon),
                 Effect::Beep(beep) => self.beep(beep),
-                Effect::Write(session, text) => self.write(session, text),
+                Effect::Write(session, text) => self.write(session, text.into_string()),
                 Effect::Ended(_) => {}
             }
         }

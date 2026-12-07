@@ -1,7 +1,7 @@
 //! Arrêter une dictée (`dictee.arreter`, `dictee.arreter-au-silence.arret-simultane`).
 
 use crate::fakes::FakeClock;
-use crate::support::{BONJOUR, Rig};
+use crate::support::{BONJOUR, BONJOUR_WRITTEN, Rig};
 use application::ports::{DictationToggle, KeyboardEvents, KeyboardSignal, KeyboardUnavailable};
 use application::watch_shortcut::WatchShortcut;
 use domain::dictation::{Beep, EngineEvent, IconState, PanelView};
@@ -20,7 +20,7 @@ fn the_dictation_shortcut_writes_the_fixed_text_and_hides_the_panel() {
 
     rig.tap();
 
-    assert_eq!(rig.writer.texts(), vec![BONJOUR]);
+    assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
     assert_eq!(rig.display.panel(), PanelView::Hidden);
 }
 
@@ -32,7 +32,7 @@ fn stop_from_the_menu_writes_the_fixed_text() {
 
     rig.menu_stop();
 
-    assert_eq!(rig.writer.texts(), vec![BONJOUR]);
+    assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
 }
 
 // @spec dictee.arreter.provisoire-efface
@@ -63,8 +63,8 @@ fn the_writer_receives_every_code_point_untouched() {
     rig.tap();
 
     let written = rig.writer.texts();
-    assert_eq!(written, vec!["Déjà là : « œuvre » — ok 😀 cafe\u{301}"]);
-    assert!(written[0].ends_with("e\u{301}"), "accent combinant gardé");
+    assert_eq!(written, vec!["Déjà là : « œuvre » — ok 😀 cafe\u{301} "]);
+    assert!(written[0].ends_with("e\u{301} "), "accent combinant gardé");
 }
 
 // @spec dictee.arreter.pendant-la-preparation
@@ -169,7 +169,7 @@ fn escape_does_not_cancel_the_dictation() {
             KeyboardSignal::Stopped,
         ],
     );
-    assert_eq!(rig.writer.texts(), vec![BONJOUR]);
+    assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
 }
 
 // @spec dictee.arreter.arret-simultane
@@ -183,7 +183,7 @@ fn shortcut_and_menu_10_ms_apart_write_once() {
     rig.requests.stop();
     rig.pump();
 
-    assert_eq!(rig.writer.texts(), vec![BONJOUR]);
+    assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
     assert_eq!(rig.engine.launches(), 1);
 }
 
@@ -200,7 +200,7 @@ fn a_tap_during_the_writing_neither_cuts_nor_repeats_it() {
     rig.writer.finish();
     rig.pump();
 
-    assert_eq!(rig.writer.texts(), vec![long]);
+    assert_eq!(rig.writer.texts(), vec![format!("{long} ")]);
 }
 
 // @spec dictee.arreter.tapotement-pendant-l-ecriture-ignore
@@ -233,7 +233,7 @@ fn stop_from_the_menu_during_the_writing_is_ignored() {
     rig.writer.finish();
     rig.pump();
 
-    assert_eq!(rig.writer.texts(), vec!["a".repeat(2_000)]);
+    assert_eq!(rig.writer.texts(), vec![format!("{} ", "a".repeat(2_000))]);
     assert_eq!(rig.engine.launches(), 1);
     assert_eq!(rig.display.icon(), IconState::Idle);
 }
@@ -255,7 +255,7 @@ fn events_after_the_stop_are_ignored() {
     rig.writer.finish();
     rig.pump();
 
-    assert_eq!(rig.writer.texts(), vec![BONJOUR]);
+    assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
     assert!(
         !rig.display
             .panels()
@@ -342,7 +342,7 @@ fn a_tap_at_the_instant_the_silence_ends_writes_once() {
 
     rig.tap();
 
-    assert_eq!(rig.writer.texts(), vec![BONJOUR]);
+    assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
     assert_eq!(
         rig.engine.launches(),
         1,

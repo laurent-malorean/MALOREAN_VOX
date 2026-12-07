@@ -1,6 +1,6 @@
 //! Démarrer une dictée (`dictee.demarrer`) et micro à ouvrir (`dictee.aucun-micro.micro-choisi-debranche`).
 
-use crate::support::{BONJOUR, Rig};
+use crate::support::{BONJOUR, BONJOUR_WRITTEN, Rig};
 use domain::dictation::{EngineEvent, EngineSignal, IconState, Notice, PanelView};
 use domain::settings::{MicrophoneChoice, MicrophoneId};
 
@@ -73,7 +73,7 @@ fn events_of_a_former_dictation_belong_to_no_dictation() {
     let mut rig = Rig::new();
     rig.listening_with(BONJOUR);
     rig.tap();
-    assert_eq!(rig.writer.texts(), vec![BONJOUR]);
+    assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
     rig.listening();
     let shown_before = rig.display.log();
 
@@ -94,7 +94,7 @@ fn events_of_a_former_dictation_belong_to_no_dictation() {
     rig.tap();
     assert_eq!(
         rig.writer.texts(),
-        vec![BONJOUR],
+        vec![BONJOUR_WRITTEN],
         "« Vieux. » n'est jamais écrit"
     );
 }

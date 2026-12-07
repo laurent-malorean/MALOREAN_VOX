@@ -170,7 +170,7 @@ fn an_illegible_line_is_ignored_and_the_dictation_goes_on() {
 
     still_listening_without_notice(&rig);
     stop_then_close(&mut rig, end);
-    assert_eq!(rig.writer.texts(), vec!["Bonjour. Merci.".to_owned()]);
+    assert_eq!(rig.writer.texts(), vec!["Bonjour. Merci. ".to_owned()]);
     assert_eq!(rig.display.panel(), PanelView::Hidden);
 }
 
@@ -202,5 +202,5 @@ fn unexpected_lines_are_ignored_like_illegible_lines() {
         "niveau du micro inchangé"
     );
     stop_then_close(&mut rig, end);
-    assert_eq!(rig.writer.texts(), vec!["Bonjour. Merci.".to_owned()]);
+    assert_eq!(rig.writer.texts(), vec!["Bonjour. Merci. ".to_owned()]);
 }

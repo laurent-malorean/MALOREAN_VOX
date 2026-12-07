@@ -2,7 +2,7 @@
 //! `dictee.montrer-la-preparation`) et icône (`dictee.montrer-l-etat-dans-l-icone`).
 
 use crate::fakes::Shown;
-use crate::support::{BONJOUR, Rig};
+use crate::support::{BONJOUR, BONJOUR_WRITTEN, Rig};
 use domain::dictation::{EngineEvent, IconState, MicLevel, PanelView};
 
 // @spec dictee.montrer-le-demarrage.sans-voyant
@@ -151,7 +151,7 @@ fn once_the_text_is_written_the_icon_is_at_rest_and_the_menu_offers_to_start() {
 
     rig.tap();
 
-    assert_eq!(rig.writer.texts(), vec![BONJOUR]);
+    assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
     assert_eq!(
         rig.display.icons(),
         vec![IconState::Dictating, IconState::Idle]

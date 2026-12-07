@@ -1,7 +1,7 @@
 //! Bips de début et de fin (`dictee.biper`).
 
 use crate::fakes::Shown;
-use crate::support::{BONJOUR, Rig};
+use crate::support::{BONJOUR, BONJOUR_WRITTEN, Rig};
 use domain::dictation::{Beep, EngineEvent, PanelView};
 
 // @spec dictee.biper.actives
@@ -134,7 +134,7 @@ fn a_beep_that_cannot_play_changes_nothing_else() {
     rig.tap();
 
     assert_eq!(rig.beeps.attempts(), 2, "les deux bips ont été tentés");
-    assert_eq!(rig.writer.texts(), vec![BONJOUR]);
+    assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
     assert!(
         !rig.display
             .log()

@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-144 critères, 102 testés, 42 sans test.
+144 critères, 103 testés, 41 sans test.
 
 Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
@@ -733,7 +733,7 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Alors l'application cible reçoit « Bonjour. » suivi d'une espace ; deux dictées successives « Bonjour. » et « Merci. » donnent « Bonjour. Merci. » suivi d'une espace
 - Et dans les autres critères, « X est écrit » veut dire « X suivi de cette espace »
 - Niveau : 2 (cas d'usage, faux écrivain) et 3 (adaptateur : application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/ecriture/arret.rs
 
 ##### dictee.ecrire.sans-espace-au-debut
 - Étant donné une dictée dont le seul texte fixé est « Bonjour. » précédé de deux espaces
@@ -909,14 +909,14 @@ Si le texte reconnu est vide à l'arrêt, alors le système ne doit rien écrire
 - Quand l'utilisateur l'arrête
 - Alors rien n'est écrit, pas même une espace, et aucun message n'apparaît
 - Niveau : 1 (domaine)
-- Test : ✅ crates/domain/tests/ecriture/texte_a_ecrire.rs
+- Test : ✅ crates/domain/tests/ecriture/arret.rs, crates/domain/tests/ecriture/texte_a_ecrire.rs
 
 ##### dictee.rien-si-vide.seulement-des-espaces
 - Étant donné une dictée dont le seul texte fixé est fait de trois espaces
 - Quand l'utilisateur l'arrête
 - Alors rien n'est écrit, pas même une espace, et aucun message n'apparaît
 - Niveau : 1 (domaine)
-- Test : ✅ crates/domain/tests/ecriture/texte_a_ecrire.rs
+- Test : ✅ crates/domain/tests/ecriture/arret.rs, crates/domain/tests/ecriture/texte_a_ecrire.rs
 
 ##### dictee.rien-si-vide.seulement-des-retours-a-la-ligne
 - Étant donné une dictée dont le seul texte fixé est fait de deux retours à la ligne, d'une tabulation et d'une espace
@@ -930,14 +930,14 @@ Si le texte reconnu est vide à l'arrêt, alors le système ne doit rien écrire
 - Quand l'utilisateur l'arrête
 - Alors rien n'est écrit, pas même une espace, et aucun message n'apparaît
 - Niveau : 1 (domaine)
-- Test : ✅ crates/domain/tests/ecriture/texte_a_ecrire.rs
+- Test : ✅ crates/domain/tests/ecriture/arret.rs, crates/domain/tests/ecriture/texte_a_ecrire.rs
 
 ##### dictee.rien-si-vide.seulement-des-caracteres-de-controle
 - Étant donné une dictée dont le seul texte fixé est fait du caractère nul (U+0000) et du caractère d'échappement (U+001B)
 - Quand l'utilisateur l'arrête
 - Alors rien n'est écrit, pas même une espace, et aucun message n'apparaît
 - Niveau : 1 (domaine)
-- Test : ✅ crates/domain/tests/ecriture/texte_a_ecrire.rs
+- Test : ✅ crates/domain/tests/ecriture/arret.rs, crates/domain/tests/ecriture/texte_a_ecrire.rs
 
 ##### dictee.rien-si-vide.ecrivain-jamais-appele
 - Étant donné une dictée en écoute sans aucun texte reconnu
