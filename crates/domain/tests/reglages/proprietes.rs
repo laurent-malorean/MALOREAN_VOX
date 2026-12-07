@@ -1,10 +1,12 @@
 //! Propriétés des réglages, sur des champs lus, des langues et des micros faits au hasard.
 
+use domain::keyboard::{FunctionKey, KeyCharacter, Modifier, Modifiers};
 use domain::settings::{
     Beeps, DictationLanguage, LoadedSettings, Microphone, MicrophoneChoice, MicrophoneId,
     MicrophoneLabel, Settings, SettingsFileFate, SettingsRead, StoredFields, StoredValue,
     default_dictation_language, microphone_options,
 };
+use domain::shortcut::{CombinationKey, DictationShortcut};
 use proptest::prelude::*;
 use std::collections::HashSet;
 
@@ -48,17 +50,59 @@ fn microphone() -> impl Strategy<Value = Microphone> {
     })
 }
 
+/// Raccourcis acceptés : touches de fonction F1 à F12, combinaisons avec ⌘ ou ⌃.
+fn shortcut() -> impl Strategy<Value = DictationShortcut> {
+    let with = |control: bool, rest: u8| {
+        let mut modifiers = Modifiers::NONE.with(if control {
+            Modifier::Control
+        } else {
+            Modifier::Command
+        });
+        for (bit, modifier) in [
+            (1, Modifier::Option),
+            (2, Modifier::Shift),
+            (4, Modifier::Command),
+        ] {
+            if rest & bit != 0 {
+                modifiers = modifiers.with(modifier);
+            }
+        }
+        modifiers
+    };
+    prop_oneof![
+        (1_u8..=12, any::<bool>(), 0_u8..8).prop_map(move |(n, control, rest)| {
+            DictationShortcut::FunctionKey {
+                key: FunctionKey::new(n).expect("F1 à F12"),
+                modifiers: with(control, rest),
+            }
+        }),
+        ("[a-z0-9,.é+]", any::<bool>(), 0_u8..8).prop_map(move |(c, control, rest)| {
+            DictationShortcut::Combination {
+                key: CombinationKey::Character(KeyCharacter::new(
+                    c.chars().next().expect("un caractère"),
+                )),
+                modifiers: with(control, rest),
+            }
+        }),
+    ]
+}
+
 fn settings() -> impl Strategy<Value = Settings> {
     (
         any::<bool>(),
+        prop::option::of(shortcut()),
         prop::option::of(microphone()),
         prop::option::of("[a-zA-Z-]{1,8}"),
     )
-        .prop_map(|(beeps, microphone, language)| Settings {
-            beeps: if beeps { Beeps::On } else { Beeps::Off },
-            microphone: microphone.map_or(MicrophoneChoice::MacDefault, MicrophoneChoice::Chosen),
-            dictation_language: language.map(DictationLanguage),
-        })
+        .prop_map(
+            |(beeps, dictation_shortcut, microphone, language)| Settings {
+                beeps: if beeps { Beeps::On } else { Beeps::Off },
+                dictation_shortcut,
+                microphone: microphone
+                    .map_or(MicrophoneChoice::MacDefault, MicrophoneChoice::Chosen),
+                dictation_language: language.map(DictationLanguage),
+            },
+        )
 }
 
 /// Micros branchés aux identifiants deux à deux distincts, comme macOS les donne.
@@ -94,6 +138,9 @@ proptest! {
                 );
             }
             _ => prop_assert_eq!(loaded.settings.microphone, MicrophoneChoice::MacDefault),
+        }
+        if !matches!(fields.dictation_shortcut, Some(StoredValue::Text(_))) {
+            prop_assert_eq!(loaded.settings.dictation_shortcut, None);
         }
     }
 

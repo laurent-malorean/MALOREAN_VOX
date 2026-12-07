@@ -78,6 +78,12 @@ impl Modifiers {
     pub const fn contains(self, modifier: Modifier) -> bool {
         self.0 & modifier.bit() != 0
     }
+
+    /// Les modificateurs de cet ensemble et de `other`.
+    #[must_use]
+    pub const fn union(self, other: Self) -> Self {
+        Self(self.0 | other.0)
+    }
 }
 
 /// Ensemble des touches de modificateur enfoncées, avec leur côté.
@@ -166,6 +172,12 @@ impl KeyCharacter {
             (Some(single), None) => Self(single),
             _ => Self(character),
         }
+    }
+
+    /// Le caractère.
+    #[must_use]
+    pub const fn character(self) -> char {
+        self.0
     }
 }
 

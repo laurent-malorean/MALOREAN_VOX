@@ -70,6 +70,7 @@ fn default_settings_have_beeps_off_the_mac_microphone_and_the_mac_language() {
         Settings::default(),
         Settings {
             beeps: Beeps::Off,
+            dictation_shortcut: None,
             microphone: MicrophoneChoice::MacDefault,
             dictation_language: None,
         }

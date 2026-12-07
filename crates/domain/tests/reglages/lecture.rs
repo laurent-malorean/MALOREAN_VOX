@@ -3,10 +3,12 @@
 //! l'adaptateur du fichier ; le domaine reçoit `SettingsRead` et décide des réglages et du sort du fichier.
 
 use crate::common::{beeps_on, language, languages, text};
+use domain::keyboard::{FunctionKey, Modifiers};
 use domain::settings::{
     Beeps, LoadedSettings, MicrophoneChoice, Settings, SettingsFileFate, SettingsRead,
     StoredFields, StoredValue, effective_dictation_language, microphone_to_open,
 };
+use domain::shortcut::{DEFAULT_SHORTCUT, DictationShortcut, effective_dictation_shortcut};
 
 fn load(read: SettingsRead) -> LoadedSettings {
     LoadedSettings::from_read(read)
@@ -27,6 +29,12 @@ fn without_a_settings_file_the_defaults_apply_and_nothing_is_set_aside() {
     let loaded = load(SettingsRead::Missing);
 
     assert_eq!(loaded.file, SettingsFileFate::Missing);
+    assert_eq!(loaded.settings.dictation_shortcut, None);
+    assert_eq!(
+        effective_dictation_shortcut(loaded.settings.dictation_shortcut.as_ref(), &[]),
+        DEFAULT_SHORTCUT
+    );
+    assert_eq!(DEFAULT_SHORTCUT.to_stored(), "Cmd droite");
     assert_eq!(loaded.settings.beeps, Beeps::Off);
     assert_eq!(loaded.settings.microphone, MicrophoneChoice::MacDefault);
     assert_eq!(microphone_to_open(&loaded.settings.microphone, &[]), None);
@@ -118,8 +126,29 @@ fn a_refused_shortcut_does_not_spoil_the_other_fields_nor_the_file() {
     }));
 
     assert_eq!(loaded.file, SettingsFileFate::Kept);
+    assert_eq!(loaded.settings.dictation_shortcut, None);
+    assert_eq!(
+        effective_dictation_shortcut(loaded.settings.dictation_shortcut.as_ref(), &[]),
+        DEFAULT_SHORTCUT
+    );
     assert_eq!(loaded.settings.beeps, Beeps::On);
     assert_eq!(loaded.settings.dictation_language, Some(language("en-US")));
+}
+
+#[test]
+fn a_shortcut_read_from_the_file_is_the_choice_of_the_user() {
+    let loaded = load(SettingsRead::Readable(StoredFields {
+        dictation_shortcut: text("F5"),
+        ..StoredFields::default()
+    }));
+
+    assert_eq!(
+        loaded.settings.dictation_shortcut,
+        Some(DictationShortcut::FunctionKey {
+            key: FunctionKey::new(5).expect("F5"),
+            modifiers: Modifiers::NONE,
+        })
+    );
 }
 
 // @spec reglages.lire-un-fichier-illisible.mauvais-type
@@ -217,6 +246,10 @@ fn stored_fields_leave_out_what_the_user_has_not_chosen() {
 fn stored_fields_write_every_choice_of_the_user() {
     let settings = Settings {
         beeps: Beeps::On,
+        dictation_shortcut: Some(DictationShortcut::FunctionKey {
+            key: FunctionKey::new(5).expect("F5"),
+            modifiers: Modifiers::NONE,
+        }),
         microphone: MicrophoneChoice::Chosen(crate::common::microphone("micro-usb-1", "Micro USB")),
         dictation_language: Some(language("en-US")),
     };
@@ -230,7 +263,7 @@ fn stored_fields_write_every_choice_of_the_user() {
                 id: "micro-usb-1".to_owned(),
                 name: "Micro USB".to_owned(),
             }),
-            dictation_shortcut: None,
+            dictation_shortcut: text("F5"),
         }
     );
 }
