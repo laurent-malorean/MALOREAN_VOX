@@ -20,6 +20,8 @@ fn requests_reach_the_queue_in_order() {
     requests.toggle();
     requests.start();
     requests.stop();
+    requests.open_settings();
+    requests.quit();
 
     assert_eq!(
         inputs.try_iter().collect::<Vec<_>>(),
@@ -27,6 +29,8 @@ fn requests_reach_the_queue_in_order() {
             DictationInput::Request(Request::Toggle),
             DictationInput::Request(Request::Start),
             DictationInput::Request(Request::Stop),
+            DictationInput::Request(Request::OpenSettings),
+            DictationInput::Request(Request::Quit),
         ]
     );
 }

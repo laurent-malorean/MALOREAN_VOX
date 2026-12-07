@@ -24,6 +24,8 @@
 - [x] Tests de `pick_language` retirés de `crates/macos/tests/presentation/textes.rs` (repris dans le domaine), `crates/macos/tests/systeme/langues.rs` adapté
 - [x] Étape 3 : `MenuAction::OpenSettings` et `MenuAction::Quit` prouvés par `settings_and_quit_send_their_own_request` (`crates/macos/tests/presentation/menu.rs`) ; rouge vu sur une version provisoire qui n'envoyait rien : `left: []`, `right: [Request(OpenSettings), Request(Quit)]`.
 
+Mutation des fichiers modifiés aux étapes 2 et 3 : `crates/application/src/dictation_requests.rs`, premier passage 2 survivants (`DictationRequests::open_settings` et `quit` remplacés par `()` : seuls les tests de `macos` les appelaient) ; test `requests_reach_the_queue_in_order` (`crates/application/tests/dicter/boucle.rs`) complété ; second passage : 7 détectés, 9 non compilables, aucun survivant. `crates/macos/src/presentation.rs` et `crates/macos/src/texts.rs` : 25 détectés, 3 délais dépassés (comptés détectés), 6 non compilables, aucun survivant. `crates/domain/src/dictation.rs` : deux valeurs d'énumération ajoutées, aucun mutant nouveau.
+
 Mutation de `crates/domain/src/interface_language.rs`
 
 ### Étape 2 — Textes du menu
@@ -98,8 +100,8 @@ Rouge vu sur une fonction `from_preferred_languages` provisoire, jamais commité
 | interface.parler-la-langue-du-mac.espace-finale | ✅ fait | `crates/domain/tests/langue_de_l_interface/choix.rs` `blanks_around_the_identifier_are_ignored` ; propriété `the_choice_is_one_of_the_six_and_ignores_blanks_around_each_identifier` ; commit fd4588b ; rouge vu : `left: English, right: Italian` |
 | menu.proposer.repos | ❌ non fait | étape suivante du plan |
 | menu.proposer.quitter-pendant-la-dictee | ❌ non fait | étape suivante du plan |
-| menu.proposer.ordre | 🟡 appui posé, preuve au niveau 4 (étape 7) | `crates/macos/tests/presentation/menu.rs` `at_rest_the_menu_is_start_separator_settings_separator_quit`, `the_menu_identifiers_are_those_of_accessibility` (appui, sans `@spec` : le critère est de niveau 4) ; commit de l'étape 3 ; rouge vu : compilation (`unresolved imports macos::presentation::StatusMenuEntry, status_menu_entries`) ; le contenu au repos était déjà juste dans la version provisoire, donc pas de rouge de comportement propre à ce test |
-| menu.proposer.pendant-la-dictee | 🟡 appui posé, preuve aux niveaux 2 et 4 (étapes 5 et 7) | `crates/macos/tests/presentation/menu.rs` `while_dictating_only_the_first_item_changes_in_place` (appui, sans `@spec`) ; commit de l'étape 3 ; rouge vu sur une version provisoire au premier élément figé : `left: Item { id: "vox.menu.dicter", label: MenuStart, action: Start }`, `right: … label: MenuStop, action: Stop` |
+| menu.proposer.ordre | 🟡 appui posé, preuve au niveau 4 (étape 7) | `crates/macos/tests/presentation/menu.rs` `at_rest_the_menu_is_start_separator_settings_separator_quit`, `the_menu_identifiers_are_those_of_accessibility` (appui, sans `@spec` : le critère est de niveau 4) ; commit 4becb02 ; rouge vu : compilation (`unresolved imports macos::presentation::StatusMenuEntry, status_menu_entries`) ; le contenu au repos était déjà juste dans la version provisoire, donc pas de rouge de comportement propre à ce test |
+| menu.proposer.pendant-la-dictee | 🟡 appui posé, preuve aux niveaux 2 et 4 (étapes 5 et 7) | `crates/macos/tests/presentation/menu.rs` `while_dictating_only_the_first_item_changes_in_place` (appui, sans `@spec`) ; commit 4becb02 ; rouge vu sur une version provisoire au premier élément figé : `left: Item { id: "vox.menu.dicter", label: MenuStart, action: Start }`, `right: … label: MenuStop, action: Stop` |
 | menu.proposer.arreter-pendant-le-demarrage | ❌ non fait | étape suivante du plan |
 | menu.proposer.arreter-perime | ❌ non fait | étape suivante du plan |
 | menu.proposer.demarrer-perime | ❌ non fait | étape suivante du plan |
@@ -123,6 +125,8 @@ Rouge vu sur une fonction `from_preferred_languages` provisoire, jamais commité
 | interface.parler-la-langue-du-mac.menu-en-anglais-a-defaut | ❌ non fait | étape suivante du plan |
 
 Étape 3 : `MenuAction::OpenSettings` et `MenuAction::Quit` prouvés par `settings_and_quit_send_their_own_request` (`crates/macos/tests/presentation/menu.rs`) ; rouge vu sur une version provisoire qui n'envoyait rien : `left: []`, `right: [Request(OpenSettings), Request(Quit)]`.
+
+Mutation des fichiers modifiés aux étapes 2 et 3 : `crates/application/src/dictation_requests.rs`, premier passage 2 survivants (`DictationRequests::open_settings` et `quit` remplacés par `()` : seuls les tests de `macos` les appelaient) ; test `requests_reach_the_queue_in_order` (`crates/application/tests/dicter/boucle.rs`) complété ; second passage : 7 détectés, 9 non compilables, aucun survivant. `crates/macos/src/presentation.rs` et `crates/macos/src/texts.rs` : 25 détectés, 3 délais dépassés (comptés détectés), 6 non compilables, aucun survivant. `crates/domain/src/dictation.rs` : deux valeurs d'énumération ajoutées, aucun mutant nouveau.
 
 Mutation de `crates/domain/src/interface_language.rs` : premier passage 1 survivant (`||` remplacé par `&&` dans le contrôle « 2 ou 3 lettres ASCII ») ; contrôle redondant (seuls six identifiants exacts de deux lettres donnent une langue), donc mutant équivalent : contrôle retiré, comportement inchangé (mêmes tests verts). Second passage : 9 détectés sur 9 viables (5 non compilables), aucun survivant.
 
