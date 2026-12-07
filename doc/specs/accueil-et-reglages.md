@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-207 critères, 183 testés, 24 sans test.
+207 critères, 187 testés, 20 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -48,7 +48,7 @@ Quand l'application se lance alors qu'une autorisation n'est pas accordée, le s
 - Et l'accueil montre « Micro : non accordée. Pour entendre votre voix. » avec le bouton « Autoriser le micro », et « Accessibilité : non accordée. Pour écrire le texte et reconnaître le raccourci de dictée dans les autres applications. » avec le bouton « Ouvrir les réglages d'accessibilité »
 - Et la ligne de conclusion est vide
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface)
-- Test : ✅ crates/application/tests/accueil/lancement.rs, crates/domain/tests/accueil/vue.rs
+- Test : ✅ crates/application/tests/accueil/lancement.rs, crates/domain/tests/accueil/vue.rs, crates/macos/tests/presentation/accueil_vue.rs
 
 ##### accueil.montrer-au-lancement.aucune-demande-au-lancement
 - Étant donné l'autorisation micro jamais demandée et l'autorisation accessibilité non accordée
@@ -101,7 +101,7 @@ Le système doit enregistrer « déjà autorisé » dans le fichier des réglage
 - Quand l'application se lance
 - Alors l'accueil s'ouvre et montre « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. »
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface)
-- Test : ✅ crates/application/tests/accueil/nouvelle_version.rs, crates/domain/tests/accueil/vue.rs
+- Test : ✅ crates/application/tests/accueil/nouvelle_version.rs, crates/domain/tests/accueil/vue.rs, crates/macos/tests/presentation/accueil_vue.rs
 
 ##### accueil.nouvelle-version.bouton
 - Étant donné l'accueil ouvert avec le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. »
@@ -266,21 +266,21 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Quand l'accueil s'ouvre
 - Alors il montre exactement « Micro : accordée. Pour entendre votre voix. » et « Accessibilité : non accordée. Pour écrire le texte et reconnaître le raccourci de dictée dans les autres applications. »
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface) : au niveau 4, les autorisations sont accordées et l'accord ne s'automatise pas
-- Test : ✅ crates/application/tests/accueil/guider.rs, crates/domain/tests/accueil/vue.rs
+- Test : ✅ crates/application/tests/accueil/guider.rs, crates/domain/tests/accueil/vue.rs, crates/macos/tests/presentation/accueil_vue.rs
 
 ##### accueil.guider.micro-refuse
 - Étant donné l'autorisation micro refusée
 - Quand l'utilisateur clique sur « Ouvrir les réglages du micro » dans l'accueil
 - Alors la page « Confidentialité et sécurité › Micro » des Réglages système est demandée au faux ouvreur des Réglages système
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système)
-- Test : ✅ crates/application/tests/accueil/guider.rs, crates/domain/tests/accueil/clics.rs, crates/macos/tests/presentation/reglages_systeme.rs
+- Test : ✅ crates/application/tests/accueil/guider.rs, crates/domain/tests/accueil/clics.rs, crates/macos/tests/presentation/accueil_vue.rs, crates/macos/tests/presentation/reglages_systeme.rs
 
 ##### accueil.guider.etats-inverses
 - Étant donné l'autorisation micro refusée et l'autorisation accessibilité accordée
 - Quand l'accueil s'ouvre
 - Alors il montre exactement « Micro : non accordée. Pour entendre votre voix. » et « Accessibilité : accordée. Pour écrire le texte et reconnaître le raccourci de dictée dans les autres applications. »
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface) : au niveau 4, les autorisations sont accordées et l'accord ne s'automatise pas
-- Test : ✅ crates/application/tests/accueil/guider.rs, crates/domain/tests/accueil/vue.rs
+- Test : ✅ crates/application/tests/accueil/guider.rs, crates/domain/tests/accueil/vue.rs, crates/macos/tests/presentation/accueil_vue.rs
 
 ##### accueil.guider.bouton-absent-si-accordee
 - Étant donné l'autorisation micro accordée et l'autorisation accessibilité non accordée
@@ -390,7 +390,7 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Quand la fenêtre reçoit les frappes simulées de l'écriture (marquées comme telles) Espace, puis Retour, puis « a »
 - Alors aucun bouton n'est actionné : aucune demande n'est postée au cas d'usage, et le focus reste sur « Autoriser le micro »
 - Niveau : 3 (adaptateur : fenêtre AppKit, événements clavier marqués)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/presentation/accueil_vue.rs
 
 ##### accueil.guider.focus-apres-mise-a-jour
 - Étant donné la fenêtre « Accueil » visible qui montre les boutons « Autoriser le micro » et « Ouvrir les réglages d'accessibilité », un cas par essai :
@@ -403,7 +403,7 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Alors, dans l'ordre des cas : le focus est sur « Ouvrir les réglages d'accessibilité » ; le focus est sur « Autoriser le micro » ; aucun élément n'a le focus ; le focus est sur le même bouton, devenu « Ouvrir les réglages du micro » ; le focus reste sur « Ouvrir les réglages d'accessibilité »
 - Et jamais un bouton masqué n'a le focus
 - Niveau : 3 (adaptateur : fenêtre AppKit, vues données au port d'affichage)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/presentation/accueil_vue.rs
 
 ##### accueil.guider.premier-plan-a-l-ouverture
 - Étant donné la fenêtre « Réglages » ouverte, et une autre application au premier plan, un cas par essai : accueil jamais ouvert ; accueil ouvert puis fermé ; accueil ouvert, caché derrière l'autre application
@@ -514,7 +514,7 @@ Quand les deux autorisations sont accordées, ou dès l'ouverture de l'accueil s
 - Quand la seconde autorisation devient accordée
 - Alors l'accueil dit « Tout est prêt : tapotez ⌘ droite pour dicter. »
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change) : au niveau 4, les autorisations sont accordées et l'accord ne s'automatise pas
-- Test : ✅ crates/application/tests/accueil/conclure.rs, crates/domain/tests/accueil/vue.rs
+- Test : ✅ crates/application/tests/accueil/conclure.rs, crates/domain/tests/accueil/vue.rs, crates/macos/tests/presentation/accueil_vue.rs
 
 ##### accueil.conclure.reste-ouvert
 - Étant donné l'accueil ouvert, l'autorisation micro accordée et l'autorisation accessibilité non accordée
@@ -528,21 +528,21 @@ Quand les deux autorisations sont accordées, ou dès l'ouverture de l'accueil s
 - Quand la seconde autorisation devient accordée
 - Alors l'accueil dit « Tout est prêt : pressez F5 pour dicter. »
 - Niveau : 2 (cas d'usage)
-- Test : ✅ crates/application/tests/accueil/conclure.rs, crates/domain/tests/accueil/vue.rs
+- Test : ✅ crates/application/tests/accueil/conclure.rs, crates/domain/tests/accueil/vue.rs, crates/macos/tests/presentation/accueil_vue.rs
 
 ##### accueil.conclure.combinaison
 - Étant donné le raccourci de dictée « ⌃⇧D » et l'accueil ouvert
 - Quand la seconde autorisation devient accordée
 - Alors l'accueil dit « Tout est prêt : pressez ⌃⇧D pour dicter. »
 - Niveau : 2 (cas d'usage)
-- Test : ✅ crates/application/tests/accueil/conclure.rs, crates/domain/tests/accueil/vue.rs
+- Test : ✅ crates/application/tests/accueil/conclure.rs, crates/domain/tests/accueil/vue.rs, crates/macos/tests/presentation/accueil_vue.rs
 
 ##### accueil.conclure.touche-seule
 - Étant donné le raccourci de dictée « ⌥ gauche » et l'accueil ouvert
 - Quand la seconde autorisation devient accordée
 - Alors l'accueil dit « Tout est prêt : tapotez ⌥ gauche pour dicter. »
 - Niveau : 2 (cas d'usage)
-- Test : ✅ crates/application/tests/accueil/conclure.rs, crates/domain/tests/accueil/vue.rs
+- Test : ✅ crates/application/tests/accueil/conclure.rs, crates/domain/tests/accueil/vue.rs, crates/macos/tests/presentation/accueil_vue.rs
 
 ##### accueil.conclure.deja-pret
 - Étant donné les deux autorisations accordées et le raccourci de dictée par défaut « ⌘ droite »
@@ -577,7 +577,7 @@ Quand les deux autorisations sont accordées, ou dès l'ouverture de l'accueil s
 - Quand l'utilisateur ouvre l'accueil depuis les Réglages
 - Alors l'accueil dit « Tout est prêt : pressez ⌃⌥⇧⌘F5 pour dicter. »
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ✅ crates/application/tests/accueil/conclure.rs, crates/domain/tests/accueil/vue.rs
+- Test : ✅ crates/application/tests/accueil/conclure.rs, crates/domain/tests/accueil/vue.rs, crates/macos/tests/presentation/accueil_vue.rs
 
 ##### accueil.conclure.raccourci-du-fichier-refuse
 - Étant donné un fichier des réglages qui contient le raccourci de dictée « ⌘Espace », actif dans le faux catalogue des raccourcis de macOS, et les deux autorisations accordées
@@ -1615,7 +1615,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Quand la conclusion de l'accueil est formée
 - Alors elle contient « ⌃⌥⇧⌘F5 » exactement une fois, tel quel, et aucune marque de paramètre (`%@`, `{}`) n'y reste
 - Niveau : 1 (catalogues des textes)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/presentation/accueil_vue.rs
 
 ##### interface.parler-la-langue-du-mac.accueil-en-italien
 - Étant donné l'application construite lancée avec la langue préférée `it-IT` et les deux autorisations accordées
@@ -1631,7 +1631,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Alors elle contient exactement une fois le libellé que montre le contrôle « Raccourci » des Réglages dans cette langue pour ce raccourci de dictée
 - Et avec le raccourci par défaut, la conclusion est « All set: tap Right ⌘ to dictate. » en anglais et « Tutto pronto: premi brevemente ⌘ destro per dettare. » en italien
 - Niveau : 1 (catalogues des textes, mise en forme du raccourci)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/presentation/accueil_vue.rs
 
 ## Critères de succès
 - Un nouvel utilisateur dicte son premier texte en suivant l'accueil, sans autre aide.

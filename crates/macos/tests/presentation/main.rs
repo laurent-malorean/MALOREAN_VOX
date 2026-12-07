@@ -4,6 +4,7 @@
 #![cfg(test)]
 
 mod accueil;
+mod accueil_vue;
 mod fenetre;
 mod identifiants;
 mod menu;

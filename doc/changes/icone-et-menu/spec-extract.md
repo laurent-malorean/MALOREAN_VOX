@@ -319,7 +319,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Quand la conclusion de l'accueil est formée
 - Alors elle contient « ⌃⌥⇧⌘F5 » exactement une fois, tel quel, et aucune marque de paramètre (`%@`, `{}`) n'y reste
 - Niveau : 1 (catalogues des textes)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/presentation/accueil_vue.rs
 
 ##### interface.parler-la-langue-du-mac.accueil-en-italien
 - Étant donné l'application construite lancée avec la langue préférée `it-IT` et les deux autorisations accordées
@@ -335,7 +335,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Alors elle contient exactement une fois le libellé que montre le contrôle « Raccourci » des Réglages dans cette langue pour ce raccourci de dictée
 - Et avec le raccourci par défaut, la conclusion est « All set: tap Right ⌘ to dictate. » en anglais et « Tutto pronto: premi brevemente ⌘ destro per dettare. » en italien
 - Niveau : 1 (catalogues des textes, mise en forme du raccourci)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/presentation/accueil_vue.rs
 
 ## Règles de l'ontologie appliquées
 
