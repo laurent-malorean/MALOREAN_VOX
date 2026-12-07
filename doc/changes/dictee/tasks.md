@@ -3,8 +3,8 @@
 ## Tâches
 - [ ] Ontologie mise à jour (rien à changer : les noms de code viennent du plan technique)
 - [ ] Spécification mise à jour (lignes « Test » et « Couverture » régénérées par les contrôles)
-- [ ] dictee.demarrer.raccourci : rouge → vert → nettoyage (niveau 2 fait ; niveau 4 à l'étape 9)
-- [ ] dictee.demarrer.menu : rouge → vert → nettoyage (niveau 2 fait ; niveau 4 à l'étape 9)
+- [ ] dictee.demarrer.raccourci : rouge → vert → nettoyage (niveau 2 fait ; niveau 4 écrit à l'étape 9, non joué par le lanceur)
+- [ ] dictee.demarrer.menu : rouge → vert → nettoyage (niveau 2 fait ; niveau 4 écrit à l'étape 9, non joué par le lanceur)
 - [x] dictee.demarrer.une-seule : rouge → vert → nettoyage
 - [x] dictee.demarrer.deux-tapotements-rapides : rouge → vert → nettoyage
 - [x] dictee.demarrer.efface-le-message : rouge → vert → nettoyage
@@ -15,12 +15,12 @@
 - [x] dictee.refuser-sans-autorisation.rien-ne-change : rouge → vert → nettoyage
 - [x] dictee.refuser-sans-autorisation.accordee-ensuite : rouge → vert → nettoyage
 - [x] dictee.montrer-l-ecoute.niveau : rouge → vert → nettoyage
-- [ ] dictee.montrer-l-ecoute.niveau-reel : rouge → vert → nettoyage
+- [ ] dictee.montrer-l-ecoute.niveau-reel : rouge → vert → nettoyage (niveau 4 écrit à l'étape 9, non joué par le lanceur)
 - [x] dictee.montrer-l-ecoute.voyant : rouge → vert → nettoyage
-- [ ] dictee.montrer-l-ecoute.voyant-reel : rouge → vert → nettoyage
-- [ ] dictee.montrer-l-ecoute.focus-garde : rouge → vert → nettoyage
-- [ ] dictee.montrer-l-ecoute.position : rouge → vert → nettoyage
-- [ ] dictee.montrer-l-ecoute.clic-sans-focus : rouge → vert → nettoyage
+- [ ] dictee.montrer-l-ecoute.voyant-reel : rouge → vert → nettoyage (niveau 4 écrit à l'étape 9, non joué par le lanceur)
+- [ ] dictee.montrer-l-ecoute.focus-garde : rouge → vert → nettoyage (niveau 4 écrit à l'étape 9, non joué par le lanceur)
+- [ ] dictee.montrer-l-ecoute.position : rouge → vert → nettoyage (niveau 4 écrit à l'étape 9, non joué par le lanceur)
+- [ ] dictee.montrer-l-ecoute.clic-sans-focus : rouge → vert → nettoyage (niveau 4 écrit à l'étape 9, non joué par le lanceur)
 - [x] dictee.montrer-l-ecoute.niveau-hors-bornes : rouge → vert → nettoyage
 - [x] dictee.montrer-l-ecoute.autre-ecran : rouge → vert → nettoyage
 - [x] dictee.montrer-le-demarrage.sans-voyant : rouge → vert → nettoyage
@@ -32,9 +32,9 @@
 - [x] dictee.echec-de-preparation.nouvelle-tentative : rouge → vert → nettoyage
 - [x] dictee.echec-de-preparation.sans-bip : rouge → vert → nettoyage
 - [x] dictee.echec-de-preparation.sans-annonce : rouge → vert → nettoyage
-- [ ] dictee.echec-de-preparation.message-entier : rouge → vert → nettoyage
+- [ ] dictee.echec-de-preparation.message-entier : rouge → vert → nettoyage (niveau 4 écrit à l'étape 9, non joué par le lanceur)
 - [ ] dictee.echec-de-preparation.message-allonge : rouge → vert → nettoyage (niveau 3 écrit à l'étape 8, non joué par le lanceur)
-- [ ] dictee.arreter.raccourci : rouge → vert → nettoyage (niveau 2 fait ; niveau 4 à l'étape 9)
+- [ ] dictee.arreter.raccourci : rouge → vert → nettoyage (niveau 2 fait ; niveau 4 écrit à l'étape 9, non joué par le lanceur ; « est écrit » avec la fonction « Écriture dans le champ actif »)
 - [x] dictee.arreter.menu : rouge → vert → nettoyage
 - [x] dictee.arreter.provisoire-fixe : rouge → vert → nettoyage
 - [x] dictee.arreter.plusieurs-textes-fixes : rouge → vert → nettoyage
@@ -44,7 +44,7 @@
 - [x] dictee.arreter.jonction-tel-quel : rouge → vert → nettoyage
 - [x] dictee.arreter.pendant-la-preparation : rouge → vert → nettoyage
 - [x] dictee.arreter.pendant-la-preparation-sans-message : rouge → vert → nettoyage
-- [ ] dictee.arreter.echap-n-annule-pas : rouge → vert → nettoyage (niveau 2 fait ; niveau 3 à l'étape 9)
+- [ ] dictee.arreter.echap-n-annule-pas : rouge → vert → nettoyage (niveau 2 fait ; niveau 3 écrit à l'étape 9, non joué par le lanceur)
 - [x] dictee.arreter.arret-simultane : rouge → vert → nettoyage
 - [ ] dictee.arreter.tapotement-pendant-l-ecriture : rouge → vert → nettoyage (niveau 2 fait ; niveau 3 avec la fonction « Écriture dans le champ actif »)
 - [x] dictee.arreter.tapotement-pendant-l-ecriture-ignore : rouge → vert → nettoyage
@@ -96,14 +96,14 @@
 - [ ] dictee.biper.saisie-securisee : rouge → vert → nettoyage (avec la fonction « Écriture dans le champ actif », plan technique)
 - [x] dictee.biper.texte-vide : rouge → vert → nettoyage
 - [x] dictee.biper.son-impossible : rouge → vert → nettoyage
-- [ ] dictee.montrer-l-etat-dans-l-icone.en-cours : rouge → vert → nettoyage
+- [ ] dictee.montrer-l-etat-dans-l-icone.en-cours : rouge → vert → nettoyage (niveau 4 écrit à l'étape 9, non joué par le lanceur)
 - [x] dictee.montrer-l-etat-dans-l-icone.preparation : rouge → vert → nettoyage
-- [ ] dictee.montrer-l-etat-dans-l-icone.retour-au-repos : rouge → vert → nettoyage (niveau 2 fait ; niveau 4 à l'étape 9)
+- [ ] dictee.montrer-l-etat-dans-l-icone.retour-au-repos : rouge → vert → nettoyage (niveau 2 fait ; niveau 4 écrit à l'étape 9, non joué par le lanceur)
 - [x] dictee.montrer-l-etat-dans-l-icone.demarrage : rouge → vert → nettoyage
 - [x] dictee.montrer-l-etat-dans-l-icone.pendant-l-ecriture : rouge → vert → nettoyage
 - [x] dictee.montrer-l-etat-dans-l-icone.retour-au-repos-apres-un-echec : rouge → vert → nettoyage
-- [ ] raccourci.partout.autre-application : rouge → vert → nettoyage
-- [ ] raccourci.partout.arret-depuis-une-autre-application : rouge → vert → nettoyage
+- [ ] raccourci.partout.autre-application : rouge → vert → nettoyage (niveau 4 écrit à l'étape 9, non joué par le lanceur)
+- [ ] raccourci.partout.arret-depuis-une-autre-application : rouge → vert → nettoyage (niveau 4 écrit à l'étape 9, non joué par le lanceur)
 - [ ] Suite complète, couverture, mutation au-dessus des seuils
 
 ## Bilan
@@ -140,8 +140,8 @@
 | dictee.demarrer.efface-le-message | ✅ fait (niveau 2) | crates/application/tests/dicter/demarrer.rs |
 | dictee.demarrer.evenements-de-l-ancienne-dictee | ✅ fait (niveau 2) | crates/application/tests/dicter/demarrer.rs |
 | dictee.aucun-micro.micro-choisi-debranche | ✅ fait (niveau 2) | crates/application/tests/dicter/demarrer.rs |
-| dictee.demarrer.raccourci | ⚠ partiel : niveau 2 fait, niveau 4 à l'étape 9 | crates/application/tests/dicter/demarrer.rs |
-| dictee.demarrer.menu | ⚠ partiel : niveau 2 fait, niveau 4 à l'étape 9 | crates/application/tests/dicter/demarrer.rs |
+| dictee.demarrer.raccourci | ⚠ partiel : niveau 2 fait ; niveau 4 écrit, non joué par le lanceur (panneau visible) ; « est écrit » avec la fonction « Écriture dans le champ actif » | crates/application/tests/dicter/demarrer.rs, crates/infrastructure/tests/mac/bout_en_bout.rs |
+| dictee.demarrer.menu | ⚠ partiel : niveau 2 fait ; niveau 4 écrit, non joué par le lanceur (menu choisi par l'accessibilité, panneau visible) | crates/application/tests/dicter/demarrer.rs, crates/infrastructure/tests/mac/bout_en_bout.rs |
 | dictee.refuser-sans-autorisation.micro | ✅ fait (niveau 2) | crates/application/tests/dicter/refuser.rs |
 | dictee.refuser-sans-autorisation.accessibilite | ✅ fait (niveau 2) | crates/application/tests/dicter/refuser.rs |
 | dictee.refuser-sans-autorisation.les-deux | ✅ fait (niveau 2) | crates/application/tests/dicter/refuser.rs |
@@ -157,7 +157,7 @@
 | dictee.montrer-l-etat-dans-l-icone.demarrage | ✅ fait (niveau 2) | crates/application/tests/dicter/affichage.rs |
 | dictee.montrer-l-etat-dans-l-icone.pendant-l-ecriture | ✅ fait (niveau 2) | crates/application/tests/dicter/affichage.rs |
 | dictee.montrer-l-etat-dans-l-icone.retour-au-repos-apres-un-echec | ✅ fait (niveau 2) | crates/application/tests/dicter/affichage.rs |
-| dictee.montrer-l-etat-dans-l-icone.retour-au-repos | ⚠ partiel : niveau 2 fait, niveau 4 à l'étape 9 | crates/application/tests/dicter/affichage.rs |
+| dictee.montrer-l-etat-dans-l-icone.retour-au-repos | ⚠ partiel : niveau 2 fait ; niveau 4 écrit, non joué par le lanceur (écrivain d'attente) | crates/application/tests/dicter/affichage.rs, crates/infrastructure/tests/mac/bout_en_bout.rs |
 | dictee.arreter.menu | ✅ fait (niveau 2) | crates/application/tests/dicter/arreter.rs |
 | dictee.arreter.pendant-la-preparation-sans-message | ✅ fait (niveau 2) | crates/application/tests/dicter/arreter.rs |
 | dictee.arreter.arret-simultane | ✅ fait (niveau 2) | crates/application/tests/dicter/arreter.rs |
@@ -165,8 +165,8 @@
 | dictee.arreter.menu-pendant-l-ecriture-ignore | ✅ fait (niveau 2) | crates/application/tests/dicter/arreter.rs |
 | dictee.arreter.evenement-tardif | ✅ fait (niveau 2) | crates/application/tests/dicter/arreter.rs |
 | dictee.arreter-au-silence.arret-simultane | ✅ fait (niveau 2) | crates/application/tests/dicter/arreter.rs |
-| dictee.arreter.raccourci | ⚠ partiel : niveau 2 fait, niveau 4 à l'étape 9 | crates/application/tests/dicter/arreter.rs |
-| dictee.arreter.echap-n-annule-pas | ⚠ partiel : niveau 2 fait (Échap passé à `WatchShortcut` relié à la file de la dictée), niveau 3 à l'étape 9 | crates/application/tests/dicter/arreter.rs |
+| dictee.arreter.raccourci | ⚠ partiel : niveau 2 fait ; niveau 4 écrit, non joué par le lanceur (panneau disparu) ; « est écrit » avec la fonction « Écriture dans le champ actif » | crates/application/tests/dicter/arreter.rs, crates/infrastructure/tests/mac/bout_en_bout.rs |
+| dictee.arreter.echap-n-annule-pas | ⚠ partiel : niveau 2 fait (Échap passé à `WatchShortcut` relié à la file de la dictée) ; niveau 3 écrit, non joué par le lanceur (vrai `vox-clavier`, Échap simulé, `WatchShortcut` → `DictationRequests` → `Dictate`, faux moteur `/bin/sh`, écrivain qui transmet « Bonjour. ») | crates/application/tests/dicter/arreter.rs, crates/infrastructure/tests/mac/echap.rs |
 | dictee.arreter.tapotement-pendant-l-ecriture | ⚠ partiel : niveau 2 fait, niveau 3 (application cible) avec la fonction « Écriture dans le champ actif » | crates/application/tests/dicter/arreter.rs |
 | dictee.arreter.moteur-arrete | ⚠ partiel : niveau 2 fait (5 causes, fin forcée à 2 s pile, pas à 1,999 s) ; niveau 3 écrit, non joué par le lanceur (`vox-moteur` lancé à la main : fini 30 ms après l'ordre d'arrêt) | crates/application/tests/dicter/arreter.rs, crates/infrastructure/tests/mac/moteur.rs |
 | dictee.arreter.moteur-sans-reseau-ni-fichier | ⚠ niveau 3 écrit, non joué par le lanceur (relevé `lsof` fait à la main : aucune connexion, aucun fichier ordinaire ouvert en écriture par `vox-moteur`) | crates/infrastructure/tests/mac/moteur.rs |
@@ -213,9 +213,19 @@
 | Programme `vox-moteur` et aller-retour du contrat (plan, étape 7) | ✅ barrière : liste des micros, commande et option inconnues, fichier audio illisible ; niveau 3 écrit, non joué : chaque message du vrai programme lu par le contrat, langue non prise en charge | crates/infrastructure/tests/moteur/vox_moteur.rs, crates/infrastructure/tests/mac/moteur.rs |
 | dictee.montrer-l-ecoute.autre-ecran | ✅ fait (niveau 1, fonction pure `panel_frame`) | crates/macos/tests/presentation/mise_en_page.rs |
 | dictee.echec-de-preparation.message-allonge | ⚠ partiel : niveau 3 écrit, non joué par le lanceur (panneau réel, cadres et valeur lus par l'accessibilité) ; filet de la barrière : mise en page pure (520 pt, deux lignes) et textes allongés de 30 % sous 104 caractères | crates/macos/tests/appkit/niveau3.rs, crates/macos/tests/presentation/mise_en_page.rs, textes.rs |
-| Règle `panneau-d-ecoute.sans-focus` | ⚠ partiel : partie AppKit dans la barrière (`@rule` : panneau non activant, sans bordure, jamais fenêtre clé, niveau flottant, tous les bureaux) ; preuve avec une application au premier plan au niveau 4 (étape 9) | crates/macos/tests/appkit/panneau.rs |
+| Règle `panneau-d-ecoute.sans-focus` | ⚠ partiel : partie AppKit dans la barrière (`@rule` : panneau non activant, sans bordure, jamais fenêtre clé, niveau flottant, tous les bureaux) ; preuve avec une application au premier plan au niveau 4 écrite, non jouée (`focus-garde`, `clic-sans-focus`) | crates/macos/tests/appkit/panneau.rs, crates/infrastructure/tests/mac/bout_en_bout.rs |
 | Interface AppKit (plan, étape 8 : panneau d'écoute, icône, menu, textes des six langues) | ✅ barrière : mise en page, textes et langue de l'interface, correspondance des vues, panneau, icône et menu réels sur le fil principal, passage au fil principal ; niveau 3 écrit, non joué : traductions allongées de 30 % dans les six langues, symboles de l'icône | crates/macos/tests/presentation/, crates/macos/tests/appkit/ |
-| Autres critères (étape 9 du plan) | ❌ non fait | rendu au coordinateur après l'étape 8 |
+| dictee.montrer-l-ecoute.niveau-reel | ⚠ niveau 4 écrit, non joué par le lanceur | crates/infrastructure/tests/mac/bout_en_bout.rs |
+| dictee.montrer-l-ecoute.voyant-reel | ⚠ niveau 4 écrit, non joué par le lanceur (mesure du critère de succès relevée dans `tmp/mesures/`) | crates/infrastructure/tests/mac/bout_en_bout.rs |
+| dictee.montrer-l-ecoute.focus-garde | ⚠ niveau 4 écrit, non joué par le lanceur | crates/infrastructure/tests/mac/bout_en_bout.rs |
+| dictee.montrer-l-ecoute.position | ⚠ niveau 4 écrit, non joué par le lanceur | crates/infrastructure/tests/mac/bout_en_bout.rs |
+| dictee.montrer-l-ecoute.clic-sans-focus | ⚠ niveau 4 écrit, non joué par le lanceur | crates/infrastructure/tests/mac/bout_en_bout.rs |
+| dictee.echec-de-preparation.message-entier | ⚠ niveau 4 écrit, non joué par le lanceur (moteur d'essai `vox-moteur-echec` du paquet d'essai) | crates/infrastructure/tests/mac/bout_en_bout.rs |
+| dictee.montrer-l-etat-dans-l-icone.en-cours | ⚠ niveau 4 écrit, non joué par le lanceur | crates/infrastructure/tests/mac/bout_en_bout.rs |
+| raccourci.partout.autre-application | ⚠ niveau 4 écrit, non joué par le lanceur | crates/infrastructure/tests/mac/bout_en_bout.rs |
+| raccourci.partout.arret-depuis-une-autre-application | ⚠ niveau 4 écrit, non joué par le lanceur | crates/infrastructure/tests/mac/bout_en_bout.rs |
+| Assemblage, programmes du paquet, réglages par défaut, lecteur de sons, autorisations (plan, étape 9 ; aucun critère attaché) | ✅ barrière : programme pris dans le paquet sinon celui construit, réglages par défaut, sons « Tink » et « Pop », son absent = bip impossible, états des autorisations, langues préférées ; un test `mac:` joue les deux sons | crates/infrastructure/tests/assemblage/, crates/macos/tests/systeme/ |
+| `scripts/construire-app.sh` (plan, étape 9) | ✅ preuve dans la barrière (faux `cargo`) : paquet, Info.plist, six langues, signature locale, moteur d'essai et couture seulement avec `--essais`, échecs sans paquet ; construction réelle vérifiée (livrée et d'essai) | scripts/tests/test-construire-app.sh |
 
 ### Étape 1 du plan technique (domaine : texte reconnu, parole, niveau du micro)
 
@@ -382,6 +392,33 @@
   - le pilote `vox-pilote` peut lancer `cargo run --example panneau-d-essai -- fr message-preparation-impossible 30` (ou le binaire construit dans `target/…/examples/`) et lire `vox.panneau-d-ecoute` et `vox.message` par l'accessibilité ;
   - jouer `scripts/ci.sh --fonction` : les tests `mac:` du harnais `appkit` y sont pris par `--run-ignored only`.
 
+### Étape 9 du plan technique (application construite et bout en bout)
+
+- Commits : `b595d73` (programmes rangés dans le paquet, réglages par défaut, `SystemBeepPlayer`, `SystemPermissions`), `ffa8e9b` (assemblage dans `crates/app`, langues préférées du Mac, `scripts/construire-app.sh` et sa preuve, Info.plist et ses textes dans les six langues, moteur d'essai, construction de l'application d'essai dans `scripts/ci.sh --fonction`), `72e6999` (pilote `vox-pilote`, cible en plein écran et seconde instance, tests du niveau 3 d'Échap et du niveau 4). Le message du premier commit dit « infrastructure » alors qu'il contient aussi les deux adaptateurs de `crates/macos`.
+- Rouge vu avant le code, non commité seul (la barrière refuse un test qui échoue ; accepté par le coordinateur) :
+  - `program_beside` vide : `left: ""`, `right: "/chemin/de/construction/vox-moteur"` (4 tests) ; `DefaultSettings` qui rendait les bips activés : `left: On`, `right: Off` ;
+  - `sound_name` vide : `left: ""`, `right: "Tink"` ; un son inconnu donné pour existant ; états des autorisations tous accordés : `left: Granted`, `right: NeverAsked`, `Refused`, `NotGranted` (7 tests sur 8 ; « les deux sons existent » passait, filet) ;
+  - `preferred_languages` vide : « aucune langue préférée lue » ;
+  - preuve de `scripts/construire-app.sh` avant le script : 6 preuves en échec (code 127, script absent).
+- Tests des niveaux 3 et 4 : **écrits, non joués** (lanceur non autorisé). Aucun rouge vu pour eux. `vox-pilote` compilé par `build.rs` ; ses commandes `autorisations` et `ecrans` lancées à la main (aucune demande d'autorisation) ; les autres exigent l'accessibilité et refusent sans elle, vérifié.
+- Construction vérifiée : `scripts/construire-app.sh` (livrée, 28 s) et `--essais` ; signature locale valide (`codesign -dv` : `adhoc`, identifiant `com.malorean.vox`) ; la chaîne `MALOREAN_VOX_FICHIER_AUDIO` est dans le binaire d'essai et absente du binaire livré. L'application n'a pas été lancée (elle lancerait `vox-clavier`).
+- Couverture (barrière) : métier lignes 99,0 % (572/578), branches 97,8 % (88/90) ; reste lignes 95,3 % (1 129/1 185), branches 84,3 % (86/102). `crates/app/src/main.rs` reste exclu de la mesure (exclusion déjà écrite dans `scripts/ci.sh`, motif : assemblage prouvé au niveau 4).
+- Mutation des fichiers modifiés (à la main, `--cap-lints true`, `--gitignore true`, dossier temporaire dans `tmp/` du projet) : `programs.rs`, `default_settings.rs`, `beep_player.rs`, `permissions.rs`, `application.rs` : 27 mutants, 14 détectés, 12 non viables, 1 survivant **équivalent** : `DefaultSettings::load` remplacé par `Default::default()` (c'est exactement ce qu'il rend). Sans `--gitignore true`, cargo-mutants recopie `tmp/` dans sa propre copie jusqu'à un nom trop long (dossier de travail Git sans `.git` en dossier).
+- Choix de l'agent (détails mineurs) :
+  - Programmes : `vox_clavier()` et `vox_moteur()` (clavier, moteur, catalogue des micros) prennent le programme rangé à côté de l'exécutable (`installed_program`), sinon celui construit ; un dossier du même nom ne compte pas.
+  - `DefaultSettings` rend `Settings::default()`.
+  - `SystemBeepPlayer` : son créé à chaque bip par `NSSound::soundNamed` (aucun objet AppKit gardé, le lecteur reste `Send`) ; son absent ou qui ne part pas = `BeepUnavailable`.
+  - `SystemPermissions` : micro limité par le Mac (`Restricted`) ou état inconnu = refusé ; constante `AVMediaTypeAudio` absente = jamais demandée (la dictée est refusée). Dépendance `objc2-av-foundation` ajoutée (prévue par le plan), acceptée par `cargo deny`.
+  - Langue de l'interface : `macos::application::{preferred_languages, interface_language}` (lit `NSLocale.preferredLanguages`, l'argument `-AppleLanguages` compris).
+  - Assemblage : trois fils (AppKit, dictée, raccourci) ; `PendingTextWriter` dans `main.rs` ; le raccourci par défaut (⌘ droite) tant que la fonction Réglages n'existe pas.
+  - Fonction `couture-audio` : en plus de `MALOREAN_VOX_FICHIER_AUDIO` (prévu), `MALOREAN_VOX_MOTEUR` nomme un autre programme du paquet (le moteur d'essai `vox-moteur-echec`, placé seulement par `--essais`), pour que la même application d'essai serve à `message-entier` et aux tests sur le vrai moteur. **Écart minime** avec le plan, qui prévoyait le faux moteur à la place de `vox-moteur`.
+  - Paquet : `target/app/MALOREAN_VOX.app` (livré) et `target/app-essais/MALOREAN_VOX.app` (essai, identifiant `com.malorean.vox.essais`, pour ne pas mêler les autorisations des deux) ; chemins lus dans les messages JSON de `cargo` ; Info.plist (`crates/app/Info.plist`) avec `LSUIElement`, `LSMinimumSystemVersion` 26.0, textes des demandes d'accès au micro et à la reconnaissance vocale, traduits dans les six langues (`crates/app/lproj/`, traductions de l'agent, à relire au besoin) ; chaque programme signé localement, puis le paquet ; le paquet est assemblé à part puis mis en place (aucun paquet en cas d'échec).
+  - Tests du niveau 4 : l'application d'essai est lancée comme programme par le test (elle hérite des autorisations du lanceur, dont le micro : vérifié en tête de chaque test, échec explicite sinon), en français (`-AppleLanguages (fr)`) ; elle est attendue prête par son icône et par l'interception du clavier de son `vox-clavier` (liste des interceptions du serveur de fenêtres), jamais par une attente fixe. Identifiants d'accessibilité gardés dans un seul module de test (`pilote.rs`). « Niveau flottant » lu comme le niveau 3 du serveur de fenêtres. « Aucun élément ne contient le texte reconnu » vérifié sur les mots d'au moins 5 lettres du texte prononcé.
+  - `vox-simulateur` : arguments de la cible et ligne `ouvrir-cible` (seconde instance, attendue au premier plan) ; cible : `--titre` et `--plein-ecran`.
+  - `scripts/ci.sh --fonction` construit l'application d'essai avant les tests du Mac (prévu par le plan).
+- Non fait, à signaler : le code de la fonction `couture-audio` n'est pas passé par clippy dans la barrière (lancé à la main avec `--features couture-audio` : propre) ; l'ajouter à la barrière serait une modification d'un contrôle, réservée à l'humain.
+- Pour la suite : jouer `scripts/ci.sh --fonction` sur le Mac de développement, lanceur autorisé pour l'accessibilité **et le micro** ; les survivants de l'étape 8 (`front_window_frame`, `announce`) sont à rejouer après ce passage (`position` exerce la fenêtre au premier plan ; l'annonce VoiceOver n'est toujours lue par aucun test).
+
 ## Rapport de cohérence
-- Écarts trouvés : aucun avec la spécification ni l'ontologie. Avec le plan technique, à l'étape 2 : message et délai de 3 s gardés par le domaine au lieu du cas d'usage, et `written` qui reçoit l'heure ; à l'étape 4 : `Dictation::starts` ajouté au domaine, `DictationRequests` qui garde son envoyeur dans un `Arc` avec un retour faible (`Feedback`) pour que la file puisse se fermer, ports regroupés dans `DictationPorts` ; à l'étape 5 : `parse_bytes` ajoutée à côté de `parse_line`, lecture bornée partagée avec `vox-clavier` (`bounded_lines`) ; à l'étape 6 : réponse de `vox-moteur microphones` typée dans `contract.rs` (`parse_microphones`), attente bornée du catalogue (2 s) ; à l'étape 7 : `with_audio_file` sur l'adaptateur, partie 3 de `lancement-impossible` dans la barrière (elle ne demande aucune autorisation), dossier des réglages supposé dans le test « sans réseau ni fichier » ; à l'étape 8 : `panel_frame` qui rend l'écran choisi avec le cadre, `objc2-quartz-core` ajoutée (coins de la capsule), symbole de l'icône non redessiné dans une image de 18 × 18 pt, `open_welcome` sans effet tant que l'accueil n'existe pas, `SystemBeepPlayer` et `SystemPermissions` reportés à l'étape 9, harnais de test sans libtest pour AppKit, tests de la colle AppKit écrits après le code (détails tranchés par l'agent, ci-dessus).
+- Écarts trouvés : aucun avec la spécification ni l'ontologie. Avec le plan technique, à l'étape 2 : message et délai de 3 s gardés par le domaine au lieu du cas d'usage, et `written` qui reçoit l'heure ; à l'étape 4 : `Dictation::starts` ajouté au domaine, `DictationRequests` qui garde son envoyeur dans un `Arc` avec un retour faible (`Feedback`) pour que la file puisse se fermer, ports regroupés dans `DictationPorts` ; à l'étape 5 : `parse_bytes` ajoutée à côté de `parse_line`, lecture bornée partagée avec `vox-clavier` (`bounded_lines`) ; à l'étape 6 : réponse de `vox-moteur microphones` typée dans `contract.rs` (`parse_microphones`), attente bornée du catalogue (2 s) ; à l'étape 7 : `with_audio_file` sur l'adaptateur, partie 3 de `lancement-impossible` dans la barrière (elle ne demande aucune autorisation), dossier des réglages supposé dans le test « sans réseau ni fichier » ; à l'étape 8 : `panel_frame` qui rend l'écran choisi avec le cadre, `objc2-quartz-core` ajoutée (coins de la capsule), symbole de l'icône non redessiné dans une image de 18 × 18 pt, `open_welcome` sans effet tant que l'accueil n'existe pas, `SystemBeepPlayer` et `SystemPermissions` reportés à l'étape 9, harnais de test sans libtest pour AppKit, tests de la colle AppKit écrits après le code ; à l'étape 9 : `MALOREAN_VOX_MOTEUR` dans la fonction `couture-audio` (moteur d'essai à côté du vrai), identifiant à part pour l'application d'essai (détails tranchés par l'agent, ci-dessus).
 - Décisions à valider : aucune.
