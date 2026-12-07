@@ -24,10 +24,10 @@
 
 | Mot | Code | Définition |
 |---|---|---|
-| Écriture | `TextWriter` (port), `write` | L'envoi du texte reconnu, d'un bloc, à la fin de la dictée, vers le champ actif, par une frappe simulée, sans espace au début et suivi d'une seule espace (ajoutée seulement s'il ne finit pas déjà par une espace). Le presse-papiers n'est jamais touché. Règles : `ecriture.sans-presse-papiers`, `ecriture.toujours-envoyee`, `ecriture.vers-le-champ-actif-a-l-arret`, `ecriture.refusee-en-saisie-securisee`, `ecriture.rien-si-texte-vide`. |
+| Écriture | `TextWriter` (port), `write`, `TextToWrite`, `WriteOutcome::{Written, SecureInput, Failed}`, `WRITE_TIMEOUT`, `SwiftTextWriter`, `WriteDone` | L'envoi du texte reconnu, d'un bloc, à la fin de la dictée, vers le champ actif, par une frappe simulée, sans espace au début et suivi d'une seule espace (ajoutée seulement s'il ne finit pas déjà par une espace). Toute suite de blancs qui contient un retour à la ligne ou une tabulation devient une seule espace ; les autres caractères de contrôle sont retirés. Une écriture à la fois ; la frappe de l'utilisateur peut s'intercaler. Une écriture en échec ou sans réponse en 30 s n'est jamais rejouée (message « Le texte n'a pas pu être écrit. »). Le presse-papiers n'est jamais touché. Règles : `ecriture.sans-presse-papiers`, `ecriture.toujours-envoyee`, `ecriture.vers-le-champ-actif-a-l-arret`, `ecriture.refusee-en-saisie-securisee`, `ecriture.rien-si-texte-vide`. |
 | Champ actif | — | Le champ de texte qui a le focus dans l'application au premier plan. L'application ne le détecte pas : macOS ne sait pas le dire dans tous les logiciels (essai du 07/12/2026). L'écriture envoie la frappe à l'application au premier plan ; ce qu'elle en fait n'est pas observable par l'application. |
 | Application au premier plan | `frontmostApplication` | L'application qui reçoit le clavier. Le panneau d'écoute ne prend pas le focus : pendant une dictée, l'application au premier plan reste celle où l'utilisateur travaille, y compris MALOREAN_VOX quand un champ de ses Réglages a le focus. |
-| Saisie sécurisée | `SecureInput` | L'état de macOS pendant la frappe dans un champ de mot de passe : il bloque toute frappe simulée. |
+| Saisie sécurisée | `SecureInput::{Active, Inactive, Unreadable}`, `SecureInputState` (port), `SwiftSecureInput` | L'état de macOS pendant la frappe dans un champ de mot de passe : il bloque toute frappe simulée. |
 
 ### Raccourci
 
