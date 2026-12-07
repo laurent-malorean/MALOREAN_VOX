@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Réglages, Langue de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-Stratégie : `doc/tests/strategie.md`. 0 critère testé (aucun code).
+Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 34 (aucun code).
 
 ## Exigences
 
@@ -20,6 +20,13 @@ Quand l'application se lance alors qu'une autorisation n'est pas accordée, le s
 
 ##### accueil.montrer-au-lancement.autorisation-manquante
 - Étant donné l'autorisation accessibilité non accordée
+- Quand l'application se lance
+- Alors l'accueil s'ouvre
+- Niveau : 2 (cas d'usage, faux état des autorisations)
+- Test : ❌ aucun
+
+##### accueil.montrer-au-lancement.micro-manquant
+- Étant donné l'autorisation accessibilité accordée et l'autorisation micro non accordée
 - Quand l'application se lance
 - Alors l'accueil s'ouvre
 - Niveau : 2 (cas d'usage, faux état des autorisations)
@@ -51,6 +58,20 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Niveau : 2 (cas d'usage)
 - Test : ❌ aucun
 
+##### accueil.guider.etats
+- Étant donné l'autorisation micro accordée et l'autorisation accessibilité non accordée
+- Quand l'accueil s'ouvre
+- Alors il montre l'autorisation micro « accordée » et l'autorisation accessibilité « non accordée », chacune avec ce à quoi elle sert
+- Niveau : 2 (cas d'usage) et 4 (bout en bout, accueil lu par l'accessibilité)
+- Test : ❌ aucun
+
+##### accueil.guider.micro-refuse
+- Étant donné l'autorisation micro déjà refusée une fois par l'utilisateur
+- Quand l'utilisateur clique sur son bouton dans l'accueil
+- Alors la page du micro dans « Confidentialité et sécurité » des Réglages système s'ouvre
+- Niveau : 2 (cas d'usage, faux ouvreur des Réglages système)
+- Test : ❌ aucun
+
 ### accueil.suivre
 Quand une autorisation devient accordée, le système doit mettre à jour l'accueil sans relancer l'application.
 
@@ -75,6 +96,20 @@ Quand les deux autorisations sont accordées, le système doit le dire dans l'ac
 - Niveau : 2 (cas d'usage) et 4 (bout en bout)
 - Test : ❌ aucun
 
+##### accueil.conclure.raccourci-choisi
+- Étant donné le raccourci de dictée « F5 » et l'accueil ouvert
+- Quand la seconde autorisation devient accordée
+- Alors l'accueil rappelle le raccourci de dictée « F5 », et ne cite pas « ⌘ droite »
+- Niveau : 2 (cas d'usage)
+- Test : ❌ aucun
+
+##### accueil.conclure.deja-pret
+- Étant donné les deux autorisations accordées
+- Quand l'utilisateur ouvre l'accueil depuis les Réglages
+- Alors l'accueil dit d'emblée que tout est prêt et rappelle le raccourci de dictée
+- Niveau : 2 (cas d'usage)
+- Test : ❌ aucun
+
 ### reglages.appliquer
 Quand l'utilisateur change un réglage, le système doit l'appliquer et le garder tout de suite, sans bouton « Enregistrer ».
 
@@ -85,6 +120,21 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Quand l'utilisateur relance l'application
 - Alors les bips sont toujours activés
 - Niveau : 3 (adaptateur : fichier des réglages)
+- Test : ❌ aucun
+
+##### reglages.appliquer.tout-de-suite
+- Étant donné les bips désactivés
+- Quand l'utilisateur active les bips dans les Réglages, puis démarre une dictée sans relancer l'application
+- Alors un bip est joué au début de l'écoute
+- Niveau : 2 (cas d'usage, faux lecteur de sons)
+- Test : ❌ aucun
+
+##### reglages.appliquer.valeurs-par-defaut
+- Étant donné une première installation sur un Mac en français, sans fichier des réglages
+- Quand l'utilisateur ouvre les Réglages
+- Alors le raccourci de dictée est « ⌘ droite », la langue de dictée « Français (France) », le micro « Micro de macOS », les bips désactivés et « Lancer à l'ouverture de session » décoché
+- Et aucun fichier n'est mis de côté
+- Niveau : 1 (domaine) et 3 (adaptateur : fichier des réglages absent)
 - Test : ❌ aucun
 
 ### reglages.choisir-la-langue-de-dictee
@@ -106,6 +156,13 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Quand l'utilisateur choisit l'anglais
 - Alors la dictée en cours reste en français et la suivante sera en anglais
 - Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### reglages.choisir-la-langue-de-dictee.choix-garde
+- Étant donné la langue de dictée « English (United States) » choisie par l'utilisateur sur un Mac en français
+- Quand la langue du Mac passe à l'allemand et que l'application se relance
+- Alors la langue de dictée est toujours « English (United States) »
+- Niveau : 2 (cas d'usage)
 - Test : ❌ aucun
 
 ### reglages.choisir-le-micro
@@ -132,6 +189,20 @@ Là où le lancement à l'ouverture de session est activé, le système doit dé
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
+##### reglages.lancer-a-l-ouverture-de-session.activer
+- Étant donné « Lancer à l'ouverture de session » décoché
+- Quand l'utilisateur le coche
+- Alors l'application est inscrite auprès de macOS pour démarrer à l'ouverture de session
+- Niveau : 2 (cas d'usage, faux service de lancement)
+- Test : ❌ aucun
+
+##### reglages.lancer-a-l-ouverture-de-session.desactiver
+- Étant donné « Lancer à l'ouverture de session » coché
+- Quand l'utilisateur le décoche
+- Alors l'application n'est plus inscrite auprès de macOS pour démarrer à l'ouverture de session
+- Niveau : 2 (cas d'usage, faux service de lancement)
+- Test : ❌ aucun
+
 ### reglages.lire-un-fichier-illisible
 Règle appliquée : ontologie › reglages.illisibles-mis-de-cote
 
@@ -145,6 +216,41 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Alors le fichier est renommé et gardé, non réécrit
 - Et les valeurs par défaut s'appliquent
 - Niveau : 1 (domaine) et 3 (adaptateur : fichier mis de côté)
+- Test : ❌ aucun
+
+##### reglages.lire-un-fichier-illisible.vide
+- Étant donné un fichier des réglages de 0 octet
+- Quand l'application se lance
+- Alors le fichier est mis de côté, non réécrit, et les valeurs par défaut s'appliquent
+- Niveau : 1 (domaine) et 3 (adaptateur)
+- Test : ❌ aucun
+
+##### reglages.lire-un-fichier-illisible.tronque
+- Étant donné un fichier des réglages tronqué au milieu : `{"beeps": tru`
+- Quand l'application se lance
+- Alors le fichier est mis de côté, non réécrit, et les bips sont désactivés (valeur par défaut)
+- Niveau : 1 (domaine) et 3 (adaptateur)
+- Test : ❌ aucun
+
+##### reglages.lire-un-fichier-illisible.mis-de-cote-intact
+- Étant donné un fichier des réglages illisible mis de côté au lancement
+- Quand l'utilisateur active les bips dans les Réglages
+- Alors le fichier mis de côté garde exactement son contenu d'origine, octet pour octet
+- Niveau : 3 (adaptateur)
+- Test : ❌ aucun
+
+##### reglages.lire-un-fichier-illisible.deux-fois
+- Étant donné un premier fichier des réglages illisible déjà mis de côté
+- Quand un second fichier des réglages illisible est trouvé au lancement suivant
+- Alors les deux fichiers sont gardés, chacun avec son contenu d'origine
+- Niveau : 3 (adaptateur)
+- Test : ❌ aucun
+
+##### reglages.lire-un-fichier-illisible.valeur-absente
+- Étant donné un fichier des réglages lisible qui ne contient que le choix « bips activés »
+- Quand l'application se lance
+- Alors les bips sont activés, les autres réglages ont leur valeur par défaut, et le fichier n'est pas mis de côté
+- Niveau : 1 (domaine)
 - Test : ❌ aucun
 
 ### reglages.rouvrir-l-accueil
@@ -171,6 +277,21 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 - Niveau : 2 (cas d'usage) et 4 (bout en bout)
 - Test : ❌ aucun
 
+##### menu.proposer.reglages-une-seule-fenetre
+- Étant donné les Réglages déjà ouverts
+- Quand l'utilisateur choisit de nouveau « Réglages… » dans le menu de l'icône
+- Alors une seule fenêtre de Réglages est ouverte
+- Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité)
+- Test : ❌ aucun
+
+##### menu.proposer.quitter-pendant-la-dictee
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
+- Quand l'utilisateur choisit « Quitter » dans le menu de l'icône
+- Alors l'application se termine, avec le programme du moteur de dictée
+- Et l'application cible ne reçoit rien
+- Niveau : 2 (cas d'usage) et 4 (bout en bout)
+- Test : ❌ aucun
+
 ### interface.parler-la-langue-du-mac
 Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand, l'anglais, l'espagnol, le français, l'italien ou le portugais du Brésil, et en anglais sinon.
 
@@ -187,6 +308,13 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Étant donné un Mac en japonais
 - Quand l'application se lance
 - Alors le menu de l'icône est en anglais
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### interface.parler-la-langue-du-mac.portugais-du-bresil
+- Étant donné un Mac en portugais du Brésil
+- Quand l'application se lance
+- Alors le menu de l'icône est en portugais du Brésil
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 

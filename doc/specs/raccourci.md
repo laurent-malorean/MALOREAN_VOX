@@ -9,7 +9,7 @@ Le raccourci de dictée démarre et arrête la dictée depuis n'importe quelle a
 Raccourci de dictée, Touche seule, Tapotement, Application au premier plan, Réglages, Dictée.
 
 ## Couverture
-Stratégie : `doc/tests/strategie.md`. 0 critère testé (aucun code).
+Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 22 (aucun code).
 
 ## Exigences
 
@@ -60,6 +60,27 @@ Quand l'utilisateur tapote la touche seule du raccourci de dictée, le système 
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
+##### raccourci.tapoter.limite-500
+- Étant donné le raccourci de dictée « ⌘ droite »
+- Quand l'utilisateur presse et relâche ⌘ droite en 500 ms exactement, sans autre touche
+- Alors la dictée bascule
+- Niveau : 1 (domaine, horloge de test)
+- Test : ❌ aucun
+
+##### raccourci.tapoter.limite-501
+- Étant donné le raccourci de dictée « ⌘ droite »
+- Quand l'utilisateur presse et relâche ⌘ droite en 501 ms, sans autre touche
+- Alors rien ne se déclenche
+- Niveau : 1 (domaine, horloge de test)
+- Test : ❌ aucun
+
+##### raccourci.tapoter.autre-modificateur
+- Étant donné le raccourci de dictée « ⌘ droite »
+- Quand l'utilisateur presse ⌘ droite, tapote ⌥ gauche, puis relâche ⌘ droite, le tout en 200 ms
+- Alors rien ne se déclenche
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
 ### raccourci.ignorer-la-repetition
 Règle appliquée : ontologie › raccourci.une-pression-une-bascule
 
@@ -72,6 +93,13 @@ Si une touche du raccourci de dictée reste enfoncée et se répète, alors le s
 - Quand l'utilisateur maintient F5 deux secondes
 - Alors la dictée bascule une seule fois
 - Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### raccourci.ignorer-la-repetition.combinaison
+- Étant donné le raccourci de dictée « ⌃⇧D »
+- Quand l'utilisateur maintient Ctrl+Maj+D deux secondes
+- Alors la dictée bascule une seule fois
+- Niveau : 1 (domaine) et 3 (adaptateur : répétition simulée)
 - Test : ❌ aucun
 
 ### raccourci.choisir
@@ -100,6 +128,20 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
+##### raccourci.choisir.s-applique-tout-de-suite
+- Étant donné le raccourci de dictée « ⌘ droite », changé en « F5 » dans les Réglages
+- Quand l'utilisateur tapote ⌘ droite, puis presse F5, sans relancer l'application
+- Alors ⌘ droite ne déclenche rien et F5 bascule la dictée
+- Niveau : 2 (cas d'usage) et 3 (adaptateur : événements simulés)
+- Test : ❌ aucun
+
+##### raccourci.choisir.garde-apres-relance
+- Étant donné le raccourci de dictée « F5 » choisi dans les Réglages
+- Quand l'utilisateur relance l'application
+- Alors le raccourci de dictée est toujours « F5 »
+- Niveau : 3 (adaptateur : fichier des réglages)
+- Test : ❌ aucun
+
 ### raccourci.refuser-une-touche-de-texte
 Si l'utilisateur choisit une touche qui tape du texte, seule ou avec seulement Maj ou Option, alors le système doit refuser ce raccourci et montrer « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. ».
 
@@ -111,6 +153,29 @@ Si l'utilisateur choisit une touche qui tape du texte, seule ou avec seulement M
 - Alors le raccourci de dictée ne change pas
 - Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît
 - Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### raccourci.refuser-une-touche-de-texte.seule
+- Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur presse A seule
+- Alors le raccourci de dictée reste « ⌘ droite »
+- Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### raccourci.refuser-une-touche-de-texte.option
+- Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur presse Option+E
+- Alors le raccourci de dictée reste « ⌘ droite »
+- Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### raccourci.refuser-une-touche-de-texte.non-garde
+- Étant donné le raccourci de dictée « ⌘ droite » et Maj+A refusé dans le contrôle « Raccourci »
+- Quand l'utilisateur relance l'application
+- Alors le raccourci de dictée est toujours « ⌘ droite »
+- Niveau : 3 (adaptateur : fichier des réglages)
 - Test : ❌ aucun
 
 ### raccourci.refuser-un-raccourci-de-macos
