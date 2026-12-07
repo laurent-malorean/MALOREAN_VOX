@@ -637,7 +637,9 @@ Quand l'utilisateur choisit « Rétablir le raccourci par défaut », le systèm
 ## Critères de succès
 - Le tapotement est reconnu dans toutes les applications de l'essai du 07/12/2026 (VS Code, Slack, Notes, Firefox).
 
-## Hypothèses
+## Choix validés
+Validés le 07/12/2026 par l'agent, droit donné par l'utilisateur ; chacun est prouvé par son critère.
+
 Choix par défaut retenus le 07/12/2026 (détails délégués par l'utilisateur) :
 - Un geste pressé pendant que le contrôle « Raccourci » attend un geste ne bascule pas la dictée.
 - Une combinaison ne déclenche que sur ses modificateurs exacts : ⌃⇧⌘D ne déclenche pas « ⌃⇧D ».
