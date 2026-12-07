@@ -102,8 +102,10 @@ rust_barrier() {
 }
 
 mac_tests() {
-  step "Tests des niveaux 3 et 4 (Mac de développement, autorisations accordées)"
-  cargo nextest run --workspace --run-ignored only --no-tests=warn
+  step "Tests des niveaux 3 et 4 (Mac de développement, par le lanceur de tests autorisé)"
+  # Construits hors du lanceur ; le lanceur ne fait que les jouer, avec son autorisation accessibilité.
+  cargo nextest run --workspace --run-ignored only --no-run
+  scripts/lanceur-de-tests.sh cargo nextest run --workspace --run-ignored only --no-tests=warn
 }
 
 mutation() {

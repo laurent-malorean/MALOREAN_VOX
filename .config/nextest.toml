@@ -1,0 +1,8 @@
+# Les tests des niveaux 3 et 4 (marqués `#[ignore = "mac: …"]`) envoient des événements communs à tout le Mac :
+# un seul à la fois. Les autres gardent le parallélisme par défaut.
+[test-groups]
+mac = { max-threads = 1 }
+
+[[profile.default.overrides]]
+filter = 'binary(mac)'
+test-group = 'mac'

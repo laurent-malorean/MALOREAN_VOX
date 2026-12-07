@@ -9,7 +9,7 @@ Le raccourci de dictée démarre et arrête la dictée depuis n'importe quelle a
 Raccourci de dictée, Touche seule, Tapotement, Application au premier plan, Réglages, Message, Dictée, Panneau d'écoute.
 
 ## Couverture
-76 critères, 38 testés, 38 sans test.
+76 critères, 40 testés, 36 sans test.
 
 Sauf mention contraire, les messages de cette spécification sont des messages des Réglages : ils s'affichent sous le contrôle « Raccourci » et y restent jusqu'au geste suivant dans ce contrôle ou à la fermeture des Réglages. Textes attendus pour un Mac dont la langue préférée est `fr-FR`.
 
@@ -40,7 +40,7 @@ Quand l'utilisateur tapote la touche seule du raccourci de dictée, le système 
 - Quand l'utilisateur presse et relâche ⌘ droite en 100 ms, sans autre touche
 - Alors la dictée bascule
 - Niveau : 1 (domaine, horloge de test) et 3 (adaptateur : événements simulés)
-- Test : ✅ crates/domain/tests/raccourci/tapoter.rs
+- Test : ✅ crates/domain/tests/raccourci/tapoter.rs, crates/infrastructure/tests/mac/main.rs
 
 ##### raccourci.tapoter.trop-long
 - Étant donné le raccourci de dictée « ⌘ droite »
@@ -97,7 +97,7 @@ Quand l'utilisateur tapote la touche seule du raccourci de dictée, le système 
 - Quand le tapotement de cette touche est simulé (100 ms), puis le tapotement de la même touche de l'autre côté
 - Alors la dictée bascule une fois, sur le premier tapotement seulement
 - Niveau : 3 (adaptateur : événements simulés, vrai programme `vox-clavier`)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/main.rs
 
 ##### raccourci.tapoter.modificateur-deja-presse
 - Étant donné le raccourci de dictée « ⌘ droite » et ⇧ gauche déjà enfoncée
@@ -168,7 +168,7 @@ Quand l'utilisateur tapote la touche seule du raccourci de dictée, le système 
 - Quand le tapotement de ⌘ droite est simulé (100 ms)
 - Alors la dictée bascule : le verrouillage des majuscules n'est pas un modificateur
 - Niveau : 1 (domaine) et 3 (adaptateur : événements simulés portant l'indicateur du verrouillage des majuscules)
-- Test : ✅ crates/infrastructure/tests/clavier/traduction.rs
+- Test : ✅ crates/infrastructure/tests/clavier/traduction.rs, crates/infrastructure/tests/mac/main.rs
 
 ##### raccourci.tapoter.message-illisible
 - Étant donné le raccourci de dictée « ⌘ droite » et l'adaptateur de l'écoute du clavier qui lit des lignes écrites d'avance
@@ -184,7 +184,7 @@ Quand l'utilisateur tapote la touche seule du raccourci de dictée, le système 
 - Alors le relâchement ne déclenche rien
 - Et le tapotement qui suit bascule la dictée une seule fois
 - Niveau : 3 (adaptateur : vrai programme `vox-clavier` arrêté par le test, événements simulés)
-- Test : ✅ crates/application/tests/surveiller/main.rs
+- Test : ✅ crates/application/tests/surveiller/main.rs, crates/infrastructure/tests/mac/main.rs
 
 ##### raccourci.tapoter.relances-limitees
 - Étant donné le raccourci de dictée « ⌘ droite » et le programme `vox-clavier` qui s'arrête aussitôt après chaque lancement (faux programme du test)
@@ -212,7 +212,7 @@ Si une touche du raccourci de dictée reste enfoncée et se répète, alors le s
 - Quand l'utilisateur maintient Ctrl+Maj+D deux secondes
 - Alors la dictée bascule une seule fois
 - Niveau : 1 (domaine) et 3 (adaptateur : répétition simulée)
-- Test : ✅ crates/domain/tests/raccourci/ignorer_la_repetition.rs
+- Test : ✅ crates/domain/tests/raccourci/ignorer_la_repetition.rs, crates/infrastructure/tests/mac/main.rs
 
 ##### raccourci.ignorer-la-repetition.nouvelle-pression
 - Étant donné le raccourci de dictée « F5 »
@@ -315,14 +315,14 @@ Le système doit basculer la dictée sur une combinaison seulement quand les mod
 - Quand une pression de F5 est simulée avec l'indicateur de la touche Fn, comme sur un clavier de portable où F5 se tape avec Fn
 - Alors la dictée bascule une fois : Fn n'est pas un modificateur du raccourci de dictée
 - Niveau : 1 (domaine) et 3 (adaptateur : événements simulés, vrai programme `vox-clavier`)
-- Test : ✅ crates/infrastructure/tests/clavier/traduction.rs
+- Test : ✅ crates/infrastructure/tests/clavier/traduction.rs, crates/infrastructure/tests/mac/main.rs
 
 ##### raccourci.reconnaitre-exactement.verrouillage-majuscules
 - Étant donné le raccourci de dictée « ⌃D » et le verrouillage des majuscules actif
 - Quand l'utilisateur presse Ctrl+D
 - Alors la dictée bascule : le verrouillage des majuscules n'est pas Maj
 - Niveau : 1 (domaine) et 3 (adaptateur : événements simulés portant l'indicateur du verrouillage des majuscules)
-- Test : ✅ crates/domain/tests/raccourci/reconnaitre_exactement.rs, crates/infrastructure/tests/clavier/traduction.rs
+- Test : ✅ crates/domain/tests/raccourci/reconnaitre_exactement.rs, crates/infrastructure/tests/clavier/traduction.rs, crates/infrastructure/tests/mac/main.rs
 
 ##### raccourci.reconnaitre-exactement.evenements-transmis
 - Étant donné le vrai programme `vox-clavier` lancé par l'application
@@ -330,7 +330,7 @@ Le système doit basculer la dictée sur une combinaison seulement quand les mod
 - Alors l'application reçoit, pour chaque événement simulé et dans le même ordre, un message qui porte la même touche, le même côté pour un modificateur, le même ensemble de modificateurs, l'indication de répétition, et une heure croissante qui respecte l'écart simulé à 10 ms près
 - Et aucun message n'est reçu en plus
 - Niveau : 3 (adaptateur : aller-retour avec le vrai programme `vox-clavier`)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/main.rs
 
 ### raccourci.choisir
 Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Réglages, le système doit en faire le raccourci de dictée.
