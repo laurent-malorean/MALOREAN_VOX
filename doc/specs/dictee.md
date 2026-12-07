@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-117 critères, 89 testés, 28 sans test.
+117 critères, 90 testés, 27 sans test.
 
 Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
@@ -182,7 +182,7 @@ Tant qu'une dictée est en écoute, le système doit montrer le panneau d'écout
 - Quand le cadre du panneau d'écoute est calculé
 - Alors il est centré horizontalement sur le second écran (à 1 point près) et dans sa moitié basse
 - Niveau : 1 (calcul du cadre, fonction pure)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/presentation/mise_en_page.rs
 
 ### dictee.montrer-le-demarrage
 Tant qu'une dictée est en démarrage, le système doit montrer le panneau d'écoute avec le niveau du micro à 0 et sans voyant.

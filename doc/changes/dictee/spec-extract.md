@@ -172,7 +172,7 @@ Tant qu'une dictée est en écoute, le système doit montrer le panneau d'écout
 - Quand le cadre du panneau d'écoute est calculé
 - Alors il est centré horizontalement sur le second écran (à 1 point près) et dans sa moitié basse
 - Niveau : 1 (calcul du cadre, fonction pure)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/presentation/mise_en_page.rs
 
 ### dictee.montrer-le-demarrage
 Tant qu'une dictée est en démarrage, le système doit montrer le panneau d'écoute avec le niveau du micro à 0 et sans voyant.
