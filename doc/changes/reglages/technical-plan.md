@@ -173,7 +173,7 @@ Ordre TDD : chaque étape commence par les tests rouges des critères cités. Un
 ## Données
 
 - **Format nouveau** : le fichier des réglages (voir « Contrats »). Aucun ancien format : l'application n'enregistrait rien (`DefaultSettings`). Pas de migration. Le champ « déjà autorisé » de l'ontologie appartient à la fonction Accueil ; d'ici là, s'il apparaît, c'est un champ inconnu gardé.
-- **Volumes** : fichier de moins de 1 Kio ; lecture limitée à `SETTINGS_FILE_MAX_BYTES` (64 Kio), au-delà illisible (`trop-gros`, lu sans tout charger). Une écriture par changement de réglage (geste de l'utilisateur), jamais pendant la dictée de lui-même. Quelques dizaines de langues, quelques micros, quelques dizaines de raccourcis de macOS.
+- **Volumes** : fichier de moins de 1 Kio ; lecture limitée à `SETTINGS_FILE_MAX_BYTES` (1 Mo, soit 1 000 000 octets, comme la spécification), au-delà illisible (`trop-gros`, lu sans tout charger). Une écriture par changement de réglage (geste de l'utilisateur), jamais pendant la dictée de lui-même. Quelques dizaines de langues, quelques micros, quelques dizaines de raccourcis de macOS.
 - **Compatibilité future** : champs inconnus gardés ; valeurs inconnues d'un champ connu ignorées et remplacées au prochain enregistrement.
 - **Modèles du domaine** : voir « Couches et modules touchés ». `MicrophoneChoice::Chosen` change de contenu (identifiant et nom) : `microphone_to_open` et ses tests suivent.
 - **Noms de code à ajouter à l'ontologie** (le développeur ne la modifie pas ; à reporter par la session principale) :
