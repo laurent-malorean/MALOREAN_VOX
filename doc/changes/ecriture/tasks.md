@@ -24,25 +24,27 @@ Une tâche par critère de `spec-extract.md`, rangée par étape du découpage d
 - [x] Mutation de `crates/domain/src/writing.rs` : 18 détectés sur 18 viables
 
 ### Étape 2 — domaine : machine d'états
-- [ ] dictee.ecrire.espace-finale : rouge → vert → nettoyage (niveaux 2 et 3) — fait : appui de niveau 1 (arrêt) et texte attendu des tests du cas d'usage ; restent la preuve de niveau 2 des deux dictées successives (étape 3) et le niveau 3 (étape 6)
+- [ ] dictee.ecrire.espace-finale : rouge → vert → nettoyage (niveaux 2 et 3) — fait : appui de niveau 1 (arrêt) et niveau 2 (deux dictées successives, étape 3) ; reste le niveau 3 (étape 6, écrit, non joué)
 - [x] dictee.rien-si-vide.aucune-parole, .seulement-des-espaces, .espaces-insecables, .seulement-des-caracteres-de-controle — arrêt de la dictée sans `Write` ni message (`Dictation::stop` branché sur `TextToWrite::from_recognized`)
 - [x] `Effect::Write(_, TextToWrite)` ; `RecognizedText::is_empty` retiré (une seule définition du « vide » pour l'écriture)
-- [ ] `Writing { since }`, `written(_, outcome, _)`, échéance `WRITE_TIMEOUT` (29,9 s / 30 s), réponse tardive ignorée, message selon `WriteOutcome`, `Notice::{SecureInputRefused, WriteFailed}` — **non fait, bloqué** : voir le bilan de l'étape 2
+- [x] `Writing { since }`, `written(_, outcome, _)`, échéance `WRITE_TIMEOUT` (29,9 s / 30 s), réponse tardive ignorée, message selon `WriteOutcome`, `Notice::{SecureInputRefused, WriteFailed}` avec leurs textes dans les six catalogues de `macos` et leur cas dans `presentation::notice_text`
 
 ### Étape 3 — cas d'usage (niveau 2)
-- [ ] Parties de niveau 2 (faux écrivain) de : dictee.ecrire.sans-espace-au-debut, .espace-finale-deja-la, .retour-a-la-ligne, .retours-a-la-ligne-groupes, .retour-a-la-ligne-aux-bords, .retour-a-la-ligne-a-la-jonction, .caracteres-de-controle ; dictee.rien-si-vide.seulement-des-retours-a-la-ligne
-- [ ] dictee.ecrire.echec-de-la-frappe : rouge → vert → nettoyage
-- [ ] dictee.ecrire.echec-de-la-frappe-apres-arret-du-moteur : rouge → vert → nettoyage
-- [ ] dictee.ecrire.frappe-sans-reponse : rouge → vert → nettoyage
-- [ ] dictee.ecrire.une-seule-frappe-par-dictee : rouge → vert → nettoyage
-- [ ] dictee.rien-si-vide.ecrivain-jamais-appele : rouge → vert → nettoyage
-- [ ] dictee.refuser-en-saisie-securisee.mot-de-passe : rouge → vert → nettoyage (niveaux 2 et 3)
-- [ ] dictee.refuser-en-saisie-securisee.levee-avant-l-arret : rouge → vert → nettoyage
-- [ ] dictee.refuser-en-saisie-securisee.texte-vide : rouge → vert → nettoyage
-- [ ] dictee.refuser-en-saisie-securisee.activee-pendant-l-ecoute : rouge → vert → nettoyage
-- [ ] dictee.refuser-en-saisie-securisee.message-trois-secondes : rouge → vert → nettoyage
-- [ ] dictee.refuser-en-saisie-securisee.apres-arret-du-moteur : rouge → vert → nettoyage
-- [ ] dictee.refuser-en-saisie-securisee.etat-illisible : rouge → vert → nettoyage
+- [x] Parties de niveau 2 (faux écrivain) de : dictee.ecrire.sans-espace-au-debut, .espace-finale-deja-la, .retour-a-la-ligne, .retours-a-la-ligne-groupes, .retour-a-la-ligne-aux-bords, .retour-a-la-ligne-a-la-jonction, .caracteres-de-controle ; dictee.rien-si-vide.seulement-des-retours-a-la-ligne
+- [x] dictee.ecrire.echec-de-la-frappe : rouge → vert → nettoyage
+- [x] dictee.ecrire.echec-de-la-frappe-apres-arret-du-moteur : rouge → vert → nettoyage
+- [x] dictee.ecrire.frappe-sans-reponse : rouge → vert → nettoyage
+- [x] dictee.ecrire.une-seule-frappe-par-dictee : rouge → vert → nettoyage
+- [x] dictee.rien-si-vide.ecrivain-jamais-appele : rouge → vert → nettoyage
+- [ ] dictee.refuser-en-saisie-securisee.mot-de-passe : rouge → vert → nettoyage (niveaux 2 et 3) — fait : niveau 2 ; reste le niveau 3 (étape 6, écrit, non joué)
+- [x] dictee.refuser-en-saisie-securisee.levee-avant-l-arret : rouge → vert → nettoyage
+- [x] dictee.refuser-en-saisie-securisee.texte-vide : rouge → vert → nettoyage
+- [x] dictee.refuser-en-saisie-securisee.activee-pendant-l-ecoute : rouge → vert → nettoyage
+- [x] dictee.refuser-en-saisie-securisee.message-trois-secondes : rouge → vert → nettoyage
+- [x] dictee.refuser-en-saisie-securisee.apres-arret-du-moteur : rouge → vert → nettoyage
+- [x] dictee.refuser-en-saisie-securisee.etat-illisible : rouge → vert → nettoyage
+- [x] dictee.biper.saisie-securisee (resté de la dictée) : rouge → vert → nettoyage
+- [x] Port `SecureInputState`, `WriteDone` avec résultat, `DictationInput::Written(_, WriteOutcome)` ; `SwiftTextWriter` et `SwiftSecureInput` branchés sur les ports (`TypingDone` remplacé par `WriteDone`)
 
 ### Étape 4 — contrat et adaptateurs sans Mac
 - (appuis des critères de l'étape 6 ; aucun critère propre)
@@ -50,8 +52,8 @@ Une tâche par critère de `spec-extract.md`, rangée par étape du découpage d
 - [x] `KeyboardLink` : générations, envoi sur un fil dédié, réponses, échecs (sans programme, programme fini, tuyau fermé, ligne de plus de 1 Mio)
 - [x] `read_signals` : réponses `typed` rendues à l'écrivain, jamais au raccourci ; écritures en attente échouées à la fin du flux
 - [x] `SwiftKeyboard` : entrée du programme confiée au lien ; `text_writer()`
-- [x] `SwiftTextWriter` (méthode propre ; branchement au port à l'étape 3)
-- [x] `SwiftSecureInput` (méthode propre ; branchement au port à l'étape 3)
+- [x] `SwiftTextWriter` (branché sur le port `TextWriter` à l'étape 3)
+- [x] `SwiftSecureInput` (branché sur le port `SecureInputState` à l'étape 3)
 - [x] Garde statique de `ecriture.sans-presse-papiers` sur `vox-clavier.swift`
 - [x] Commande `type` et argument `secure-input` dans `vox-clavier.swift` : faits à l'étape 6
 
@@ -79,7 +81,7 @@ Code fait (`vox-clavier` : commande `type`, frappe par morceaux, garde de la sai
 - [ ] dictee.refuser-en-saisie-securisee.mot-de-passe (partie 3) — partie adaptateur écrite, non jouée
 - [ ] dictee.refuser-en-saisie-securisee.champ-reste-vide — partie adaptateur écrite, non jouée ; message après l'étape 3
 - [ ] dictee.refuser-en-saisie-securisee.tenue-par-une-autre-application — partie adaptateur écrite, non jouée ; message après l'étape 3
-- [ ] dictee.arreter.tapotement-pendant-l-ecriture (partie 3) — non écrit : demande le cas d'usage branché sur l'écrivain réel (étape 3)
+- [ ] dictee.arreter.tapotement-pendant-l-ecriture (partie 3) — non écrit : le cas d'usage est branché sur l'écrivain réel (étape 3 faite) ; test à écrire avec l'étape 6
 - [x] `vox-clavier secure-input` répond selon le contrat (barrière, sans autorisation)
 
 ### Étape 7 — intégration (niveau 4)
@@ -235,6 +237,71 @@ Choix du développeur (détails tranchés) :
 - Étape 5 (mesure préalable, `etat-lu`) non faite : lanceur de tests non autorisé.
 - Tests de niveau 3 de l'étape 6 écrits, jamais joués : leur premier passage peut demander des corrections des appuis de test (forme sans focus, sélection, presse-papiers riche, disposition Dvorak à activer).
 - `dictee.arreter.tapotement-pendant-l-ecriture` (partie 3) non écrit : dépend de l'étape 3.
+
+### Étape 2 (reste) — messages et fin de l'écriture, 07/12/2026
+
+Commits `29a6919` (`feat(macos): add the secure input and write failure messages in six languages`) et `3e3371e` (`feat(domain): choose the message from the writing outcome and fail a silent writing after 30 s`). Tests et code dans le même commit (rouges vus avant le code, non commités seuls : accord de la session principale). Tests du domaine dans `crates/domain/tests/ecriture/resultat.rs`.
+
+| Exigence / critère / règle | État | Prouvé par |
+|---|---|---|
+| Textes des deux messages (six catalogues, `TextKey::{SecureInputRefused, WriteFailed}`, `notice_text`) | ✅ | `presentation::textes::the_french_writing_messages_are_those_of_the_specification`, `every_text_exists_in_each_of_the_six_catalogues`, `each_catalogue_holds_exactly_the_known_texts`, `panel_texts_are_the_preparation_and_the_five_notices`, `every_panel_text_lengthened_by_30_percent_has_at_most_104_characters`, `presentation::vues::a_notice_shows_the_warning_and_its_message` ; rouge vu à la compilation : `no variant, associated function, or constant named SecureInputRefused found for enum TextKey` (et `Notice`) |
+| dictee.refuser-en-saisie-securisee.mot-de-passe (appui de niveau 1) | ✅ | `resultat::a_writing_refused_by_secure_input_shows_its_message_for_three_seconds` |
+| dictee.ecrire.echec-de-la-frappe (appui de niveau 1) | ✅ | `resultat::a_failed_writing_shows_its_message` |
+| dictee.ecrire.echec-de-la-frappe-apres-arret-du-moteur (appui de niveau 1) | ✅ | `resultat::a_failed_writing_replaces_the_message_of_the_engine_stop` |
+| dictee.refuser-en-saisie-securisee.apres-arret-du-moteur (appui de niveau 1) | ✅ | `resultat::a_writing_refused_by_secure_input_replaces_the_message_of_the_engine_stop` |
+| dictee.ecrire.frappe-sans-reponse (appui de niveau 1 : 29,9 s, 30 s, réponse tardive) | ✅ | `resultat::a_writing_without_answer_fails_after_thirty_seconds_and_a_late_answer_is_ignored`, `the_writing_timeout_is_thirty_seconds`, `a_writing_without_answer_after_the_engine_stop_fails_with_the_write_message_only` |
+| Début de l'écriture gardé dans l'état ; message d'arrêt gardé quand le texte est écrit | ✅ | `resultat::the_writing_starts_when_the_dictation_stops`, `a_written_text_after_the_engine_stop_keeps_its_message`, `a_written_text_returns_to_idle_without_any_message` |
+
+Rouge vu pour les tests de `resultat.rs` : à la compilation (`this method takes 2 arguments but 3 arguments were supplied`, `unresolved import domain::writing::WRITE_TIMEOUT`, `variant DictationState::Writing has no field named since`).
+
+Tests existants mis à jour (attendu tiré de `dictee.ecrire.frappe-sans-reponse`) : `written` reçoit le résultat ; `Writing` porte `since` ; pendant l'écriture, l'échéance est désormais la fin du délai de l'écriture (`demarrer_et_arreter::stopping_by_the_shortcut_writes_the_recognized_text` attend `Some(35 s)` au lieu de `None`) ; `arret_du_moteur::late_events_during_the_writing_are_ignored` fait passer le temps à 30 s au lieu de 60 s (le délai de silence ne compte plus, celui de l'écriture n'est pas atteint). La propriété « au plus une écriture par dictée » tire aussi le résultat de l'écriture au hasard.
+
+### Étape 3 — cas d'usage (niveau 2), 07/12/2026
+
+Commit `bb929ff` (`feat(application): refuse the writing under secure input and carry the writing outcome`). Tests dans `crates/application/tests/dicter/ecrire.rs` et `saisie_securisee.rs` ; faux `FakeSecureInput` (état changeable, lectures comptées) et `FakeWriter` qui réussit, échoue (`fails`) ou reste muet (`slow`) jusqu'à la réponse du test (`answer`).
+
+| Exigence / critère / règle | État | Prouvé par |
+|---|---|---|
+| dictee.ecrire.espace-finale (niveau 2) | ✅ niveau 2 ; niveau 3 écrit, non joué | `ecrire::two_successive_dictations_give_one_space_between_and_one_at_the_end` |
+| dictee.ecrire.sans-espace-au-debut (niveau 2) | ✅ | `ecrire::the_writer_receives_no_space_at_the_start` |
+| dictee.ecrire.espace-finale-deja-la (niveau 2) | ✅ | `ecrire::the_writer_receives_one_space_at_the_end_when_the_text_already_has_one` |
+| dictee.ecrire.retour-a-la-ligne (niveau 2) | ✅ niveau 2 ; niveau 3 écrit, non joué | `ecrire::the_writer_receives_a_line_break_as_a_space` |
+| dictee.ecrire.retours-a-la-ligne-groupes (niveau 2) | ✅ | `ecrire::the_writer_receives_one_space_for_each_run_of_line_breaks_and_tabs` |
+| dictee.ecrire.retour-a-la-ligne-aux-bords (niveau 2) | ✅ | `ecrire::the_writer_receives_no_space_for_a_line_break_at_either_end` |
+| dictee.ecrire.retour-a-la-ligne-a-la-jonction (niveau 2) | ✅ | `ecrire::the_writer_receives_one_space_at_the_junction_after_a_line_break` |
+| dictee.ecrire.caracteres-de-controle (niveau 2) | ✅ | `ecrire::the_writer_never_receives_control_characters` |
+| dictee.rien-si-vide.seulement-des-retours-a-la-ligne (niveau 2) | ✅ | `ecrire::line_breaks_tabs_and_spaces_only_are_never_given_to_the_writer` |
+| dictee.rien-si-vide.ecrivain-jamais-appele | ✅ | `ecrire::without_any_recognized_text_the_writer_is_never_called` |
+| dictee.ecrire.echec-de-la-frappe | ✅ | `ecrire::a_failed_writing_is_tried_once_shows_its_message_and_a_new_dictation_can_start` |
+| dictee.ecrire.echec-de-la-frappe-apres-arret-du-moteur | ✅ | `ecrire::a_failed_writing_after_the_engine_stop_shows_only_its_own_message` |
+| dictee.ecrire.frappe-sans-reponse | ✅ | `ecrire::a_silent_writer_fails_the_writing_at_thirty_seconds_and_its_late_answer_is_ignored` |
+| dictee.ecrire.une-seule-frappe-par-dictee | ✅ | `ecrire::each_dictation_gives_the_writer_exactly_one_writing_in_one_block` |
+| dictee.refuser-en-saisie-securisee.mot-de-passe (niveau 2), règle `ecriture.refusee-en-saisie-securisee` | ✅ niveau 2 ; niveau 3 écrit, non joué | `saisie_securisee::with_secure_input_active_nothing_is_written_and_its_message_appears` ; rouge vu : `rien n'est écrit` (écrivain appelé) |
+| dictee.refuser-en-saisie-securisee.levee-avant-l-arret | ✅ | `saisie_securisee::secure_input_lifted_before_the_stop_lets_the_text_be_written` ; **vert dès son écriture** (avant le refus, tout texte était écrit) |
+| dictee.refuser-en-saisie-securisee.texte-vide | ✅ | `saisie_securisee::with_secure_input_active_and_no_text_nothing_is_written_and_no_message_appears` ; **vert dès son écriture** (rien à écrire : aucun `Write`, état jamais lu) |
+| dictee.refuser-en-saisie-securisee.activee-pendant-l-ecoute | ✅ | `saisie_securisee::secure_input_turned_on_during_the_listening_is_read_at_the_stop` ; rouge vu : `lu une fois, à l'arrêt`, `left: 0`, `right: 1` |
+| dictee.refuser-en-saisie-securisee.message-trois-secondes | ✅ | `saisie_securisee::the_secure_input_message_lasts_three_seconds_and_the_dictation_is_idle_at_once` ; rouge vu : `left: Hidden`, `right: Notice(SecureInputRefused)` |
+| dictee.refuser-en-saisie-securisee.apres-arret-du-moteur | ✅ | `saisie_securisee::with_secure_input_active_an_engine_stop_shows_only_the_secure_input_message` ; rouge vu : `rien n'est écrit` |
+| dictee.refuser-en-saisie-securisee.etat-illisible | ✅ | `saisie_securisee::an_unreadable_secure_input_state_refuses_like_an_active_one` ; rouge vu : `rien n'est écrit` |
+| dictee.biper.saisie-securisee (resté de la dictée) | ✅ | `saisie_securisee::with_secure_input_active_the_end_beep_follows_the_start_one` ; rouge vu : `rien n'est écrit` |
+| Adaptateurs branchés sur les ports | ✅ | `clavier::ecrivain::the_writer_is_the_text_writer_port_of_the_dictation`, `clavier::saisie_securisee::the_reader_is_the_secure_input_port_of_the_dictation` ; rouge vu à la compilation : `the trait bound SwiftTextWriter: TextWriter is not satisfied` (et `SwiftSecureInput: SecureInputState`) |
+
+Rouge des tests de `ecrire.rs` : vu à la compilation seulement (`method write has an incompatible type for trait`, `unresolved import application::ports::SecureInputState`). Une fois le port à sa nouvelle forme (résultat porté par `WriteDone` jusqu'à `Dictation::written`, sans quoi rien ne compile), ils sont **verts dès la compilation** : le texte remis vient de `TextToWrite` (étape 1) et le message vient de `Dictation::written` (étape 2) ; le cas d'usage ne fait que transmettre. Les rouges sur assertion sont ceux de la saisie sécurisée, vus avec le port changé et le refus pas encore codé.
+
+Mesures (07/12/2026) :
+- Barrière `scripts/ci.sh` verte à chacun des trois commits. Couverture au dernier : code métier lignes 99,1 % (627/633), branches 98,1 % (102/104) ; reste lignes 97,4 % (1246/1279), branches 87,7 % (107/122).
+- Mutation du diff des étapes 2 et 3 dans `crates/*/src` (`cargo mutants --in-diff`, copie de travail dans le `tmp/` de la racine du projet : dans le `tmp/` du dossier de travail, cargo-mutants recopie sa propre copie sans fin, « File name too long ») : 14 mutants, 3 détectés, 11 non compilables à cause des lints ; rejoués avec `--cap-lints true` : 12 détectés, 2 non viables (`Some(Default::default())` pour `Notice` et `Moment`, sans valeur par défaut). Aucun survivant.
+
+Choix du développeur (détails tranchés) :
+- Clés des catalogues : `message-saisie-securisee`, `message-ecriture-impossible`, placées après `message-aucun-micro`. Traductions : en « Password field: nothing was written. » / « The text could not be written. » ; de « Passwortfeld: Es wurde nichts geschrieben. » / « Der Text konnte nicht geschrieben werden. » ; es « Campo de contraseña: no se ha escrito nada. » / « No se ha podido escribir el texto. » ; it « Campo password: non è stato scritto nulla. » / « Non è stato possibile scrivere il testo. » ; pt-BR « Campo de senha: nada foi escrito. » / « Não foi possível escrever o texto. ». Toutes tiennent dans la limite du panneau allongées de 30 % (test sans Mac) ; la mesure réelle dans les six langues reste au niveau 3 et à la passe finale.
+- Le choix du message selon le résultat est dans `Dictation::after_writing` (seul endroit), appelé par `written` ; l'échéance de l'écriture passe par `written(_, Failed, _)`, sans second chemin.
+- Refus en saisie sécurisée : `Dictate::write` lit l'état, puis applique `written(_, SecureInput, _)` sans appeler l'écrivain. Ordre des effets d'un arrêt refusé : panneau caché, bip de fin, message, icône au repos.
+- `TypingDone` de l'infrastructure est retiré : `WriteDone` du port a la même forme. Les méthodes propres `SwiftTextWriter::write` et `SwiftSecureInput::read` deviennent les implémentations des ports (les tests qui les appellent importent le trait).
+- `crates/app` n'est pas touché (consigne) : il ne construit pas encore `DictationPorts` ; le branchement de `SwiftKeyboard::text_writer()` et de `SwiftSecureInput::vox_clavier()` dans l'assemblage reste à l'étape 7.
+
+**Écarts signalés :**
+- Les parties « message », « repos » et « écrivain jamais appelé » des tests de niveau 3 (`programme-du-clavier-absent`, `champ-reste-vide`, `tenue-par-une-autre-application`) et `dictee.arreter.tapotement-pendant-l-ecriture` (partie 3) ne sont pas encore écrites : hors des étapes demandées (2 et 3) ; à faire avec l'étape 6 maintenant que le cas d'usage est branché sur les ports.
+- Le `tmp/` du dossier de travail ne peut pas servir de `TMPDIR` à cargo-mutants (copie récursive) ; `scripts/ci.sh --livraison` lancé depuis un dossier de travail aura le même problème. Non corrigé ici (script de CI hors du périmètre demandé) ; à traiter par la session principale.
 
 ## Rapport de cohérence
 - Écarts trouvés : aucun.
