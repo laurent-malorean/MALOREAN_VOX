@@ -73,16 +73,31 @@ fn a_missing_program_is_unavailable() {
     assert_eq!(keyboard.start().err(), Some(KeyboardUnavailable));
 }
 
+/// Vrai si le processus `pid` existe encore (`kill -0`).
+fn process_exists(pid: &str) -> bool {
+    std::process::Command::new("kill")
+        .args(["-0", pid])
+        .stderr(std::process::Stdio::null())
+        .status()
+        .expect("kill lancé")
+        .success()
+}
+
 #[test]
 fn a_program_that_never_gets_ready_is_stopped_and_unavailable() {
-    let marker = scratch("never-ready");
-    let mut keyboard = shell(&format!("sleep 3; touch '{}'", marker.display()));
+    let pid_file = scratch("never-ready.pid");
+    let mut keyboard = shell(&format!(
+        "echo $$ > '{}'; exec sleep 30",
+        pid_file.display()
+    ));
     assert_eq!(keyboard.start().err(), Some(KeyboardUnavailable));
     assert_eq!(keyboard.process_id(), None);
-    std::thread::sleep(Duration::from_millis(3_500));
+    let pid = std::fs::read_to_string(&pid_file).expect("le programme a écrit son numéro");
+    let pid = pid.trim();
+    assert!(!pid.is_empty(), "numéro du programme écrit");
     assert!(
-        !marker.exists(),
-        "le programme a été arrêté avant la fin de son attente"
+        !process_exists(pid),
+        "le programme {pid} a été arrêté avant que `start` ne rende la main"
     );
 }
 
