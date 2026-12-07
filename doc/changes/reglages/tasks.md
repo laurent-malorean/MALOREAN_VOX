@@ -230,7 +230,7 @@
 - [x] reglages.ouvrir-une-seule-fenetre.cmd-w-ferme : rouge → vert → nettoyage
 
 ### Fin
-- [ ] Étape 12 — Ontologie et traçabilité (noms de code listés dans « Données » du plan technique, reportés par la session principale)
+- [x] Étape 12 — Ontologie et traçabilité (noms de code listés dans « Données » du plan technique, reportés par la session principale)
 - [ ] Suite complète, couverture, mutation au-dessus des seuils
 
 ## Bilan
