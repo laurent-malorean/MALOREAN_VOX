@@ -39,3 +39,36 @@ Révision : c236e507386fd025a7de0acf5270a867b5a22133
 - [mineur] `crates/infrastructure/tests/mac/echap.rs:160` et `crates/infrastructure/tests/mac/moteur.rs:159` — Ces tests prouvent une absence par une attente bornée (500 ms et 200 ms sans rien recevoir). Ils dépendent du temps comme une pause fixe. — Attendu : prouver l'absence après un événement qui suit forcément (par exemple, le tapotement suivant écrit « Bonjour. » et aucune demande n'est arrivée avant lui), ou écrire le motif de l'attente.
 
 Bilan du passage : 3 points bloquants, 8 points mineurs.
+
+## Passage 2
+Verdict : À reprendre
+Révision : b0d32f3ba992fe4d6bc9d5463f04450cdae4f8af
+
+### Mesures refaites par le juge (07/12/2026, sur cette révision)
+- Code commité : dossier de travail propre.
+- Branche à jour : elle contient `main`, `origin/main`, `squelette` et `raccourci-de-dictee`.
+- Mise en forme, lints (`clippy -D warnings`), sens des dépendances : verts.
+- Tests des niveaux 1 et 2 : 379 réussis, 32 non exécutés (niveaux 3 et 4, `mac: …`, dont la nouvelle annonce VoiceOver).
+- Couverture (barrière, `crates/app/src/main.rs` exclu) : code métier lignes 99,0 % (572/578), branches 97,8 % (88/90) ; reste lignes 96,5 % (1 143/1 185), branches 86,3 % (88/102). Seuils tenus, aucun recul. `permissions.rs` : lignes 100 % ; `beep_player.rs` : 2 branches sur 2.
+- Mutation de `crates/macos/src/status_item.rs`, `beep_player.rs`, `permissions.rs` (`--test-tool nextest`, `--cap-lints true`, `--gitignore true`) : 25 mutants, 12 détectés, 13 non viables, aucun survivant. Le retrait de l'icône remplacé par rien est désormais détecté. Avec `cargo test` comme outil, la base non mutée échoue sur les tests de documentation de `macos` : ce passage-là n'est pas un résultat. `domain` et `application` n'ont pas changé depuis le passage 1 (seuls des tests ont reçu une marque `@rule`) : leur mutation n'est pas rejouée.
+- Livraison (`toolbox_checks.py release`, sans `--archive`) : 26 erreurs. Ce sont 22 tâches non cochées (niveaux 3 et 4 non joués), le critère sans test `dictee.biper.saisie-securisee`, 2 vérifications du plan de test non cochées et le verdict du juge.
+- Ontologie : colonne « Appliquée où » remplie pour les huit règles ; chaque chemin a au moins un test `@rule`, vérifié dans le code.
+- Tests ajoutés après le code (icône, bips, lecture des autorisations, annonce) : écart écrit et motivé au bilan ; la mutation prouve leur pouvoir de détection pour l'icône et les bips.
+
+### Points résolus depuis le passage 1
+- Ontologie « Appliquée où » (ancien bloquant) : résolu.
+- `@rule dictee.tout-arret-ecrit` sur l'écriture au silence et à l'arrêt du moteur : résolu.
+- Lignes `exception: dead_code` dans `crates/infrastructure/tests/moteur/main.rs` : résolu.
+- Mutant du retrait de l'icône, couverture de `SystemPermissions::current` et du bip qui ne part pas : résolu.
+- `doc/architecture.md`, code non sécurisé déclaré module par module : résolu.
+- Puits du moteur qui garde la file ouverte : noté au bilan comme risque pour « Quitter pendant une dictée » : résolu.
+
+### Points
+- [bloquant] `doc/changes/dictee/proposal.md`, « Décisions prises après le premier passage du juge » — Les deux décisions sont signées « agent, droit donné par l'utilisateur ». Elles portent sur un contrôle (périmètre de la mutation) et sur la preuve de deux règles critiques (`panneau-d-ecoute.sans-focus`, `dictee.son-reste-sur-le-mac`) appliquées hors du code muté. `CLAUDE.md` réserve à l'humain toute « modification d'un seuil, d'un contrôle ou d'une règle ». Le droit écrit dans les consignes locales couvre la validation de la préparation, pas ces décisions. Une exception sur une garantie critique sans validation humaine notée dans la proposition est bloquante. Le bilan dit aussi « Décisions à valider : aucune », ce qui est faux. — Attendu : une validation de l'humain, notée dans la proposition avec sa date et son auteur. Elle doit dire que ces deux règles critiques restent hors de la mutation et ne sont prouvées que par les niveaux 3 et 4. Sinon, mettre `crates/macos/src/listening_panel.rs` dans le périmètre muté de la CI.
+- [bloquant] Tests des niveaux 3 et 4 (`crates/infrastructure/tests/mac/`, `crates/macos/tests/appkit/niveau3.rs`) — Toujours jamais joués : jamais vus rouges, jamais vus verts. La décision ci-dessus fait d'eux la seule preuve de `dictee.son-reste-sur-le-mac` (relevé du moteur, aucune autre preuve) et la preuve de bout en bout de `panneau-d-ecoute.sans-focus`. Ils prouvent seuls 18 critères et la nouvelle annonce VoiceOver. Les tâches correspondantes restent non cochées, et `release` refuse la livraison. — Attendu : l'humain autorise le lanceur de tests (accessibilité et micro). Ensuite, jouer `scripts/ci.sh --fonction`, relever le résultat dans `test-plan.md` et au bilan, et corriger ce qui échoue. Rejouer alors la mutation de `front_window.rs` (`front_window_frame` → `None`) et de `listening_panel.rs` (`announce` → rien).
+- [mineur] `crates/macos/tests/systeme/autorisations.rs`, `the_permissions_are_read_from_macos_without_asking_and_without_keeping_them` — Le test compare deux lectures de suite. Il passerait si `SystemPermissions::current` rendait toujours le même état fixe, sans rien lire. Il couvre la ligne mais ne prouve pas la lecture. La limite est écrite au bilan. — Attendu : garder la limite au bilan. Ou comparer à l'état que le test lit lui-même par `AXIsProcessTrusted` et `AVCaptureDevice`.
+- [mineur] `crates/infrastructure/tests/mac/bout_en_bout.rs` (`focus-garde`, `clic-sans-focus`) — Ces tests de bout en bout sont la preuve citée pour `panneau-d-ecoute.sans-focus`, mais ils ne portent pas la marque `@rule panneau-d-ecoute.sans-focus`. Seul le test AppKit de la barrière la porte. — Attendu : marquer ces deux tests `@rule panneau-d-ecoute.sans-focus`.
+- [mineur] `doc/specs/dictee.md:899` (`dictee.biper.saisie-securisee`) — La proposition fixe la livraison commune avec `ecriture` : cohérent. `dictee` ne peut donc pas être archivée seule par `release`. — Attendu : le juge de `ecriture` vérifie le test de ce critère avant la livraison commune.
+- [mineur] `crates/infrastructure/tests/mac/echap.rs:160` et `crates/infrastructure/tests/mac/moteur.rs:159` — Non traité dans la reprise (le bilan le dit) : ces tests prouvent une absence par une attente bornée sans événement qui la clôt. — Attendu : comme au passage 1, prouver l'absence après un événement qui suit forcément, ou écrire le motif de l'attente.
+
+Bilan du passage : 2 points bloquants, 4 points mineurs.

@@ -13,6 +13,8 @@ Tenu par la session principale (`/change`) : une ligne à la fin de chaque étap
 | Validation de la préparation | session principale (droit donné par l'humain) | 14:46 | 14:46 | 0 | validée |
 | Développement TDD, 9 étapes, un agent par étape | developer | 14:53 | 16:44 | 111 | application construite ; tests des niveaux 3 et 4 écrits, non joués |
 | Juge, passage 1 | judge | 16:46 | 16:51 | — | À reprendre : 3 bloquants, 8 mineurs |
+| Reprise des points du juge | developer | 16:51 | 16:59 | 8 | bloquants 1 à 3 repris |
+| Juge, passage 2 | judge | 16:59 | 17:03 | — | À reprendre : 2 bloquants (décision de contrôle signée par l'agent, niveaux 3 et 4 non joués), 4 mineurs |
 
 ## Totaux
 - Durée totale : <min> ; dont attente de l'humain : <min>
