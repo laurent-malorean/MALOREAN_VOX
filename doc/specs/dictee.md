@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-117 critères, 0 testés, 117 sans test.
+117 critères, 10 testés, 107 sans test.
 
 Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
@@ -175,7 +175,7 @@ Tant qu'une dictée est en écoute, le système doit montrer le panneau d'écout
 - Quand le moteur de dictée envoie le niveau du micro 1,7, puis -0,2
 - Alors le faux panneau d'écoute reçoit le niveau du micro 1, puis 0
 - Niveau : 1 (domaine) et 2 (cas d'usage, faux moteur, faux panneau d'écoute)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/niveau_du_micro.rs
 
 ##### dictee.montrer-l-ecoute.autre-ecran
 - Étant donné deux écrans, l'écran principal de 1 920 × 1 080 points à l'origine et un second de 2 560 × 1 440 points à sa droite, et la fenêtre de l'application au premier plan sur le second
@@ -305,42 +305,42 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Quand l'utilisateur arrête la dictée
 - Alors « Bonjour. à tous » est écrit
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/texte_reconnu.rs
 
 ##### dictee.arreter.plusieurs-textes-fixes
 - Étant donné une dictée en écoute qui a reçu le texte fixé « Bonjour. », puis le texte fixé « Comment ça va ? », puis le texte provisoire « à tous »
 - Quand l'utilisateur arrête la dictée
 - Alors le texte reconnu est « Bonjour. Comment ça va ? à tous »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/texte_reconnu.rs
 
 ##### dictee.arreter.provisoire-corrige
 - Étant donné une dictée en écoute qui a reçu le texte provisoire « bon jour », puis le texte provisoire « bonjour »
 - Quand l'utilisateur arrête la dictée
 - Alors le texte reconnu est « bonjour » : seul le dernier texte provisoire compte
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/texte_reconnu.rs
 
 ##### dictee.arreter.jonction-espace-ajoutee
 - Étant donné une dictée en écoute qui a reçu le texte fixé « Bonjour. », puis le texte fixé « Merci. », sans espace au début ni à la fin
 - Quand l'utilisateur arrête la dictée
 - Alors le texte reconnu est « Bonjour. Merci. », avec une seule espace entre les deux
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/texte_reconnu.rs
 
 ##### dictee.arreter.jonction-espace-deja-la
 - Étant donné une dictée en écoute qui a reçu le texte fixé « Bonjour. », puis le texte provisoire « à tous » commençant par une espace
 - Quand l'utilisateur arrête la dictée
 - Alors le texte reconnu est « Bonjour. à tous », avec une seule espace entre « Bonjour. » et « à tous »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/texte_reconnu.rs
 
 ##### dictee.arreter.jonction-tel-quel
 - Étant donné une dictée en écoute qui a reçu le texte fixé « Bonjour. » suivi de deux espaces, puis le texte fixé « Merci. »
 - Quand l'utilisateur arrête la dictée
 - Alors le texte reconnu est « Bonjour. » suivi de deux espaces puis « Merci. » : aucune espace n'est ajoutée ni retirée
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/texte_reconnu.rs
 
 ##### dictee.arreter.pendant-la-preparation
 - Étant donné une dictée en préparation de la langue
@@ -390,21 +390,21 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Quand l'utilisateur arrête la dictée
 - Alors le texte reconnu est « Bonjour. » : le texte fixé remplace le texte provisoire en cours
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/texte_reconnu.rs
 
 ##### dictee.arreter.provisoire-efface
 - Étant donné une dictée en écoute qui a reçu le texte provisoire « bonjour », puis un texte provisoire vide
 - Quand l'utilisateur arrête la dictée
 - Alors le texte reconnu est vide et rien n'est écrit
 - Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/texte_reconnu.rs
 
 ##### dictee.arreter.unicode-intact
 - Étant donné une dictée en écoute qui a reçu le texte fixé « Déjà là : « œuvre » — ok 😀 », puis le texte provisoire « café » écrit avec un « e » suivi de l'accent aigu combinant (U+0065 U+0301)
 - Quand l'utilisateur arrête la dictée
 - Alors le faux écrivain reçoit ces deux textes, joints par une espace, point de code pour point de code : rien n'est normalisé ni perdu
 - Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/texte_reconnu.rs
 
 ##### dictee.arreter.evenement-tardif
 - Étant donné les bips activés et une dictée en écoute dont le texte fixé est « Bonjour. »
