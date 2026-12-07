@@ -260,7 +260,7 @@ Autres preuves : `ShortcutInput` s'imprime sans sa réponse (`a_start_request_pr
 
 Mutation des lignes changées (`cargo mutants --package domain --package application --in-diff`, dossier `tmp/mutants-copie-accueil`) : 10 mutants, 2 détectés, 4 non viables, 4 en dépassement de temps (comptés détectés : la surveillance ne rend jamais la main, le test ne passe pas), **0 survivant**. Les quatre dépassements (`ShortcutRequests::start_listening`, `WatchShortcut::start_listening`, `start_keyboard` → `Ok(())`, `restart` → `None`) bloquent `run` sur sa file, que `WatchShortcut` garde ouverte.
 
-Commit de l'étape 3 (tests et code ensemble) : voir l'historique de la branche, message `feat(application): start the keyboard listening on request only`, barrière `scripts/ci.sh` verte.
+Commit de l'étape 3 (tests et code ensemble) : `4e06aff` (`feat(application): start the keyboard listening on request only`), barrière `scripts/ci.sh` verte.
 
 Écarts :
 - `WatchShortcut::requests()` ajouté (non nommé par le plan) : sans lui, les appelants de `WatchShortcut::new` (tests, assemblage) n'ont aucun moyen de poser `StartListening` dans la file créée par `new`. Nom à reporter dans l'ontologie (« Écoute du clavier »).
