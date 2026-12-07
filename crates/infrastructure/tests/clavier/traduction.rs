@@ -193,3 +193,22 @@ fn other_codes_give_their_character_or_nothing() {
     assert_eq!(key_of(10, Some('\u{F700}')), Key::Unknown);
     assert_eq!(key_of(10, Some('\u{1b}')), Key::Unknown);
 }
+
+/// Une touche dont le caractère est inutilisable (plusieurs caractères, code hors du contrat) reste une autre touche :
+/// pressée pendant un tapotement, elle l'annule.
+// @rule tapotement.limite
+#[test]
+fn a_key_with_an_unusable_character_still_cancels_a_tap() {
+    for other in [
+        key_line("down", 2, r#""ab""#, r#""cmd-right""#, 1_030),
+        key_line("down", 200, "null", r#""cmd-right""#, 1_030),
+    ] {
+        assert_eq!(event(&other).key, Key::Unknown, "{other}");
+        let lines = [
+            key_line("down", 54, "null", r#""cmd-right""#, 1_000),
+            other.clone(),
+            key_line("up", 54, "null", "", 1_100),
+        ];
+        assert_eq!(toggles(DEFAULT_SHORTCUT, &lines), 0, "{other}");
+    }
+}

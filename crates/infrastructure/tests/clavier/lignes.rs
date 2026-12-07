@@ -14,8 +14,8 @@ const RELEASE_CMD_RIGHT: &str =
 fn lines_with_a_wrong_field() -> Vec<String> {
     let wrong_values: [(&str, &[&str]); 5] = [
         ("action", &["1", "null", r#""pressed""#]),
-        ("code", &[r#""54""#, "null", "-1", "128", "1.5"]),
-        ("character", &["7", r#""ab""#]),
+        ("code", &[r#""54""#, "null", "-1", "256", "1.5"]),
+        ("character", &["7", "[]", "{}"]),
         ("flags", &[r#""cmd-right""#, "null", r#"["hyper"]"#, "[3]"]),
         ("time_ns", &[r#""1000""#, "null", "-1", "1.5"]),
     ];

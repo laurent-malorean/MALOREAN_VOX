@@ -14,24 +14,17 @@ const FUNCTION_KEY_CODES: [u8; 19] = [
     122, 120, 99, 118, 96, 97, 98, 100, 101, 109, 103, 111, 105, 107, 113, 106, 64, 79, 80,
 ];
 
-/// L'événement du clavier d'un message ; rien pour un message qui n'en est pas un ou qui est hors du contrat.
+/// L'événement du clavier d'un message ; rien pour un message qui n'en est pas un. Un code hors du contrat ou un
+/// caractère inutilisable (plusieurs caractères) donne `Key::Unknown` : c'est quand même une autre touche.
 #[must_use]
 pub fn event_of(message: &KeyMessage) -> Option<KeyboardEvent> {
     let KeyMessage::Key(fields) = message else {
         return None;
     };
-    if fields.code > MAX_CODE {
-        return None;
-    }
-    let character = match &fields.character {
-        None => None,
-        Some(text) => {
-            let mut chars = text.chars();
-            match (chars.next(), chars.next()) {
-                (Some(single), None) => Some(single),
-                _ => return None,
-            }
-        }
+    let key = if fields.code > MAX_CODE {
+        Key::Unknown
+    } else {
+        key_of(fields.code, single_character(fields.character.as_deref()))
     };
     let action = match fields.action {
         KeyMessageAction::Down => KeyAction::Press,
@@ -44,11 +37,20 @@ pub fn event_of(message: &KeyMessage) -> Option<KeyboardEvent> {
         .filter_map(|flag| sided_modifier_of_flag(*flag))
         .fold(PressedModifiers::NONE, PressedModifiers::with);
     Some(KeyboardEvent {
-        key: key_of(fields.code, character),
+        key,
         action,
         modifiers,
         at: KeyTime::from_nanos(fields.time_ns),
     })
+}
+
+/// Le caractère d'un texte qui n'en compte qu'un ; rien sinon.
+fn single_character(text: Option<&str>) -> Option<char> {
+    let mut chars = text?.chars();
+    match (chars.next(), chars.next()) {
+        (Some(single), None) => Some(single),
+        _ => None,
+    }
 }
 
 const fn sided_modifier_of_flag(flag: KeyFlag) -> Option<SidedModifier> {
