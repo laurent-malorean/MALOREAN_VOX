@@ -12,6 +12,8 @@
 //   element <pid> <identifiant>                 élément de l'application (fenêtres, puis icône de la barre des menus)
 //   attendre <pid> <identifiant> present|absent <ms>
 //   textes <pid> <identifiant>                  tous les textes (valeur, titre, description) sous un élément
+//   elements <pid> <identifiant>                chaque élément sous un élément, dans l'ordre de lecture (rôle,
+//                                               identifiant, nom : titre, sinon description, sinon valeur texte)
 //   niveaux <pid>                               niveau et cadre de chaque fenêtre à l'écran de l'application
 //   attendre-plein-ecran <pid> <ms>             une fenêtre de l'application en plein écran
 //   attendre-ecoute-clavier <pid> <ms>          une interception du clavier active d'un programme lancé par <pid>
@@ -21,7 +23,8 @@
 //   menu-elements <pid> <identifiant-icone>     ouvre le menu de l'icône, lit chacun de ses éléments dans l'ordre
 //                                               (rôle, ou « separateur » ; titre ; identifiant ; équivalent
 //                                               clavier), puis referme le menu
-//   cliquer <x> <y>                             clic gauche simulé
+//   cliquer <x> <y> [<fois> <intervalle-ms>]    clic gauche simulé, une fois ou <fois> fois à <intervalle-ms>
+//                                               d'intervalle (rythme du scénario, pas une attente de l'écran)
 //   fenetres <pid>                              fenêtres de l'application (identifiant, titre, principale) et
 //                                               l'identifiant de celle qui a le focus
 //   focus <pid>                                 identifiant et rôle de l'élément de l'application qui a le focus
@@ -161,6 +164,24 @@ func texts(_ element: AXUIElement, depth: Int = 0) -> [String] {
     return found + children(element).flatMap { texts($0, depth: depth + 1) }
 }
 
+/// Chaque élément sous `element`, en profondeur d'abord (ordre de lecture de l'accessibilité) : rôle, identifiant et
+/// nom (titre, sinon description, sinon valeur texte ; vide s'il n'en a aucun).
+func named(_ element: AXUIElement, depth: Int = 0) -> [[String: Any]] {
+    guard depth < 40 else { return [] }
+    return children(element).flatMap { child -> [[String: Any]] in
+        let candidates: [String?] = [
+            text(child, kAXTitleAttribute), text(child, kAXDescriptionAttribute), attribute(child, kAXValueAttribute) as? String,
+        ]
+        let name = candidates.compactMap { $0 }.first { !$0.isEmpty } ?? ""
+        let entry: [String: Any] = [
+            "role": text(child, kAXRoleAttribute) ?? NSNull(),
+            "identifiant": text(child, "AXIdentifier") ?? NSNull(),
+            "nom": name,
+        ]
+        return [entry] + named(child, depth: depth + 1)
+    }
+}
+
 // MARK: commandes
 
 func permissions() {
@@ -275,12 +296,15 @@ func menuEntries(_ process: pid_t, icon identifier: String) {
     emit(["trouve": true, "elements": entries])
 }
 
-func click(_ x: Double, _ y: Double) {
+func click(_ x: Double, _ y: Double, times: Int = 1, intervalMs: Double = 0) {
     let point = CGPoint(x: x, y: y)
-    for type in [CGEventType.leftMouseDown, .leftMouseUp] {
-        guard let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left)
-        else { fail("clic impossible") }
-        event.post(tap: .cghidEventTap)
+    for index in 0..<times {
+        if index > 0 { usleep(useconds_t(intervalMs * 1000)) }
+        for type in [CGEventType.leftMouseDown, .leftMouseUp] {
+            guard let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left)
+            else { fail("clic impossible") }
+            event.post(tap: .cghidEventTap)
+        }
     }
     emit(["fait": true])
 }
@@ -388,6 +412,9 @@ case ("attendre", 5):
 case ("textes", 3):
     guard let root = element(pid(args[1]), args[2]) else { emit(["trouve": false, "textes": []]); break }
     emit(["trouve": true, "textes": texts(root)])
+case ("elements", 3):
+    guard let root = element(pid(args[1]), args[2]) else { emit(["trouve": false, "elements": []]); break }
+    emit(["trouve": true, "elements": named(root)])
 case ("niveaux", 2): levels(pid(args[1]))
 case ("attendre-plein-ecran", 3):
     let process = pid(args[1])
@@ -401,6 +428,9 @@ case ("menu", 4), ("menu", 5):
 case ("menu-elements", 3): menuEntries(pid(args[1]), icon: args[2])
 case ("ecouter-annonce", 3): announcement(pid(args[1]), number(args[2], "durée"))
 case ("cliquer", 3): click(number(args[1], "x"), number(args[2], "y"))
+case ("cliquer", 5):
+    guard let times = Int(args[3]), times >= 1 else { fail("nombre de clics illisible : \(args[3])") }
+    click(number(args[1], "x"), number(args[2], "y"), times: times, intervalMs: number(args[4], "intervalle"))
 case ("fenetres", 2): windows(pid(args[1]))
 case ("focus", 2): focus(pid(args[1]))
 case ("focaliser", 3): set(pid(args[1]), args[2], kAXFocusedAttribute, kCFBooleanTrue)

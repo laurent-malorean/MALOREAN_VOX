@@ -285,14 +285,14 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Quand l'utilisateur ouvre l'accueil depuis les Réglages
 - Alors la fenêtre « Accueil », lue par l'accessibilité, ne contient aucun des boutons « Autoriser le micro », « Ouvrir les réglages du micro » et « Ouvrir les réglages d'accessibilité »
 - Niveau : 4 (bout en bout, Réglages et accueil pilotés et lus par l'accessibilité)
-- Test : ✅ crates/macos/tests/appkit/accueil.rs
+- Test : ✅ crates/infrastructure/tests/mac/accueil.rs, crates/macos/tests/appkit/accueil.rs
 
 ##### accueil.guider.titre
 - Étant donné l'application construite lancée avec les deux autorisations accordées (héritées du lanceur de tests)
 - Quand l'utilisateur ouvre l'accueil depuis les Réglages
 - Alors une fenêtre de titre « Accueil » s'ouvre, et elle montre, lu par l'accessibilité, le titre « Bienvenue dans MALOREAN_VOX »
 - Niveau : 4 (bout en bout, Réglages et accueil pilotés et lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/accueil.rs
 
 ##### accueil.guider.lu-par-l-accessibilite
 - Étant donné l'application construite lancée avec les deux autorisations accordées (héritées du lanceur de tests)
@@ -300,7 +300,7 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Alors la fenêtre « Accueil », lue par l'accessibilité, contient dans cet ordre les textes « Bienvenue dans MALOREAN_VOX », « Micro : accordée. Pour entendre votre voix. », « Accessibilité : accordée. Pour écrire le texte et reconnaître le raccourci de dictée dans les autres applications. » et « Tout est prêt : tapotez ⌘ droite pour dicter. »
 - Et aucun élément de la fenêtre n'a un nom accessible vide
 - Niveau : 4 (bout en bout, Réglages et accueil pilotés et lus par l'accessibilité)
-- Test : ✅ crates/macos/tests/appkit/accueil.rs
+- Test : ✅ crates/infrastructure/tests/mac/accueil.rs, crates/macos/tests/appkit/accueil.rs
 
 ##### accueil.guider.micro-refuse-a-la-demande
 - Étant donné l'accueil ouvert et l'autorisation micro jamais demandée
@@ -351,7 +351,7 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Quand l'utilisateur presse Cmd+W
 - Alors la fenêtre « Accueil » se ferme, la fenêtre « Réglages » reste ouverte et aucun réglage ne change
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité, événements simulés)
-- Test : ✅ crates/macos/tests/appkit/accueil.rs
+- Test : ✅ crates/infrastructure/tests/mac/accueil.rs, crates/macos/tests/appkit/accueil.rs
 
 ##### accueil.guider.accessibilite-sans-autre-demande
 - Étant donné l'accueil ouvert, l'autorisation micro jamais demandée et l'autorisation accessibilité non accordée
@@ -546,7 +546,7 @@ Quand les deux autorisations sont accordées, ou dès l'ouverture de l'accueil s
 - Quand l'utilisateur ouvre l'accueil depuis les Réglages
 - Alors l'accueil, lu par l'accessibilité, affiche « Tout est prêt : tapotez ⌘ droite pour dicter. »
 - Niveau : 4 (bout en bout, Réglages et accueil pilotés et lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/accueil.rs
 
 ##### accueil.conclure.vide-tant-qu-il-manque
 - Étant donné l'accueil ouvert, un cas par essai : les deux autorisations non accordées ; seule l'autorisation micro accordée ; seule l'autorisation accessibilité accordée
@@ -622,21 +622,21 @@ Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages, le systè
 - Quand l'utilisateur clique deux fois de suite, à 100 ms d'intervalle, sur « Ouvrir l'accueil »
 - Alors une seule fenêtre d'accueil est ouverte
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité ; prouvé avec la fonction Accueil)
-- Test : ✅ crates/macos/tests/appkit/accueil.rs
+- Test : ✅ crates/infrastructure/tests/mac/accueil.rs, crates/macos/tests/appkit/accueil.rs
 
 ##### reglages.rouvrir-l-accueil.deja-ouvert
 - Étant donné l'application construite lancée avec les deux autorisations accordées, l'accueil ouvert depuis les Réglages, puis caché derrière la fenêtre d'une autre application au premier plan
 - Quand l'utilisateur ramène les Réglages au premier plan par « Réglages… » et choisit de nouveau « Ouvrir l'accueil »
 - Alors MALOREAN_VOX est au premier plan avec la fenêtre « Accueil » devant, une seule fenêtre d'accueil est ouverte, et la fenêtre « Réglages » reste ouverte
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité)
-- Test : ✅ crates/macos/tests/appkit/accueil.rs
+- Test : ✅ crates/infrastructure/tests/mac/accueil.rs, crates/macos/tests/appkit/accueil.rs
 
 ##### reglages.rouvrir-l-accueil.au-clavier
 - Étant donné l'application construite lancée avec les deux autorisations accordées, les Réglages ouverts au premier plan et l'accueil fermé
 - Quand l'utilisateur presse Tab jusqu'au bouton « Ouvrir l'accueil », puis Espace
 - Alors une fenêtre « Accueil » s'ouvre devant les Réglages, la fenêtre « Réglages » reste ouverte et aucun réglage ne change
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/accueil.rs
 
 ##### reglages.rouvrir-l-accueil.pendant-l-attente-d-un-geste
 - Étant donné les Réglages ouverts, le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -807,7 +807,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Alors la fenêtre a le titre « Benvenuto », et elle montre, lus par l'accessibilité, le titre « Benvenuto in MALOREAN_VOX » et la conclusion « Tutto pronto: premi brevemente ⌘ destro per dettare. »
 - Et le raccourci de dictée de cette conclusion (« ⌘ destro ») est exactement le libellé du contrôle « Raccourci » lu dans les Réglages en italien
 - Niveau : 4 (bout en bout, Réglages et accueil lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/accueil.rs
 
 ##### interface.parler-la-langue-du-mac.conclusion-comme-les-reglages
 - Étant donné chacune des six langues de l'interface, et un raccourci de dictée par essai : « ⌘ droite » (par défaut), « ⌥ gauche », « F5 », « ⌃⌥⇧⌘F5 »

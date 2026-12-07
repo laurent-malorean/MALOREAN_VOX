@@ -5,6 +5,7 @@ use crate::support::{QuitWitness, element, french, pump_until, value};
 use crate::{Case, test};
 use application::dictation_requests::DictationRequests;
 use application::ports::DictationDisplay;
+use application::welcome_requests::{WelcomeInput, WelcomeRequests};
 use domain::dictation::{IconState, MicLevel, PanelView};
 use macos::accessibility_ids::MIC_LEVEL;
 use macos::application::accessory_application;
@@ -12,6 +13,7 @@ use macos::display::{AppKitDisplay, AppKitSettingsDisplay};
 use objc2::MainThreadMarker;
 use objc2_app_kit::NSApplicationActivationPolicy;
 use std::thread;
+use std::time::Duration;
 
 pub(crate) fn cases() -> Vec<Case> {
     vec![
@@ -20,8 +22,8 @@ pub(crate) fn cases() -> Vec<Case> {
             calls_from_another_thread_reach_the_main_thread_in_order,
         ),
         test(
-            "affichage::opening_the_welcome_changes_nothing_yet",
-            opening_the_welcome_changes_nothing_yet,
+            "affichage::opening_the_welcome_posts_one_opening_to_the_welcome_queue",
+            opening_the_welcome_posts_one_opening_to_the_welcome_queue,
         ),
         test(
             "affichage::quitting_asks_appkit_to_end_the_application_on_the_main_thread",
@@ -36,7 +38,13 @@ pub(crate) fn cases() -> Vec<Case> {
 
 fn calls_from_another_thread_reach_the_main_thread_in_order(mtm: MainThreadMarker) {
     let (requests, _inputs) = DictationRequests::channel();
-    let display = AppKitDisplay::new(mtm, &french(), requests, AppKitSettingsDisplay::new(mtm));
+    let display = AppKitDisplay::new(
+        mtm,
+        &french(),
+        requests,
+        AppKitSettingsDisplay::new(mtm),
+        WelcomeRequests::channel().0,
+    );
     let from_dictation = display.clone();
 
     let sender = thread::spawn(move || {
@@ -62,14 +70,31 @@ fn calls_from_another_thread_reach_the_main_thread_in_order(mtm: MainThreadMarke
     assert_eq!(title.as_deref(), Some("Arrêter la dictée"));
 }
 
-fn opening_the_welcome_changes_nothing_yet(mtm: MainThreadMarker) {
+// Assemblage de l'ouverture de l'accueil : une demande de dictée refusée faute d'autorisation et « Ouvrir l'accueil »
+// des Réglages passent par `DictationDisplay::open_welcome`, qui pose une seule ouverture dans la file de l'accueil,
+// sans rien changer à la dictée (panneau caché, menu au repos).
+fn opening_the_welcome_posts_one_opening_to_the_welcome_queue(mtm: MainThreadMarker) {
     let (requests, _inputs) = DictationRequests::channel();
-    let display = AppKitDisplay::new(mtm, &french(), requests, AppKitSettingsDisplay::new(mtm));
+    let (welcome, welcome_inputs) = WelcomeRequests::channel();
+    let display = AppKitDisplay::new(
+        mtm,
+        &french(),
+        requests,
+        AppKitSettingsDisplay::new(mtm),
+        welcome,
+    );
+    let from_dictation = display.clone();
 
-    display.open_welcome();
+    let sender = thread::spawn(move || from_dictation.open_welcome());
+    assert!(sender.join().is_ok());
 
+    assert_eq!(
+        welcome_inputs.recv_timeout(Duration::from_secs(5)),
+        Ok(WelcomeInput::Open)
+    );
     let interface = display.interface(mtm);
     assert!(pump_until(|| true));
+    assert_eq!(welcome_inputs.try_recv().ok(), None, "une seule ouverture");
     assert!(!interface.panel.window().isVisible());
     let title = interface
         .icon
@@ -93,7 +118,13 @@ fn the_application_has_no_dock_icon(mtm: MainThreadMarker) {
 // et l'annule : sans lui, le harnais des tests se terminerait.
 fn quitting_asks_appkit_to_end_the_application_on_the_main_thread(mtm: MainThreadMarker) {
     let (requests, _inputs) = DictationRequests::channel();
-    let display = AppKitDisplay::new(mtm, &french(), requests, AppKitSettingsDisplay::new(mtm));
+    let display = AppKitDisplay::new(
+        mtm,
+        &french(),
+        requests,
+        AppKitSettingsDisplay::new(mtm),
+        WelcomeRequests::channel().0,
+    );
     let witness = QuitWitness::install(mtm);
     let from_dictation = display.clone();
 

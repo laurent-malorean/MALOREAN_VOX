@@ -36,6 +36,13 @@ pub(crate) const SETTINGS_TRY_DICTATION: &str = "vox.reglages.essai-de-la-dictee
 pub(crate) const SETTINGS_BEEPS: &str = "vox.reglages.bips";
 pub(crate) const SETTINGS_LAUNCH_AT_LOGIN: &str = "vox.reglages.lancer-a-l-ouverture-de-session";
 pub(crate) const SETTINGS_OPEN_WELCOME: &str = "vox.reglages.ouvrir-l-accueil";
+pub(crate) const WELCOME: &str = "vox.accueil";
+pub(crate) const WELCOME_TITLE: &str = "vox.accueil.titre";
+pub(crate) const WELCOME_MICROPHONE: &str = "vox.accueil.micro";
+pub(crate) const WELCOME_MICROPHONE_BUTTON: &str = "vox.accueil.micro.bouton";
+pub(crate) const WELCOME_ACCESSIBILITY: &str = "vox.accueil.accessibilite";
+pub(crate) const WELCOME_ACCESSIBILITY_BUTTON: &str = "vox.accueil.accessibilite.bouton";
+pub(crate) const WELCOME_CONCLUSION: &str = "vox.accueil.conclusion";
 
 /// Attente maximale d'un changement à l'écran après un geste.
 pub(crate) const SCREEN_TIMEOUT_MS: u64 = 5_000;
@@ -185,6 +192,17 @@ impl MenuEntry {
             shortcut: None,
         }
     }
+}
+
+/// Un élément lu par l'accessibilité (commande `elements` du pilote).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub(crate) struct AxElement {
+    pub(crate) role: Option<String>,
+    #[serde(rename = "identifiant")]
+    pub(crate) id: Option<String>,
+    /// Titre, sinon description, sinon valeur texte ; vide s'il n'en a aucun.
+    #[serde(rename = "nom")]
+    pub(crate) name: String,
 }
 
 /// Vrai si le processus `pid` tourne encore.
@@ -373,6 +391,13 @@ impl App {
             .iter()
             .filter_map(|text| text.as_str().map(str::to_owned))
             .collect()
+    }
+
+    /// Chaque élément sous l'élément `id`, dans l'ordre de lecture de l'accessibilité.
+    pub(crate) fn elements(&self, id: &str) -> Vec<AxElement> {
+        let reply = pilot(&["elements", &self.pid().to_string(), id]);
+        assert_eq!(reply["trouve"], true, "élément {id} : {reply}");
+        serde_json::from_value(reply["elements"].clone()).expect("éléments lisibles")
     }
 
     /// Le cadre de la fenêtre « Panneau d'écoute ».

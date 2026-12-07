@@ -38,9 +38,9 @@ const RIGHT_COMMAND: &str = "⌘ droite";
 const CONTROL_SHIFT_D: &str = "⌃⇧D";
 /// Le fichier des réglages au lancement : bips désactivés, langue `fr-FR`. La double espace le distingue de toute
 /// réécriture par l'application, qui n'en met qu'une.
-const KNOWN_FILE: &[u8] = br#"{"beeps": false,  "dictation_language": "fr-FR"}"#;
+pub(crate) const KNOWN_FILE: &[u8] = br#"{"beeps": false,  "dictation_language": "fr-FR"}"#;
 /// Attente bornée d'un changement qui ne doit pas venir.
-const NOTHING_COMES: Duration = Duration::from_millis(1_500);
+pub(crate) const NOTHING_COMES: Duration = Duration::from_millis(1_500);
 /// Attente maximale d'une dictée arrêtée par le silence, puis écrite (délai de silence de 30 s, puis l'écriture).
 const SILENCE_STOP: Duration = Duration::from_secs(60);
 /// Taille du fichier des réglages trop gros (la limite est de 1 000 000 octets).
@@ -74,7 +74,7 @@ const NAMED_CONTROLS: [(&str, &str); 8] = [
 
 /// L'application d'essai, son dossier des réglages contenant `KNOWN_FILE` ; sur le fichier audio « Bonjour. » si
 /// `voice` (toute dictée démarrée l'écoute, jamais le micro).
-fn app(name: &str, voice: bool) -> App {
+pub(crate) fn app(name: &str, voice: bool) -> App {
     let dir = fresh_settings_dir(name);
     std::fs::write(dir.join(SETTINGS_FILE_NAME), KNOWN_FILE).expect("fichier des réglages écrit");
     App::launch(Seams {
@@ -85,7 +85,7 @@ fn app(name: &str, voice: bool) -> App {
 }
 
 /// Le contenu du fichier des réglages de l'application ; aucun s'il n'existe pas.
-fn settings_file(dir: &Path) -> Option<Vec<u8>> {
+pub(crate) fn settings_file(dir: &Path) -> Option<Vec<u8>> {
     match std::fs::read(dir.join(SETTINGS_FILE_NAME)) {
         Ok(bytes) => Some(bytes),
         Err(error) if error.kind() == ErrorKind::NotFound => None,
@@ -94,7 +94,7 @@ fn settings_file(dir: &Path) -> Option<Vec<u8>> {
 }
 
 /// Ouvre les Réglages par « Réglages… » du menu de l'icône et attend leur fenêtre.
-fn open_settings(app: &App) {
+pub(crate) fn open_settings(app: &App) {
     assert_eq!(app.choose(MENU_SETTINGS), "Réglages…");
     assert!(
         app.wait_for(SETTINGS, true, SCREEN_TIMEOUT_MS),
@@ -103,7 +103,7 @@ fn open_settings(app: &App) {
 }
 
 /// Les identifiants des fenêtres de l'application, et celui de la fenêtre qui a le focus.
-fn windows(app: &App) -> (Vec<Option<String>>, Option<String>) {
+pub(crate) fn windows(app: &App) -> (Vec<Option<String>>, Option<String>) {
     let reply = pilot(&["fenetres", &app.pid().to_string()]);
     let ids = reply["fenetres"]
         .as_array()
@@ -124,7 +124,7 @@ fn settings_windows(app: &App) -> usize {
 }
 
 /// L'identifiant de l'élément de l'application qui a le focus.
-fn focused(app: &App) -> Option<String> {
+pub(crate) fn focused(app: &App) -> Option<String> {
     pilot(&["focus", &app.pid().to_string()])["identifiant"]
         .as_str()
         .map(str::to_owned)
@@ -155,14 +155,14 @@ fn set_text(app: &App, id: &str, text: &str) {
 }
 
 /// La valeur de l'élément `id`, lue par l'accessibilité.
-fn value_of(app: &App, id: &str) -> Value {
+pub(crate) fn value_of(app: &App, id: &str) -> Value {
     let element = app.element(id);
     assert_eq!(element["trouve"], true, "élément {id}");
     element["valeur"].clone()
 }
 
 /// Le texte de l'élément `id` (contenu d'un champ, texte montré par le contrôle « Raccourci »).
-fn text_of(app: &App, id: &str) -> String {
+pub(crate) fn text_of(app: &App, id: &str) -> String {
     value_of(app, id).as_str().unwrap_or_default().to_owned()
 }
 
@@ -178,7 +178,7 @@ fn shortcut_message_shown(app: &App) -> bool {
 }
 
 /// La valeur de chaque contrôle qui porte un réglage.
-fn setting_values(app: &App) -> Vec<Value> {
+pub(crate) fn setting_values(app: &App) -> Vec<Value> {
     SETTING_CONTROLS
         .iter()
         .map(|id| value_of(app, id))
@@ -191,7 +191,7 @@ fn list_open(app: &App, id: &str) -> bool {
 }
 
 /// Clic gauche simulé au centre de l'élément `id`.
-fn click_on(app: &App, id: &str) {
+pub(crate) fn click_on(app: &App, id: &str) {
     let element = app.element(id);
     assert_eq!(element["trouve"], true, "élément {id}");
     let frame = Frame::of(&element["cadre"]);
@@ -203,7 +203,7 @@ fn click_on(app: &App, id: &str) {
 }
 
 /// Les frappes suivantes ne partent que si l'application d'essai est au premier plan.
-fn keys_to(app: &App, simulator: &mut Simulator) {
+pub(crate) fn keys_to(app: &App, simulator: &mut Simulator) {
     simulator.play(&[Line::expect_front(Some(app.pid()))]);
 }
 
@@ -214,15 +214,15 @@ fn keys_to_target(simulator: &mut Simulator) {
 }
 
 /// Pression puis relâchement de la touche `code`, sans modificateur.
-fn key(code: u8) -> Vec<Line> {
+pub(crate) fn key(code: u8) -> Vec<Line> {
     vec![line("presser", code, &[]), line("relacher", code, &[])]
 }
 
-const TAB: u8 = 48;
-const SPACE: u8 = 49;
+pub(crate) const TAB: u8 = 48;
+pub(crate) const SPACE: u8 = 49;
 
 /// ⌘ gauche maintenu, la touche du caractère `character` pressée puis relâchée.
-fn command(character: char) -> Vec<Line> {
+pub(crate) fn command(character: char) -> Vec<Line> {
     vec![
         line("presser", 55, &["cmd-left"]),
         Line::character("presser", character, &["cmd-left"]),

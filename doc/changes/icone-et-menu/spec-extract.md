@@ -327,7 +327,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Alors la fenêtre a le titre « Benvenuto », et elle montre, lus par l'accessibilité, le titre « Benvenuto in MALOREAN_VOX » et la conclusion « Tutto pronto: premi brevemente ⌘ destro per dettare. »
 - Et le raccourci de dictée de cette conclusion (« ⌘ destro ») est exactement le libellé du contrôle « Raccourci » lu dans les Réglages en italien
 - Niveau : 4 (bout en bout, Réglages et accueil lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/accueil.rs
 
 ##### interface.parler-la-langue-du-mac.conclusion-comme-les-reglages
 - Étant donné chacune des six langues de l'interface, et un raccourci de dictée par essai : « ⌘ droite » (par défaut), « ⌥ gauche », « F5 », « ⌃⌥⇧⌘F5 »

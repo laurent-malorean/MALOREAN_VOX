@@ -41,17 +41,20 @@ pub struct Interface {
 pub struct AppKitDisplay {
     interface: Arc<MainThreadBound<Interface>>,
     settings: AppKitSettingsDisplay,
+    welcome: WelcomeRequests,
 }
 
 impl AppKitDisplay {
     /// Crée le panneau d'écoute (caché) et l'icône (au repos), dont le menu envoie ses demandes à `requests` ;
-    /// « Réglages… » ouvre la fenêtre gardée par `settings`.
+    /// « Réglages… » ouvre la fenêtre gardée par `settings` ; une ouverture de l'accueil est posée dans la file de
+    /// l'accueil, `welcome`.
     #[must_use]
     pub fn new(
         mtm: MainThreadMarker,
         texts: &Texts,
         requests: DictationRequests,
         settings: AppKitSettingsDisplay,
+        welcome: WelcomeRequests,
     ) -> Self {
         let interface = Interface {
             panel: ListeningPanel::new(mtm, texts.clone()),
@@ -60,6 +63,7 @@ impl AppKitDisplay {
         Self {
             interface: Arc::new(MainThreadBound::new(interface, mtm)),
             settings,
+            welcome,
         }
     }
 
@@ -89,8 +93,8 @@ impl DictationDisplay for AppKitDisplay {
     }
 
     fn open_welcome(&self) {
-        // L'accueil n'existe pas encore : il vient avec la fonction « Réglages et accueil » (hors périmètre de
-        // `doc/changes/dictee/proposal.md`). Un refus faute d'autorisation ne change alors rien à l'écran.
+        // Le cas d'usage `Welcome` décide de la vue et la fait montrer par `AppKitWelcomeDisplay`.
+        self.welcome.open();
     }
 
     fn open_settings(&self) {

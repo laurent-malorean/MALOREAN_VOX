@@ -1,10 +1,13 @@
 //! Binaire de MALOREAN_VOX : assemble les adaptateurs et l'interface, puis lance l'application.
 //!
-//! Quatre fils : le fil principal fait tourner AppKit (panneau d'écoute, icône et menu, fenêtre des Réglages) ; le fil
-//! de la dictée fait tourner le cas d'usage `Dictate` ; le fil du raccourci fait tourner `WatchShortcut`, qui reconnaît
-//! le raccourci en vigueur et attend le geste du contrôle « Raccourci » ; le fil du lancement à l'ouverture de session
-//! fait tourner `SwitchLaunchAtLogin`. Le raccourci et le menu posent leurs demandes dans la même file, lue par le seul
-//! fil de la dictée. L'écrivain passe par le `vox-clavier` de l'écoute du clavier ; la saisie sécurisée est lue par un
+//! Cinq fils : le fil principal fait tourner AppKit (panneau d'écoute, icône et menu, fenêtres des Réglages et de
+//! l'accueil) ; le fil de la dictée fait tourner le cas d'usage `Dictate` ; le fil du raccourci fait tourner
+//! `WatchShortcut`, qui reconnaît le raccourci en vigueur, attend le geste du contrôle « Raccourci » et met en route
+//! l'écoute du clavier quand l'accueil le demande ; le fil de l'accueil fait tourner `Welcome`, lancé avant les autres
+//! (ouverture au lancement, suivi des autorisations) ; le fil du lancement à l'ouverture de session fait tourner
+//! `SwitchLaunchAtLogin`. Le raccourci et le menu posent leurs demandes dans la même file, lue par le seul fil de la
+//! dictée ; une demande de dictée refusée et « Ouvrir l'accueil » des Réglages posent l'ouverture dans la file de
+//! l'accueil. L'écrivain passe par le `vox-clavier` de l'écoute du clavier ; la saisie sécurisée est lue par un
 //! `vox-clavier secure-input` court. Aucune règle ici.
 
 use application::adjust_settings::{AdjustSettings, SettingsPorts};
@@ -13,7 +16,8 @@ use application::dictation_requests::DictationRequests;
 use application::launch_at_login::{LaunchAtLoginRequests, SwitchLaunchAtLogin};
 use application::shortcut_requests::ShortcutRequests;
 use application::watch_shortcut::{ShortcutChoice, WatchShortcut};
-use application::welcome_requests::WelcomeRequests;
+use application::welcome::{Welcome, WelcomePorts};
+use application::welcome_requests::{WelcomeFeedback, WelcomeRequests};
 use infrastructure::engine::swift_languages::SwiftLanguageCatalog;
 use infrastructure::engine::swift_microphones::SwiftMicrophoneCatalog;
 use infrastructure::engine::swift_transcriber::SwiftTranscriber;
@@ -24,11 +28,12 @@ use infrastructure::settings_file::JsonSettingsFile;
 use infrastructure::system_clock::SystemClock;
 use macos::application::{accessory_application, interface_language, preferred_languages};
 use macos::beep_player::SystemBeepPlayer;
-use macos::display::{AppKitDisplay, AppKitSettingsDisplay};
+use macos::display::{AppKitDisplay, AppKitSettingsDisplay, AppKitWelcomeDisplay};
 #[cfg(not(feature = "couture-audio"))]
 use macos::launch_at_login::SystemLaunchAtLogin;
-use macos::permissions::SystemPermissions;
+use macos::permissions::{SystemPermissionRequester, SystemPermissions};
 use macos::settings_window::SettingsInputs;
+use macos::system_settings::WorkspaceSystemSettings;
 use macos::texts::Texts;
 use objc2::MainThreadMarker;
 use std::sync::Arc;
@@ -137,12 +142,14 @@ impl std::fmt::Debug for Startup {
 }
 
 /// Les Réglages : charge les réglages, relie la fenêtre des Réglages, lance le fil du lancement à l'ouverture de
-/// session ; rend les réglages et ce qu'il faut au fil du raccourci pour choisir le raccourci de dictée.
+/// session ; rend les réglages et ce qu'il faut au fil du raccourci pour choisir le raccourci de dictée. Un raccourci
+/// de dictée changé est signalé à l'accueil par `welcome`.
 fn settings(
     mtm: MainThreadMarker,
     texts: Texts,
     display: &AppKitSettingsDisplay,
     requests: &DictationRequests,
+    welcome: WelcomeFeedback,
 ) -> (Arc<AdjustSettings>, ShortcutChoice) {
     let (shortcut_requests, shortcut_inputs) = ShortcutRequests::channel();
     let (launch_at_login, launch_at_login_queue) = LaunchAtLoginRequests::channel();
@@ -156,8 +163,7 @@ fn settings(
             display: Box::new(display.clone()),
             launch_at_login: launch_at_login.clone(),
             dictation: requests.feedback(),
-            // Provisoire, jusqu'à l'étape 8 du changement `accueil` (assemblage) : pas encore de fil de l'accueil.
-            welcome: WelcomeRequests::channel().0.feedback(),
+            welcome,
         },
         preferred_languages(),
     );
@@ -194,10 +200,24 @@ fn main() -> Result<(), Startup> {
     let texts = Texts::new(interface_language())
         .map_err(|_| Startup("catalogue des textes de l'interface illisible"))?;
     let (requests, inputs) = DictationRequests::channel();
+    let (welcome_requests, welcome_inputs) = WelcomeRequests::channel();
     let settings_display = AppKitSettingsDisplay::new(mtm);
-    let display = AppKitDisplay::new(mtm, &texts, requests.clone(), settings_display.clone());
+    let welcome_display = AppKitWelcomeDisplay::new(mtm, &texts, welcome_requests.clone());
+    let display = AppKitDisplay::new(
+        mtm,
+        &texts,
+        requests.clone(),
+        settings_display.clone(),
+        welcome_requests.clone(),
+    );
     let keyboard = SwiftKeyboard::vox_clavier();
-    let (settings, shortcut_choice) = settings(mtm, texts, &settings_display, &requests);
+    let (settings, shortcut_choice) = settings(
+        mtm,
+        texts,
+        &settings_display,
+        &requests,
+        welcome_requests.feedback(),
+    );
     let ports = DictationPorts {
         transcriber: Box::new(transcriber()),
         writer: Box::new(keyboard.text_writer()),
@@ -205,18 +225,27 @@ fn main() -> Result<(), Startup> {
         beeps: Box::new(SystemBeepPlayer::default()),
         display: Box::new(display),
         permissions: Box::new(SystemPermissions),
-        settings,
+        settings: Arc::clone(&settings),
         clock: Box::new(SystemClock::new()),
     };
     let dictate = Dictate::new(ports, requests.feedback());
     thread::spawn(move || dictate.run(inputs));
     let watch = WatchShortcut::choosing(shortcut_choice, keyboard, requests, SystemClock::new());
-    // Provisoire, jusqu'à l'étape 8 du changement `accueil` (assemblage) : pas encore de fil de l'accueil, qui seul
-    // décide de la mise en route ; l'écoute du clavier est mise en route une fois au lancement, et une mise en route
-    // ratée n'est pas refaite (l'accueil la refera à chaque interrogation du suivi des autorisations).
-    watch
-        .requests()
-        .start_listening(Box::new(|_outcome_awaited_by_the_welcome| {}));
+    // L'accueil seul décide de la mise en route de l'écoute du clavier : sa demande attend dans la file du raccourci
+    // que le fil du raccourci tourne.
+    let (welcome, _launch_report) = Welcome::launch(
+        WelcomePorts {
+            permissions: Box::new(SystemPermissions),
+            requester: Box::new(SystemPermissionRequester),
+            opener: Box::new(WorkspaceSystemSettings),
+            display: Box::new(welcome_display),
+            clock: Box::new(SystemClock::new()),
+            settings,
+            shortcut: watch.requests(),
+        },
+        welcome_requests.feedback(),
+    );
+    thread::spawn(move || welcome.run(welcome_inputs));
     thread::spawn(move || watch.run());
     application.run();
     Ok(())

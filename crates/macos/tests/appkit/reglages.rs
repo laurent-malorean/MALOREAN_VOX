@@ -12,6 +12,7 @@ use application::ports::{
     ShortcutControlView, ShortcutNotice,
 };
 use application::shortcut_requests::ShortcutInput;
+use application::welcome_requests::WelcomeRequests;
 use domain::dictation::Request;
 use domain::interface_language::InterfaceLanguage;
 use domain::settings::{Beeps, DictationLanguage, LaunchAtLogin, MicrophoneChoice};
@@ -749,7 +750,13 @@ fn opening_the_microphone_menu_reads_the_list_again(mtm: MainThreadMarker) {
 fn the_menu_settings_opens_the_settings_window(mtm: MainThreadMarker) {
     let rig = Rig::new(mtm, false);
     let (requests, _inputs) = DictationRequests::channel();
-    let display = AppKitDisplay::new(mtm, &french(), requests, rig.display.clone());
+    let display = AppKitDisplay::new(
+        mtm,
+        &french(),
+        requests,
+        rig.display.clone(),
+        WelcomeRequests::channel().0,
+    );
 
     application::ports::DictationDisplay::open_settings(&display);
 
