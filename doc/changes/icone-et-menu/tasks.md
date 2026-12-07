@@ -25,7 +25,7 @@
 - [x] Mutation de `crates/domain/src/interface_language.rs`
 
 ### Étape 2 — Textes du menu
-- [ ] interface.parler-la-langue-du-mac.menu-dans-les-six-langues : rouge → vert → nettoyage
+- [x] interface.parler-la-langue-du-mac.menu-dans-les-six-langues : rouge → vert → nettoyage
 
 ### Étape 3 — Présentation du menu
 - [ ] menu.proposer.ordre (présentation) : rouge → vert → nettoyage
@@ -117,7 +117,7 @@ Rouge vu sur une fonction `from_preferred_languages` provisoire, jamais commité
 | menu.proposer.quitter-et-fin-du-moteur-simultanes | ❌ non fait | étape suivante du plan |
 | menu.proposer.quitter-sans-autorisation | ❌ non fait | étape suivante du plan |
 | interface.parler-la-langue-du-mac.menu-en-italien | ❌ non fait | étape suivante du plan |
-| interface.parler-la-langue-du-mac.menu-dans-les-six-langues | ❌ non fait | étape suivante du plan |
+| interface.parler-la-langue-du-mac.menu-dans-les-six-langues | ✅ fait | `crates/macos/tests/presentation/textes.rs` `the_four_menu_texts_exist_in_the_six_languages_and_settings_ends_with_the_ellipsis` (et `the_menu_texts_are_those_of_apple_in_each_language` pour les douze textes du plan) ; commit du test et du code : voir « Étape 2 » ci-dessous ; rouge vu : d'abord `no variant … named MenuSettings found for enum TextKey` (compilation), puis, clés ajoutées sans textes, `texte « menu-reglages » absent du catalogue de` |
 | interface.parler-la-langue-du-mac.menu-en-anglais-a-defaut | ❌ non fait | étape suivante du plan |
 
 Mutation de `crates/domain/src/interface_language.rs` : premier passage 1 survivant (`||` remplacé par `&&` dans le contrôle « 2 ou 3 lettres ASCII ») ; contrôle redondant (seuls six identifiants exacts de deux lettres donnent une langue), donc mutant équivalent : contrôle retiré, comportement inchangé (mêmes tests verts). Second passage : 9 détectés sur 9 viables (5 non compilables), aucun survivant.

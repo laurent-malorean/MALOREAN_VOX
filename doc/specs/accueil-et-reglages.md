@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-100 critères, 14 testés, 86 sans test.
+100 critères, 15 testés, 85 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -818,7 +818,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Alors « Démarrer la dictée », « Arrêter la dictée », « Réglages… » et « Quitter » y ont chacun un texte non vide, sans espace au début ni à la fin
 - Et le texte de « Réglages… » finit par des points de suspension (`…`, un seul caractère), comme tout élément de menu qui ouvre une fenêtre
 - Niveau : 1 (catalogues des textes)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/presentation/textes.rs
 
 ##### interface.parler-la-langue-du-mac.menu-en-anglais-a-defaut
 - Étant donné l'application construite lancée avec la langue préférée `ja-JP` et aucune dictée en cours

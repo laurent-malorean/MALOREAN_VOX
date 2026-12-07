@@ -13,3 +13,5 @@ icone-repos = MALOREAN_VOX
 icone-dictee-en-cours = MALOREAN_VOX – Diktat läuft
 menu-demarrer-la-dictee = Diktat starten
 menu-arreter-la-dictee = Diktat beenden
+menu-reglages = Einstellungen…
+menu-quitter = Beenden

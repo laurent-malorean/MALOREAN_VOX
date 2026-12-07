@@ -245,3 +245,54 @@ fn a_text_is_found_by_its_identifier() {
     }
     assert_eq!(TextKey::from_id("inconnu"), None);
 }
+
+// @spec interface.parler-la-langue-du-mac.menu-dans-les-six-langues
+#[test]
+fn the_four_menu_texts_exist_in_the_six_languages_and_settings_ends_with_the_ellipsis() {
+    let menu = [
+        TextKey::MenuStart,
+        TextKey::MenuStop,
+        TextKey::MenuSettings,
+        TextKey::MenuQuit,
+    ];
+    for language in InterfaceLanguage::ALL {
+        let texts = texts(language);
+        for key in menu {
+            let text = texts.get(key);
+            assert!(!text.is_empty(), "{key:?} vide en {}", language.tag());
+            assert_eq!(
+                text,
+                text.trim(),
+                "{key:?} entouré de blancs en {}",
+                language.tag()
+            );
+        }
+        let settings = texts.get(TextKey::MenuSettings);
+        assert!(
+            settings.ends_with('…'),
+            "« {settings} » sans … en {}",
+            language.tag()
+        );
+        assert!(
+            !settings.contains("..."),
+            "« {settings} » en {}",
+            language.tag()
+        );
+    }
+}
+
+#[test]
+fn the_menu_texts_are_those_of_apple_in_each_language() {
+    for (language, settings, quit) in [
+        (InterfaceLanguage::German, "Einstellungen…", "Beenden"),
+        (InterfaceLanguage::English, "Settings…", "Quit"),
+        (InterfaceLanguage::Spanish, "Ajustes…", "Salir"),
+        (InterfaceLanguage::French, "Réglages…", "Quitter"),
+        (InterfaceLanguage::Italian, "Impostazioni…", "Esci"),
+        (InterfaceLanguage::BrazilianPortuguese, "Ajustes…", "Sair"),
+    ] {
+        let texts = texts(language);
+        assert_eq!(texts.get(TextKey::MenuSettings), settings);
+        assert_eq!(texts.get(TextKey::MenuQuit), quit);
+    }
+}

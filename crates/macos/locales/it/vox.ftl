@@ -13,3 +13,5 @@ icone-repos = MALOREAN_VOX
 icone-dictee-en-cours = MALOREAN_VOX — dettatura in corso
 menu-demarrer-la-dictee = Avvia dettatura
 menu-arreter-la-dictee = Interrompi dettatura
+menu-reglages = Impostazioni…
+menu-quitter = Esci

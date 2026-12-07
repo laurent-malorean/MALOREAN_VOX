@@ -295,7 +295,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Alors « Démarrer la dictée », « Arrêter la dictée », « Réglages… » et « Quitter » y ont chacun un texte non vide, sans espace au début ni à la fin
 - Et le texte de « Réglages… » finit par des points de suspension (`…`, un seul caractère), comme tout élément de menu qui ouvre une fenêtre
 - Niveau : 1 (catalogues des textes)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/presentation/textes.rs
 
 ##### interface.parler-la-langue-du-mac.menu-en-anglais-a-defaut
 - Étant donné l'application construite lancée avec la langue préférée `ja-JP` et aucune dictée en cours

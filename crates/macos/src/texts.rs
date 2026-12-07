@@ -50,11 +50,15 @@ pub enum TextKey {
     MenuStart,
     /// « Arrêter la dictée »
     MenuStop,
+    /// « Réglages… »
+    MenuSettings,
+    /// « Quitter »
+    MenuQuit,
 }
 
 impl TextKey {
     /// Tous les textes.
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 16] = [
         Self::ListeningPanel,
         Self::ListeningIndicator,
         Self::MicLevel,
@@ -69,6 +73,8 @@ impl TextKey {
         Self::IconDictating,
         Self::MenuStart,
         Self::MenuStop,
+        Self::MenuSettings,
+        Self::MenuQuit,
     ];
 
     /// L'identifiant du texte dans les catalogues.
@@ -89,6 +95,8 @@ impl TextKey {
             Self::IconDictating => "icone-dictee-en-cours",
             Self::MenuStart => "menu-demarrer-la-dictee",
             Self::MenuStop => "menu-arreter-la-dictee",
+            Self::MenuSettings => "menu-reglages",
+            Self::MenuQuit => "menu-quitter",
         }
     }
 
