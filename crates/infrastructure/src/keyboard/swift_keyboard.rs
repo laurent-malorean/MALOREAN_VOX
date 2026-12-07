@@ -3,10 +3,11 @@
 //! l'application.
 
 use crate::keyboard::reader::{read_signals, wait_ready};
+use crate::programs::installed_program;
 use application::ports::{KeyboardEvents, KeyboardSignal, KeyboardUnavailable};
 use std::ffi::OsString;
 use std::io::BufReader;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc::{Receiver, channel};
 use std::thread;
@@ -43,10 +44,13 @@ impl SwiftKeyboard {
         }
     }
 
-    /// Écoute du clavier par le programme `vox-clavier` construit avec l'application.
+    /// Écoute du clavier par le programme `vox-clavier` de l'application : celui du paquet `.app`, sinon celui construit par `cargo`.
     #[must_use]
     pub fn vox_clavier() -> Self {
-        Self::with_program(env!("VOX_CLAVIER"), Vec::<OsString>::new())
+        Self::with_program(
+            installed_program("vox-clavier", Path::new(env!("VOX_CLAVIER"))),
+            Vec::<OsString>::new(),
+        )
     }
 
     /// Même écoute, avec une autre attente maximale du message « prêt ».

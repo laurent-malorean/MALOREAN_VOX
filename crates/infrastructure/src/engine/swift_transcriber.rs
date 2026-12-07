@@ -4,12 +4,13 @@
 //! sa session : elle le tue en disparaissant.
 
 use crate::engine::reader::read_engine;
+use crate::programs::installed_program;
 use application::ports::{
     EngineRequest, EngineSession, EngineSink, EngineUnavailable, Transcriber,
 };
 use std::ffi::OsString;
 use std::io::{BufReader, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::{Mutex, MutexGuard};
 use std::thread;
@@ -31,10 +32,13 @@ impl SwiftTranscriber {
         self
     }
 
-    /// Moteur de dictée par le programme `vox-moteur` construit avec l'application.
+    /// Moteur de dictée par le programme `vox-moteur` de l'application : celui du paquet `.app`, sinon celui construit par `cargo`.
     #[must_use]
     pub fn vox_moteur() -> Self {
-        Self::with_program(env!("VOX_MOTEUR"), Vec::<OsString>::new())
+        Self::with_program(
+            installed_program("vox-moteur", Path::new(env!("VOX_MOTEUR"))),
+            Vec::<OsString>::new(),
+        )
     }
 
     /// Moteur de dictée par le programme `program`, lancé avec `args` puis les arguments de `listen`.
