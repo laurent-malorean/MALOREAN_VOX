@@ -9,6 +9,8 @@ Tenu par la session principale (`/change`) : une ligne à la fin de chaque étap
 | Architecte | architect | 17:44 | 17:48 | — | plan en 8 étapes, aucune dépendance ; ontologie à reporter |
 | Ontologie reportée | session principale | 17:49 | 17:50 | 1 | noms et transitions de Quitter et de la langue |
 | Designer | designer | 17:49 | 17:49 | — | plan d'interface du menu, rien ne remonte |
+| Architecte, passe légère | architect | 17:52 | 17:50 | — | cohérent ; grisage automatique du menu coupé |
+| Validation de la préparation | session principale (droit donné par l'humain) | 17:50 | 17:50 | 0 | validée |
 
 ## Totaux
 - Durée totale : <min> ; dont attente de l'humain : <min>
