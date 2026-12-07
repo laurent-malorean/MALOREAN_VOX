@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-117 critères, 21 testés, 96 sans test.
+117 critères, 86 testés, 31 sans test.
 
 Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
@@ -27,14 +27,14 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Démarrer la di
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors une dictée démarre et le panneau d'écoute apparaît
 - Niveau : 2 (cas d'usage) et 4 (bout en bout)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/demarrer.rs
 
 ##### dictee.demarrer.menu
 - Étant donné les autorisations accordées et aucune dictée en cours
 - Quand l'utilisateur choisit « Démarrer la dictée » dans le menu de l'icône
 - Alors une dictée démarre et le panneau d'écoute apparaît
 - Niveau : 2 (cas d'usage) et 4 (bout en bout)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/demarrer.rs
 
 ##### dictee.demarrer.une-seule
 - Étant donné une dictée en écoute
@@ -49,14 +49,14 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Démarrer la di
 - Alors une dictée passe en démarrage puis s'arrête avant tout événement du moteur de dictée : le premier tapotement n'est pas perdu
 - Et rien n'est écrit (texte reconnu vide) et la dictée revient au repos
 - Niveau : 2 (cas d'usage, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/demarrer.rs
 
 ##### dictee.demarrer.efface-le-message
 - Étant donné le message « La dictée s'est arrêtée. » visible dans le panneau d'écoute depuis 1 s, et un micro disponible
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors une dictée démarre et le panneau d'écoute ne montre plus « La dictée s'est arrêtée. »
 - Niveau : 2 (cas d'usage, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/demarrer.rs
 
 ##### dictee.demarrer.evenements-de-l-ancienne-dictee
 - Étant donné une première dictée arrêtée par le raccourci de dictée après le texte fixé « Bonjour. », écrit, puis une seconde dictée en écoute sans aucun texte
@@ -64,7 +64,7 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Démarrer la di
 - Alors la seconde dictée reste en écoute, sans message
 - Et quand l'utilisateur arrête la seconde dictée, rien n'est écrit : « Vieux. » n'appartient à aucune dictée
 - Niveau : 2 (cas d'usage, deux faux moteurs)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/demarrer.rs
 
 ### dictee.refuser-sans-autorisation
 Règle appliquée : ontologie › autorisation.requise-pour-dicter
@@ -79,7 +79,7 @@ Si l'utilisateur demande une dictée alors qu'une autorisation n'est pas accord�
 - Alors aucune dictée ne démarre
 - Et l'accueil s'ouvre
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/refuser.rs
 
 ##### dictee.refuser-sans-autorisation.accessibilite
 - Étant donné l'autorisation accessibilité non accordée
@@ -87,7 +87,7 @@ Si l'utilisateur demande une dictée alors qu'une autorisation n'est pas accord�
 - Alors aucune dictée ne démarre
 - Et l'accueil s'ouvre
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/refuser.rs
 
 ##### dictee.refuser-sans-autorisation.les-deux
 - Étant donné les autorisations micro et accessibilité non accordées et les bips activés
@@ -95,7 +95,7 @@ Si l'utilisateur demande une dictée alors qu'une autorisation n'est pas accord�
 - Alors aucune dictée ne démarre, le panneau d'écoute n'apparaît pas et aucun bip n'est joué
 - Et l'accueil s'ouvre
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/refuser.rs
 
 ##### dictee.refuser-sans-autorisation.rien-ne-change
 - Étant donné l'autorisation micro non accordée, l'autorisation accessibilité accordée et les bips activés
@@ -103,14 +103,14 @@ Si l'utilisateur demande une dictée alors qu'une autorisation n'est pas accord�
 - Alors le faux moteur de dictée n'est jamais lancé, aucun bip n'est joué et rien n'est écrit
 - Et la fausse icône reste dans l'état « repos » et le faux menu propose toujours « Démarrer la dictée »
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux moteur, faux lecteur de sons, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/refuser.rs
 
 ##### dictee.refuser-sans-autorisation.accordee-ensuite
 - Étant donné une demande de dictée refusée faute d'autorisation micro, puis l'autorisation micro accordée sans relancer l'application
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors une dictée démarre et l'accueil n'est pas ouvert une seconde fois
 - Niveau : 2 (cas d'usage, faux état des autorisations)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/refuser.rs
 
 ### dictee.montrer-l-ecoute
 Règle appliquée : ontologie › panneau-d-ecoute.sans-focus
@@ -125,7 +125,7 @@ Tant qu'une dictée est en écoute, le système doit montrer le panneau d'écout
 - Alors le faux panneau d'écoute reçoit le niveau du micro 0,4
 - Et il ne reçoit aucun texte provisoire ni fixé
 - Niveau : 2 (cas d'usage, faux moteur, faux panneau d'écoute)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/affichage.rs
 
 ##### dictee.montrer-l-ecoute.niveau-reel
 - Étant donné une dictée alimentée par un fichier audio produit par `say` qui parle pendant 3 s
@@ -140,7 +140,7 @@ Tant qu'une dictée est en écoute, le système doit montrer le panneau d'écout
 - Quand le moteur de dictée annonce le début de l'écoute
 - Alors le faux panneau d'écoute montre le voyant, qu'il ne montrait pas pendant la préparation de la langue
 - Niveau : 2 (cas d'usage, faux moteur, faux panneau d'écoute)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/affichage.rs
 
 ##### dictee.montrer-l-ecoute.voyant-reel
 - Étant donné aucune dictée en cours
@@ -175,7 +175,7 @@ Tant qu'une dictée est en écoute, le système doit montrer le panneau d'écout
 - Quand le moteur de dictée envoie le niveau du micro 1,7, puis -0,2
 - Alors le faux panneau d'écoute reçoit le niveau du micro 1, puis 0
 - Niveau : 1 (domaine) et 2 (cas d'usage, faux moteur, faux panneau d'écoute)
-- Test : ✅ crates/domain/tests/dictee/niveau_du_micro.rs
+- Test : ✅ crates/application/tests/dicter/affichage.rs, crates/domain/tests/dictee/niveau_du_micro.rs
 
 ##### dictee.montrer-l-ecoute.autre-ecran
 - Étant donné deux écrans, l'écran principal de 1 920 × 1 080 points à l'origine et un second de 2 560 × 1 440 points à sa droite, et la fenêtre de l'application au premier plan sur le second
@@ -194,7 +194,7 @@ Tant qu'une dictée est en démarrage, le système doit montrer le panneau d'éc
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors la dictée est en démarrage et le faux panneau d'écoute est visible, avec le niveau du micro 0 et sans voyant
 - Niveau : 2 (cas d'usage, faux moteur, faux panneau d'écoute)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/affichage.rs
 
 ### dictee.montrer-la-preparation
 Tant que la préparation de la langue est en cours, le système doit montrer le message « Préparation de la langue… » dans le panneau d'écoute.
@@ -206,14 +206,14 @@ Tant que la préparation de la langue est en cours, le système doit montrer le 
 - Quand une dictée démarre
 - Alors le panneau d'écoute montre « Préparation de la langue… » jusqu'au début de l'écoute
 - Niveau : 2 (cas d'usage, faux moteur qui envoie « préparation »)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/affichage.rs
 
 ##### dictee.montrer-la-preparation.langue-prete
 - Étant donné une langue de dictée déjà préparée
 - Quand une dictée démarre
 - Alors l'écoute commence sans que « Préparation de la langue… » apparaisse
 - Niveau : 2 (cas d'usage, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/affichage.rs
 
 ##### dictee.montrer-la-preparation.silence-ne-compte-pas
 - Étant donné une préparation de la langue qui dure 60 s
@@ -227,7 +227,7 @@ Tant que la préparation de la langue est en cours, le système doit montrer le 
 - Quand le moteur de dictée envoie deux fois « préparation de la langue »
 - Alors la dictée est en préparation de la langue et le faux panneau d'écoute montre une seule fois « Préparation de la langue… »
 - Niveau : 2 (cas d'usage, faux moteur, faux panneau d'écoute)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/affichage.rs
 
 ### dictee.echec-de-preparation
 Si le moteur de dictée envoie l'événement « échec de la préparation » (téléchargement du modèle impossible), alors le système doit montrer le message « Impossible de préparer la langue : vérifiez la connexion. » et revenir au repos.
@@ -240,21 +240,21 @@ Si le moteur de dictée envoie l'événement « échec de la préparation » (t�
 - Alors le message « Impossible de préparer la langue : vérifiez la connexion. » apparaît dans le panneau d'écoute
 - Et la dictée revient au repos sans rien écrire
 - Niveau : 2 (cas d'usage, faux moteur qui envoie « préparation de la langue » puis « échec de la préparation »)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ##### dictee.echec-de-preparation.nouvelle-tentative
 - Étant donné une préparation de la langue qui a échoué et la dictée revenue au repos
 - Quand l'utilisateur tapote à nouveau le raccourci de dictée
 - Alors une nouvelle dictée démarre et « Préparation de la langue… » apparaît de nouveau
 - Niveau : 2 (cas d'usage, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ##### dictee.echec-de-preparation.sans-bip
 - Étant donné les bips activés et une langue de dictée à préparer
 - Quand une dictée démarre et que le moteur de dictée envoie « préparation de la langue », puis « échec de la préparation »
 - Alors aucun bip n'est joué, ni au démarrage ni au retour au repos
 - Niveau : 2 (cas d'usage, faux moteur qui envoie « préparation de la langue » puis « échec de la préparation », faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ##### dictee.echec-de-preparation.sans-annonce
 - Étant donné les bips activés et une dictée qui démarre
@@ -263,7 +263,7 @@ Si le moteur de dictée envoie l'événement « échec de la préparation » (t�
 - Et aucun bip n'est joué, ni au démarrage ni au retour au repos
 - Et la dictée revient au repos sans rien écrire
 - Niveau : 2 (cas d'usage, faux moteur qui envoie seulement « échec de la préparation », faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ##### dictee.echec-de-preparation.message-entier
 - Étant donné l'écran principal du Mac de test et une dictée dont la préparation de la langue échoue
@@ -291,14 +291,14 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors « Bonjour. » est écrit et le panneau d'écoute disparaît
 - Niveau : 2 (cas d'usage) et 4 (bout en bout)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/arreter.rs
 
 ##### dictee.arreter.menu
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
 - Quand l'utilisateur choisit « Arrêter la dictée » dans le menu de l'icône
 - Alors « Bonjour. » est écrit
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/arreter.rs
 
 ##### dictee.arreter.provisoire-fixe
 - Étant donné une dictée en écoute avec le texte fixé « Bonjour. » et le texte provisoire « à tous »
@@ -347,14 +347,14 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors la dictée s'arrête, rien n'est écrit et il n'y a plus de dictée en cours
 - Niveau : 1 (domaine) et 2 (cas d'usage, faux moteur)
-- Test : ✅ crates/domain/tests/dictee/demarrer_et_arreter.rs
+- Test : ✅ crates/application/tests/dicter/arreter.rs, crates/domain/tests/dictee/demarrer_et_arreter.rs
 
 ##### dictee.arreter.pendant-la-preparation-sans-message
 - Étant donné une dictée en préparation de la langue
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors aucun message n'apparaît dans le panneau d'écoute
 - Niveau : 2 (cas d'usage, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/arreter.rs
 
 ##### dictee.arreter.echap-n-annule-pas
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
@@ -362,28 +362,28 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Alors la dictée continue
 - Et quand l'utilisateur tapote ensuite le raccourci de dictée, « Bonjour. » est écrit
 - Niveau : 2 (cas d'usage) et 3 (adaptateur : événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/arreter.rs
 
 ##### dictee.arreter.arret-simultane
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
 - Quand l'utilisateur tapote le raccourci de dictée et choisit « Arrêter la dictée » à 10 ms d'intervalle
 - Alors « Bonjour. » est écrit une seule fois
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/arreter.rs
 
 ##### dictee.arreter.tapotement-pendant-l-ecriture
 - Étant donné l'écriture en cours d'un texte reconnu de 2 000 caractères
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors les 2 000 caractères sont écrits une seule fois, sans coupure ni répétition
 - Niveau : 2 (cas d'usage, faux écrivain lent) et 3 (adaptateur : application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/arreter.rs
 
 ##### dictee.arreter.tapotement-pendant-l-ecriture-ignore
 - Étant donné l'écriture en cours d'un texte reconnu de 2 000 caractères
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors aucune dictée ne démarre : une fois l'écriture finie, il n'y a pas de dictée en cours et le panneau d'écoute n'est plus visible
 - Niveau : 2 (cas d'usage, faux écrivain lent)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/arreter.rs
 
 ##### dictee.arreter.provisoire-remplace-par-le-fixe
 - Étant donné une dictée en écoute qui a reçu le texte provisoire « bonjour », puis le texte fixé « Bonjour. »
@@ -397,14 +397,14 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Quand l'utilisateur arrête la dictée
 - Alors le texte reconnu est vide et rien n'est écrit
 - Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain)
-- Test : ✅ crates/domain/tests/dictee/texte_reconnu.rs
+- Test : ✅ crates/application/tests/dicter/arreter.rs, crates/domain/tests/dictee/texte_reconnu.rs
 
 ##### dictee.arreter.unicode-intact
 - Étant donné une dictée en écoute qui a reçu le texte fixé « Déjà là : « œuvre » — ok 😀 », puis le texte provisoire « café » écrit avec un « e » suivi de l'accent aigu combinant (U+0065 U+0301)
 - Quand l'utilisateur arrête la dictée
 - Alors le faux écrivain reçoit ces deux textes, joints par une espace, point de code pour point de code : rien n'est normalisé ni perdu
 - Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain)
-- Test : ✅ crates/domain/tests/dictee/texte_reconnu.rs
+- Test : ✅ crates/application/tests/dicter/arreter.rs, crates/domain/tests/dictee/texte_reconnu.rs
 
 ##### dictee.arreter.evenement-tardif
 - Étant donné les bips activés et une dictée en écoute dont le texte fixé est « Bonjour. »
@@ -412,14 +412,14 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Alors le faux écrivain reçoit « Bonjour. » une seule fois et jamais « Merci. »
 - Et aucun message n'apparaît et un seul bip de fin est joué
 - Niveau : 2 (cas d'usage, faux moteur, faux écrivain, faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/arreter.rs
 
 ##### dictee.arreter.moteur-arrete
 - Étant donné une dictée en écoute
 - Quand la dictée s'arrête, quelle qu'en soit la cause (raccourci de dictée, menu de l'icône, silence, aucun micro, 10 s sans événement)
 - Alors le moteur de dictée reçoit l'ordre d'arrêt, et son programme est terminé au plus 2 s après l'arrêt, de force s'il ne s'arrête pas seul
 - Niveau : 2 (cas d'usage, faux moteur, horloge de test) et 3 (adaptateur : programme Swift alimenté par un fichier audio)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/arreter.rs
 
 ##### dictee.arreter.moteur-sans-reseau-ni-fichier
 - Règle mise à l'épreuve : ontologie › dictee.son-reste-sur-le-mac
@@ -436,7 +436,7 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Quand l'utilisateur choisit « Arrêter la dictée » dans le menu de l'icône
 - Alors les 2 000 caractères sont remis au faux écrivain une seule fois, et aucune dictée ne démarre
 - Niveau : 2 (cas d'usage, faux écrivain lent)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/arreter.rs
 
 ### dictee.arreter-au-silence
 Règle appliquée : ontologie › dictee.silence-arrete, dictee.tout-arret-ecrit
@@ -499,7 +499,7 @@ Quand le silence dure trente secondes pendant l'écoute, le système doit arrêt
 - Quand l'utilisateur tapote le raccourci de dictée au même instant
 - Alors « Bonjour. » est écrit une seule fois
 - Niveau : 2 (cas d'usage, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/arreter.rs
 
 ##### dictee.arreter-au-silence.texte-fixe-relance-le-delai
 - Étant donné une dictée en écoute dont l'écoute a commencé à 0 s et qui reçoit le texte fixé « Bonjour. » à 20 s
@@ -521,14 +521,14 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 - Alors « Bonjour. » est écrit
 - Et le message « La dictée s'est arrêtée. » apparaît
 - Niveau : 2 (cas d'usage, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ##### dictee.arret-du-moteur.provisoire-garde
 - Étant donné une dictée en écoute avec le texte fixé « Bonjour. » et le texte provisoire « à tous »
 - Quand le moteur de dictée envoie un échec
 - Alors « Bonjour. à tous » est écrit
 - Niveau : 2 (cas d'usage, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ##### dictee.arret-du-moteur.programme-termine
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
@@ -536,14 +536,14 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 - Alors « Bonjour. » est écrit
 - Et le message « La dictée s'est arrêtée. » apparaît
 - Niveau : 2 (cas d'usage, faux moteur qui ferme sa sortie) et 3 (adaptateur : programme Swift terminé)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ##### dictee.arret-du-moteur.message-trois-secondes
 - Étant donné le message « La dictée s'est arrêtée. » apparu dans le panneau d'écoute
 - Quand l'horloge avance de 2,9 s, puis de 0,1 s
 - Alors le message est encore visible à 2,9 s, puis le panneau d'écoute disparaît à 3 s
 - Niveau : 2 (cas d'usage, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ##### dictee.arret-du-moteur.texte-vide
 - Étant donné une dictée en écoute sans aucun texte reconnu
@@ -551,7 +551,7 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 - Alors rien n'est écrit, pas même une espace
 - Et le message « La dictée s'est arrêtée. » apparaît
 - Niveau : 2 (cas d'usage, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ##### dictee.arret-du-moteur.ligne-illisible
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
@@ -567,7 +567,7 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 - Alors la dictée est toujours en démarrage à 9,9 s
 - Et à 10 s elle revient au repos, rien n'est écrit et le message « La dictée s'est arrêtée. » apparaît
 - Niveau : 2 (cas d'usage, faux moteur muet, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ##### dictee.arret-du-moteur.pendant-la-preparation
 - Étant donné une dictée en préparation de la langue
@@ -575,7 +575,7 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 - Alors la dictée revient au repos et rien n'est écrit, pas même une espace
 - Et le message « La dictée s'est arrêtée. » apparaît
 - Niveau : 2 (cas d'usage, faux moteur qui annonce la préparation puis ferme sa sortie)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ##### dictee.arret-du-moteur.echec-pendant-la-preparation
 - Étant donné une dictée en préparation de la langue
@@ -583,14 +583,14 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 - Alors la dictée revient au repos et rien n'est écrit, pas même une espace
 - Et le message « La dictée s'est arrêtée. » apparaît, et non « Impossible de préparer la langue : vérifiez la connexion. »
 - Niveau : 2 (cas d'usage, faux moteur qui envoie « préparation de la langue » puis « échec »)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ##### dictee.arret-du-moteur.preparation-annoncee
 - Étant donné une dictée démarrée à 0 s dont le moteur de dictée annonce la préparation de la langue à 1 s, puis n'envoie plus rien
 - Quand l'horloge atteint 60 s
 - Alors la dictée est toujours en préparation de la langue et aucun message « La dictée s'est arrêtée. » n'apparaît
 - Niveau : 2 (cas d'usage, faux moteur, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ##### dictee.arret-du-moteur.micro-debranche
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
@@ -598,7 +598,7 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 - Alors « Bonjour. » est écrit
 - Et le message « La dictée s'est arrêtée. » apparaît
 - Niveau : 2 (cas d'usage, faux moteur qui envoie « échec » pendant l'écoute)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ##### dictee.arret-du-moteur.fin-inattendue
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. », sans arrêt demandé
@@ -606,7 +606,7 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 - Alors « Bonjour. » est écrit
 - Et le message « La dictée s'est arrêtée. » apparaît
 - Niveau : 2 (cas d'usage, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ##### dictee.arret-du-moteur.lancement-impossible
 - Étant donné les autorisations accordées, les bips activés et un programme du moteur de dictée impossible à lancer
@@ -614,7 +614,7 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 - Alors la dictée revient au repos sans rien écrire et le message « La dictée s'est arrêtée. » apparaît
 - Et un seul bip est joué : le bip de fin
 - Niveau : 2 (cas d'usage, faux lanceur en échec, faux lecteur de sons) et 3 (adaptateur : chemin du programme absent)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ##### dictee.arret-du-moteur.muet-puis-tardif
 - Étant donné une dictée démarrée à 0 s dont le moteur de dictée n'envoie aucun événement, revenue au repos à 10 s
@@ -622,7 +622,7 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 - Alors la dictée reste au repos : aucun voyant, aucun bip, aucune écoute
 - Et le moteur de dictée a reçu l'ordre d'arrêt à 10 s
 - Niveau : 2 (cas d'usage, faux moteur tardif, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ##### dictee.arret-du-moteur.lignes-inattendues
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
@@ -638,7 +638,7 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 - Alors c'est un arrêt du moteur de dictée : « Bonjour. » est écrit
 - Et le message « La dictée s'est arrêtée. » apparaît, et non « Impossible de préparer la langue : vérifiez la connexion. »
 - Niveau : 2 (cas d'usage, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ##### dictee.arret-du-moteur.aucun-micro-pendant-l-ecoute
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
@@ -646,7 +646,7 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 - Alors c'est un arrêt du moteur de dictée : « Bonjour. » est écrit
 - Et le message « La dictée s'est arrêtée. » apparaît, et non « Aucun micro disponible. »
 - Niveau : 2 (cas d'usage, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ### dictee.aucun-micro
 Si le moteur de dictée envoie l'événement « aucun micro » au démarrage, alors le système doit montrer le message « Aucun micro disponible. » et revenir au repos. C'est le moteur de dictée qui constate l'absence de micro, pas l'application.
@@ -659,7 +659,7 @@ Si le moteur de dictée envoie l'événement « aucun micro » au démarrage, al
 - Alors le message « Aucun micro disponible. » apparaît, et non « La dictée s'est arrêtée. »
 - Et la dictée revient au repos depuis le démarrage, sans écoute et sans rien écrire
 - Niveau : 2 (cas d'usage, faux moteur qui envoie « aucun micro »)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ##### dictee.aucun-micro.micro-choisi-debranche
 - Étant donné un faux catalogue des micros où « Micro USB », d'identifiant `micro-usb-1`, est absent (débranché), et ce micro choisi dans les Réglages
@@ -667,14 +667,14 @@ Si le moteur de dictée envoie l'événement « aucun micro » au démarrage, al
 - Alors le faux moteur de dictée ne reçoit aucun identifiant de micro : il ouvrira le micro par défaut de macOS
 - Et les Réglages montrent toujours « Micro USB (débranché) » comme micro choisi
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/demarrer.rs
 
 ##### dictee.aucun-micro.apres-la-preparation
 - Étant donné une dictée en préparation de la langue
 - Quand le moteur de dictée envoie « aucun micro »
 - Alors le message « Aucun micro disponible. » apparaît et la dictée revient au repos sans écoute et sans rien écrire
 - Niveau : 2 (cas d'usage, faux moteur qui envoie « préparation de la langue » puis « aucun micro »)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ### dictee.ecrire
 Règle appliquée : ontologie › ecriture.sans-presse-papiers, ecriture.toujours-envoyee, ecriture.vers-le-champ-actif-a-l-arret, dictee.son-reste-sur-le-mac
@@ -838,63 +838,63 @@ Là où les bips sont activés, le système doit jouer un bip au début de l'éc
 - Quand une dictée démarre puis s'arrête
 - Alors un bip est joué au début de l'écoute et un à la fin
 - Niveau : 2 (cas d'usage, faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/bips.rs
 
 ##### dictee.biper.desactives
 - Étant donné les bips désactivés
 - Quand une dictée démarre puis s'arrête
 - Alors aucun bip n'est joué
 - Niveau : 2 (cas d'usage, faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/bips.rs
 
 ##### dictee.biper.apres-la-preparation
 - Étant donné les bips activés et une langue de dictée à préparer
 - Quand une dictée démarre
 - Alors aucun bip n'est joué pendant la préparation de la langue, et un bip est joué quand l'écoute commence
 - Niveau : 2 (cas d'usage, faux moteur, faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/bips.rs
 
 ##### dictee.biper.silence
 - Étant donné les bips activés et une dictée en écoute
 - Quand la dictée s'arrête après 30 s de silence
 - Alors un bip de fin est joué
 - Niveau : 2 (cas d'usage, horloge de test, faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/bips.rs
 
 ##### dictee.biper.arret-pendant-la-preparation
 - Étant donné les bips activés et une dictée en préparation de la langue
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors un seul bip est joué : le bip de fin
 - Niveau : 2 (cas d'usage, faux moteur, faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/bips.rs
 
 ##### dictee.biper.arret-du-moteur
 - Étant donné les bips activés et une dictée en écoute dont le texte fixé est « Bonjour. »
 - Quand le moteur de dictée envoie un échec
 - Alors deux bips en tout sont joués : celui du début de l'écoute, puis le bip de fin
 - Niveau : 2 (cas d'usage, faux moteur, faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/bips.rs
 
 ##### dictee.biper.arret-du-moteur-pendant-la-preparation
 - Étant donné les bips activés et une dictée en préparation de la langue
 - Quand le programme du moteur de dictée se termine sans envoyer d'événement de fin
 - Alors un seul bip est joué : le bip de fin
 - Niveau : 2 (cas d'usage, faux moteur qui annonce la préparation puis ferme sa sortie, faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/bips.rs
 
 ##### dictee.biper.arret-en-demarrage
 - Étant donné les bips activés, aucune dictée en cours et la langue de dictée déjà préparée
 - Quand l'utilisateur tapote le raccourci de dictée deux fois, à 300 ms d'intervalle, avant tout événement du moteur de dictée
 - Alors un seul bip est joué : le bip de fin
 - Niveau : 2 (cas d'usage, horloge de test, faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/bips.rs
 
 ##### dictee.biper.aucun-micro
 - Étant donné les bips activés et un faux moteur de dictée qui envoie l'événement « aucun micro » comme premier événement
 - Quand une dictée démarre et revient au repos avec le message « Aucun micro disponible. »
 - Alors un seul bip est joué : le bip de fin
 - Niveau : 2 (cas d'usage, faux moteur qui envoie « aucun micro », faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/bips.rs
 
 ##### dictee.biper.saisie-securisee
 - Étant donné les bips activés, la saisie sécurisée active et une dictée en écoute dont le texte fixé est « Bonjour. »
@@ -908,14 +908,14 @@ Là où les bips sont activés, le système doit jouer un bip au début de l'éc
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors rien n'est écrit, et le bip de fin est joué après le bip du début de l'écoute
 - Niveau : 2 (cas d'usage, faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/bips.rs
 
 ##### dictee.biper.son-impossible
 - Étant donné les bips activés et un faux lecteur de sons qui échoue à chaque bip
 - Quand une dictée démarre, reçoit le texte fixé « Bonjour. », puis l'utilisateur tapote le raccourci de dictée
 - Alors la dictée passe en écoute puis « Bonjour. » est écrit, et aucun message n'apparaît
 - Niveau : 2 (cas d'usage, faux lecteur de sons en échec)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/bips.rs
 
 ### dictee.montrer-l-etat-dans-l-icone
 Tant qu'une dictée est en cours, le système doit montrer l'icône de la barre des menus dans son aspect « dictée en cours », avec la description d'accessibilité « MALOREAN_VOX — dictée en cours », et proposer « Arrêter la dictée » dans le menu de l'icône.
@@ -934,35 +934,35 @@ Tant qu'une dictée est en cours, le système doit montrer l'icône de la barre 
 - Quand l'utilisateur ouvre le menu de l'icône
 - Alors la fausse icône a reçu l'état « dictée en cours » et le faux menu propose « Arrêter la dictée »
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/affichage.rs
 
 ##### dictee.montrer-l-etat-dans-l-icone.retour-au-repos
 - Étant donné une dictée qui vient de s'arrêter et dont le texte est écrit
 - Quand l'utilisateur ouvre le menu de l'icône
 - Alors la description d'accessibilité de l'icône est « MALOREAN_VOX » et le menu propose « Démarrer la dictée »
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, icône et menu lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/affichage.rs
 
 ##### dictee.montrer-l-etat-dans-l-icone.demarrage
 - Étant donné les autorisations accordées et un faux moteur de dictée qui n'envoie encore aucun événement
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors la fausse icône a reçu l'état « dictée en cours » et le faux menu propose « Arrêter la dictée »
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/affichage.rs
 
 ##### dictee.montrer-l-etat-dans-l-icone.pendant-l-ecriture
 - Étant donné l'écriture en cours d'un texte reconnu de 2 000 caractères par un faux écrivain lent
 - Quand l'écriture se termine
 - Alors la fausse icône est dans l'état « dictée en cours » tant que le faux écrivain n'a pas fini, puis dans l'état « repos », et le faux menu propose alors « Démarrer la dictée »
 - Niveau : 2 (cas d'usage, faux écrivain lent, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/affichage.rs
 
 ##### dictee.montrer-l-etat-dans-l-icone.retour-au-repos-apres-un-echec
 - Étant donné une dictée en cours
 - Quand elle revient au repos par l'échec de la préparation de la langue, par l'événement « aucun micro », par l'arrêt du moteur de dictée ou par 10 s sans événement (un cas par essai)
 - Alors dans chaque cas la fausse icône est dans l'état « repos » et le faux menu propose « Démarrer la dictée »
 - Niveau : 2 (cas d'usage, faux moteur, horloge de test, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/affichage.rs
 
 ## Critères de succès
 - Au calme, l'écoute commence moins de 500 ms après le tapotement (mesuré dans MALOREAN_NOTES : 376 à 443 ms). Mesure : niveau 4, temps entre le tapotement simulé et l'apparition de l'élément « Voyant d'écoute ».

@@ -249,3 +249,15 @@ fn stopping_with_spaces_only_writes_nothing() {
 
     assert_eq!(step, requested_stop_without_text(session));
 }
+
+#[test]
+fn only_a_toggle_or_a_start_at_rest_starts_a_dictation() {
+    let idle = Dictation::new();
+    assert!(idle.starts(Request::Toggle));
+    assert!(idle.starts(Request::Start));
+    assert!(!idle.starts(Request::Stop));
+
+    let (dictation, _) = listening(at(0));
+    assert!(!dictation.starts(Request::Toggle));
+    assert!(!dictation.starts(Request::Start));
+}

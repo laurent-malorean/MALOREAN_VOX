@@ -337,17 +337,28 @@ impl Dictation {
     /// `dictee.une-seule-a-la-fois`).
     pub fn request(&mut self, request: Request, now: Moment) -> Step {
         let mut step = Vec::new();
-        match (&self.state, request) {
-            (DictationState::Idle, Request::Toggle | Request::Start) => self.start(now, &mut step),
-            (
-                DictationState::Starting { session, .. }
-                | DictationState::Preparing { session }
-                | DictationState::Listening { session, .. },
-                Request::Toggle | Request::Stop,
-            ) => self.stop(*session, EndCause::Requested, now, &mut step),
-            _ => {}
+        if self.starts(request) {
+            self.start(now, &mut step);
+        } else if let (
+            DictationState::Starting { session, .. }
+            | DictationState::Preparing { session }
+            | DictationState::Listening { session, .. },
+            Request::Toggle | Request::Stop,
+        ) = (&self.state, request)
+        {
+            self.stop(*session, EndCause::Requested, now, &mut step);
         }
         step
+    }
+
+    /// Vrai si la demande démarre une dictée : `Toggle` ou `Start` au repos (règle `raccourci.bascule`). Le cas
+    /// d'usage s'en sert pour vérifier les autorisations avant le démarrage.
+    #[must_use]
+    pub const fn starts(&self, request: Request) -> bool {
+        matches!(
+            (&self.state, request),
+            (DictationState::Idle, Request::Toggle | Request::Start)
+        )
     }
 
     /// Un signal du moteur de dictée de la dictée `session`. Celui d'une autre dictée, ou reçu pendant l'écriture ou au

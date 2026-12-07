@@ -1,6 +1,9 @@
 //! Ports vers le système, implémentés par les adaptateurs.
 
+use domain::dictation::{Beep, EngineSignal, IconState, MicLevel, PanelView, SessionId};
 use domain::keyboard::KeyboardEvent;
+use domain::permission::Permissions;
+use domain::settings::{DictationLanguage, MicrophoneId, Settings};
 use std::sync::mpsc::Receiver;
 use std::time::Duration;
 
@@ -42,4 +45,99 @@ pub trait Clock {
     fn now(&self) -> Moment;
     /// Attend `duration`.
     fn wait(&self, duration: Duration);
+}
+
+/// Ce que demande une dictée au moteur de dictée.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EngineRequest {
+    /// La dictée : chaque signal du moteur de dictée lancé pour elle porte ce numéro.
+    pub session: SessionId,
+    /// Langue de dictée ; `None` : celle du Mac.
+    pub language: Option<DictationLanguage>,
+    /// Micro à ouvrir ; `None` : le micro par défaut de macOS.
+    pub microphone: Option<MicrophoneId>,
+}
+
+/// Reçoit les signaux du moteur de dictée, depuis n'importe quel fil ; ne bloque pas.
+pub type EngineSink = Box<dyn FnMut(EngineSignal) + Send>;
+
+/// Le moteur de dictée n'a pas pu être lancé (programme absent ou impossible à lancer).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EngineUnavailable;
+
+/// Un lancement du moteur de dictée.
+pub trait EngineSession {
+    /// Ordre d'arrêt.
+    fn stop(&self);
+    /// Fin forcée ; sans effet sur un programme déjà terminé.
+    fn kill(&self);
+    /// Vrai si le programme est terminé.
+    fn is_finished(&self) -> bool;
+}
+
+/// Port du moteur de dictée.
+pub trait Transcriber {
+    /// Lance le moteur de dictée ; ses signaux arrivent dans `sink`.
+    ///
+    /// # Errors
+    /// `EngineUnavailable` si le programme ne peut pas être lancé.
+    fn start(
+        &mut self,
+        request: EngineRequest,
+        sink: EngineSink,
+    ) -> Result<Box<dyn EngineSession + Send>, EngineUnavailable>;
+}
+
+/// À appeler une fois l'écriture finie, depuis n'importe quel fil.
+pub type WriteDone = Box<dyn FnOnce() + Send>;
+
+/// Port de l'écrivain : écrit le texte reconnu dans le champ actif. Ne bloque pas : la fin de l'écriture est
+/// annoncée par `done`.
+pub trait TextWriter {
+    /// Écrit `text`, puis appelle `done`.
+    fn write(&self, text: String, done: WriteDone);
+}
+
+/// Le bip n'a pas pu être joué.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BeepUnavailable;
+
+/// Port du lecteur de sons.
+pub trait BeepPlayer {
+    /// Joue `beep`.
+    ///
+    /// # Errors
+    /// `BeepUnavailable` si le son ne peut pas être joué.
+    fn play(&self, beep: Beep) -> Result<(), BeepUnavailable>;
+}
+
+/// Port de l'affichage de la dictée : panneau d'écoute, icône de la barre des menus (et son menu), accueil. Ne
+/// bloque jamais ; l'ordre des appels est gardé.
+pub trait DictationDisplay {
+    /// Change ce que montre le panneau d'écoute.
+    fn show_panel(&self, view: PanelView);
+    /// Montre le niveau du micro.
+    fn show_level(&self, level: MicLevel);
+    /// Change l'aspect de l'icône (et le libellé du menu, qui s'en déduit).
+    fn show_icon(&self, state: IconState);
+    /// Ouvre l'accueil.
+    fn open_welcome(&self);
+}
+
+/// Port de l'état des autorisations, lu à chaque demande de démarrage, jamais gardé.
+pub trait PermissionsSource {
+    /// L'état présent des autorisations.
+    fn current(&self) -> Permissions;
+}
+
+/// Port des réglages (lecture seule ici).
+pub trait SettingsStore {
+    /// Les réglages présents.
+    fn load(&self) -> Settings;
+}
+
+/// Port du catalogue des micros.
+pub trait MicrophoneCatalog {
+    /// Les micros branchés.
+    fn connected(&self) -> Vec<MicrophoneId>;
 }
