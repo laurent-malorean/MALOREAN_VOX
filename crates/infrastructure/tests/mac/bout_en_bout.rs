@@ -190,6 +190,7 @@ fn the_listening_indicator_is_in_the_panel_once_listening_starts() {
 }
 
 // @spec dictee.montrer-l-ecoute.focus-garde
+// @rule panneau-d-ecoute.sans-focus
 #[test]
 #[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
 fn the_target_application_keeps_the_focus_and_its_field_when_dictation_starts() {
@@ -287,6 +288,7 @@ fn the_panel_floats_above_a_full_screen_target_centered_in_the_lower_half_of_the
 }
 
 // @spec dictee.montrer-l-ecoute.clic-sans-focus
+// @rule panneau-d-ecoute.sans-focus
 #[test]
 #[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
 fn a_click_on_the_panel_keeps_the_target_in_front_and_the_dictation_listening() {
@@ -350,6 +352,27 @@ fn the_preparation_failure_message_is_whole_inside_the_panel_and_the_screen() {
     assert!(
         panel.inside(main_screen()),
         "fenêtre dans l'écran : {panel:?}"
+    );
+    simulator.finish();
+}
+
+/// Annonce VoiceOver d'un message (plan d'interface, « Annonce VoiceOver ») : le panneau ne prend jamais le focus, le
+/// message est donc annoncé, et c'est la première annonce de la dictée (aucune au démarrage).
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn the_message_is_the_first_announcement_of_the_dictation() {
+    let app = App::launch(Seams {
+        audio_file: None,
+        engine: Some("vox-moteur-echec"),
+    });
+    let mut simulator = Simulator::start();
+    let watch = app.listen_for_announcement(SCREEN_TIMEOUT_MS);
+
+    simulator.play(&tap_right_command());
+
+    assert_eq!(
+        watch.first().as_deref(),
+        Some("Impossible de préparer la langue : vérifiez la connexion.")
     );
     simulator.finish();
 }

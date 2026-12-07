@@ -156,6 +156,7 @@ fn texts_and_microphone_before_the_listening_are_ignored() {
     );
 }
 
+// @rule dictee.tout-arret-ecrit
 #[test]
 fn an_engine_failure_during_the_listening_writes_the_text_then_shows_the_notice_for_three_seconds()
 {

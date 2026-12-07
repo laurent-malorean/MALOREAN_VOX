@@ -7,6 +7,7 @@
 
 use serde_json::Value;
 use std::ffi::OsStr;
+use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 
@@ -202,6 +203,26 @@ impl App {
         Frame::of(&panel["cadre"])
     }
 
+    /// Suit les annonces d'accessibilité de l'application pendant `ms` au plus ; rend une fois le pilote à l'écoute.
+    pub(crate) fn listen_for_announcement(&self, ms: u64) -> AnnouncementWatch {
+        let mut child = Command::new(env!("VOX_PILOTE"))
+            .args(["ecouter-annonce", &self.pid().to_string(), &ms.to_string()])
+            .stdout(Stdio::piped())
+            .stderr(Stdio::inherit())
+            .spawn()
+            .expect("vox-pilote lancé");
+        let mut lines = BufReader::new(child.stdout.take().expect("sortie de vox-pilote")).lines();
+        let ready: Value = serde_json::from_str(
+            &lines
+                .next()
+                .expect("vox-pilote à l'écoute des annonces")
+                .expect("ligne de vox-pilote lisible"),
+        )
+        .expect("une ligne JSON de vox-pilote");
+        assert_eq!(ready["pret"], true, "vox-pilote à l'écoute : {ready}");
+        AnnouncementWatch { child, lines }
+    }
+
     /// Ouvre le menu de l'icône : la description de l'icône et le libellé de l'élément « dicter » ; le menu est
     /// refermé, ou l'élément choisi si `choose`.
     pub(crate) fn menu(&self, choose: bool) -> (String, String) {
@@ -225,6 +246,30 @@ impl Drop for App {
         // Arrêt de l'application d'essai : elle ne survit jamais au test ; déjà finie, il n'y a rien à arrêter.
         self.child.kill().ok();
         self.child.wait().ok();
+    }
+}
+
+/// Le pilote à l'écoute des annonces d'accessibilité d'une application.
+#[derive(Debug)]
+pub(crate) struct AnnouncementWatch {
+    child: Child,
+    lines: std::io::Lines<BufReader<std::process::ChildStdout>>,
+}
+
+impl AnnouncementWatch {
+    /// La première annonce entendue, ou `None` si aucune n'est venue dans le délai donné au pilote.
+    pub(crate) fn first(mut self) -> Option<String> {
+        let reply: Value = serde_json::from_str(
+            &self
+                .lines
+                .next()
+                .expect("réponse de vox-pilote")
+                .expect("ligne de vox-pilote lisible"),
+        )
+        .expect("une ligne JSON de vox-pilote");
+        let status = self.child.wait().expect("fin de vox-pilote");
+        assert!(status.success(), "vox-pilote en échec : {status}");
+        reply["annonce"].as_str().map(str::to_owned)
     }
 }
 

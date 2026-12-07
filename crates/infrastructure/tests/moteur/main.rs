@@ -6,6 +6,7 @@
 
 mod contrat;
 #[path = "../../../application/tests/dicter/fakes.rs"]
+// exception: dead_code — faux du banc d'essai du cas d'usage, repris tel quel : ce test n'en emploie qu'une partie
 #[expect(
     dead_code,
     reason = "banc d'essai partagé avec les tests du cas d'usage : seule une partie de ses faux sert ici"
@@ -16,6 +17,7 @@ mod lignes_bornees;
 mod micros;
 mod programme;
 #[path = "../../../application/tests/dicter/support.rs"]
+// exception: dead_code — gestes du banc d'essai du cas d'usage, repris tels quels : ce test n'en emploie qu'une partie
 #[expect(
     dead_code,
     reason = "banc d'essai partagé avec les tests du cas d'usage : seule une partie de ses gestes sert ici"

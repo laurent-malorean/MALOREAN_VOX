@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdout, Command, Stdio};
-use std::sync::mpsc::{Receiver, channel};
+use std::sync::mpsc::{Receiver, RecvTimeoutError, channel};
 use std::time::{Duration, SystemTime};
 
 /// Langue de dictée des tests, explicite : le résultat ne dépend pas de la langue du Mac.
@@ -161,7 +161,12 @@ fn a_killed_engine_program_closes_its_output_without_the_end_event() {
         !rest.contains(&EngineSignal::Event(EngineEvent::Ended)),
         "aucune « fin » d'un programme tué : {rest:?}"
     );
-    assert!(signals.recv_timeout(Duration::from_millis(200)).is_err());
+    // La fin de la lecture lâche le seul émetteur de la file : rien ne suit la fermeture, et la file le dit.
+    assert_eq!(
+        signals.recv_timeout(SIGNAL_TIMEOUT),
+        Err(RecvTimeoutError::Disconnected),
+        "aucun signal après la fermeture de la sortie"
+    );
 }
 
 /// `vox-moteur` lancé seul, sans l'adaptateur : sa sortie se lit ligne à ligne, telle quelle.

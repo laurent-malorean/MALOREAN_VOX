@@ -19,6 +19,7 @@ fn silent_stop(session: domain::dictation::SessionId) -> Vec<Effect> {
 
 // @spec dictee.arreter-au-silence.trente-secondes
 // @rule dictee.silence-arrete
+// @rule dictee.tout-arret-ecrit
 #[test]
 fn thirty_seconds_after_the_last_text_the_dictation_stops_and_writes() {
     let (mut dictation, session) = listening(at(0));

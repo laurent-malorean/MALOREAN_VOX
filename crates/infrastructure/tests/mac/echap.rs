@@ -66,6 +66,8 @@ fn escape_during_a_dictation_changes_nothing_and_the_next_tap_writes_the_text() 
         line("relacher", 53, &[]),
     ]);
 
+    // Attente bornée sans événement qui la clôt : l'écoute du clavier ne signale aucune touche hors raccourci, et un
+    // Échap qui arrêterait la dictée écrirait le même texte que l'appui suivant ; seule l'attente sépare les deux.
     assert!(
         texts.recv_timeout(NOTHING_HAPPENS).is_err(),
         "rien n'est écrit après Échap"
