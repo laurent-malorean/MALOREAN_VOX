@@ -224,6 +224,30 @@ fn a_tap_during_the_writing_starts_no_dictation() {
     assert_eq!(rig.dictate.deadline(), None, "aucune dictée en cours");
 }
 
+// @spec dictee.arreter.tapotement-pendant-l-ecriture
+#[test]
+fn a_writing_started_after_the_dictation_queue_is_closed_is_dropped_without_failing() {
+    let mut rig = Rig::new();
+    rig.writer.slow();
+    rig.listening_with("Bonjour.");
+    rig.requests.toggle();
+    let Rig {
+        mut dictate,
+        requests,
+        inputs,
+        writer,
+        ..
+    } = rig;
+    drop(requests);
+
+    while let Ok(input) = inputs.try_recv() {
+        dictate.handle(input);
+    }
+    writer.finish();
+
+    assert_eq!(writer.texts(), vec!["Bonjour. ".to_owned()]);
+}
+
 // @spec dictee.arreter.menu-pendant-l-ecriture-ignore
 #[test]
 fn stop_from_the_menu_during_the_writing_is_ignored() {
