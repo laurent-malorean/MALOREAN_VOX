@@ -112,6 +112,8 @@ enum Place<'a> {
 /// Les vues de la fenêtre.
 #[derive(Debug)]
 struct Controls {
+    content: Retained<NSView>,
+    microphone_menu: Retained<NSMenu>,
     shortcut: Retained<ShortcutControl>,
     restore: Retained<NSButton>,
     language: Retained<NSPopUpButton>,
@@ -242,7 +244,7 @@ define_class!(
         /// Le menu local « Micro » s'ouvre : il montre la dernière liste connue, relue hors du fil principal.
         #[unsafe(method(menuWillOpen:))]
         fn menu_will_open(&self, menu: &NSMenu) {
-            if self.ivars().controls.microphone.menu().as_deref() == Some(menu) {
+            if std::ptr::eq(menu, &*self.ivars().controls.microphone_menu) {
                 self.refresh_microphones();
             }
         }
@@ -347,13 +349,17 @@ impl SettingsWindow {
     pub fn show_microphones(&self, options: &MicrophoneOptions) {
         let ivars = self.ivars();
         let popup = &ivars.controls.microphone;
-        let Some(menu) = popup.menu() else { return };
+        let menu = &ivars.controls.microphone_menu;
         menu.removeAllItems();
         let mut choices = Vec::new();
+        let mut selected = 0;
         for (index, entry) in options.entries.iter().enumerate() {
             if index == 1 {
                 menu.addItem(&NSMenuItem::separatorItem(self.mtm()));
                 choices.push(None);
+            }
+            if index == options.selected {
+                selected = menu.numberOfItems();
             }
             let item = NSMenuItem::new(self.mtm());
             item.setTitle(&NSString::from_str(&microphone_label(
@@ -363,10 +369,7 @@ impl SettingsWindow {
             menu.addItem(&item);
             choices.push(Some(entry.choice.clone()));
         }
-        let selected = options.selected + usize::from(options.selected >= 1);
-        if let Ok(selected) = isize::try_from(selected) {
-            popup.selectItemAtIndex(selected);
-        }
+        popup.selectItemAtIndex(selected);
         ivars.microphones.replace(choices);
         self.show_microphone_tooltip();
     }
@@ -431,9 +434,7 @@ impl SettingsWindow {
         if !click || !controls.shortcut.is_waiting() {
             return;
         }
-        let Some(content) = self.contentView() else {
-            return;
-        };
+        let content = &controls.content;
         let point = content.convertPoint_fromView(event.locationInWindow(), None);
         let on_shortcut = content.hitTest(point).is_some_and(|hit| {
             hit.isDescendantOf(&controls.shortcut) || hit.isDescendantOf(&controls.restore)
@@ -582,9 +583,9 @@ impl SettingsWindow {
             controls.microphone.setTarget(Some(target));
             controls.microphone.setAction(Some(sel!(chooseMicrophone:)));
         }
-        if let Some(menu) = controls.microphone.menu() {
-            menu.setDelegate(Some(objc2::runtime::ProtocolObject::from_ref(self)));
-        }
+        controls
+            .microphone_menu
+            .setDelegate(Some(objc2::runtime::ProtocolObject::from_ref(self)));
         unsafe {
             NSNotificationCenter::defaultCenter().addObserver_selector_name_object(
                 self,
@@ -598,10 +599,9 @@ impl SettingsWindow {
     /// Place les groupes, les libellés, les contrôles et les zones (doc/changes/reglages/ui-plan.md), dans l'ordre de
     /// lecture : chaque zone de message juste après son contrôle.
     fn lay_out(&self, mtm: MainThreadMarker) {
-        let Some(content) = self.contentView() else {
-            return;
-        };
         let controls = &self.ivars().controls;
+        let content = &controls.content;
+        self.setContentView(Some(content));
         let texts = &self.ivars().texts;
         for (top, height) in [(20.0, 114.0), (146.0, 216.0), (374.0, 126.0), (512.0, 44.0)] {
             content.addSubview(&group(
@@ -645,9 +645,9 @@ impl SettingsWindow {
             ),
         ];
         for place in places {
-            self.place(&content, place);
+            self.place(content, place);
         }
-        self.place_welcome(&content);
+        self.place_welcome(content);
     }
 
     /// « Ouvrir l'accueil » à gauche, sa phrase d'aide à sa droite, sur deux lignes réservées.
@@ -731,9 +731,9 @@ impl Controls {
             &text(TextKey::SettingsMicrophone),
             accessibility_ids::SETTINGS_MICROPHONE,
         );
-        if let Some(cell) = microphone.cell() {
-            cell.setLineBreakMode(NSLineBreakMode::ByTruncatingMiddle);
-        }
+        microphone.setLineBreakMode(NSLineBreakMode::ByTruncatingMiddle);
+        let microphone_menu = NSMenu::new(mtm);
+        microphone.setMenu(Some(&microphone_menu));
         let try_field = try_field(mtm, &text(TextKey::SettingsTryDictation));
         let beeps = checkbox(
             mtm,
@@ -751,16 +751,14 @@ impl Controls {
             accessibility_ids::SETTINGS_OPEN_WELCOME,
         );
         open_welcome.setAccessibilityHelp(Some(&text(TextKey::SettingsOpenWelcomeHelp)));
-        let welcome_help =
-            NSTextField::wrappingLabelWithString(&text(TextKey::SettingsOpenWelcomeHelp), mtm);
-        welcome_help.setFont(Some(&NSFont::systemFontOfSize(11.0)));
-        welcome_help.setTextColor(Some(&NSColor::labelColor()));
-        welcome_help.setAccessibilityElement(false);
+        let welcome_help = help_label(mtm, &text(TextKey::SettingsOpenWelcomeHelp));
         let zones = MessageZone::ALL
             .into_iter()
             .map(|zone| new_zone(mtm, zone))
             .collect();
         Self {
+            content: content_view(mtm),
+            microphone_menu,
             shortcut: ShortcutControl::new(mtm, texts.clone(), shortcut),
             restore,
             language,
@@ -867,6 +865,24 @@ fn popup(mtm: MainThreadMarker, name: &NSString, id: &str) -> Retained<NSPopUpBu
     popup.setAccessibilityLabel(Some(name));
     popup.setAccessibilityIdentifier(Some(&NSString::from_str(id)));
     popup
+}
+
+/// La vue du contenu, de 560 × 580 pt.
+fn content_view(mtm: MainThreadMarker) -> Retained<NSView> {
+    let size = NSSize::new(CONTENT_WIDTH, CONTENT_HEIGHT);
+    NSView::initWithFrame(
+        NSView::alloc(mtm),
+        NSRect::new(NSPoint::new(0.0, 0.0), size),
+    )
+}
+
+/// La phrase d'aide de « Ouvrir l'accueil » : 11 pt, deux lignes, cachée à l'accessibilité (déjà l'aide du bouton).
+fn help_label(mtm: MainThreadMarker, text: &NSString) -> Retained<NSTextField> {
+    let help = NSTextField::wrappingLabelWithString(text, mtm);
+    help.setFont(Some(&NSFont::systemFontOfSize(11.0)));
+    help.setTextColor(Some(&NSColor::labelColor()));
+    help.setAccessibilityElement(false);
+    help
 }
 
 /// Un bouton poussoir standard, à la largeur de son libellé, jamais bouton par défaut.
