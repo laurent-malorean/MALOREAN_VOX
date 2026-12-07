@@ -105,7 +105,7 @@ Fenêtre « Réglages », une seule à la fois (`reglages.ouvrir-une-seule-fenet
 
 - Contenu attendu, quatre groupes arrondis :
   1. **Raccourci**
-     - Ligne : libellé « Raccourci » à gauche, contrôle « Raccourci » à droite (160 × 24 pt), qui montre le raccourci de dictée (« ⌘ droite », « F5 », « ⌃⇧D », « ⇧⌥F5 »…).
+     - Ligne : libellé « Raccourci » à gauche, contrôle « Raccourci » à droite (160 × 24 pt), qui montre le raccourci de dictée (« ⌘ droite », « F5 », « ⌃⇧D », « ⌥⇧F5 »…).
      - Zone de message réservée sous le contrôle (2 lignes de 11 pt) : « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. », « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. », « Ce geste ne peut pas servir de raccourci. », « Ce raccourci est déjà pris par macOS. ». Le message reste jusqu'au geste suivant dans le contrôle ou la fermeture des Réglages.
      - Bouton « Rétablir le raccourci par défaut », aligné à droite (`raccourci.retablir.defaut`).
   2. **Langue et micro**

@@ -27,15 +27,16 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 ##### reglages.appliquer.valeurs-par-defaut
 - Étant donné aucun fichier des réglages, la langue préférée du Mac `fr-FR` et macOS qui sait transcrire `fr-FR`
 - Quand les réglages sont chargés
-- Alors le raccourci de dictée est « ⌘ droite » tapoté, la langue de dictée `fr-FR`, le micro celui de macOS (aucun identifiant de micro), les bips désactivés et le lancement à l'ouverture de session désactivé
+- Alors le raccourci de dictée est « ⌘ droite » tapoté, la langue de dictée `fr-FR`, le micro celui de macOS (aucun identifiant de micro), les bips désactivés
 - Et aucun fichier n'est mis de côté
+- Et le lancement à l'ouverture de session n'est pas lu dans les réglages : il vient de macOS seul (voir `reglages.lancer-a-l-ouverture-de-session.defaut`)
 - Niveau : 1 (domaine) et 3 (adaptateur : fichier des réglages absent)
 - Test : ❌ aucun
 
 ##### reglages.appliquer.libelles
 - Étant donné l'application construite lancée
 - Quand l'utilisateur ouvre les Réglages
-- Alors la fenêtre « Réglages », lue par l'accessibilité, contient les contrôles nommés « Raccourci », « Rétablir le raccourci par défaut », « Langue de dictée », « Micro », « Bips au début et à la fin de la dictée », « Lancer à l'ouverture de session » et « Ouvrir l'accueil »
+- Alors la fenêtre « Réglages », lue par l'accessibilité, contient les contrôles nommés « Raccourci », « Rétablir le raccourci par défaut », « Langue de dictée », « Micro », « Essai de la dictée », « Bips au début et à la fin de la dictée », « Lancer à l'ouverture de session » et « Ouvrir l'accueil »
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité)
 - Test : ❌ aucun
 
@@ -69,6 +70,15 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Et le fichier des réglages garde exactement son contenu d'origine, octet pour octet, et aucun fichier n'est mis de côté
 - Et, après une relance, les bips sont désactivés
 - Niveau : 2 (cas d'usage, faux fichier des réglages qui refuse l'écriture) et 3 (adaptateur : fichier et dossier en lecture seule)
+- Test : ❌ aucun
+
+##### reglages.appliquer.fichier-verrouille-sous-le-controle-change
+- Étant donné un fichier des réglages lisible avec le raccourci de dictée « ⌘ droite » et le micro de macOS, que l'application ne peut pas réécrire (fichier et dossier en lecture seule), et le faux catalogue des micros avec « Micro USB » (`micro-usb-1`)
+- Quand l'utilisateur fait un changement, un cas par essai : il choisit F5 dans le contrôle « Raccourci » ; il choisit « Micro USB » dans le menu « Micro »
+- Alors le changement s'applique pendant ce lancement (F5 bascule la dictée ; la dictée suivante reçoit `micro-usb-1`)
+- Et le message « Impossible d'enregistrer les réglages. » s'affiche sous le contrôle changé (« Raccourci » ou « Micro »), et sous aucun autre contrôle
+- Et le fichier des réglages garde exactement son contenu d'origine, octet pour octet
+- Niveau : 2 (cas d'usage, faux fichier des réglages qui refuse l'écriture, faux d'interface)
 - Test : ❌ aucun
 
 ##### reglages.appliquer.bips-pendant-la-dictee
@@ -128,6 +138,33 @@ Origine : critère `dictee.ecrire.reglages-de-vox`, déplacé de la spécificati
 - Quand la dictée s'arrête par le silence avec le texte reconnu « Bonjour. »
 - Alors la frappe du texte n'est pas prise pour un geste : le raccourci de dictée reste « ⌘ droite », aucun message n'apparaît sous le contrôle « Raccourci », et le contrôle reste en attente d'un geste
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité, fichier audio suivi de silence)
+- Test : ❌ aucun
+
+##### reglages.recevoir-la-dictee.essai-jamais-enregistre
+- Étant donné les Réglages ouverts et « Bonjour. » écrit dans le champ « Essai de la dictée »
+- Quand l'utilisateur ferme les Réglages puis les rouvre, puis relance l'application et rouvre les Réglages
+- Alors à chaque réouverture le champ « Essai de la dictée » est vide
+- Et le fichier des réglages est inchangé, octet pour octet, et ne contient pas « Bonjour. »
+- Niveau : 2 (cas d'usage, faux d'interface) et 3 (adaptateur : fichier des réglages)
+- Test : ❌ aucun
+
+##### reglages.recevoir-la-dictee.raccourcis-d-edition
+- Étant donné les Réglages au premier plan, le curseur dans le champ « Essai de la dictée » qui contient « Bonjour le monde », le presse-papiers qui contient « Salut » (sauvegardé et rendu par le test)
+- Quand l'utilisateur fait, un cas par essai : ⌘A puis ⌘C ; ⌘A puis ⌘X ; ⌘A puis ⌘V ; ⌘A puis ⌘X puis ⌘Z
+- Alors comme dans tout champ de macOS, et le champ garde le focus après chaque geste :
+- ⌘A puis ⌘C : tout le texte est sélectionné, le presse-papiers contient « Bonjour le monde », le champ est inchangé
+- ⌘A puis ⌘X : le champ est vide, le presse-papiers contient « Bonjour le monde »
+- ⌘A puis ⌘V : le champ contient « Salut », le curseur est après « Salut »
+- ⌘A puis ⌘X puis ⌘Z : le champ contient de nouveau « Bonjour le monde »
+- Et aucun réglage ne change, et le fichier des réglages est inchangé, octet pour octet
+- Niveau : 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés)
+- Test : ❌ aucun
+
+##### reglages.recevoir-la-dictee.raccourcis-d-edition-champ-vide
+- Étant donné les Réglages au premier plan, le curseur dans le champ « Essai de la dictée » vide, le presse-papiers qui contient « Salut »
+- Quand l'utilisateur fait ⌘A, ⌘X, ⌘C, puis ⌘V
+- Alors ⌘A, ⌘X et ⌘C ne changent rien (champ vide, presse-papiers toujours « Salut »), puis ⌘V écrit « Salut » ; le champ garde le focus
+- Niveau : 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés)
 - Test : ❌ aucun
 
 ### reglages.choisir-la-langue-de-dictee
@@ -342,10 +379,11 @@ Là où le lancement à l'ouverture de session est activé, le système doit dé
 #### Critères d'acceptation
 
 ##### reglages.lancer-a-l-ouverture-de-session.defaut
-- Étant donné aucun fichier des réglages
-- Quand les réglages sont chargés
-- Alors le lancement à l'ouverture de session est désactivé
-- Niveau : 1 (domaine)
+- Étant donné aucun fichier des réglages et un faux service de lancement qui dit l'application non inscrite
+- Quand les Réglages s'ouvrent
+- Alors la case « Lancer à l'ouverture de session » est décochée, sans message
+- Et le service de lancement ne reçoit aucune demande d'inscription ni de retrait
+- Niveau : 2 (cas d'usage, faux service de lancement)
 - Test : ❌ aucun
 
 ##### reglages.lancer-a-l-ouverture-de-session.activer
@@ -370,6 +408,22 @@ Là où le lancement à l'ouverture de session est activé, le système doit dé
 - Niveau : 2 (cas d'usage, faux service de lancement qui refuse)
 - Test : ❌ aucun
 
+##### reglages.lancer-a-l-ouverture-de-session.approbation-requise
+- Étant donné « Lancer à l'ouverture de session » décoché et un faux service de lancement qui accepte l'inscription mais rend ensuite l'état « approbation demandée » (MALOREAN_VOX désactivé dans Réglages système › Général › Ouverture)
+- Quand l'utilisateur coche la case
+- Alors la case revient décochée
+- Et le message « Impossible d'activer le lancement à l'ouverture de session. » s'affiche sous la case « Lancer à l'ouverture de session »
+- Et aucune autre fenêtre ne s'ouvre (pas d'ouverture des Réglages système)
+- Niveau : 2 (cas d'usage, faux service de lancement)
+- Test : ❌ aucun
+
+##### reglages.lancer-a-l-ouverture-de-session.approbation-demandee-a-l-ouverture
+- Étant donné un faux service de lancement qui rend l'état « approbation demandée »
+- Quand l'utilisateur ouvre les Réglages
+- Alors la case « Lancer à l'ouverture de session » est décochée, sans message
+- Niveau : 2 (cas d'usage, faux service de lancement)
+- Test : ❌ aucun
+
 ##### reglages.lancer-a-l-ouverture-de-session.echec-de-la-desactivation
 - Étant donné « Lancer à l'ouverture de session » coché et macOS qui refuse de retirer l'inscription
 - Quand l'utilisateur le décoche
@@ -390,6 +444,15 @@ Là où le lancement à l'ouverture de session est activé, le système doit dé
 - Quand l'utilisateur ouvre les Réglages
 - Alors la case « Lancer à l'ouverture de session » est décochée : elle montre l'état réel de l'inscription auprès de macOS
 - Niveau : 2 (cas d'usage, faux service de lancement)
+- Test : ❌ aucun
+
+##### reglages.lancer-a-l-ouverture-de-session.fichier-sans-effet
+- Étant donné un fichier des réglages lisible qui contient, en plus des bips activés, un champ de lancement à l'ouverture de session activé, et un faux service de lancement qui dit l'application non inscrite
+- Quand l'application se lance, l'utilisateur ouvre les Réglages, puis active « Bips au début et à la fin de la dictée » de nouveau après les avoir désactivés
+- Alors la case « Lancer à l'ouverture de session » est décochée : seul macOS dit l'état du lancement à l'ouverture de session
+- Et le faux service de lancement n'a reçu aucune demande d'inscription
+- Et le fichier réécrit garde ce champ tel quel, comme tout champ inconnu
+- Niveau : 2 (cas d'usage, faux service de lancement) et 3 (adaptateur : fichier des réglages)
 - Test : ❌ aucun
 
 ##### reglages.lancer-a-l-ouverture-de-session.reponse-tardive
@@ -486,10 +549,18 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Test : ❌ aucun
 
 ##### reglages.lire-un-fichier-illisible.trop-gros
-- Étant donné un fichier des réglages de 2 Mo
+- Étant donné un fichier des réglages de 2 Mo (la limite est de 1 Mo, soit 1 000 000 octets)
 - Quand l'application se lance
 - Alors le fichier est mis de côté, non réécrit, les valeurs par défaut s'appliquent, et l'icône de la barre des menus apparaît en 2 s au plus après le lancement
 - Niveau : 3 (adaptateur : fichier des réglages)
+- Test : ❌ aucun
+
+##### reglages.lire-un-fichier-illisible.taille-limite
+- Étant donné un fichier des réglages au contenu valide (bips activés) complété par des espaces, un cas par essai : 1 000 000 octets exactement ; 1 000 001 octets
+- Quand l'application se lance
+- Alors à 1 000 000 octets le fichier est lu, les bips sont activés et le fichier n'est pas mis de côté
+- Et à 1 000 001 octets le fichier est mis de côté, non réécrit, et les bips sont désactivés (valeur par défaut)
+- Niveau : 1 (domaine) et 3 (adaptateur : fichier des réglages)
 - Test : ❌ aucun
 
 ##### reglages.lire-un-fichier-illisible.meme-seconde
@@ -578,6 +649,20 @@ Origine : critère `menu.proposer.reglages-une-seule-fenetre`, déplacé de l'ex
 - Niveau : 2 (cas d'usage, faux d'interface)
 - Test : ❌ aucun
 
+##### reglages.ouvrir-une-seule-fenetre.sans-focus-a-l-ouverture
+- Étant donné le raccourci de dictée « ⌘ droite » et les Réglages fermés
+- Quand l'utilisateur ouvre les Réglages par « Réglages… », presse Espace, puis presse Tab
+- Alors à l'ouverture aucun contrôle n'a le focus ; Espace ne met pas le contrôle « Raccourci » en attente d'un geste et ne change aucun réglage ; Tab donne le focus au contrôle « Raccourci »
+- Niveau : 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés)
+- Test : ❌ aucun
+
+##### reglages.ouvrir-une-seule-fenetre.cmd-w-ferme
+- Étant donné les Réglages au premier plan, le contrôle « Raccourci » qui n'est pas en attente d'un geste, un cas par essai : aucun focus ; le curseur dans le champ « Essai de la dictée » qui contient « Bonjour. »
+- Quand l'utilisateur presse Cmd+W, puis rouvre les Réglages par « Réglages… »
+- Alors les Réglages se ferment, sans changer aucun réglage ; rouverts, une seule fenêtre de Réglages est ouverte et le champ « Essai de la dictée » est vide
+- Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité, événements simulés)
+- Test : ❌ aucun
+
 ### raccourci.choisir
 Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Réglages, le système doit en faire le raccourci de dictée.
 
@@ -649,7 +734,7 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 ##### raccourci.choisir.touche-de-fonction-avec-maj-et-option
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse Maj+Option+F5
-- Alors le raccourci de dictée devient « ⇧⌥F5 », sans message sous le contrôle « Raccourci »
+- Alors le raccourci de dictée devient « ⌥⇧F5 », sans message sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
@@ -700,6 +785,28 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur presse ⌥ gauche, le maintient 800 ms, puis le relâche sans autre touche
 - Alors le raccourci de dictée reste « ⌘ droite », aucun message n'apparaît, et le contrôle reste en attente d'un geste
 - Niveau : 1 (domaine) et 2 (cas d'usage, horloge de test)
+- Test : ❌ aucun
+
+##### raccourci.choisir.deux-modificateurs-maintenus
+- Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur presse ⌘ gauche et ⇧ gauche ensemble, les maintient 800 ms, puis les relâche sans autre touche
+- Alors le raccourci de dictée reste « ⌘ droite », aucun message n'apparaît sous le contrôle « Raccourci », et le contrôle reste en attente d'un geste : une pression de F5 qui suit fait du raccourci de dictée « F5 »
+- Niveau : 1 (domaine) et 2 (cas d'usage, horloge de test)
+- Test : ❌ aucun
+
+##### raccourci.choisir.ordre-des-modificateurs
+- Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur presse ⌘, puis ⇧, puis ⌥, puis ⌃, puis F5
+- Alors le raccourci de dictée devient « ⌃⌥⇧⌘F5 » : les modificateurs s'affichent dans l'ordre ⌃⌥⇧⌘, quel que soit l'ordre de leur pression
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### raccourci.choisir.cmd-w-pendant-l-attente
+- Étant donné le raccourci de dictée « ⌘ droite », les Réglages au premier plan et le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur presse Cmd+W
+- Alors le raccourci de dictée devient « ⌘W », sans message sous le contrôle « Raccourci »
+- Et les Réglages restent ouverts : pendant l'attente d'un geste, ⌘W est un geste et ne ferme pas la fenêtre
+- Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés)
 - Test : ❌ aucun
 
 ##### raccourci.choisir.cote-de-la-touche-seule
@@ -967,7 +1074,8 @@ Si l'utilisateur choisit un raccourci déjà pris par macOS, alors le système d
 ##### raccourci.refuser-un-raccourci-de-macos.dans-le-fichier
 - Étant donné un fichier des réglages lisible qui contient les bips activés et le raccourci de dictée « ⌘Espace », actif dans le faux catalogue des raccourcis de macOS
 - Quand l'application se lance
-- Alors le raccourci de dictée est « ⌘ droite » (valeur par défaut), les bips sont activés, et le fichier n'est pas mis de côté
+- Alors le raccourci de dictée en vigueur est « ⌘ droite » (valeur par défaut), les bips sont activés, et le fichier n'est pas mis de côté
+- Et « ⌘Espace » reste dans le fichier des réglages, inchangé, tant que l'utilisateur ne choisit pas un autre raccourci
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS)
 - Test : ❌ aucun
 

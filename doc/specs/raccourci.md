@@ -9,7 +9,7 @@ Le raccourci de dictée démarre et arrête la dictée depuis n'importe quelle a
 Raccourci de dictée, Touche seule, Tapotement, Application au premier plan, Réglages, Message, Dictée, Panneau d'écoute.
 
 ## Couverture
-101 critères, 42 testés, 59 sans test.
+104 critères, 42 testés, 62 sans test.
 
 Sauf mention contraire, les messages de cette spécification sont des messages des Réglages : ils s'affichent sous le contrôle « Raccourci » et y restent jusqu'au geste suivant dans ce contrôle ou à la fermeture des Réglages. Textes attendus pour un Mac dont la langue préférée est `fr-FR`.
 
@@ -411,7 +411,7 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 ##### raccourci.choisir.touche-de-fonction-avec-maj-et-option
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse Maj+Option+F5
-- Alors le raccourci de dictée devient « ⇧⌥F5 », sans message sous le contrôle « Raccourci »
+- Alors le raccourci de dictée devient « ⌥⇧F5 », sans message sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
@@ -462,6 +462,28 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur presse ⌥ gauche, le maintient 800 ms, puis le relâche sans autre touche
 - Alors le raccourci de dictée reste « ⌘ droite », aucun message n'apparaît, et le contrôle reste en attente d'un geste
 - Niveau : 1 (domaine) et 2 (cas d'usage, horloge de test)
+- Test : ❌ aucun
+
+##### raccourci.choisir.deux-modificateurs-maintenus
+- Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur presse ⌘ gauche et ⇧ gauche ensemble, les maintient 800 ms, puis les relâche sans autre touche
+- Alors le raccourci de dictée reste « ⌘ droite », aucun message n'apparaît sous le contrôle « Raccourci », et le contrôle reste en attente d'un geste : une pression de F5 qui suit fait du raccourci de dictée « F5 »
+- Niveau : 1 (domaine) et 2 (cas d'usage, horloge de test)
+- Test : ❌ aucun
+
+##### raccourci.choisir.ordre-des-modificateurs
+- Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur presse ⌘, puis ⇧, puis ⌥, puis ⌃, puis F5
+- Alors le raccourci de dictée devient « ⌃⌥⇧⌘F5 » : les modificateurs s'affichent dans l'ordre ⌃⌥⇧⌘, quel que soit l'ordre de leur pression
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### raccourci.choisir.cmd-w-pendant-l-attente
+- Étant donné le raccourci de dictée « ⌘ droite », les Réglages au premier plan et le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur presse Cmd+W
+- Alors le raccourci de dictée devient « ⌘W », sans message sous le contrôle « Raccourci »
+- Et les Réglages restent ouverts : pendant l'attente d'un geste, ⌘W est un geste et ne ferme pas la fenêtre
+- Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés)
 - Test : ❌ aucun
 
 ##### raccourci.choisir.cote-de-la-touche-seule
@@ -729,7 +751,8 @@ Si l'utilisateur choisit un raccourci déjà pris par macOS, alors le système d
 ##### raccourci.refuser-un-raccourci-de-macos.dans-le-fichier
 - Étant donné un fichier des réglages lisible qui contient les bips activés et le raccourci de dictée « ⌘Espace », actif dans le faux catalogue des raccourcis de macOS
 - Quand l'application se lance
-- Alors le raccourci de dictée est « ⌘ droite » (valeur par défaut), les bips sont activés, et le fichier n'est pas mis de côté
+- Alors le raccourci de dictée en vigueur est « ⌘ droite » (valeur par défaut), les bips sont activés, et le fichier n'est pas mis de côté
+- Et « ⌘Espace » reste dans le fichier des réglages, inchangé, tant que l'utilisateur ne choisit pas un autre raccourci
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS)
 - Test : ❌ aucun
 
@@ -852,6 +875,9 @@ Choix du QA retenus le 07/12/2026 (changement `raccourci-de-dictee`, détails mi
 Choix du QA du changement `reglages`, retenus le 07/12/2026 (détails mineurs délégués par l'utilisateur), chacun prouvé par son critère :
 - Un geste accepté met fin à l'attente ; le contrôle « Raccourci » garde le focus et montre le nouveau raccourci de dictée. Espace sur le contrôle qui a le focus le met en attente (`raccourci.choisir.fin-de-l-attente`, `.au-clavier`).
 - Des modificateurs pressés avant la touche d'une combinaison ne sont pas un geste ; un modificateur maintenu plus de 500 ms puis relâché seul n'est pas un tapotement : rien ne change, sans message, l'attente continue (`raccourci.choisir.modificateurs-puis-touche`, `.modificateur-maintenu`).
+- Deux modificateurs (ou plus) maintenus plus de 500 ms puis relâchés sans autre touche ne sont pas un geste : rien ne change, sans message, l'attente continue ; seuls deux modificateurs tapotés ensemble (relâchés en 500 ms au plus) sont refusés (décision de l'architecte du changement `reglages`, `raccourci.choisir.deux-modificateurs-maintenus`).
+- Les modificateurs s'affichent dans l'ordre ⌃⌥⇧⌘, celui d'Apple (menus, Clavier › Raccourcis) : « ⌃⇧D », « ⌥⇧F5 », « ⇧⌘Espace » (décision du designer du changement `reglages`, `raccourci.choisir.ordre-des-modificateurs`, `.touche-de-fonction-avec-maj-et-option`).
+- Pendant l'attente d'un geste, toute touche est un geste, ⌘W compris : il devient le raccourci de dictée et ne ferme pas les Réglages (`raccourci.choisir.cmd-w-pendant-l-attente`).
 - Choisir le raccourci de dictée en cours n'est pas un refus : rien ne change, l'attente prend fin (`raccourci.choisir.meme-raccourci`).
 - Un nouveau raccourci de dictée choisi pendant une dictée s'applique tout de suite : c'est lui qui l'arrête (`raccourci.choisir.pendant-la-dictee`).
 - Une touche de chiffre du pavé numérique et une lettre accentuée sont des touches de texte. Une ponctuation sans ⌘ ni ⌃ n'est ni une lettre ni un chiffre : elle est refusée avec « Ce geste ne peut pas servir de raccourci. » (`raccourci.refuser-une-touche-de-texte.chiffre`, `.lettre-accentuee`, `raccourci.refuser-un-geste-hors-des-formes.ponctuation-seule`).
