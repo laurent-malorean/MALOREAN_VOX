@@ -69,7 +69,7 @@
 - [ ] dictee.arret-du-moteur.programme-termine : rouge → vert → nettoyage (niveau 2 fait ; niveau 3 à l'étape 7)
 - [x] dictee.arret-du-moteur.message-trois-secondes : rouge → vert → nettoyage
 - [x] dictee.arret-du-moteur.texte-vide : rouge → vert → nettoyage
-- [ ] dictee.arret-du-moteur.ligne-illisible : rouge → vert → nettoyage
+- [x] dictee.arret-du-moteur.ligne-illisible : rouge → vert → nettoyage
 - [x] dictee.arret-du-moteur.muet-au-demarrage : rouge → vert → nettoyage
 - [x] dictee.arret-du-moteur.pendant-la-preparation : rouge → vert → nettoyage
 - [x] dictee.arret-du-moteur.echec-pendant-la-preparation : rouge → vert → nettoyage
@@ -78,7 +78,7 @@
 - [x] dictee.arret-du-moteur.fin-inattendue : rouge → vert → nettoyage
 - [ ] dictee.arret-du-moteur.lancement-impossible : rouge → vert → nettoyage (niveau 2 fait ; niveau 3 à l'étape 7)
 - [x] dictee.arret-du-moteur.muet-puis-tardif : rouge → vert → nettoyage
-- [ ] dictee.arret-du-moteur.lignes-inattendues : rouge → vert → nettoyage
+- [x] dictee.arret-du-moteur.lignes-inattendues : rouge → vert → nettoyage
 - [x] dictee.arret-du-moteur.echec-de-preparation-pendant-l-ecoute : rouge → vert → nettoyage
 - [x] dictee.arret-du-moteur.aucun-micro-pendant-l-ecoute : rouge → vert → nettoyage
 - [x] dictee.aucun-micro.debranche : rouge → vert → nettoyage
@@ -204,7 +204,11 @@
 | dictee.biper.saisie-securisee | ❌ non fait : exige le faux état de la saisie sécurisée, avec la fonction « Écriture dans le champ actif » (plan technique, à confirmer par le juge) | — |
 | Règle `dictee.pas-d-annulation` | ✅ testée aussi au niveau 2 (`@rule`, Échap) | crates/application/tests/dicter/arreter.rs |
 | `Dictation::starts`, `DictationRequests`, `Dictate::run` (plan, étape 4) | ✅ tests unitaires et de la boucle | crates/domain/tests/dictee/demarrer_et_arreter.rs, crates/application/tests/dicter/boucle.rs |
-| Autres critères (étapes 5 à 9 du plan) | ❌ non fait | rendu au coordinateur après l'étape 4 |
+| dictee.arret-du-moteur.ligne-illisible | ✅ fait (niveau 2 : lignes lues par `read_engine`, passées à `Dictate` et ses faux) | crates/infrastructure/tests/moteur/lignes.rs |
+| dictee.arret-du-moteur.lignes-inattendues | ✅ fait (niveau 2 : lignes lues par `read_engine`, passées à `Dictate` et ses faux) | crates/infrastructure/tests/moteur/lignes.rs |
+| Contrat `vox-moteur` → application et lecture bornée (plan, étape 5) | ✅ tests unitaires | crates/infrastructure/tests/moteur/contrat.rs, lignes.rs, lignes_bornees.rs |
+| Bug trouvé à l'étape 5 : message de `vox-clavier` écrit en liste JSON lu comme une touche | ✅ corrigé, test de régression | crates/infrastructure/tests/clavier/lignes.rs |
+| Autres critères (étapes 6 à 9 du plan) | ❌ non fait | rendu au coordinateur après l'étape 5 |
 
 ### Étape 1 du plan technique (domaine : texte reconnu, parole, niveau du micro)
 
@@ -276,6 +280,24 @@
 - Pour l'étape 5 : `read_engine` appelle un `EngineSink` (type du port, déjà là) ; les tests `ligne-illisible` et `lignes-inattendues` vivent dans `infrastructure` et peuvent reprendre le banc d'essai de l'étape 4 sans le recopier par `#[path = "../../../application/tests/dicter/fakes.rs"]` et `support.rs` (le banc ne dépend que des crates `application` et `domain`). Le banc offre `Rig::pump` pour traiter la file après des signaux envoyés par un autre chemin que le faux moteur.
 - Pour l'étape 9 : `crates/app` assemble `DictationRequests::channel()`, donne une copie de `DictationRequests` à `WatchShortcut` et une au menu, et construit `Dictate::new(ports, requests.feedback())` ; `Dictate::run(inputs)` sur son propre fil.
 
+### Étape 5 du plan technique (contrat du moteur et lecture des lignes, barrière sans Mac)
+
+- Remaniement d'abord, commit à part `ad91347` : la lecture ligne à ligne bornée de `vox-clavier` est sortie dans `infrastructure::bounded_lines::{next_line, Line}` (limite en paramètre), pour que `vox-moteur` la reprenne sans la recopier ; aucun comportement changé, barrière verte.
+- Rouge : `contract.rs` dont `parse_line` rend toujours `None`, `reader.rs` dont `read_engine` ne transmet rien, puis les tests ; lancés et vus échouer : 13 tests sur 14. Les deux critères échouent pour la bonne raison : `la fin du flux` (le lecteur ne transmet ni événement ni fin du flux) ; les autres : `left: None, right: Some(Preparing)`, `left: [], right: [Event(Fixed("Merci.")), Closed]`, `left: 0, right: 2` à la limite de 64 Kio. Passait déjà : `each_line_off_the_contract_is_illegible` (vrai pour un lecteur qui ne lit rien : filet, pas preuve). Rouge non commité seul (la barrière refuse un test qui échoue), accepté par le coordinateur ; test et code dans le commit `3a3ad5a`.
+- Vert : `infrastructure::engine::contract::{EngineMessage, parse_line, parse_bytes}` (types serde, source unique du contrat, `type` en kebab-case) et `infrastructure::engine::reader::{read_engine, MAX_LINE_BYTES}` (64 Kio ; une ligne → un événement ou rien ; fin du flux → `EngineSignal::Closed` une fois).
+- Les deux critères vivent dans `infrastructure` (seule crate qui voit le lecteur et le cas d'usage) et reprennent le banc d'essai de l'étape 4 par `#[path]` (`fakes.rs`, `support.rs`), sans le recopier ; `#[expect(dead_code, reason = …)]` sur ces deux modules, dont seule une partie sert ici.
+- Bug trouvé pendant le vert, même cause à deux endroits : `serde` accepte aussi une liste JSON pour un message à étiquette (`["listening"]` lu comme « début de l'écoute »). Côté `vox-clavier`, la ligne `["key","down",54,null,["cmd-right"],1]` était lue comme une pression de ⌘ droite. Test de régression d'abord, vu échouer (`left: [Event(KeyboardEvent { … Command, side: Right … Press … }), Stopped]`, `right: [Stopped]` ; `["ready"]` pris pour « prêt »), puis correctif unique : `bounded_lines::json_message` exige un objet JSON, utilisé par les deux lecteurs. Commit `9506286`. Niveau de capitalisation : test de régression, et une seule fonction de lecture des messages pour les deux programmes (aucun autre endroit ne lit du JSON dans le code).
+- Mutation de `bounded_lines.rs`, `engine/contract.rs`, `engine/reader.rs`, `keyboard/reader.rs` (avec `--cap-lints true`) : premier passage, 32 mutants, 18 détectés, 1 en délai dépassé, 8 non viables, 5 survivants, tous dans le saut d'une ligne trop longue (`skip_line` remplacé par rien, `!=` en `==`, `==` en `!=`, `+` en `-` ou `*`) : la suite d'une ligne sautée n'était jamais observée, car illisible elle aussi. Traités aussitôt par des tests directs de `next_line` (`crates/infrastructure/tests/moteur/lignes_bornees.rs`, commit `83e0f84` : la fin d'une ligne trop longue, même un message valide, n'est jamais lue ; tampons de 1, 3 et 64 octets), puis rejoués : 32 mutants, 23 détectés, 1 en délai dépassé (boucle sans fin, compté détecté), 8 non viables (valeurs par défaut impossibles à construire, `&&` en `||` dans un `if let` chaîné), aucun survivant. `infrastructure` n'est pas dans la mutation de la CI (code métier seulement) : passage fait à la main, comme le demande le flux.
+- Couverture mesurée : `bounded_lines.rs` lignes 100 %, branches 100 % ; `engine/contract.rs` lignes 100 % (aucune branche) ; `engine/reader.rs` lignes 100 %, branches 100 % ; `keyboard/reader.rs` lignes 95 %, branches 87 % (inchangé : branche « personne n'écoute » de l'étape du raccourci). Barrière verte à chaque commit.
+- Choix de l'agent (détails mineurs, sans changement des critères) :
+  - `parse_bytes(&[u8])` ajoutée à côté de `parse_line(&str)` du plan : le lecteur passe les octets tels quels, une ligne qui n'est pas en UTF-8 est illisible ; `parse_line` s'appuie sur elle (une seule lecture du contrat).
+  - `failed` sans `reason` est illisible : le plan dit « champ manquant → ignorée » ; la panne reste dite par `ended`, qui suit toujours.
+  - Espaces et `\r\n` autour du JSON tolérés (ce que fait `serde_json`) ; type en majuscules (`LISTENING`) illisible.
+  - `read_engine` lit jusqu'à la fin du flux, même après `ended` ; la fin du flux est dite une fois. Le cas d'usage écarte déjà ce qui suit un arrêt.
+  - Dans les tests des critères, la fin du flux est passée au cas d'usage après l'arrêt demandé par l'utilisateur, comme avec le vrai programme, qui ne ferme sa sortie qu'après l'ordre d'arrêt.
+  - « Niveau du micro inchangé » (`lignes-inattendues`) : un niveau 0,4 est reçu avant les lignes inattendues, et la suite des niveaux montrés est la même après elles.
+- Pour l'étape 6 : `SwiftTranscriber` lance `vox-moteur listen` et passe sa sortie à `read_engine` sur un fil dédié (avec `BufReader`) ; le `EngineSink` reçu de `Dictate` y est déplacé. `SwiftMicrophoneCatalog` peut lire la réponse de `vox-moteur microphones` par `bounded_lines::json_message` (un objet, liste vide si illisible) ; `programs.rs` reste à écrire.
+
 ## Rapport de cohérence
-- Écarts trouvés : aucun avec la spécification ni l'ontologie. Avec le plan technique, à l'étape 2 : message et délai de 3 s gardés par le domaine au lieu du cas d'usage, et `written` qui reçoit l'heure ; à l'étape 4 : `Dictation::starts` ajouté au domaine, `DictationRequests` qui garde son envoyeur dans un `Arc` avec un retour faible (`Feedback`) pour que la file puisse se fermer, ports regroupés dans `DictationPorts` (détails tranchés par l'agent, ci-dessus).
+- Écarts trouvés : aucun avec la spécification ni l'ontologie. Avec le plan technique, à l'étape 2 : message et délai de 3 s gardés par le domaine au lieu du cas d'usage, et `written` qui reçoit l'heure ; à l'étape 4 : `Dictation::starts` ajouté au domaine, `DictationRequests` qui garde son envoyeur dans un `Arc` avec un retour faible (`Feedback`) pour que la file puisse se fermer, ports regroupés dans `DictationPorts` ; à l'étape 5 : `parse_bytes` ajoutée à côté de `parse_line`, lecture bornée partagée avec `vox-clavier` (`bounded_lines`) (détails tranchés par l'agent, ci-dessus).
 - Décisions à valider : aucune.
