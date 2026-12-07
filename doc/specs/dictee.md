@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-144 critères, 140 testés, 4 sans test.
+144 critères, 142 testés, 2 sans test.
 
 Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
@@ -376,7 +376,7 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors les 2 000 caractères sont écrits une seule fois, sans coupure ni répétition
 - Niveau : 2 (cas d'usage, faux écrivain lent) et 3 (adaptateur : application cible)
-- Test : ✅ crates/application/tests/dicter/arreter.rs
+- Test : ✅ crates/application/tests/dicter/arreter.rs, crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.arreter.tapotement-pendant-l-ecriture-ignore
 - Étant donné l'écriture en cours d'un texte reconnu de 2 000 caractères
@@ -718,7 +718,7 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Alors le texte reconnu s'écrit dans l'application cible B
 - Et l'application cible A ne reçoit rien
 - Niveau : 4 (bout en bout : deux applications cibles)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.ecrire.reglages-de-vox
 - Étant donné les Réglages de MALOREAN_VOX au premier plan, avec le curseur dans un de leurs champs de texte
@@ -776,7 +776,7 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Alors aucun fichier n'a été créé ni modifié dans le dossier où l'application garde ses réglages, ni dans le dossier de l'application installée, ni dans le dossier temporaire de l'utilisateur
 - Et le programme du moteur de dictée n'a ouvert aucune connexion réseau
 - Niveau : 3 (adaptateur : relevé des fichiers et des connexions du programme du moteur de dictée)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.ecrire.retour-a-la-ligne
 - Étant donné l'application cible au premier plan, avec le curseur dans un champ de plusieurs lignes qui compte les frappes de la touche Entrée, et le texte reconnu « Ligne un. » suivi d'un retour à la ligne, puis « Ligne deux. »

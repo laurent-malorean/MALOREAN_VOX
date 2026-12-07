@@ -4,25 +4,37 @@
 //! un fichier audio produit par `say`, jamais le micro ni la voix d'une personne.
 //!
 //! Exigent les autorisations accessibilité et micro du lanceur de tests (`scripts/ci.sh --fonction`) : marqués non
-//! exécutés hors de lui, jamais réussis en silence. La partie « est écrit » des critères vient avec l'écrivain réel
-//! (fonction « Écriture dans le champ actif ») : l'application d'essai garde l'écrivain d'attente.
+//! exécutés hors de lui, jamais réussis en silence. Ce qui est écrit est lu dans le relevé de l'application cible, une
+//! fois l'écriture finie (icône de la barre des menus revenue au repos).
 
-use crate::moteur::{SPEECH, voice_file};
+use crate::moteur::{
+    SETTINGS_DIR, SPEECH, changed, open_files, snapshot, voice_file, voice_file_saying,
+};
 use crate::pilote::{
     App, Frame, LISTENING_INDICATOR, LISTENING_PANEL, LISTENING_TIMEOUT_MS, MESSAGE, MIC_LEVEL,
-    SCREEN_TIMEOUT_MS, Seams, frontmost, main_screen, pilot, window_levels,
+    SCREEN_TIMEOUT_MS, STATUS_ICON, Seams, essais_app, frontmost, main_screen, pilot,
+    window_levels,
 };
 use crate::support::{Line, Simulator};
 use crate::tap;
 use application::ports::Clock;
 use infrastructure::system_clock::SystemClock;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 use std::time::Duration;
 
 /// Rôle d'accessibilité du champ de texte de l'application cible.
 const TARGET_FIELD: &str = "AXTextArea";
 /// Niveau de fenêtre flottant du serveur de fenêtres (`kCGFloatingWindowLevel`).
 const FLOATING_LEVEL: i64 = 3;
+/// Ce que dit le fichier audio des tests qui écrivent : le texte fixé des critères.
+const GREETING: &str = "Bonjour.";
+/// Attente maximale de la parole du fichier audio entendue en entier.
+const SPOKEN_TIMEOUT: Duration = Duration::from_secs(30);
+/// Attente maximale de la fin de l'écriture (délai de l'écriture du cas d'usage).
+const WRITTEN_TIMEOUT: Duration = Duration::from_secs(30);
+/// Description de l'icône de la barre des menus au repos.
+const ICON_AT_REST: &str = "MALOREAN_VOX";
 
 fn tap_right_command() -> Vec<Line> {
     tap(54, "cmd-right")
@@ -34,6 +46,63 @@ fn app_on_voice(name: &str) -> App {
         audio_file: Some(voice_file(name)),
         engine: None,
     })
+}
+
+/// L'application d'essai sur le fichier audio `file`.
+fn app_on_file(file: PathBuf) -> App {
+    App::launch(Seams {
+        audio_file: Some(file),
+        engine: None,
+    })
+}
+
+/// Attend que le fichier audio ait été entendu en entier : le niveau du micro monte au-dessus de 0, puis y revient.
+fn wait_spoken(app: &App) {
+    let clock = SystemClock::new();
+    let started = clock.now();
+    let mut heard = false;
+    loop {
+        assert!(
+            clock.now().since(started) < SPOKEN_TIMEOUT,
+            "parole entendue, puis silence (entendue : {heard})"
+        );
+        let level = app.element(MIC_LEVEL)["valeur"]
+            .as_f64()
+            .expect("valeur du niveau du micro");
+        if level > 0.0 {
+            heard = true;
+        } else if heard {
+            return;
+        }
+    }
+}
+
+/// Attend la fin de l'écriture : l'icône de la barre des menus revient au repos.
+fn wait_written(app: &App) {
+    let clock = SystemClock::new();
+    let started = clock.now();
+    loop {
+        if app.element(STATUS_ICON)["description"] == ICON_AT_REST {
+            return;
+        }
+        assert!(
+            clock.now().since(started) < WRITTEN_TIMEOUT,
+            "écriture finie : icône au repos"
+        );
+    }
+}
+
+/// Le processus du moteur de dictée lancé par l'application `app`.
+fn engine_pid(app: &App) -> u32 {
+    let output = Command::new("pgrep")
+        .args(["-P", &app.pid().to_string(), "-x", "vox-moteur"])
+        .output()
+        .expect("pgrep lancé");
+    String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .next()
+        .and_then(|pid| pid.trim().parse().ok())
+        .expect("programme du moteur de dictée en cours")
 }
 
 /// Tapote le raccourci de dictée dans l'application cible et attend le voyant d'écoute ; rend la durée mesurée, du
@@ -303,10 +372,11 @@ fn while_listening_the_icon_says_dictation_in_progress_and_the_menu_offers_stop(
 // @spec dictee.arreter.raccourci
 #[test]
 #[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
-fn a_second_tap_hides_the_listening_panel() {
-    let app = app_on_voice("arret");
-    let mut simulator = Simulator::start();
+fn a_second_tap_writes_the_fixed_text_and_hides_the_listening_panel() {
+    let app = app_on_file(voice_file_saying("arret", GREETING));
+    let mut simulator = Simulator::with_target("texte");
     start_listening(&app, &mut simulator);
+    wait_spoken(&app);
 
     simulator.play(&tap_right_command());
 
@@ -314,7 +384,86 @@ fn a_second_tap_hides_the_listening_panel() {
         app.wait_for(LISTENING_PANEL, false, SCREEN_TIMEOUT_MS),
         "fenêtre « Panneau d'écoute » disparue"
     );
+    wait_written(&app);
+    assert_eq!(
+        simulator.report().texte,
+        "Bonjour. ",
+        "« Bonjour. » est écrit"
+    );
     simulator.finish();
+}
+
+// @spec dictee.ecrire.autre-application
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn the_text_is_written_in_the_target_in_front_at_the_stop_and_never_in_the_first_one() {
+    let app = app_on_file(voice_file_saying("autre-application", GREETING));
+    let mut simulator = Simulator::with_target("texte");
+    start_listening(&app, &mut simulator);
+    wait_spoken(&app);
+    let second = simulator.open_reported_target("texte", "Cible-B");
+
+    simulator.play(&tap_right_command());
+
+    assert!(
+        app.wait_for(LISTENING_PANEL, false, SCREEN_TIMEOUT_MS),
+        "dictée arrêtée"
+    );
+    wait_written(&app);
+    let in_second = simulator.report_of(second);
+    simulator.activate_target(0);
+    let in_first = simulator.report();
+    simulator.finish();
+    assert_eq!(
+        in_second.texte, "Bonjour. ",
+        "écrit dans l'application cible B"
+    );
+    assert_eq!(in_first.recues, "", "l'application cible A ne reçoit rien");
+    assert_eq!(in_first.texte, "");
+}
+
+// @spec dictee.ecrire.rien-garde
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn a_dictation_written_end_to_end_keeps_no_file_and_its_engine_opens_no_connection() {
+    let file = voice_file_saying("rien-garde", GREETING);
+    let watched = [
+        (
+            "dossier des réglages",
+            Path::new(&std::env::var("HOME").expect("dossier personnel")).join(SETTINGS_DIR),
+        ),
+        ("dossier de l'application installée", essais_app()),
+        ("dossier temporaire de l'utilisateur", std::env::temp_dir()),
+    ];
+    let before: Vec<_> = watched.iter().map(|(_, dir)| snapshot(dir)).collect();
+    let app = app_on_file(file);
+    let mut simulator = Simulator::with_target("texte");
+    start_listening(&app, &mut simulator);
+    let engine = engine_pid(&app);
+    let during_listening = open_files(engine);
+    wait_spoken(&app);
+    let before_stop = open_files(engine);
+
+    simulator.play(&tap_right_command());
+    assert!(
+        app.wait_for(LISTENING_PANEL, false, SCREEN_TIMEOUT_MS),
+        "dictée arrêtée"
+    );
+    wait_written(&app);
+    let report = simulator.report();
+    let after: Vec<_> = watched.iter().map(|(_, dir)| snapshot(dir)).collect();
+    simulator.finish();
+
+    assert_eq!(report.texte, "Bonjour. ", "le texte est écrit");
+    for (moment, (connections, _)) in [
+        ("pendant l'écoute", during_listening),
+        ("juste avant l'arrêt", before_stop),
+    ] {
+        assert!(connections.is_empty(), "{moment} : réseau {connections:?}");
+    }
+    for (((name, _), before), after) in watched.iter().zip(&before).zip(&after) {
+        assert_eq!(changed(before, after), Vec::<PathBuf>::new(), "{name}");
+    }
 }
 
 // @spec dictee.montrer-l-etat-dans-l-icone.retour-au-repos

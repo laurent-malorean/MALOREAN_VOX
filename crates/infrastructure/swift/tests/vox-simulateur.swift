@@ -1,7 +1,8 @@
 // Appui de test : envoie des événements simulés du clavier (CGEvent), écrits d'avance, ligne par ligne sur l'entrée
 // standard. Usage : vox-simulateur <Cible.app> [arguments de la cible…]
 // Met d'abord l'application cible au premier plan et refuse d'envoyer quoi que ce soit si elle n'y est pas.
-// La ligne « ouvrir-cible [arguments…] » ouvre une seconde instance de la cible et attend qu'elle passe au premier plan.
+// La ligne « ouvrir-cible [arguments…] » ouvre une seconde instance de la cible et attend qu'elle passe au premier plan ;
+// « activer-cible <n> » remet au premier plan l'instance n (0 : la première ouverte), par l'accessibilité, et l'attend.
 // Écrit « pret » quand la cible est au premier plan, puis « fait » après chaque ligne « synchro ».
 // Lignes : « presser <code> [indicateurs…] », « relacher <code> [indicateurs…] », « repeter <code> [indicateurs…] »,
 // « attendre <ms> », « synchro », « ouvrir-cible [arguments…] ». Le code peut s'écrire « car:<caractère> » : la touche qui donne ce caractère sans
@@ -173,6 +174,26 @@ func openTarget(_ arguments: [String]) {
     wait(0.3)
 }
 
+/// Attend (10 s au plus) que `target` soit au premier plan, puis laisse 0,3 s à sa fenêtre pour prendre les touches.
+func waitFront(_ target: NSRunningApplication) {
+    func isFront() -> Bool {
+        NSWorkspace.shared.frontmostApplication?.processIdentifier == target.processIdentifier
+    }
+    let deadline = Date().addingTimeInterval(10)
+    while Date() < deadline && !isFront() { wait(0.05) }
+    guard isFront() else { fail("l'application cible n'est pas au premier plan : rien n'est envoyé") }
+    wait(0.3)
+}
+
+/// Remet l'instance `target` de la cible au premier plan, par l'accessibilité (une application en arrière-plan ne
+/// peut pas en activer une autre par AppKit).
+func activateTarget(_ target: NSRunningApplication) {
+    let element = AXUIElementCreateApplication(target.processIdentifier)
+    let status = AXUIElementSetAttributeValue(element, kAXFrontmostAttribute as CFString, kCFBooleanTrue)
+    guard status == .success else { fail("cible impossible à remettre au premier plan : \(status.rawValue)") }
+    waitFront(target)
+}
+
 openTarget(Array(CommandLine.arguments.dropFirst(2)))
 say("pret")
 
@@ -203,6 +224,11 @@ while let line = readLine() {
         selectLayout(words[1])
     case "ouvrir-cible":
         openTarget(Array(words.dropFirst()))
+    case "activer-cible":
+        guard words.count == 2, let index = Int(words[1]), cibles.indices.contains(index) else {
+            fail("ligne illisible : \(line)")
+        }
+        activateTarget(cibles[index])
     case "presser", "relacher", "repeter":
         guard words.count >= 2, let code = parseCode(words[1]) else { fail("ligne illisible : \(line)") }
         var flags: UInt64 = 0

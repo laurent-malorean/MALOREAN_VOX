@@ -30,17 +30,22 @@ const STOP_LIMIT_MS: u64 = 2_000;
 const FINISH_POLL: Duration = Duration::from_millis(5);
 /// Dossier où l'application gardera ses réglages, sous le dossier personnel. Hypothèse de ce test : la fonction
 /// Réglages ne l'a pas encore nommé (revue des spécifications, `dictee.ecrire.rien-garde`).
-const SETTINGS_DIR: &str = "Library/Application Support/MALOREAN_VOX";
+pub(crate) const SETTINGS_DIR: &str = "Library/Application Support/MALOREAN_VOX";
 
 /// Le fichier audio des tests, produit par `say` dans `tmp/` du projet (jamais suivi par Git).
 pub(crate) fn voice_file(name: &str) -> PathBuf {
+    voice_file_saying(name, SPEECH)
+}
+
+/// Comme `voice_file`, la voix disant `speech`.
+pub(crate) fn voice_file_saying(name: &str, speech: &str) -> PathBuf {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tmp/tests-moteur");
     std::fs::create_dir_all(&dir).expect("dossier des fichiers audio");
     let path = dir.join(format!("{name}-{}.aiff", std::process::id()));
     let status = Command::new("say")
         .args(["-v", VOICE, "-o"])
         .arg(&path)
-        .arg(SPEECH)
+        .arg(speech)
         .status()
         .expect("say lancé");
     assert!(status.success(), "say -v {VOICE} : {status}");
@@ -280,7 +285,7 @@ fn an_unsupported_language_is_a_failure_then_the_end() {
 }
 
 /// Relevé de `lsof` pour le programme : connexions réseau, et fichiers ordinaires ouverts en écriture.
-fn open_files(pid: u32) -> (Vec<String>, Vec<String>) {
+pub(crate) fn open_files(pid: u32) -> (Vec<String>, Vec<String>) {
     let pid = pid.to_string();
     let network = Command::new("lsof")
         .args(["-n", "-P", "-a", "-p", &pid, "-i"])
@@ -322,7 +327,7 @@ fn written_regular_files(fields: &str) -> Vec<String> {
 }
 
 /// Chaque fichier sous `dir` (sous-dossiers compris) avec sa date de modification ; rien si le dossier manque.
-fn snapshot(dir: &Path) -> BTreeMap<PathBuf, Option<SystemTime>> {
+pub(crate) fn snapshot(dir: &Path) -> BTreeMap<PathBuf, Option<SystemTime>> {
     let mut files = BTreeMap::new();
     let mut pending = vec![dir.to_path_buf()];
     while let Some(current) = pending.pop() {
@@ -346,7 +351,7 @@ fn snapshot(dir: &Path) -> BTreeMap<PathBuf, Option<SystemTime>> {
 }
 
 /// Les fichiers créés ou modifiés entre deux relevés.
-fn changed(
+pub(crate) fn changed(
     before: &BTreeMap<PathBuf, Option<SystemTime>>,
     after: &BTreeMap<PathBuf, Option<SystemTime>>,
 ) -> Vec<PathBuf> {

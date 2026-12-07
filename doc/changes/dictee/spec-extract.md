@@ -366,7 +366,7 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 - Quand l'utilisateur tapote le raccourci de dictée
 - Alors les 2 000 caractères sont écrits une seule fois, sans coupure ni répétition
 - Niveau : 2 (cas d'usage, faux écrivain lent) et 3 (adaptateur : application cible)
-- Test : ✅ crates/application/tests/dicter/arreter.rs
+- Test : ✅ crates/application/tests/dicter/arreter.rs, crates/infrastructure/tests/mac/ecriture.rs
 
 ##### dictee.arreter.tapotement-pendant-l-ecriture-ignore
 - Étant donné l'écriture en cours d'un texte reconnu de 2 000 caractères

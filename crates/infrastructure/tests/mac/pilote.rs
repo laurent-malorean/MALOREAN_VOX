@@ -98,7 +98,7 @@ pub(crate) fn frontmost() -> (u32, String) {
 }
 
 /// Le paquet de l'application d'essai.
-fn essais_app() -> PathBuf {
+pub(crate) fn essais_app() -> PathBuf {
     let app =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/app-essais/MALOREAN_VOX.app");
     assert!(

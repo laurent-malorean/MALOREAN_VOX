@@ -63,6 +63,8 @@ pub(crate) struct Simulator {
     input: ChildStdin,
     output: BufReader<ChildStdout>,
     report: Option<PathBuf>,
+    /// Les relevés des instances de la cible ouvertes ensuite (`open_reported_target`).
+    other_reports: Vec<PathBuf>,
 }
 
 /// Ce que l'application cible a relevé.
@@ -124,6 +126,7 @@ impl Simulator {
             input,
             output,
             report,
+            other_reports: Vec::new(),
         };
         assert_eq!(
             simulator.next_line(),
@@ -151,6 +154,12 @@ impl Simulator {
     /// Le relevé de l'application cible, une fois reçus tous les événements postés avant cet appel.
     pub(crate) fn report(&mut self) -> Report {
         let fifo = self.report.clone().expect("cible lancée avec son relevé");
+        self.report_of(fifo)
+    }
+
+    /// Le relevé écrit dans `fifo` par l'instance de la cible au premier plan, une fois reçus tous les événements
+    /// postés avant cet appel.
+    pub(crate) fn report_of(&mut self, fifo: PathBuf) -> Report {
         let (sender, received) = channel();
         thread::spawn(move || {
             let mut text = String::new();
@@ -163,6 +172,23 @@ impl Simulator {
             .expect("relevé de la cible reçu")
             .expect("relevé lu");
         serde_json::from_str(line.trim_end()).expect("relevé lisible")
+    }
+
+    /// Ouvre une seconde instance de la cible, de forme `forme` et de titre `title`, avec son propre relevé, et attend
+    /// qu'elle passe au premier plan ; rend le fifo de son relevé (`report_of`).
+    pub(crate) fn open_reported_target(&mut self, forme: &str, title: &str) -> PathBuf {
+        let fifo = fifo_path();
+        let releve = fifo.to_str().expect("chemin UTF-8").to_owned();
+        self.play(&[Line(format!(
+            "ouvrir-cible --forme {forme} --releve {releve} --titre {title}"
+        ))]);
+        self.other_reports.push(fifo.clone());
+        fifo
+    }
+
+    /// Remet au premier plan l'instance `index` de la cible (0 : la première ouverte) et attend qu'elle y soit.
+    pub(crate) fn activate_target(&mut self, index: usize) {
+        self.play(&[Line(format!("activer-cible {index}"))]);
     }
 
     /// Met `text` seul dans le presse-papiers.
@@ -201,9 +227,10 @@ impl Simulator {
             mut child,
             input,
             report,
+            other_reports,
             ..
         } = self;
-        if let Some(fifo) = report {
+        for fifo in report.into_iter().chain(other_reports) {
             fs::remove_file(fifo).ok();
         }
         drop(input);

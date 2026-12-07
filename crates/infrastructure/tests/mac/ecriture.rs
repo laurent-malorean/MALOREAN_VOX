@@ -1,13 +1,16 @@
 //! Niveau 3 : la frappe réelle par `vox-clavier` (`SwiftKeyboard`, `SwiftTextWriter`) et la saisie sécurisée lue par
 //! `vox-clavier secure-input` (`SwiftSecureInput`), vers l'application cible de test. Le texte reconnu passe par le
 //! texte à écrire du domaine, comme dans le cas d'usage. Les parties de ces critères qui tiennent au cas d'usage (message
-//! montré, écrivain jamais appelé en saisie sécurisée) sont prouvées au niveau 2 ; leur preuve de bout en bout revient
-//! à l'étape « Intégration ».
+//! montré, retour au repos, frappe pendant l'écriture) sont prouvées avec la dictée assemblée (`assemblee`) : le cas
+//! d'usage branché sur ces adaptateurs réels, l'arrêt demandé comme par le menu de l'icône, l'affichage par un faux.
 //! Chaque test remet la disposition du clavier, le presse-papiers, les touches tenues (fin de `vox-simulateur`, même
 //! après un échec) et la saisie sécurisée (`SecureInputHolder`).
 
+use crate::assemblee::{Assembled, ON_SCREEN, Shown, WRITING_LIMIT, engine_fixing};
 use crate::support::{Line, SecureInputHolder, Simulator, Typist, line};
+use crate::tap;
 use application::ports::SecureInputState;
+use domain::dictation::{IconState, Notice, PanelView};
 use domain::writing::{SecureInput, WriteOutcome};
 use infrastructure::keyboard::swift_secure_input::SwiftSecureInput;
 use std::process::Command;
@@ -327,4 +330,128 @@ fn a_secure_input_held_by_another_program_blocks_the_typing() {
     simulator.finish();
     assert_eq!(report.recues, "", "l'application cible ne reçoit rien");
     assert_eq!(report.texte, "");
+}
+
+/// La dictée assemblée avec l'écrivain et la saisie sécurisée réels ; le faux moteur fixe `fixed`. Rend aussi
+/// l'identifiant du `vox-clavier` en cours.
+fn real_dictation(fixed: &str) -> (Assembled, u32) {
+    Assembled::start(
+        engine_fixing(fixed),
+        |keyboard| Box::new(keyboard.text_writer()),
+        Box::new(SwiftSecureInput::vox_clavier()),
+    )
+}
+
+fn notice(notice: Notice) -> Shown {
+    Shown::Panel(PanelView::Notice(notice))
+}
+
+// @spec dictee.ecrire.programme-du-clavier-absent
+#[test]
+#[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
+fn a_typing_program_killed_during_the_listening_shows_the_write_message_and_the_dictation_goes_on()
+{
+    let mut simulator = Simulator::with_target("texte");
+    let (dictation, keyboard) = real_dictation("Bonjour.");
+    dictation.start_listening();
+    let killed = Command::new("kill")
+        .args(["-9", &keyboard.to_string()])
+        .status()
+        .expect("kill");
+    assert!(killed.success());
+
+    // Arrêt aussitôt, avant la relance de l'écoute du clavier (1 s).
+    let shown = dictation.stop_and_wait_idle();
+
+    assert!(
+        shown.contains(&notice(Notice::WriteFailed)),
+        "message « Le texte n'a pas pu être écrit. » : {shown:?}"
+    );
+    let report = simulator.report();
+    assert_eq!(report.recues, "", "l'application cible ne reçoit rien");
+    assert_eq!(report.texte, "");
+    // L'application tourne toujours : l'écoute du clavier est relancée et une nouvelle dictée démarre.
+    dictation
+        .keyboard_started
+        .recv_timeout(std::time::Duration::from_secs(10))
+        .expect("écoute du clavier relancée");
+    dictation.start_listening();
+    simulator.finish();
+}
+
+// @spec dictee.refuser-en-saisie-securisee.mot-de-passe
+// @spec dictee.refuser-en-saisie-securisee.champ-reste-vide
+#[test]
+#[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
+fn a_dictation_stopped_in_a_password_field_writes_nothing_and_shows_the_password_message() {
+    let mut simulator = Simulator::with_target("mot-de-passe");
+    let clipboard = simulator.clipboard();
+    let (dictation, _) = real_dictation("secret");
+    dictation.start_listening();
+
+    let shown = dictation.stop_and_wait_idle();
+
+    assert!(
+        shown.contains(&notice(Notice::SecureInputRefused)),
+        "message « Champ de mot de passe : rien n'a été écrit. » : {shown:?}"
+    );
+    let report = simulator.report();
+    assert_eq!(simulator.clipboard(), clipboard, "presse-papiers inchangé");
+    simulator.finish();
+    assert_eq!(
+        report.mot_de_passe, "",
+        "champ de mot de passe toujours vide"
+    );
+    assert_eq!(report.recues, "", "aucune frappe reçue par la fenêtre");
+}
+
+// @spec dictee.refuser-en-saisie-securisee.tenue-par-une-autre-application
+#[test]
+#[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
+fn a_dictation_stopped_while_another_program_holds_secure_input_writes_nothing_and_shows_the_password_message()
+ {
+    let mut simulator = Simulator::with_target("texte");
+    let holder = SecureInputHolder::start();
+    let (dictation, _) = real_dictation("Bonjour.");
+    dictation.start_listening();
+
+    let shown = dictation.stop_and_wait_idle();
+
+    let report = simulator.report();
+    drop(holder);
+    simulator.finish();
+    assert!(
+        shown.contains(&notice(Notice::SecureInputRefused)),
+        "message « Champ de mot de passe : rien n'a été écrit. » : {shown:?}"
+    );
+    assert_eq!(report.recues, "", "l'application cible ne reçoit rien");
+    assert_eq!(report.texte, "");
+}
+
+// @spec dictee.arreter.tapotement-pendant-l-ecriture
+#[test]
+#[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
+fn a_tap_of_the_shortcut_during_the_writing_leaves_the_two_thousand_characters_written_once() {
+    let text = long_text();
+    let mut simulator = Simulator::with_target("texte");
+    let (dictation, _) = real_dictation(&text);
+    dictation.start_listening();
+    dictation.requests.stop();
+    dictation.wait_for(&Shown::Panel(PanelView::Hidden), ON_SCREEN);
+
+    simulator.play(&tap(54, "cmd-right"));
+
+    let after_tap = dictation.wait_for(&Shown::Icon(IconState::Idle), WRITING_LIMIT);
+    let report = simulator.report();
+    let later: Vec<Shown> = dictation.shown.try_iter().collect();
+    simulator.finish();
+    assert_eq!(report.texte, format!("{text} "), "écrits une seule fois");
+    assert_eq!(report.recues, format!("{text} "), "aucune frappe en plus");
+    for shown in after_tap.iter().chain(&later) {
+        assert_ne!(
+            *shown,
+            Shown::Panel(PanelView::Listening),
+            "aucune dictée ne démarre"
+        );
+    }
 }

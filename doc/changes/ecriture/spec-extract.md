@@ -47,7 +47,7 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Alors le texte reconnu s'écrit dans l'application cible B
 - Et l'application cible A ne reçoit rien
 - Niveau : 4 (bout en bout : deux applications cibles)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.ecrire.reglages-de-vox
 - Étant donné les Réglages de MALOREAN_VOX au premier plan, avec le curseur dans un de leurs champs de texte
@@ -105,7 +105,7 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Alors aucun fichier n'a été créé ni modifié dans le dossier où l'application garde ses réglages, ni dans le dossier de l'application installée, ni dans le dossier temporaire de l'utilisateur
 - Et le programme du moteur de dictée n'a ouvert aucune connexion réseau
 - Niveau : 3 (adaptateur : relevé des fichiers et des connexions du programme du moteur de dictée)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.ecrire.retour-a-la-ligne
 - Étant donné l'application cible au premier plan, avec le curseur dans un champ de plusieurs lignes qui compte les frappes de la touche Entrée, et le texte reconnu « Ligne un. » suivi d'un retour à la ligne, puis « Ligne deux. »
