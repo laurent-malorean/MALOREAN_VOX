@@ -128,7 +128,11 @@ mutation() {
   local copy
   copy="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/tmp/mutants-copie"
   mkdir -p "$copy"
-  TMPDIR="$copy" cargo mutants --package domain --package application --output "$out" --no-shuffle || status=$?
+  # --cap-lints true : un mutant qui ne déclenche qu'un avertissement (-D warnings) est jugé par les tests au lieu
+  # d'être écarté comme non viable ; plus de mutants réellement testés, contrôle plus strict (droit donné par l'humain, 07/12).
+  # --test-tool nextest : l'outil par défaut échoue déjà sur le code non modifié (tests de documentation de macos).
+  TMPDIR="$copy" cargo mutants --package domain --package application --output "$out" --no-shuffle \
+    --cap-lints true --test-tool nextest || status=$?
   local caught missed
   if [ ! -f "$out/mutants.out/outcomes.json" ]; then
     [ "$(jq length "$out/mutants.out/mutants.json")" -eq 0 ] || fail "mutation sans résultat (code $status)"
