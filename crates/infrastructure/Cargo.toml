@@ -1,0 +1,12 @@
+[package]
+name = "infrastructure"
+description = "Adaptateurs de MALOREAN_VOX : programmes Swift (voix, clavier, frappe), réglages en JSON, horloge."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

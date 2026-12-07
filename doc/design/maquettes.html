@@ -224,9 +224,9 @@ function reglages(o = {}) {
   const lMsg = o.launchMsg ? `${ico.warn(12)}<span>${X("Impossible d'activer le lancement à l'ouverture de session.", q)}</span>` : '';
   const box = on => `<span class="box${on ? ' on' : ''}">${on ? ico.tick : ''}</span>`;
   const popupMenu = (items, selected, top) => `<div class="menu" style="left:${20 + 16 + 180 + 12 + 56 - 22}px; top:${top}px; min-width:262px;">${items.map(x => x === '-' ? '<div class="msep"></div>' : `<div class="mi${x === selected ? ' hl' : ''}">${x === selected ? '<span class="check">✓</span>' : ''}${x}</div>`).join('')}</div>`;
-  let overlay = '';
-  if (o.open === 'langue') overlay = popupMenu(['Deutsch (Deutschland)', 'English (United States)', 'Français (France)'], langue, 20 + 114 + 16 + 8 - 2 * 22 - 2);
-  if (o.open === 'micro') overlay = popupMenu(['Micro de macOS', '-', 'Micro USB', 'Casque Bluetooth'], micro, 20 + 114 + 16 + 40 + 8 - 5);
+  let menuOuvert = '';
+  if (o.open === 'langue') menuOuvert = popupMenu(['Deutsch (Deutschland)', 'English (United States)', 'Français (France)'], langue, 20 + 114 + 16 + 8 - 2 * 22 - 2);
+  if (o.open === 'micro') menuOuvert = popupMenu(['Micro de macOS', '-', 'Micro USB', 'Casque Bluetooth'], micro, 20 + 114 + 16 + 40 + 8 - 5);
   const body = `
     <div class="group">
       <div class="row"><span class="lbl">${X('Raccourci', q)}</span><span class="ctlcol"><span class="shortcut${o.waiting ? ' wait' : ''}">${sc}</span></span></div>
@@ -244,7 +244,7 @@ function reglages(o = {}) {
     </div>
     <div class="group" style="margin-top:16px">
       <div class="row" style="min-height:48px"><span class="btn">${X("Ouvrir l'accueil", q)}</span><span class="help">${P(X('Autorisations micro et accessibilité', q))}</span></div>
-    </div>${overlay}`;
+    </div>${menuOuvert}`;
   return win('Réglages', 560, 460, body);
 }
 

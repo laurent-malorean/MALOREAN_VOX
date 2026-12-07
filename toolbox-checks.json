@@ -1,7 +1,9 @@
 {
   "doc_dir": "doc",
   "test_paths": [
-    "tests"
+    "crates/*/tests",
+    "crates/*/src/*tests.rs",
+    "scripts/tests"
   ],
   "exclude_dirs": [
     "tmp",
@@ -10,5 +12,7 @@
   ],
   "exclude_globs": [],
   "mutation_paths": [],
-  "commit_commands": []
+  "commit_commands": [
+    "scripts/ci.sh"
+  ]
 }

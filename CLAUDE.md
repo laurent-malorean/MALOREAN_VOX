@@ -35,9 +35,9 @@
 - Stratégie de test : `doc/tests/strategie.md`
 - Décisions : `doc/changes/archive/`
 - Changements : `doc/changes/` (en cours), `doc/changes/archive/` (livrés)
-- Architecture, volumes et budgets : `doc/architecture.md` (à écrire)
+- Architecture, volumes et budgets : `doc/architecture.md`
 - Sécurité : `doc/security.md` (à écrire)
-- Démarrage : `doc/bootstrap.md` (à écrire)
+- Démarrage : `doc/bootstrap.md`
 - Moteur de dictée repris de MALOREAN_NOTES (AGPL-3.0-or-later), lu depuis `tmp/ref/MALOREAN_NOTES`.
 
 ## Règles critiques
@@ -63,7 +63,11 @@ L'agent décide seul : écran classique assemblé avec les composants et patrons
 
 ## Commandes
 
-À fixer avec le squelette (Rust, espace de travail Cargo, programme Swift du moteur).
+- Barrière de commit : `scripts/ci.sh` (aussi lancée par le hook git ; documentation seule : contrôles communs seulement ; code inchangé : rien ne se rejoue).
+- Fin de fonction : `scripts/ci.sh --fonction` (ajoute les tests des niveaux 3 et 4, sur le Mac de développement).
+- Livraison : `scripts/ci.sh --livraison` (ajoute la mutation du code métier).
+- Sens des dépendances : `scripts/controle-graphe.sh`.
+- Hook : `git config core.hooksPath tools/toolbox-checks`.
 - Contrôles communs : `python3 tools/toolbox-checks/toolbox_checks.py commit` (lancé par le hook git)
 - Livraison d'un changement : `python3 tools/toolbox-checks/toolbox_checks.py release doc/changes/<nom> --archive`
 

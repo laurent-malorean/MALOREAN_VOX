@@ -1,0 +1,12 @@
+[package]
+name = "application"
+description = "Cas d'usage de MALOREAN_VOX et ports vers le système."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

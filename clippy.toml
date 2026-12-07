@@ -1,0 +1,14 @@
+too-many-lines-threshold = 60
+# Budget de la boîte à outils : complexité cognitive ≤ 15 (doc/toolbox/developer/archi/architecture.md, règle 6).
+cognitive-complexity-threshold = 15
+# Budget de la boîte à outils : paramètres ≤ 5.
+too-many-arguments-threshold = 6
+# Un test qui échoue s'arrête : `unwrap`, `expect` et `panic` restent interdits hors des tests.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+# L'heure se lit par le port de l'horloge, pour que les tests maîtrisent le temps (silence, tapotement, message).
+disallowed-methods = [
+  { path = "std::time::SystemTime::now", reason = "utiliser le port de l'horloge" },
+  { path = "std::time::Instant::now", reason = "utiliser le port de l'horloge" },
+]
