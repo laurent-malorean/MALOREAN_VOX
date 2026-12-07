@@ -5,7 +5,8 @@ Tenu par la session principale (`/change`) : une ligne à la fin de chaque étap
 | Étape | Agent | Début | Fin | Durée (min) | Résultat |
 |---|---|---|---|---|---|
 | Proposition | session principale | 18:54 | 18:54 | 0 | écrite |
-| QA, préparation | qa | 18:54 | — | 0 | en cours |
+| QA, préparation | qa | 18:54 | 18:59 | 0 | 46 critères ajoutés, plan de test ; format de « déjà autorisé » et inscription dans la liste Accessibilité à trancher |
+| Architecte | architect | 18:59 | — | 0 | en cours |
 
 ## Totaux
 - Durée totale : <min> ; dont attente de l'humain : <min>

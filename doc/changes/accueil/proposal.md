@@ -10,6 +10,7 @@ Sixième fonction de la V1 : l'accueil. L'ouvrir au lancement quand une autorisa
 - `accueil.suivre`
 - `accueil.conclure`
 - `reglages.rouvrir-l-accueil`
+- `interface.parler-la-langue-du-mac`
 
 ## Confrontation
 - Concepts et règles touchés : Accueil, Autorisation (accessibilité, micro), Fichier des réglages (champ « déjà autorisé »), Raccourci de dictée (texte de conclusion), Écoute du clavier (mise en route après l'accord).

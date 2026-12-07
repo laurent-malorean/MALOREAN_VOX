@@ -621,6 +621,41 @@ Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages, le systè
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité ; prouvé avec la fonction Accueil)
 - Test : ❌ aucun
 
+##### reglages.rouvrir-l-accueil.deja-ouvert
+- Étant donné l'application construite lancée avec les deux autorisations accordées, l'accueil ouvert depuis les Réglages, puis caché derrière la fenêtre d'une autre application au premier plan
+- Quand l'utilisateur ramène les Réglages au premier plan par « Réglages… » et choisit de nouveau « Ouvrir l'accueil »
+- Alors MALOREAN_VOX est au premier plan avec la fenêtre « Accueil » devant, une seule fenêtre d'accueil est ouverte, et la fenêtre « Réglages » reste ouverte
+- Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité)
+- Test : ❌ aucun
+
+##### reglages.rouvrir-l-accueil.au-clavier
+- Étant donné l'application construite lancée avec les deux autorisations accordées, les Réglages ouverts au premier plan et l'accueil fermé
+- Quand l'utilisateur presse Tab jusqu'au bouton « Ouvrir l'accueil », puis Espace
+- Alors une fenêtre « Accueil » s'ouvre devant les Réglages, la fenêtre « Réglages » reste ouverte et aucun réglage ne change
+- Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité, événements simulés)
+- Test : ❌ aucun
+
+##### reglages.rouvrir-l-accueil.pendant-l-attente-d-un-geste
+- Étant donné les Réglages ouverts, le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur clique sur « Ouvrir l'accueil »
+- Alors l'attente d'un geste prend fin sans changer le raccourci de dictée (« ⌘ droite », aucun message), et l'accueil s'ouvre
+- Niveau : 2 (cas d'usage, faux d'interface)
+- Test : ❌ aucun
+
+##### reglages.rouvrir-l-accueil.sans-autorisation
+- Étant donné les Réglages ouverts, l'autorisation micro jamais demandée et l'autorisation accessibilité non accordée, l'accueil fermé par l'utilisateur après le lancement
+- Quand l'utilisateur choisit « Ouvrir l'accueil »
+- Alors l'accueil s'ouvre et montre les deux autorisations non accordées avec les boutons « Autoriser le micro » et « Ouvrir les réglages d'accessibilité », et aucune demande d'accès au micro n'est faite par ce choix
+- Niveau : 2 (cas d'usage, faux état des autorisations, faux service des autorisations, faux d'interface)
+- Test : ❌ aucun
+
+##### reglages.rouvrir-l-accueil.nouvelle-version-rouverte
+- Étant donné un fichier des réglages qui garde « déjà autorisé », l'autorisation accessibilité non accordée, l'accueil ouvert au lancement avec le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. », puis fermé par l'utilisateur
+- Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages
+- Alors l'accueil montre de nouveau ce message, tant que l'autorisation accessibilité n'est pas accordée
+- Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations, faux d'interface)
+- Test : ❌ aucun
+
 ### reglages.ouvrir-une-seule-fenetre
 Quand l'utilisateur choisit « Réglages… » dans le menu de l'icône, le système doit montrer la fenêtre des Réglages, une seule à la fois.
 

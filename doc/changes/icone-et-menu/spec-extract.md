@@ -304,6 +304,29 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Niveau : 4 (bout en bout, menu lu par l'accessibilité)
 - Test : ❌ aucun
 
+##### interface.parler-la-langue-du-mac.accueil-dans-les-six-langues
+- Étant donné chacune des six langues de l'interface
+- Quand les textes de l'accueil sont lus dans son catalogue
+- Alors le titre de la fenêtre (« Accueil »), le titre « Bienvenue dans MALOREAN_VOX », les quatre phrases d'état des autorisations, les trois boutons (« Autoriser le micro », « Ouvrir les réglages du micro », « Ouvrir les réglages d'accessibilité »), le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. », les deux phrases de conclusion et le bouton « Ouvrir l'accueil » des Réglages y ont chacun un texte non vide, sans espace au début ni à la fin
+- Et chacune des deux phrases de conclusion contient exactement une fois la place du raccourci de dictée, et le nom MALOREAN_VOX figure tel quel, non traduit, dans le titre et le message de nouvelle version
+- Et les trois boutons de l'accueil ont trois textes différents
+- Niveau : 1 (catalogues des textes)
+- Test : ❌ aucun
+
+##### interface.parler-la-langue-du-mac.conclusion-avec-le-raccourci
+- Étant donné chacune des six langues de l'interface et le raccourci de dictée « ⌃⌥⇧⌘F5 »
+- Quand la conclusion de l'accueil est formée
+- Alors elle contient « ⌃⌥⇧⌘F5 » exactement une fois, tel quel, et aucune marque de paramètre (`%@`, `{}`) n'y reste
+- Niveau : 1 (catalogues des textes)
+- Test : ❌ aucun
+
+##### interface.parler-la-langue-du-mac.accueil-en-italien
+- Étant donné l'application construite lancée avec la langue préférée `it-IT` et les deux autorisations accordées
+- Quand l'utilisateur ouvre l'accueil depuis les Réglages
+- Alors le titre « Bienvenue dans MALOREAN_VOX » et la conclusion, lus par l'accessibilité, sont ceux du catalogue italien : conclusion de la touche seule (« tapotez »), avec le raccourci de dictée par défaut écrit comme le montre le contrôle « Raccourci » des Réglages en italien
+- Niveau : 4 (bout en bout, Réglages et accueil lus par l'accessibilité)
+- Test : ❌ aucun
+
 ## Règles de l'ontologie appliquées
 
 Aucune.
