@@ -13,7 +13,7 @@ pub struct SystemClock {
 impl SystemClock {
     /// Une horloge qui part de zéro maintenant.
     #[must_use]
-    // exception: clippy::disallowed_methods — adaptateur du port de l'horloge, seul lecteur de l'heure du système
+    // exception: clippy::disallowed_methods — adaptateur du port de l'horloge, seul lecteur de l'heure du système — revoir: 2027-03-01
     #[expect(clippy::disallowed_methods, reason = "adaptateur du port de l'horloge")]
     pub fn new() -> Self {
         Self {

@@ -2,6 +2,7 @@
 
 use domain::writing::TextToWrite;
 use proptest::prelude::*;
+use proptest::test_runner::FileFailurePersistence;
 
 /// Lettres, accents, émoji, espaces ordinaires et insécables, séparateurs et caractères de contrôle mêlés.
 const MIXED: &str = "[aé😀 \\x{a0}\\x{202f}\\t\\n\\r\\x{b}\\x{c}\\x{85}\\x{2028}\\x{2029}\\x{0}\\x{1b}\\x{7f}\\x{9f}]{0,16}";
@@ -14,6 +15,13 @@ fn is_separator(c: char) -> bool {
 }
 
 proptest! {
+    // Graines de ce fichier seulement, à côté de lui (`proprietes.regressions`) : les fichiers de propriétés des
+    // autres dossiers portent le même nom et partageaient sinon un seul fichier de graines.
+    #![proptest_config(ProptestConfig {
+        failure_persistence: Some(Box::new(FileFailurePersistence::WithSource("regressions"))),
+        ..ProptestConfig::default()
+    })]
+
     // @rule ecriture.espace-finale
     #[test]
     fn the_text_starts_without_blank_and_ends_with_exactly_one_space(recognized in MIXED) {

@@ -58,7 +58,7 @@ fn the_permissions_are_read_from_macos_without_asking_and_without_keeping_them()
     assert_eq!(SystemPermissions.current(), read);
 }
 
-// exception: unsafe_code — lecture témoin, faite par le test lui-même, de la constante d'AVFoundation et de AXIsProcessTrusted
+// exception: unsafe_code — lecture témoin, faite par le test lui-même, de la constante d'AVFoundation et de AXIsProcessTrusted — revoir: 2027-03-01
 #[expect(
     unsafe_code,
     reason = "lecture témoin de l'état réel des autorisations"

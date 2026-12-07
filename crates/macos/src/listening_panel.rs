@@ -1,7 +1,7 @@
 //! `ListeningPanel` : la fenêtre du panneau d'écoute. Panneau non activant, sans bordure, de niveau flottant : il ne
 //! devient jamais fenêtre clé et ne prend jamais le focus (`panneau-d-ecoute.sans-focus`, seul endroit). Il applique
 //! ce que décident `presentation` (contenu) et `panel_layout` (taille, place) ; il ne décide de rien.
-// exception: unsafe_code — appels d'AppKit par objc2 (méthodes générées depuis les en-têtes d'Apple, non sûres)
+// exception: unsafe_code — appels d'AppKit par objc2 (méthodes générées depuis les en-têtes d'Apple, non sûres) — revoir: 2027-03-01
 #![expect(unsafe_code, reason = "appels d'AppKit par objc2")]
 
 use crate::accessibility_ids;

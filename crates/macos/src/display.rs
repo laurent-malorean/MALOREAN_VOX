@@ -10,6 +10,7 @@ use application::ports::DictationDisplay;
 use dispatch2::MainThreadBound;
 use domain::dictation::{IconState, MicLevel, PanelView};
 use objc2::MainThreadMarker;
+use objc2_app_kit::NSApplication;
 use std::sync::Arc;
 
 /// Le panneau d'écoute et l'icône de la barre des menus, gardés pour le fil principal.
@@ -68,5 +69,17 @@ impl DictationDisplay for AppKitDisplay {
     fn open_welcome(&self) {
         // L'accueil n'existe pas encore : il vient avec la fonction « Réglages et accueil » (hors périmètre de
         // `doc/changes/dictee/proposal.md`). Un refus faute d'autorisation ne change alors rien à l'écran.
+    }
+
+    fn open_settings(&self) {
+        // La fenêtre des Réglages n'existe pas encore : elle vient avec la fonction « Réglages et accueil » (hors
+        // périmètre de `doc/changes/icone-et-menu/proposal.md`). Le choix de « Réglages… » ne change alors rien à
+        // l'écran.
+    }
+
+    fn quit_application(&self) {
+        // Posté après les appels précédents, donc après le dernier affichage demandé ; demandé par le cas d'usage une
+        // fois tous les moteurs de dictée finis. AppKit termine alors le processus.
+        post(|mtm| NSApplication::sharedApplication(mtm).terminate(None));
     }
 }

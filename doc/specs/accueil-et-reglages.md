@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-148 critères, 27 testés, 121 sans test.
+148 critères, 51 testés, 97 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -904,7 +904,7 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 - Quand l'utilisateur ouvre le menu de l'icône
 - Alors il voit « Démarrer la dictée », « Réglages… » et « Quitter »
 - Niveau : 2 (cas d'usage) et 4 (bout en bout)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs, crates/infrastructure/tests/mac/menu.rs
 
 ##### menu.proposer.quitter-pendant-la-dictee
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
@@ -912,7 +912,7 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 - Alors l'application se termine, avec le programme du moteur de dictée
 - Et l'application cible ne reçoit rien
 - Niveau : 2 (cas d'usage : le faux moteur de dictée reçoit l'arrêt, le faux écrivain ne reçoit rien et la fin de l'application est demandée) et 4 (bout en bout : l'application et le programme du moteur de dictée sont terminés, l'application cible ne reçoit rien)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs, crates/infrastructure/tests/mac/menu.rs
 
 ##### menu.proposer.ordre
 - Étant donné l'application construite lancée et aucune dictée en cours
@@ -920,14 +920,14 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 - Alors le menu, lu par l'accessibilité, contient exactement, dans cet ordre : « Démarrer la dictée », un séparateur, « Réglages… », un séparateur, « Quitter »
 - Et aucun élément n'a d'équivalent clavier
 - Niveau : 4 (bout en bout, menu lu par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/menu.rs
 
 ##### menu.proposer.pendant-la-dictee
 - Étant donné une dictée en écoute
 - Quand l'utilisateur ouvre le menu de l'icône
 - Alors le menu contient, dans cet ordre, « Arrêter la dictée », « Réglages… » et « Quitter » : seul le premier élément a changé, à la même place
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, menu lu par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs, crates/infrastructure/tests/mac/menu.rs
 
 ##### menu.proposer.arreter-pendant-le-demarrage
 - Étant donné une dictée en démarrage (le faux moteur de dictée n'a encore envoyé aucun événement) et les bips désactivés
@@ -935,7 +935,7 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 - Alors le faux moteur de dictée reçoit l'ordre d'arrêt, rien n'est écrit, aucun message n'apparaît
 - Et la dictée revient au repos et le faux menu propose « Démarrer la dictée »
 - Niveau : 2 (cas d'usage, faux moteur, faux écrivain, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs
 
 ##### menu.proposer.arreter-perime
 - Étant donné le menu de l'icône ouvert pendant une dictée en écoute, qui montre « Arrêter la dictée », puis la dictée arrêtée par le silence et son texte reconnu « Bonjour. » écrit avant le choix
@@ -943,14 +943,14 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 - Alors aucune dictée ne démarre : le faux moteur de dictée n'est lancé qu'une fois en tout
 - Et « Bonjour. » a été remis une seule fois au faux écrivain, et la dictée reste au repos
 - Niveau : 2 (cas d'usage, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs
 
 ##### menu.proposer.demarrer-perime
 - Étant donné le menu de l'icône ouvert au repos, qui montre « Démarrer la dictée », puis une dictée démarrée par le raccourci de dictée et en écoute avant le choix
 - Quand l'utilisateur choisit « Démarrer la dictée » dans ce menu
 - Alors la demande est ignorée : la dictée reste en écoute, le faux moteur de dictée n'est lancé qu'une fois et ne reçoit aucun ordre d'arrêt, rien n'est écrit
 - Niveau : 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs
 
 ##### menu.proposer.demarrage-refuse
 - Étant donné l'autorisation micro non accordée et l'autorisation accessibilité accordée
@@ -958,7 +958,7 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 - Alors aucune dictée ne démarre et l'accueil s'ouvre
 - Et la fausse icône reste dans l'état « repos », et le faux menu propose toujours « Démarrer la dictée », « Réglages… » et « Quitter »
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs
 
 ##### menu.proposer.premier-plan-garde
 - Étant donné l'application construite lancée avec le moteur de dictée alimenté par le fichier audio « Bonjour à tous », et l'application cible de test au premier plan avec le curseur dans son champ
@@ -966,7 +966,7 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 - Alors l'application cible reste l'application au premier plan pendant toute la dictée, y compris après chaque choix dans le menu
 - Et son champ reçoit le texte reconnu, suivi d'une espace
 - Niveau : 4 (bout en bout, menu piloté par l'accessibilité, application cible de test)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/menu.rs
 
 ##### menu.proposer.reglages
 - Étant donné aucune dictée en cours
@@ -974,7 +974,7 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 - Alors l'ouverture des Réglages est demandée une fois
 - Et aucune dictée ne démarre et le faux moteur de dictée n'est pas lancé
 - Niveau : 2 (cas d'usage, faux d'ouverture des Réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs
 
 ##### menu.proposer.reglages-pendant-la-dictee
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
@@ -982,14 +982,14 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 - Alors l'ouverture des Réglages est demandée une fois, la dictée reste en écoute et rien n'est écrit
 - Et quand l'utilisateur arrête ensuite la dictée par le raccourci de dictée, « Bonjour. » est remis une seule fois au faux écrivain
 - Niveau : 2 (cas d'usage, faux d'ouverture des Réglages, faux écrivain)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs
 
 ##### menu.proposer.reglages-sans-autorisation
 - Étant donné les autorisations micro et accessibilité non accordées
 - Quand l'utilisateur choisit « Réglages… » dans le menu de l'icône
 - Alors l'ouverture des Réglages est demandée une fois, et l'accueil n'est pas ouvert par ce choix
 - Niveau : 2 (cas d'usage, faux état des autorisations)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs
 
 ##### menu.proposer.quitter-au-repos
 - Étant donné l'application construite lancée et aucune dictée en cours
@@ -997,21 +997,21 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 - Alors l'application se termine en 3 s au plus, l'icône disparaît de la barre des menus, et aucun programme du moteur de dictée n'a été lancé
 - Et le programme de l'écoute du clavier lancé par l'application est terminé, et l'application cible ne reçoit rien
 - Niveau : 2 (cas d'usage : la fin de l'application est demandée, le faux moteur n'est jamais lancé) et 4 (bout en bout : processus relevés après la fin)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs, crates/infrastructure/tests/mac/menu.rs
 
 ##### menu.proposer.quitter-pendant-le-demarrage
 - Étant donné une dictée en démarrage, puis, dans un second essai, une dictée en préparation de la langue, et les bips activés
 - Quand l'utilisateur choisit « Quitter » dans le menu de l'icône
 - Alors dans chaque cas le faux moteur de dictée reçoit l'ordre d'arrêt, rien n'est remis au faux écrivain, aucun bip n'est joué, aucun message n'apparaît, et la fin de l'application est demandée
 - Niveau : 2 (cas d'usage, faux moteur, faux écrivain, faux lecteur de sons)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs
 
 ##### menu.proposer.quitter-sans-bip-ni-message
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. », les bips activés
 - Quand l'utilisateur choisit « Quitter » dans le menu de l'icône
 - Alors aucun bip de fin n'est joué, aucun message n'apparaît, le panneau d'écoute est caché, et rien n'est remis au faux écrivain
 - Niveau : 2 (cas d'usage, faux lecteur de sons, faux d'interface, faux écrivain)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs
 
 ##### menu.proposer.quitter-moteur-qui-ne-s-arrete-pas
 - Étant donné une dictée en écoute avec un faux moteur de dictée qui ignore l'ordre d'arrêt, n'envoie jamais « fin » et garde sa sortie ouverte
@@ -1020,7 +1020,7 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 - Et la boucle de la dictée se termine au plus 2 s après le choix, sans attendre le moteur de dictée : la file des demandes ne reste pas ouverte parce qu'un moteur vit encore
 - Et rien n'est écrit
 - Niveau : 2 (cas d'usage, faux moteur muet, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs
 
 ##### menu.proposer.quitter-sans-programme-orphelin
 - Étant donné l'application construite lancée, une dictée en écoute alimentée par un fichier audio, et l'application cible de test au premier plan
@@ -1028,7 +1028,7 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 - Alors 3 s après le choix, aucun programme du moteur de dictée ni de l'écoute du clavier lancé par l'application ne tourne encore
 - Et l'application cible n'a rien reçu
 - Niveau : 4 (bout en bout, processus relevés par le lanceur de tests)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/menu.rs
 
 ##### menu.proposer.quitter-pendant-l-ecriture
 - Étant donné l'écriture en cours d'un texte reconnu de 2 000 caractères par un faux écrivain lent
@@ -1036,14 +1036,14 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 - Alors les 2 000 caractères sont remis au faux écrivain une seule fois, en entier, et la fin de l'application n'est demandée qu'après la fin de l'écriture
 - Et aucune nouvelle dictée ne démarre
 - Niveau : 2 (cas d'usage, faux écrivain lent)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs
 
 ##### menu.proposer.quitter-pendant-l-ecriture-sans-reponse
 - Étant donné l'écriture en cours par un faux écrivain qui ne répond jamais
 - Quand l'utilisateur choisit « Quitter » dans le menu de l'icône
 - Alors la fin de l'application est demandée au plus 30 s après le début de l'écriture (délai de l'écriture), et le texte n'est jamais remis une seconde fois
 - Niveau : 2 (cas d'usage, faux écrivain muet, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs
 
 ##### menu.proposer.quitter-puis-raccourci
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
@@ -1051,7 +1051,7 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 - Alors aucune nouvelle dictée ne démarre : le faux moteur de dictée n'a été lancé qu'une fois
 - Et rien n'est remis au faux écrivain
 - Niveau : 2 (cas d'usage, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs
 
 ##### menu.proposer.quitter-et-fin-du-moteur-simultanes
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
@@ -1059,14 +1059,14 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 - Alors si « Quitter » arrive le premier, rien n'est remis au faux écrivain et la fin de l'application est demandée
 - Et si « fin » arrive le premier, « Bonjour. » est remis une seule fois au faux écrivain, puis la fin de l'application est demandée après la fin de l'écriture
 - Niveau : 2 (cas d'usage : demandes et événements traités dans l'ordre d'arrivée)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs
 
 ##### menu.proposer.quitter-sans-autorisation
 - Étant donné les autorisations micro et accessibilité non accordées
 - Quand l'utilisateur choisit « Quitter » dans le menu de l'icône
 - Alors la fin de l'application est demandée, l'accueil n'est pas ouvert par ce choix, et aucun moteur de dictée n'est lancé
 - Niveau : 2 (cas d'usage, faux état des autorisations)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs
 
 ### interface.parler-la-langue-du-mac
 Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand, l'anglais, l'espagnol, le français, l'italien ou le portugais du Brésil, et en anglais sinon.
@@ -1120,7 +1120,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Quand l'utilisateur ouvre le menu de l'icône
 - Alors le premier élément du menu, lu par l'accessibilité, est « Avvia dettatura »
 - Niveau : 4 (bout en bout, menu lu par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/menu.rs
 
 ##### interface.parler-la-langue-du-mac.anglais-du-mac
 - Étant donné les langues préférées du Mac `en-GB`, puis `fr-FR`
@@ -1191,12 +1191,14 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Quand l'utilisateur ouvre le menu de l'icône
 - Alors le premier élément du menu, lu par l'accessibilité, est « Start Dictation »
 - Niveau : 4 (bout en bout, menu lu par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/menu.rs
 
 ## Critères de succès
 - Un nouvel utilisateur dicte son premier texte en suivant l'accueil, sans autre aide.
 
-## Hypothèses
+## Choix validés
+Validés le 07/12/2026 par l'agent, droit donné par l'utilisateur ; ceux qui ont un critère sont prouvés par lui, ceux établis par l'essai sont rejoués au test final de l'application.
+
 Établi par l'essai du 07/12/2026 :
 - Un programme qui interroge macOS régulièrement voit l'autorisation accessibilité passer à accordée sans être relancé. Les critères de niveau 2 prouvent ce que l'application en fait.
 - À vérifier à la première installation : la mise en route réelle de l'écoute du clavier après l'accord de l'autorisation accessibilité, dans le même programme, n'est prouvée qu'au niveau 2 (l'accord ne s'automatise pas).
@@ -1218,7 +1220,6 @@ Décidé le 07/12/2026 (design validé, `doc/design/ecrans.md`) :
 - L'accueil reste ouvert quand tout est prêt : c'est l'utilisateur qui le ferme.
 - Les langues de dictée sont listées par ordre alphabétique de leur nom affiché.
 
-## Choix validés
 Choix par défaut ajoutés par le QA du changement `icone-et-menu` le 07/12/2026 (détails délégués par l'utilisateur), chacun prouvé par son critère :
 - Le menu de l'icône a trois éléments séparés par deux séparateurs, sans équivalent clavier ; pendant une dictée, seul le premier change (`menu.proposer.ordre`, `menu.proposer.pendant-la-dictee`).
 - Un choix fait dans un menu ouvert avant un changement d'état vaut pour l'état au moment du choix : « Arrêter la dictée » au repos et « Démarrer la dictée » pendant une dictée sont ignorés (`menu.proposer.arreter-perime`, `menu.proposer.demarrer-perime`).

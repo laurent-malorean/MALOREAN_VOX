@@ -120,8 +120,8 @@ pub trait BeepPlayer {
     fn play(&self, beep: Beep) -> Result<(), BeepUnavailable>;
 }
 
-/// Port de l'affichage de la dictée : panneau d'écoute, icône de la barre des menus (et son menu), accueil. Ne
-/// bloque jamais ; l'ordre des appels est gardé.
+/// Port de l'affichage de la dictée : panneau d'écoute, icône de la barre des menus (et son menu), accueil, Réglages,
+/// fin de l'application. Ne bloque jamais ; l'ordre des appels est gardé.
 pub trait DictationDisplay {
     /// Change ce que montre le panneau d'écoute.
     fn show_panel(&self, view: PanelView);
@@ -131,6 +131,10 @@ pub trait DictationDisplay {
     fn show_icon(&self, state: IconState);
     /// Ouvre l'accueil.
     fn open_welcome(&self);
+    /// Ouvre les Réglages (« Réglages… » dans le menu de l'icône).
+    fn open_settings(&self);
+    /// Termine l'application (« Quitter » dans le menu de l'icône), une fois les moteurs de dictée finis.
+    fn quit_application(&self);
 }
 
 /// Port de l'état des autorisations, lu à chaque demande de démarrage, jamais gardé.

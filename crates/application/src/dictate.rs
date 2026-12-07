@@ -8,7 +8,7 @@ use crate::ports::{
     MicrophoneCatalog, Moment, PermissionsSource, SecureInputState, SettingsStore, TextWriter,
     Transcriber,
 };
-use domain::dictation::{Beep, Dictation, Effect, Request, SessionId, Step};
+use domain::dictation::{Beep, Dictation, DictationState, Effect, Request, SessionId, Step};
 use domain::permission::may_dictate;
 use domain::settings::{Beeps, MicrophoneChoice, MicrophoneId, Settings, microphone_to_open};
 use domain::writing::{TextToWrite, WriteOutcome};
@@ -111,6 +111,10 @@ impl Dictate {
             DictationInput::Tick => {}
         }
         self.finish_engines(now);
+        if self.engine.is_none() && self.stopping.is_empty() {
+            let step = self.dictation.engines_finished();
+            self.apply(step, now);
+        }
     }
 
     /// La plus proche échéance : délai de la dictée (démarrage, silence, message) ou fin forcée d'un moteur de dictée.
@@ -124,10 +128,11 @@ impl Dictate {
     }
 
     /// La boucle du fil de la dictée : attend l'entrée suivante au plus jusqu'à la prochaine échéance, puis fait
-    /// passer le temps. Sans échéance, elle attend la prochaine demande de l'utilisateur. Elle se termine quand la file
-    /// se ferme (application qui quitte).
+    /// passer le temps. Sans échéance, elle attend la prochaine demande de l'utilisateur. Elle se termine dès que la fin
+    /// de l'application est demandée (« Quitter », moteurs de dictée finis ou tués), même si la file reste ouverte, ou
+    /// quand la file se ferme.
     pub fn run(mut self, inputs: Receiver<DictationInput>) {
-        loop {
+        while *self.dictation.state() != DictationState::Quit {
             let next = match self.deadline() {
                 Some(deadline) => inputs.recv_timeout(deadline.since(self.ports.clock.now())),
                 None => inputs.recv().map_err(|_| RecvTimeoutError::Disconnected),
@@ -164,6 +169,8 @@ impl Dictate {
                 Effect::Icon(icon) => self.ports.display.show_icon(icon),
                 Effect::Beep(beep) => self.beep(beep),
                 Effect::Write(session, text) => self.write(session, text, now),
+                Effect::OpenSettings => self.ports.display.open_settings(),
+                Effect::QuitApplication => self.ports.display.quit_application(),
                 Effect::Ended(_) => {}
             }
         }
@@ -212,7 +219,8 @@ impl Dictate {
         }
     }
 
-    /// Oublie les moteurs de dictée finis ; tue ceux qui ne le sont pas à leur échéance.
+    /// Oublie les moteurs de dictée finis ; tue ceux qui ne le sont pas à leur échéance. Une fois aucun moteur de
+    /// dictée vivant, `handle` le dit à la dictée : après « Quitter », c'est la fin de l'application.
     fn finish_engines(&mut self, now: Moment) {
         self.stopping.retain(|engine| {
             if engine.handle.is_finished() {

@@ -1,12 +1,15 @@
 //! Propriétés de la machine d'états sur des suites quelconques d'entrées : au plus une dictée, au plus une écriture
-//! par dictée, aucun effet pour une dictée qui n'est pas celle en cours.
+//! par dictée, aucun effet pour une dictée qui n'est pas celle en cours ; après « Quitter », aucune dictée ne démarre,
+//! rien n'est écrit et la fin de l'application n'est demandée qu'une fois.
 
 use crate::support::at_ms;
 use domain::dictation::{
-    Dictation, DictationState, Effect, EngineEvent, EngineSignal, MicLevel, Request, SessionId,
+    Dictation, DictationState, Effect, EngineEvent, EngineSignal, MicLevel, PanelView, Request,
+    SessionId, Step,
 };
 use domain::writing::WriteOutcome;
 use proptest::prelude::*;
+use proptest::test_runner::FileFailurePersistence;
 use std::collections::HashMap;
 
 #[derive(Debug, Clone)]
@@ -16,6 +19,7 @@ enum Input {
     LaunchFailed(u64),
     Written(u64, WriteOutcome),
     Tick,
+    EnginesFinished,
 }
 
 fn signal() -> impl Strategy<Value = EngineSignal> {
@@ -40,7 +44,9 @@ fn input() -> impl Strategy<Value = Input> {
         prop_oneof![
             Just(Request::Toggle),
             Just(Request::Start),
-            Just(Request::Stop)
+            Just(Request::Stop),
+            Just(Request::OpenSettings),
+            Just(Request::Quit)
         ]
         .prop_map(Input::Request),
         (0_u64..4, signal()).prop_map(|(session, signal)| Input::Engine(session, signal)),
@@ -55,10 +61,39 @@ fn input() -> impl Strategy<Value = Input> {
         )
             .prop_map(|(session, outcome)| Input::Written(session, outcome)),
         Just(Input::Tick),
+        Just(Input::EnginesFinished),
     ]
 }
 
+/// Les effets d'une entrée, et le numéro de dictée auquel elle s'adresse s'il y en a un.
+fn apply(dictation: &mut Dictation, input: Input, now: u64) -> (Step, Option<u64>) {
+    match input {
+        Input::Request(request) => (dictation.request(request, at_ms(now)), None),
+        Input::Engine(session, signal) => (
+            dictation.engine(SessionId(session), signal, at_ms(now)),
+            Some(session),
+        ),
+        Input::LaunchFailed(session) => (
+            dictation.launch_failed(SessionId(session), at_ms(now)),
+            Some(session),
+        ),
+        Input::Written(session, outcome) => (
+            dictation.written(SessionId(session), outcome, at_ms(now)),
+            Some(session),
+        ),
+        Input::Tick => (dictation.tick(at_ms(now)), None),
+        Input::EnginesFinished => (dictation.engines_finished(), None),
+    }
+}
+
 proptest! {
+    // Graines de ce fichier seulement, à côté de lui (`proprietes.regressions`) : les fichiers de propriétés des
+    // autres dossiers portent le même nom et partageaient sinon un seul fichier de graines.
+    #![proptest_config(ProptestConfig {
+        failure_persistence: Some(Box::new(FileFailurePersistence::WithSource("regressions"))),
+        ..ProptestConfig::default()
+    })]
+
     // @rule dictee.une-seule-a-la-fois
     // @rule dictee.tout-arret-ecrit
     #[test]
@@ -72,19 +107,7 @@ proptest! {
             now += advance;
             let before = dictation.state().clone();
             let current = before.session();
-            let (step, addressed) = match input {
-                Input::Request(request) => (dictation.request(request, at_ms(now)), None),
-                Input::Engine(session, signal) => {
-                    (dictation.engine(SessionId(session), signal, at_ms(now)), Some(session))
-                }
-                Input::LaunchFailed(session) => {
-                    (dictation.launch_failed(SessionId(session), at_ms(now)), Some(session))
-                }
-                Input::Written(session, outcome) => {
-                    (dictation.written(SessionId(session), outcome, at_ms(now)), Some(session))
-                }
-                Input::Tick => (dictation.tick(at_ms(now)), None),
-            };
+            let (step, addressed) = apply(&mut dictation, input, now);
             if let Some(session) = addressed && current != Some(SessionId(session)) {
                 prop_assert!(step.is_empty(), "{session} n'est pas la dictée en cours : {step:?}");
                 prop_assert_eq!(dictation.state(), &before);
@@ -103,6 +126,45 @@ proptest! {
                     _ => {}
                 }
             }
+        }
+    }
+
+    // @rule dictee.tout-arret-ecrit
+    // @rule dictee.une-seule-a-la-fois
+    #[test]
+    fn after_quit_no_dictation_starts_nothing_is_written_and_the_end_is_asked_once(
+        before_quit in prop::collection::vec((input(), 0_u64..40_000), 0..30),
+        after_quit in prop::collection::vec((input(), 0_u64..40_000), 1..60)
+    ) {
+        let mut dictation = Dictation::new();
+        let mut now = 0;
+        for (input, advance) in before_quit {
+            now += advance;
+            apply(&mut dictation, input, now);
+        }
+        let mut steps = dictation.request(Request::Quit, at_ms(now));
+        for (input, advance) in after_quit {
+            now += advance;
+            steps.extend(apply(&mut dictation, input, now).0);
+        }
+        for effect in &steps {
+            prop_assert!(
+                !matches!(
+                    effect,
+                    Effect::StartEngine(_)
+                        | Effect::Write(..)
+                        | Effect::Beep(_)
+                        | Effect::Show(PanelView::Notice(_))
+                        | Effect::Icon(_)
+                        | Effect::OpenSettings
+                ),
+                "{:?} après « Quitter »", effect
+            );
+        }
+        let quits = steps.iter().filter(|effect| **effect == Effect::QuitApplication).count();
+        prop_assert!(quits <= 1, "fin de l'application demandée {} fois", quits);
+        if quits == 1 {
+            prop_assert_eq!(dictation.state(), &DictationState::Quit);
         }
     }
 }

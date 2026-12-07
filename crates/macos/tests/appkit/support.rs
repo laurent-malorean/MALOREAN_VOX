@@ -5,8 +5,13 @@ use domain::interface_language::InterfaceLanguage;
 use macos::listening_panel::ListeningPanel;
 use macos::texts::Texts;
 use objc2::rc::Retained;
-use objc2_app_kit::{NSAccessibility, NSView};
-use objc2_foundation::{NSDate, NSNumber, NSRect, NSRunLoop, NSString};
+use objc2::runtime::ProtocolObject;
+use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send};
+use objc2_app_kit::{
+    NSAccessibility, NSApplication, NSApplicationDelegate, NSApplicationTerminateReply, NSView,
+};
+use objc2_foundation::{NSDate, NSNumber, NSObject, NSObjectProtocol, NSRect, NSRunLoop, NSString};
+use std::cell::Cell;
 
 /// Nombre de tours de la boucle principale, de 10 ms au plus chacun : 5 s en tout.
 const PUMP_TURNS: usize = 500;
@@ -78,4 +83,48 @@ pub(crate) fn pump_until(done: impl Fn() -> bool) -> bool {
         run_loop.runUntilDate(&NSDate::dateWithTimeIntervalSinceNow(0.01));
     }
     done()
+}
+
+define_class!(
+    /// Témoin de la fin de l'application : délégué qui compte les demandes de fin faites à AppKit et les annule.
+    #[unsafe(super(NSObject))]
+    #[thread_kind = MainThreadOnly]
+    #[name = "MaloreanVoxTestQuitWitness"]
+    #[ivars = Cell<usize>]
+    #[derive(Debug)]
+    pub(crate) struct QuitWitness;
+
+    unsafe impl NSObjectProtocol for QuitWitness {}
+
+    unsafe impl NSApplicationDelegate for QuitWitness {
+        #[unsafe(method(applicationShouldTerminate:))]
+        fn should_terminate(&self, _sender: &NSApplication) -> NSApplicationTerminateReply {
+            self.ivars().set(self.ivars().get() + 1);
+            NSApplicationTerminateReply::TerminateCancel
+        }
+    }
+);
+
+impl QuitWitness {
+    /// Le témoin, posé comme délégué de l'application partagée.
+    // exception: unsafe_code — initialisation de la classe Objective-C du témoin (NSObject init), comme la cible du menu — revoir: 2027-03-01
+    #[expect(unsafe_code, reason = "init de NSObject par objc2")]
+    pub(crate) fn install(mtm: MainThreadMarker) -> Retained<Self> {
+        let this = Self::alloc(mtm).set_ivars(Cell::new(0));
+        // SAFETY : `init` de NSObject, sur un objet alloué et doté de ses variables.
+        let witness: Retained<Self> = unsafe { msg_send![super(this), init] };
+        NSApplication::sharedApplication(mtm)
+            .setDelegate(Some(ProtocolObject::from_ref(&*witness)));
+        witness
+    }
+
+    /// Le nombre de demandes de fin reçues.
+    pub(crate) fn asked(&self) -> usize {
+        self.ivars().get()
+    }
+
+    /// Retire le témoin de l'application partagée.
+    pub(crate) fn uninstall(&self, mtm: MainThreadMarker) {
+        NSApplication::sharedApplication(mtm).setDelegate(None);
+    }
 }

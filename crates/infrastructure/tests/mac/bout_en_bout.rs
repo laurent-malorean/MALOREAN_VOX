@@ -28,7 +28,7 @@ const TARGET_FIELD: &str = "AXTextArea";
 /// Niveau de fenêtre flottant du serveur de fenêtres (`kCGFloatingWindowLevel`).
 const FLOATING_LEVEL: i64 = 3;
 /// Ce que dit le fichier audio des tests qui écrivent : le texte fixé des critères.
-const GREETING: &str = "Bonjour.";
+pub(crate) const GREETING: &str = "Bonjour.";
 /// Attente maximale de la parole du fichier audio entendue en entier.
 const SPOKEN_TIMEOUT: Duration = Duration::from_secs(30);
 /// Attente maximale de la fin de l'écriture (délai de l'écriture du cas d'usage).
@@ -36,7 +36,7 @@ const WRITTEN_TIMEOUT: Duration = Duration::from_secs(30);
 /// Description de l'icône de la barre des menus au repos.
 const ICON_AT_REST: &str = "MALOREAN_VOX";
 
-fn tap_right_command() -> Vec<Line> {
+pub(crate) fn tap_right_command() -> Vec<Line> {
     tap(54, "cmd-right")
 }
 
@@ -49,7 +49,7 @@ fn app_on_voice(name: &str) -> App {
 }
 
 /// L'application d'essai sur le fichier audio `file`.
-fn app_on_file(file: PathBuf) -> App {
+pub(crate) fn app_on_file(file: PathBuf) -> App {
     App::launch(Seams {
         audio_file: Some(file),
         engine: None,
@@ -57,7 +57,7 @@ fn app_on_file(file: PathBuf) -> App {
 }
 
 /// Attend que le fichier audio ait été entendu en entier : le niveau du micro monte au-dessus de 0, puis y revient.
-fn wait_spoken(app: &App) {
+pub(crate) fn wait_spoken(app: &App) {
     let clock = SystemClock::new();
     let started = clock.now();
     let mut heard = false;
@@ -78,7 +78,7 @@ fn wait_spoken(app: &App) {
 }
 
 /// Attend la fin de l'écriture : l'icône de la barre des menus revient au repos.
-fn wait_written(app: &App) {
+pub(crate) fn wait_written(app: &App) {
     let clock = SystemClock::new();
     let started = clock.now();
     loop {
@@ -107,7 +107,7 @@ fn engine_pid(app: &App) -> u32 {
 
 /// Tapote le raccourci de dictée dans l'application cible et attend le voyant d'écoute ; rend la durée mesurée, du
 /// tapotement simulé au voyant lu par l'accessibilité.
-fn start_listening(app: &App, simulator: &mut Simulator) -> Duration {
+pub(crate) fn start_listening(app: &App, simulator: &mut Simulator) -> Duration {
     let clock = SystemClock::new();
     let tapped = clock.now();
     simulator.play(&tap_right_command());

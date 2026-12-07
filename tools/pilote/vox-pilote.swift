@@ -18,6 +18,9 @@
 //   menu <pid> <identifiant-icone> <identifiant-element> [choisir]
 //                                               ouvre le menu de l'icône, lit sa description et le libellé de
 //                                               l'élément, puis le choisit ou referme le menu
+//   menu-elements <pid> <identifiant-icone>     ouvre le menu de l'icône, lit chacun de ses éléments dans l'ordre
+//                                               (rôle, ou « separateur » ; titre ; identifiant ; équivalent
+//                                               clavier), puis referme le menu
 //   cliquer <x> <y>                             clic gauche simulé
 //   ecouter-annonce <pid> <ms>                  suit les annonces d'accessibilité de l'application : écrit
 //                                               {"pret":true} une fois à l'écoute, puis la première annonce entendue
@@ -232,6 +235,38 @@ func menu(_ process: pid_t, icon identifier: String, item itemIdentifier: String
     emit(["trouve": true, "description": description ?? NSNull(), "libelle": label ?? NSNull()])
 }
 
+/// Un élément du menu tel que le lit l'accessibilité. Un séparateur est un élément de menu sans titre ni identifiant.
+func menuEntry(_ item: AXUIElement) -> [String: Any] {
+    let role = text(item, kAXRoleAttribute)
+    let title = text(item, kAXTitleAttribute).flatMap { $0.isEmpty ? nil : $0 }
+    let identifier = text(item, "AXIdentifier").flatMap { $0.isEmpty ? nil : $0 }
+    let shortcut = text(item, kAXMenuItemCmdCharAttribute).flatMap { $0.isEmpty ? nil : $0 }
+    let separator = role == kAXMenuItemRole && title == nil && identifier == nil
+    return [
+        "role": separator ? "separateur" : (role.map { $0 as Any } ?? NSNull()),
+        "titre": title ?? NSNull(),
+        "identifiant": identifier ?? NSNull(),
+        "raccourci": shortcut ?? NSNull(),
+    ]
+}
+
+func menuEntries(_ process: pid_t, icon identifier: String) {
+    guard let icon = element(process, identifier) else { emit(["trouve": false, "elements": []]); return }
+    // Comme `menu` : l'action ne répond qu'à la fermeture du menu, une attente courte le laisse ouvert.
+    AXUIElementSetMessagingTimeout(icon, 0.5)
+    _ = AXUIElementPerformAction(icon, kAXPressAction as CFString)
+    AXUIElementSetMessagingTimeout(icon, 2)
+    var opened: AXUIElement?
+    _ = poll(2000) {
+        opened = children(icon).first { text($0, kAXRoleAttribute) == kAXMenuRole }
+        return opened.map { !children($0).isEmpty } ?? false
+    }
+    guard let opened else { emit(["trouve": true, "elements": []]); return }
+    let entries = children(opened).map(menuEntry)
+    _ = AXUIElementPerformAction(opened, kAXCancelAction as CFString)
+    emit(["trouve": true, "elements": entries])
+}
+
 func click(_ x: Double, _ y: Double) {
     let point = CGPoint(x: x, y: y)
     for type in [CGEventType.leftMouseDown, .leftMouseUp] {
@@ -295,6 +330,7 @@ case ("attendre-ecoute-clavier", 3):
 case ("menu", 4), ("menu", 5):
     guard args.count == 4 || args[4] == "choisir" else { fail("choisir attendu : \(args[4])") }
     menu(pid(args[1]), icon: args[2], item: args[3], choose: args.count == 5)
+case ("menu-elements", 3): menuEntries(pid(args[1]), icon: args[2])
 case ("ecouter-annonce", 3): announcement(pid(args[1]), number(args[2], "durée"))
 case ("cliquer", 3): click(number(args[1], "x"), number(args[2], "y"))
 default: fail("commande inconnue ou arguments en trop : \(args.joined(separator: " "))")
