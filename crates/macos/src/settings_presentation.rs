@@ -183,6 +183,7 @@ pub const fn launch_at_login_notice_text(notice: LaunchAtLoginNotice) -> TextKey
 
 /// Les modificateurs d'un événement clavier d'AppKit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+// exception: clippy::struct_excessive_bools — un booléen par touche de modificateur, comme les indicateurs d'AppKit — revoir: 2027-03-01
 #[expect(
     clippy::struct_excessive_bools,
     reason = "un booléen par touche de modificateur, comme les indicateurs d'AppKit"

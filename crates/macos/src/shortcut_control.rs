@@ -228,6 +228,7 @@ fn now() -> KeyTime {
     seconds_to_key_time(NSProcessInfo::processInfo().systemUptime())
 }
 
+// exception: clippy::cast_possible_truncation, clippy::cast_sign_loss — secondes depuis le démarrage, positives et bien en deçà de u64::MAX nanosecondes — revoir: 2027-03-01
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
