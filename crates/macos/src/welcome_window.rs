@@ -6,10 +6,12 @@
 #![expect(unsafe_code, reason = "appels d'AppKit par objc2")]
 
 use crate::accessibility_ids;
+use crate::key_events::{is_from_dictation, key_flags};
+use crate::settings_presentation::{StandardKeyAction, standard_key_action};
 use crate::texts::{TextKey, Texts};
 use crate::welcome_presentation::{
-    Announcement, ButtonRow, FocusChange, WelcomeTexts, focus_after_show, is_close_key,
-    is_dictation_keystroke, welcome_announcements, welcome_texts,
+    Announcement, ButtonRow, FocusChange, WelcomeTexts, focus_after_show, welcome_announcements,
+    welcome_texts,
 };
 use application::welcome_requests::WelcomeRequests;
 use domain::welcome::{RowState, WelcomeView};
@@ -22,11 +24,10 @@ use objc2_app_kit::{
     NSAccessibilityPostNotificationWithUserInfo, NSAccessibilityPriorityKey,
     NSAccessibilityPriorityLevel, NSAccessibilityTitleChangedNotification,
     NSAccessibilityValueChangedNotification, NSApplication, NSBackingStoreType, NSBox, NSBoxType,
-    NSButton, NSColor, NSEvent, NSEventModifierFlags, NSEventType, NSFont, NSFontWeightSemibold,
-    NSImage, NSImageView, NSLineBreakMode, NSResponder, NSTextAlignment, NSTextField,
-    NSTitlePosition, NSView, NSWindow, NSWindowStyleMask,
+    NSButton, NSColor, NSEvent, NSEventType, NSFont, NSFontWeightSemibold, NSImage, NSImageView,
+    NSLineBreakMode, NSResponder, NSTextAlignment, NSTextField, NSTitlePosition, NSView, NSWindow,
+    NSWindowStyleMask,
 };
-use objc2_core_graphics::{CGEvent, CGEventField};
 use objc2_foundation::{NSDictionary, NSNumber, NSPoint, NSRect, NSSize, NSString};
 use std::cell::Cell;
 
@@ -498,37 +499,17 @@ fn line_height(label: &NSTextField) -> f64 {
     })
 }
 
-/// L'événement est une frappe tapée par l'écriture de la dictée (marquée par `vox-clavier`).
-fn is_from_dictation(event: &NSEvent) -> bool {
-    let kind = event.r#type();
-    if kind != NSEventType::KeyDown && kind != NSEventType::KeyUp {
-        return false;
-    }
-    event.CGEvent().is_some_and(|cg| {
-        is_dictation_keystroke(CGEvent::integer_value_field(
-            Some(&cg),
-            CGEventField::EventSourceUserData,
-        ))
-    })
-}
-
 /// L'événement est ⌘W.
 fn closes(event: &NSEvent) -> bool {
     if event.r#type() != NSEventType::KeyDown {
         return false;
     }
-    let flags = event.modifierFlags();
-    let others =
-        NSEventModifierFlags::Shift | NSEventModifierFlags::Option | NSEventModifierFlags::Control;
     let characters = event
         .charactersIgnoringModifiers()
         .map(|characters| characters.to_string())
         .unwrap_or_default();
-    is_close_key(
-        &characters,
-        flags.contains(NSEventModifierFlags::Command),
-        flags.intersects(others),
-    )
+    standard_key_action(&characters, key_flags(event.modifierFlags()))
+        == Some(StandardKeyAction::Close)
 }
 
 /// Pose la notification d'accessibilité `notification` sur `element`.

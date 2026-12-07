@@ -11,11 +11,12 @@
 #![expect(unsafe_code, reason = "appels d'AppKit par objc2")]
 
 use crate::accessibility_ids;
+use crate::key_events::{is_from_dictation, key_flags};
 use crate::listening_panel::announce;
 use crate::main_thread::post;
 use crate::settings_presentation::{
-    KeyFlags, MessageZone, StandardKeyAction, launch_at_login_notice_text, message_zone,
-    microphone_label, shortcut_notice_text, standard_key_action,
+    MessageZone, StandardKeyAction, launch_at_login_notice_text, message_zone, microphone_label,
+    shortcut_notice_text, standard_key_action,
 };
 use crate::shortcut_control::{self, ShortcutControl};
 use crate::texts::{TextKey, Texts};
@@ -26,7 +27,6 @@ use application::ports::{
 };
 use application::shortcut_requests::ShortcutRequests;
 use dispatch2::MainThreadBound;
-use domain::keyboard::SYNTHETIC_KEY_TAG;
 use domain::settings::{
     Beeps, LaunchAtLogin, MicrophoneChoice, MicrophoneOptions, TranscribableLanguage,
 };
@@ -36,11 +36,10 @@ use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, Message, define_clas
 use objc2_app_kit::{
     NSAccessibility, NSApplication, NSApplicationDidResignActiveNotification, NSBackingStoreType,
     NSBox, NSBoxType, NSButton, NSColor, NSControlStateValueOff, NSControlStateValueOn, NSEvent,
-    NSEventModifierFlags, NSEventType, NSFont, NSImage, NSImageView, NSLineBreakMode, NSMenu,
-    NSMenuDelegate, NSMenuItem, NSPopUpButton, NSResponder, NSTextField, NSTextView,
-    NSTitlePosition, NSView, NSWindow, NSWindowStyleMask,
+    NSEventType, NSFont, NSImage, NSImageView, NSLineBreakMode, NSMenu, NSMenuDelegate, NSMenuItem,
+    NSPopUpButton, NSResponder, NSTextField, NSTextView, NSTitlePosition, NSView, NSWindow,
+    NSWindowStyleMask,
 };
-use objc2_core_graphics::{CGEvent, CGEventField};
 use objc2_foundation::{NSNotification, NSNotificationCenter, NSPoint, NSRect, NSSize, NSString};
 use std::cell::RefCell;
 use std::sync::Arc;
@@ -418,9 +417,7 @@ impl SettingsWindow {
 
     /// Vrai pour une frappe simulée de la dictée hors du champ d'essai : elle est jetée.
     fn dropped(&self, event: &NSEvent) -> bool {
-        matches!(event.r#type(), NSEventType::KeyDown | NSEventType::KeyUp)
-            && is_synthetic(event)
-            && !self.try_field_has_focus()
+        is_from_dictation(event) && !self.try_field_has_focus()
     }
 
     /// Un clic dans la fenêtre, hors du contrôle « Raccourci » (qui traite lui-même le second clic) et hors de
@@ -449,7 +446,7 @@ impl SettingsWindow {
         if self.ivars().controls.shortcut.is_waiting() {
             return Some(true);
         }
-        if is_synthetic(event) {
+        if is_from_dictation(event) {
             return Some(false);
         }
         let characters = event
@@ -785,25 +782,6 @@ impl Controls {
             &self.open_welcome,
         ];
         views.into_iter().map(|view| view.retain()).collect()
-    }
-}
-
-/// Vrai si l'événement a été tapé par la dictée (marque `SYNTHETIC_KEY_TAG` de `vox-clavier`).
-fn is_synthetic(event: &NSEvent) -> bool {
-    event.CGEvent().is_some_and(|cg| {
-        CGEvent::integer_value_field(Some(&cg), CGEventField::EventSourceUserData)
-            == SYNTHETIC_KEY_TAG
-    })
-}
-
-/// Les modificateurs d'un événement, pour `standard_key_action`.
-fn key_flags(flags: NSEventModifierFlags) -> KeyFlags {
-    KeyFlags {
-        command: flags.contains(NSEventModifierFlags::Command),
-        shift: flags.contains(NSEventModifierFlags::Shift),
-        option: flags.contains(NSEventModifierFlags::Option),
-        control: flags.contains(NSEventModifierFlags::Control),
-        caps_lock: flags.contains(NSEventModifierFlags::CapsLock),
     }
 }
 

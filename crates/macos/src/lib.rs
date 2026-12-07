@@ -10,6 +10,7 @@ pub mod application;
 pub mod beep_player;
 pub mod display;
 pub mod front_window;
+pub mod key_events;
 pub mod launch_at_login;
 pub mod listening_panel;
 pub mod main_thread;

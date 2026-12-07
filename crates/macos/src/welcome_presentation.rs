@@ -5,7 +5,6 @@
 
 use crate::settings_presentation::shortcut_label;
 use crate::texts::{Phrase, TextKey, Texts};
-use domain::keyboard::SYNTHETIC_KEY_TAG;
 use domain::welcome::{Conclusion, NewVersionNotice, RowState, WelcomeButton, WelcomeView};
 
 /// Les textes d'une vue de l'accueil.
@@ -174,18 +173,4 @@ pub fn welcome_announcements(
     .into_iter()
     .filter_map(|(changed, announcement)| changed.then_some(announcement))
     .collect()
-}
-
-/// Vrai pour une frappe simulée par l'écriture de la dictée (marque `SYNTHETIC_KEY_TAG` dans les données de la
-/// source de l'événement) : l'accueil n'a aucun champ de texte, il la jette.
-#[must_use]
-pub const fn is_dictation_keystroke(source_user_data: i64) -> bool {
-    source_user_data == SYNTHETIC_KEY_TAG
-}
-
-/// Vrai pour ⌘W, seul équivalent clavier de l'accueil (fermer la fenêtre) : `characters` sans modificateurs, ⌘
-/// pressé et aucun autre modificateur. Casse ignorée.
-#[must_use]
-pub fn is_close_key(characters: &str, command: bool, other_modifiers: bool) -> bool {
-    command && !other_modifiers && characters.eq_ignore_ascii_case("w")
 }

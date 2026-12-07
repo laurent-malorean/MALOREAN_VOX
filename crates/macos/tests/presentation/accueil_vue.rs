@@ -7,11 +7,13 @@ use domain::keyboard::SYNTHETIC_KEY_TAG;
 use domain::permission::{AccessibilityState, PermissionState, Permissions};
 use domain::shortcut::{DEFAULT_SHORTCUT, DictationShortcut};
 use domain::welcome::{AccessibilityHistory, Conclusion, WelcomeButton, WelcomeView, welcome_view};
+use macos::key_events::is_dictation_keystroke;
 use macos::settings_presentation::shortcut_label;
+use macos::settings_presentation::{KeyFlags, StandardKeyAction, standard_key_action};
 use macos::texts::{TextKey, Texts};
 use macos::welcome_presentation::{
     Announcement, ButtonRow, FocusChange, WelcomeTexts, button_text, conclusion_text,
-    focus_after_show, is_close_key, is_dictation_keystroke, welcome_announcements, welcome_texts,
+    focus_after_show, welcome_announcements, welcome_texts,
 };
 
 fn texts(language: InterfaceLanguage) -> Texts {
@@ -363,13 +365,23 @@ fn only_a_keystroke_marked_by_the_dictation_is_thrown_away() {
     assert!(!is_dictation_keystroke(SYNTHETIC_KEY_TAG + 1));
 }
 
+/// Vrai si `characters` avec ces modificateurs ferme l'accueil : seul ⌘W, partagé avec les Réglages.
+fn closes_the_welcome(characters: &str, command: bool, shift: bool) -> bool {
+    let flags = KeyFlags {
+        command,
+        shift,
+        ..KeyFlags::default()
+    };
+    standard_key_action(characters, flags) == Some(StandardKeyAction::Close)
+}
+
 #[test]
 fn only_command_w_closes_the_welcome() {
-    assert!(is_close_key("w", true, false));
-    assert!(is_close_key("W", true, false));
-    assert!(!is_close_key("w", false, false));
-    assert!(!is_close_key("w", true, true));
-    assert!(!is_close_key("q", true, false));
-    assert!(!is_close_key("ww", true, false));
-    assert!(!is_close_key("", true, false));
+    assert!(closes_the_welcome("w", true, false));
+    assert!(closes_the_welcome("W", true, false));
+    assert!(!closes_the_welcome("w", false, false));
+    assert!(!closes_the_welcome("w", true, true));
+    assert!(!closes_the_welcome("q", true, false));
+    assert!(!closes_the_welcome("ww", true, false));
+    assert!(!closes_the_welcome("", true, false));
 }
