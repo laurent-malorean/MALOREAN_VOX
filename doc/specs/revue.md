@@ -43,3 +43,55 @@ Verdict : À reprendre
 - `dictee.md`, « Hors périmètre » : « Quitter » pendant une dictée y figure, alors que ce comportement est décidé et testé dans `menu.proposer.quitter-pendant-la-dictee`. Le déplacer dans les hypothèses ou les décisions.
 - Critères de succès (applications de l'essai, latence < 500 ms) : dire comment ils sont mesurés, puisque la stratégie exclut toute vérification manuelle.
 - Autorisation : la transition « accordée vers non accordée » de l'ontologie est hors périmètre pendant que l'application tourne. Le noter dans l'ontologie.
+
+## Tour 2 — 07/12/2026
+
+Specs jugées : `doc/specs/dictee.md` (84 critères), `doc/specs/raccourci.md` (35 critères), `doc/specs/accueil-et-reglages.md` (55 critères).
+
+### Statut des points bloquants du tour 1
+
+1. `accueil.suivre.accorde-dans-macos` : corrigé. La décision dit désormais que l'accord est vu sans relance ; le critère nomme ce que l'application fait (mise en route de l'écoute du clavier) et le prouve au niveau 2.
+2. Nouvelle version : corrigé (exigence `accueil.nouvelle-version`, cinq critères, concept « Nouvelle version » dans l'ontologie).
+3. Touches admises dans une combinaison : corrigé (ontologie et spec alignées).
+4. Messages des Réglages : corrigé (concept « Message » à deux endroits, sous le contrôle concerné, durée donnée).
+5. États de la dictée : corrigé (état « démarrage » et ses transitions dans l'ontologie, critère `dictee.arret-du-moteur.pendant-la-preparation`).
+6. Espace finale : corrigé.
+7. `dictee.ecrire.sans-champ-detecte` : corrigé (remplacé par `dictee.ecrire.sans-champ-qui-a-le-focus`, niveau 3).
+8. Niveau du micro et voyant : corrigé.
+9. Aspect de l'icône : corrigé (description d'accessibilité exacte).
+10. `raccourci.partout.autre-application` : corrigé.
+11. `accueil.guider.micro` : corrigé (faux service des autorisations, trois états dans l'ontologie).
+12. `accueil.guider.etats` : corrigé.
+13. Langue de l'interface : corrigé.
+14. Micro choisi et branché : corrigé sur le fond, mais le critère ajouté n'est pas exécutable (voir nouveau point 7).
+15. Langues de dictée : non corrigé en partie. La langue transmise au moteur est couverte ; la liste ne l'est pas correctement (voir nouveau point 1).
+16. `raccourci.refuser-un-raccourci-de-macos.autre-application` : corrigé.
+
+Verdict : À reprendre
+
+### Points bloquants
+
+1. **`reglages.choisir-la-langue-de-dictee.liste`** : mauvais niveau. Le « Quand » est un geste dans les Réglages (« ouvre la liste »), que le niveau 3 (adaptateur seul) ne peut pas faire. Rien ne prouve donc que les Réglages proposent ce que donne le catalogue. Correction attendue : garder un critère de niveau 3 sur le seul catalogue lu auprès de macOS, et ajouter un critère de niveau 2 : faux catalogue de trois langues (`fr-FR`, `de-DE`, `en-US`), les Réglages proposent exactement ces trois-là.
+2. **Échec de la préparation contre arrêt du moteur pendant la préparation** (`dictee.echec-de-preparation.*`, `dictee.arret-du-moteur.pendant-la-preparation`, `dictee.biper.*`) : double lecture. Un « échec » envoyé par le moteur pendant la préparation de la langue peut se lire comme un échec de la préparation (message « Impossible de préparer la langue : vérifiez la connexion. », aucun bip) ou comme un arrêt du moteur de dictée (message « La dictée s'est arrêtée. », bip de fin). Le faux moteur ne sait pas quoi envoyer. Le bip après un arrêt du moteur pendant la préparation n'est pas dit non plus. Correction attendue : nommer l'événement du moteur qui signifie « échec de la préparation » (distinct de l'échec général), dire ce que donne un échec général pendant la préparation, et ajouter le critère du bip pour `dictee.arret-du-moteur.pendant-la-preparation`.
+3. **Maj et Option ensemble** (`raccourci.refuser-une-touche-de-texte`, `raccourci.refuser-une-touche-speciale-seule`, ontologie « Raccourci de dictée », forme « touche de fonction ») : « avec seulement Maj ou Option » se lit de deux façons pour Maj+Option ensemble. ⇧⌥A, ⇧⌥Espace et ⇧⌥F5 : refusés (avec quel message) ou acceptés ? Correction attendue : trancher dans l'ontologie et ajouter un critère pour ⇧⌥F5 et un pour ⇧⌥A.
+4. **Geste hors des trois formes** dans le contrôle « Raccourci » : aucun comportement défini pour une touche hors des listes de l'ontologie, avec ⌘ ou ⌃ (par exemple ⌘, ⌃Suppr, F13) ou pour deux modificateurs tapotés ensemble (⌘⇧). L'utilisateur peut presser n'importe quelle touche : le test n'a pas d'attendu. Correction attendue : une exigence de refus (avec le texte exact du message des Réglages) ou d'acceptation, et au moins deux critères (⌘, et ⌘⇧ tapotés).
+5. **`accueil.conclure.raccourci-choisi` et `accueil.conclure.deja-pret`** : texte attendu non concret. L'hypothèse ne donne le texte que pour une touche seule (« tapotez ») et une combinaison (« pressez ») ; « F5 » est une touche de fonction, troisième forme, sans verbe défini. `deja-pret` dit seulement « dit d'emblée que tout est prêt ». Correction attendue : le texte exact pour une touche de fonction (par exemple « Tout est prêt : pressez F5 pour dicter. ») et le texte exact attendu dans `deja-pret` avec le raccourci par défaut.
+6. **« Déjà autorisé »** (concept « Réglages » et « Nouvelle version », `accueil.nouvelle-version.retenir`) : le seul critère enregistre « déjà autorisé » quand l'accord est vu pendant que l'application tourne. Un utilisateur qui accorde l'accessibilité application fermée, puis la lance, n'aurait jamais « déjà autorisé » : à la version suivante, l'accueil ne montrerait pas le message « Nouvelle version », alors que l'interrupteur resté activé le bloque. Correction attendue : dire quand « déjà autorisé » s'enregistre et ajouter le critère « fichier des réglages sans « déjà autorisé », autorisation accessibilité accordée au lancement, alors le fichier garde « déjà autorisé » ».
+7. **`reglages.choisir-le-micro.choisi-branche`** : non testable automatiquement. Il exige un appareil d'entrée « Micro USB » branché sur le Mac de test ; la stratégie n'a aucune couture pour un second micro (la voix passe par un fichier audio, qui court-circuite le micro). Correction attendue : soit ajouter à la stratégie un micro virtuel créé par le test et l'employer dans le critère, soit prouver au niveau 2 que le faux moteur reçoit l'identifiant de « Micro USB », plus un critère de niveau 3 qui vérifie que le programme Swift ouvre l'appareil dont il reçoit l'identifiant (avec l'appareil d'entrée par défaut du Mac de test).
+
+### Points non bloquants
+
+- `accueil.guider.accessibilite` et `accueil.guider.micro-refuse` : « macOS ouvre la page » et « la page … s'ouvre » au niveau 2 ; écrire « est demandée au faux ouvreur des Réglages système », comme `accueil.nouvelle-version.bouton`.
+- `accueil.suivre.accorde-dans-macos` : la mise en route réelle de l'écoute du clavier après l'accord, dans le même programme, n'est prouvée qu'au niveau 2 (l'accord ne s'automatise pas). Le noter en hypothèse à vérifier à la première installation.
+- Accueil : textes exacts non donnés pour le micro refusé ou jamais demandé, ni pour les libellés des boutons.
+- `dictee.montrer-l-ecoute.niveau-reel` : une valeur lue à un instant (1 s) peut tomber entre deux mots ; préférer « au moins une valeur supérieure à 0 relevée pendant les 3 s ».
+- « Déjà autorisé » : un fichier des réglages illisible mis de côté le perd, et un retrait volontaire de l'accessibilité donne aussi le message « Nouvelle version ». Dire si c'est voulu.
+- Écoute du clavier en écoute seule (décision) : une combinaison comme ⌃Retour ou F5 arrive aussi à l'application au premier plan. Le dire dans les hypothèses du raccourci.
+- Échap seule étant refusée, rien ne permet de sortir du contrôle « Raccourci » en attente sans choisir de raccourci, hors fermeture des Réglages. Le dire.
+- Bip de fin après un arrêt en démarrage (`dictee.demarrer.deux-tapotements-rapides`) : couvert par la règle générale, sans critère.
+- `dictee.arret-du-moteur.preparation-annoncee` : une préparation de la langue n'a aucun délai maximal ; dire si c'est voulu.
+- Autorisation micro accordée dans les Réglages système pendant que l'application tourne : aucun critère (seule l'accessibilité en a un).
+- `reglages.choisir-la-langue-de-dictee.pendant-la-dictee` : écrire les identifiants (`fr-FR`, `en-US`) plutôt que « français » et « anglais ».
+- `dictee.ecrire.rien-garde` : nommer le dossier des réglages.
+- `ecriture.sans-presse-papiers` : la non-lecture du presse-papiers n'est toujours mise à l'épreuve par aucun critère (reconduit).
+- Critères de succès de `raccourci.md` et de `accueil-et-reglages.md` : aucune mesure indiquée ; celui de `dictee.md` sur les applications renvoie à un constat manuel passé.
