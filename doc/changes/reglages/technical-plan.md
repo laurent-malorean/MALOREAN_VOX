@@ -231,3 +231,6 @@ Relu : `ui-plan.md` du 07/12/2026. Verdict : **compatible** ; les demandes du de
 - **Gestes** : « Rétablir » pendant l'attente vaut geste, pas « clic ailleurs » ; second clic sur le contrôle = annulation : repris dans `SettingsWindow`. Frappes de la dictée : écrites dans le champ d'essai quand il a le focus, jetées ailleurs (deux gardes, voir « Écrire dans les Réglages »).
 - **Coût d'affichage** : ouverture des Réglages = deux programmes courts (langues, micros) hors du fil principal, contenu montré avant leur réponse ; ouverture du menu local « Micro » = un programme court (seuil de 200 ms, voir « Risques ») ; annonce d'accessibilité à l'apparition d'un message : un appel, sans coût notable.
 - **Écart de nombre** : la section « Textes » du plan d'interface compte 29 clés ; c'est cette liste qui fait foi.
+
+## Décision prise pendant le développement (étape 4)
+- Tri des langues de dictée : fait dans le cas d'usage `AdjustSettings` (le critère `reglages.choisir-la-langue-de-dictee.ordre-alphabetique` est de niveau 2), par nom affiché, sans tenir compte de la casse ni des accents. La fenêtre (étape 10) ne retrie pas. Décidé par la session principale, droit donné par l'humain.
