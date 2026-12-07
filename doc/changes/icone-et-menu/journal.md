@@ -11,6 +11,8 @@ Tenu par la session principale (`/change`) : une ligne à la fin de chaque étap
 | Designer | designer | 17:49 | 17:49 | — | plan d'interface du menu, rien ne remonte |
 | Architecte, passe légère | architect | 17:52 | 17:50 | — | cohérent ; grisage automatique du menu coupé |
 | Validation de la préparation | session principale (droit donné par l'humain) | 17:50 | 17:50 | 0 | validée |
+| Développeur, étape 4 (Quitter et Réglages… dans le domaine) | developer | 18:07 | 18:13 | 0 | 2 commits, 16 rouges puis verts, mutation sans survivant |
+| Développeur, étape 5 (cas d'usage) | developer | 18:14 | — | 0 | en cours |
 
 ## Totaux
 - Durée totale : <min> ; dont attente de l'humain : <min>
