@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MALOREAN_VOX — maquettes de la V1</title>
+<style>
+/* Page de présentation (hors maquettes) */
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; background: #f4f4f6; color: #1d1d1f; }
+.page-head { position: sticky; top: 0; z-index: 50; background: rgba(250,250,252,.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: .5px solid rgba(0,0,0,.12); padding: 12px 28px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.page-head h1 { font-size: 15px; margin: 0; font-weight: 600; }
+.seg { display: inline-flex; background: rgba(0,0,0,.06); border-radius: 7px; padding: 2px; }
+.seg button { font: inherit; border: 0; background: transparent; padding: 3px 12px; border-radius: 5px; cursor: pointer; color: inherit; }
+.seg button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.page-head label { display: inline-flex; gap: 6px; align-items: center; }
+.legend { font-size: 11px; color: #555; }
+main { padding: 8px 28px 60px; max-width: 1500px; }
+section > h2 { font-size: 22px; margin: 36px 0 4px; }
+section > p.intro { margin: 0 0 16px; color: #444; max-width: 900px; }
+figure.state { margin: 0 0 28px; }
+figure.state > h3 { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
+.pair { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+.scheme { border-radius: 10px; padding: 20px; position: relative; }
+.scheme::before { position: absolute; top: 4px; left: 10px; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; opacity: .55; }
+.scheme.light::before { content: "Clair"; }
+.scheme.dark::before { content: "Sombre"; color: #ddd; }
+body.only-light .scheme.dark, body.only-dark .scheme.light { display: none; }
+figcaption.ids { margin-top: 6px; font: 10.5px/1.5 ui-monospace, "SF Mono", Menlo, monospace; color: #666; }
+body.hide-prop .prop { text-decoration: none; background: none; }
+
+/* Couleurs système de macOS (approximations des couleurs dynamiques d'AppKit) */
+.scheme.light {
+  --desk: linear-gradient(160deg, #c9d6e8 0%, #e9dfd6 55%, #d4cbe0 100%);
+  --win: #ececec; --titlebar: #e6e6e6; --group: #ffffff; --group-border: rgba(0,0,0,.08);
+  --label: rgba(0,0,0,.85); --secondary: rgba(0,0,0,.6); --tertiary: rgba(0,0,0,.26); --sep: rgba(0,0,0,.1);
+  --accent: #007aff; --accent-ring: rgba(0,122,255,.45); --red: #ff3b30; --green: #34c759; --orange: #ff9500; --orange-text: #b35c00;
+  --control: #ffffff; --control-border: rgba(0,0,0,.16); --button: #ffffff; --button-shadow: 0 .5px 1px rgba(0,0,0,.2), 0 0 0 .5px rgba(0,0,0,.12);
+  --menubar: rgba(246,246,246,.78); --menubar-text: #000; --menu: rgba(238,238,238,.94); --menu-border: rgba(0,0,0,.14);
+  --hud: rgba(246,246,246,.9); --hud-border: rgba(0,0,0,.1);
+  --notice-bg: rgba(255,149,0,.12); --dock: rgba(255,255,255,.45);
+  background: #dcdde3;
+}
+.scheme.dark {
+  --desk: linear-gradient(160deg, #1d2a3f 0%, #2c2433 55%, #1a1f2b 100%);
+  --win: #2a2a2a; --titlebar: #333333; --group: #353535; --group-border: rgba(255,255,255,.07);
+  --label: rgba(255,255,255,.88); --secondary: rgba(255,255,255,.62); --tertiary: rgba(255,255,255,.25); --sep: rgba(255,255,255,.1);
+  --accent: #0a84ff; --accent-ring: rgba(10,132,255,.55); --red: #ff453a; --green: #30d158; --orange: #ff9f0a; --orange-text: #ffb340;
+  --control: #3c3c3c; --control-border: rgba(255,255,255,.14); --button: #5a5a5a; --button-shadow: 0 .5px 1px rgba(0,0,0,.4), 0 0 0 .5px rgba(255,255,255,.08);
+  --menubar: rgba(30,30,30,.7); --menubar-text: #fff; --menu: rgba(44,44,46,.94); --menu-border: rgba(255,255,255,.14);
+  --hud: rgba(36,36,38,.9); --hud-border: rgba(255,255,255,.12);
+  --notice-bg: rgba(255,159,10,.16); --dock: rgba(255,255,255,.14);
+  background: #18181b;
+}
+.scheme { color: var(--label); }
+.prop { text-decoration: underline dotted var(--accent); text-underline-offset: 3px; }
+
+/* Bureau factice */
+.desk { background: var(--desk); border-radius: 8px; position: relative; overflow: hidden; }
+
+/* Barre des menus */
+.menubar { height: 26px; background: var(--menubar); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); color: var(--menubar-text); display: flex; align-items: center; padding: 0 10px; font-size: 13px; gap: 18px; }
+.menubar .app { font-weight: 700; }
+.menubar .spacer { flex: 1; }
+.menubar .item { display: inline-flex; align-items: center; height: 22px; padding: 0 6px; border-radius: 5px; }
+.menubar .item.open { background: rgba(127,127,127,.3); }
+.menubar svg { display: block; }
+
+/* Menu */
+.menu { position: absolute; min-width: 200px; background: var(--menu); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.25), 0 0 0 .5px var(--menu-border); padding: 5px; font-size: 13px; z-index: 5; }
+.menu .mi { padding: 3px 10px 3px 22px; border-radius: 5px; position: relative; white-space: nowrap; }
+.menu .mi.hl { background: var(--accent); color: #fff; }
+.menu .mi .check { position: absolute; left: 7px; }
+.menu .msep { height: 1px; background: var(--sep); margin: 5px 10px; }
+
+/* Panneau d'écoute */
+.screen { height: 190px; width: 640px; }
+.screen .dock { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); width: 360px; height: 44px; border-radius: 16px; background: var(--dock); box-shadow: 0 0 0 .5px var(--hud-border); }
+.screen .front { position: absolute; left: 60px; right: 60px; top: 14px; height: 96px; border-radius: 10px; background: var(--win); opacity: .55; }
+.hud { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(56px + 56px); /* zone visible = au-dessus du Dock (56) ; panneau à 56 au-dessus */
+  background: var(--hud); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); box-shadow: 0 8px 24px rgba(0,0,0,.28), 0 0 0 .5px var(--hud-border);
+  min-height: 40px; border-radius: 20px; display: flex; align-items: center; gap: 8px; padding: 0 16px; font-size: 13px; color: var(--label); max-width: 520px; }
+.hud.two { border-radius: 29px; min-height: 58px; }
+.hud.listen { width: 168px; justify-content: center; gap: 12px; }
+.hud .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); flex: none; }
+.hud .bars { display: flex; align-items: center; gap: 3px; height: 20px; }
+.hud .bars i { display: block; width: 3px; border-radius: 1.5px; background: var(--label); }
+.hud svg { flex: none; }
+.hud .txt { line-height: 18px; }
+.screen.narrow { width: 640px; }
+
+/* Fenêtres */
+.window { background: var(--win); border-radius: 12px; box-shadow: 0 22px 50px rgba(0,0,0,.3), 0 0 0 .5px rgba(0,0,0,.25); overflow: hidden; position: relative; }
+.scheme.dark .window { box-shadow: 0 22px 50px rgba(0,0,0,.6), 0 0 0 .5px rgba(255,255,255,.18); }
+.titlebar { height: 28px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 13px; font-weight: 600; color: var(--label); }
+.traffic { position: absolute; left: 10px; top: 8px; display: flex; gap: 8px; }
+.traffic span { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.15); }
+.traffic .c { background: #ff5f57; } .traffic .off { background: var(--tertiary); }
+.wbody { position: relative; overflow: hidden; }
+
+/* Groupes et contrôles */
+.group { background: var(--group); border-radius: 10px; box-shadow: 0 0 0 .5px var(--group-border); padding: 0 16px; }
+.row { display: flex; align-items: center; min-height: 40px; gap: 12px; }
+.row + .row, .row.sepd { border-top: .5px solid var(--sep); }
+.lbl { width: 180px; flex: none; }
+.ctlcol { width: 296px; flex: none; display: flex; justify-content: flex-end; }
+.popup { width: 240px; height: 24px; border-radius: 6px; background: var(--control); box-shadow: var(--button-shadow); display: flex; align-items: center; padding: 0 6px 0 9px; gap: 6px; position: relative; }
+.popup .val { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.popup .chev { width: 16px; height: 18px; border-radius: 4px; background: var(--accent); display: grid; place-items: center; }
+.shortcut { width: 160px; height: 24px; border-radius: 6px; background: var(--control); box-shadow: inset 0 0 0 .5px var(--control-border); display: grid; place-items: center; font-size: 13px; }
+.shortcut.wait { box-shadow: 0 0 0 3.5px var(--accent-ring), inset 0 0 0 1px var(--accent); color: var(--secondary); }
+.msg { font-size: 11px; line-height: 14px; height: 30px; display: flex; gap: 5px; align-items: flex-start; padding-top: 1px; }
+.msg svg { flex: none; margin-top: 1px; }
+.btn { display: inline-flex; align-items: center; height: 24px; padding: 0 12px; border-radius: 6px; background: var(--button); box-shadow: var(--button-shadow); font-size: 13px; white-space: nowrap; }
+.check { display: inline-flex; gap: 8px; align-items: center; }
+.box { width: 14px; height: 14px; border-radius: 3.5px; background: var(--control); box-shadow: inset 0 0 0 .5px var(--control-border), 0 .5px 1px rgba(0,0,0,.1); display: grid; place-items: center; flex: none; }
+.box.on { background: var(--accent); box-shadow: none; }
+.help { font-size: 11px; color: var(--secondary); }
+
+/* Accueil */
+.welcome-head { display: flex; flex-direction: column; align-items: center; gap: 12px; height: 104px; }
+.welcome-head h4 { margin: 0; font-size: 20px; font-weight: 700; line-height: 28px; }
+.perm { display: flex; gap: 12px; padding: 12px 0; }
+.perm + .perm { border-top: .5px solid var(--sep); }
+.perm .pastille { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+.perm .col { flex: 1; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.perm .st { line-height: 18px; }
+.notice { background: var(--notice-bg); border-radius: 8px; padding: 8px 10px; display: flex; gap: 8px; align-items: flex-start; line-height: 18px; width: 100%; }
+.conclusion { position: absolute; left: 20px; right: 20px; bottom: 20px; height: 24px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; }
+.appicon { width: 64px; height: 64px; border-radius: 15px; background: linear-gradient(160deg, #3b3f58, #15161f); display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.25), inset 0 0 0 .5px rgba(255,255,255,.15); }
+</style>
+</head>
+<body>
+<header class="page-head">
+  <h1>MALOREAN_VOX — maquettes de la V1</h1>
+  <div class="seg" role="group" aria-label="Apparence">
+    <button type="button" data-mode="both" aria-pressed="true">Clair et sombre</button>
+    <button type="button" data-mode="only-light" aria-pressed="false">Clair</button>
+    <button type="button" data-mode="only-dark" aria-pressed="false">Sombre</button>
+  </div>
+  <label><input type="checkbox" id="showprop" checked> Souligner les textes proposés (absents des specs)</label>
+  <span class="legend">Échelle 1 pt = 1 px. Plan détaillé : doc/design/ecrans.md. Sous chaque maquette : critères d'acceptation concernés.</span>
+</header>
+<main id="main"></main>
+
+<script>
+/* Les maquettes sont décrites ici puis dessinées deux fois (clair, sombre). Aucune ressource externe. */
+const P = s => `<span class="prop">${s}</span>`; // texte proposé, absent des specs
+
+/* ---------- Pictogrammes (SVG en ligne) ---------- */
+const ico = {
+  micIdle: (c='currentColor') => `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="6.25" y="1.75" width="5.5" height="9" rx="2.75" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M3.75 8.5a5.25 5.25 0 0 0 10.5 0" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/><path d="M9 13.75v2.5" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+  micBusy: (c='currentColor') => `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="6.25" y="1.75" width="5.5" height="9" rx="2.75" fill="${c}" stroke="${c}" stroke-width="1.5"/><path d="M4.5 8.5a4.5 4.5 0 0 0 9 0" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/><path d="M9 13v3.25" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/><path d="M2 4.5c-.9 1.3-.9 3.7 0 5M16 4.5c.9 1.3.9 3.7 0 5" fill="none" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+  wifi: `<svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 5a10 10 0 0 1 14 0M3.5 7.6a6.4 6.4 0 0 1 9 0M6 10.2a2.8 2.8 0 0 1 4 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="12.4" r="1.1" fill="currentColor"/></svg>`,
+  battery: `<svg width="25" height="12" viewBox="0 0 25 12" aria-hidden="true"><rect x=".75" y=".75" width="20.5" height="10.5" rx="3" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/><rect x="2.5" y="2.5" width="14" height="7" rx="1.5" fill="currentColor"/><path d="M22.8 4v4" stroke="currentColor" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+  warn: (size=16, c='var(--orange)') => `<svg width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6 15 14H1z" style="fill:${c};stroke:${c}" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 6v3.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".95" fill="#fff"/></svg>`,
+  ok: `<svg class="pastille" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" style="fill:var(--green)"/><path d="m4.6 8.3 2.3 2.3 4.6-4.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  missing: `<svg class="pastille" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" style="fill:var(--orange)"/><path d="M8 4v5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="11.9" r="1.05" fill="#fff"/></svg>`,
+  chev: `<svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="m1.5 4.5 2.5-2.5 2.5 2.5M1.5 7.5 4 10l2.5-2.5" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  tick: `<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="m1.8 5.2 2 2 4.4-4.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  spinner: () => { let s = ''; for (let i = 0; i < 8; i++) s += `<rect x="7.1" y="1" width="1.8" height="4.2" rx=".9" fill="currentColor" opacity="${(0.2 + i * 0.1).toFixed(2)}" transform="rotate(${i * 45} 8 8)"/>`; return `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${s}</svg>`; },
+};
+
+/* ---------- Barre des menus et menu ---------- */
+function menubar({ busy = false, open = false, menu = null }) {
+  const icon = busy ? ico.micBusy() : ico.micIdle();
+  const m = menu ? `<div class="menu" style="left:371px; top:28px;">${menu.map(x => x === '-' ? '<div class="msep"></div>' : `<div class="mi${x.hl ? ' hl' : ''}">${x.t}</div>`).join('')}</div>` : '';
+  return `<div class="desk" style="width:640px; height:${menu ? 150 : 60}px;">
+    <div class="menubar"><span class="app">Notes</span><span>Fichier</span><span>Édition</span><span>Présentation</span><span class="spacer"></span>
+      <span class="item${open ? ' open' : ''}" title="${busy ? 'MALOREAN_VOX — dictée en cours' : 'MALOREAN_VOX'}">${icon}</span>
+      <span class="item">${ico.wifi}</span><span class="item">${ico.battery}</span><span>lun. 7 déc.&nbsp;&nbsp;18:42</span></div>${m}</div>`;
+}
+
+/* ---------- Panneau d'écoute ---------- */
+const SHAPE = [.45, .7, .95, .65, 1, .8, .55, .9, .75, 1, .6, .4];
+function bars(level) { return `<span class="bars" aria-hidden="true">${SHAPE.map(k => `<i style="height:${(3 + 17 * Math.min(1, level * k * 1.6)).toFixed(1)}px"></i>`).join('')}</span>`; }
+function hud(kind, arg) {
+  let inner, cls = 'hud';
+  if (kind === 'start') { cls += ' listen'; inner = bars(0); }
+  else if (kind === 'listen') { cls += ' listen'; inner = `<span class="dot" title="Voyant d'écoute"></span>${bars(arg)}`; }
+  else if (kind === 'prep') { inner = `<span style="color:var(--secondary)">${ico.spinner()}</span><span class="txt">Préparation de la langue…</span>`; }
+  else if (kind === 'msg') { inner = `${ico.warn(16)}<span class="txt">${arg}</span>`; }
+  else if (kind === 'msg2') { cls += ' two'; inner = `${ico.warn(16)}<span class="txt">${arg}</span>`; }
+  return `<div class="desk screen"><div class="front"></div><div class="dock"></div><div class="${cls}">${inner}</div></div>`;
+}
+
+/* ---------- Fenêtre ---------- */
+function win(title, w, h, body) {
+  return `<div class="window" style="width:${w}px"><div class="titlebar"><div class="traffic"><span class="c"></span><span class="off"></span><span class="off"></span></div>${title}</div>
+    <div class="wbody" style="height:${h}px; padding:20px;">${body}</div></div>`;
+}
+
+/* ---------- Accueil ---------- */
+const T_MIC = s => `Micro : ${s}. Pour entendre votre voix.`;
+const T_ACC = s => `Accessibilité : ${s}. Pour écrire le texte et reconnaître le raccourci de dictée dans les autres applications.`;
+function accueil({ mic, acc, nv = false, ready = null }) {
+  const micOk = mic === 'accorde';
+  const micText = micOk ? T_MIC('accordée') : T_MIC('non accordée');
+  const micBtn = micOk ? '' : `<span class="btn">${P(mic === 'refuse' ? 'Ouvrir les réglages du micro' : 'Autoriser le micro')}</span>`;
+  const accOk = acc === 'accorde';
+  const accText = accOk ? P(T_ACC('accordée')) : T_ACC('non accordée');
+  const notice = nv ? `<div class="notice">${ico.warn(16)}<span>Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité.</span></div>` : '';
+  const accBtn = accOk ? '' : `<span class="btn">${P("Ouvrir les réglages d'accessibilité")}</span>`;
+  const concl = ready ? `${ico.ok.replace('class="pastille"', 'width="16" height="16"')}<span>${ready}</span>` : '';
+  const body = `
+    <div class="welcome-head"><div class="appicon">${ico.micIdle('#fff').replace(/width="18" height="18"/, 'width="34" height="34"')}</div><h4>${P('Bienvenue dans MALOREAN_VOX')}</h4></div>
+    <div class="group" style="margin-top:20px">
+      <div class="perm">${micOk ? ico.ok : ico.missing}<div class="col"><span class="st">${micOk ? micText : P(micText)}</span>${micBtn}</div></div>
+      <div class="perm">${accOk ? ico.ok : ico.missing}<div class="col"><span class="st">${accText}</span>${notice}${accBtn}</div></div>
+    </div>
+    <div class="conclusion" aria-live="polite">${concl}</div>`;
+  return win(P('Accueil'), 560, 460, body);
+}
+
+/* ---------- Réglages ---------- */
+const X = (s, on) => on ? `${s} ${'·'.repeat(Math.max(2, Math.round(s.length * 0.3)))}` : s; // pseudo-traduction +30 %
+function reglages(o = {}) {
+  const q = !!o.pseudo;
+  const sc = o.waiting ? P(X('Pressez un raccourci…', q)) : (o.shortcut || '⌘ droite');
+  const scMsg = o.scMsg ? `${ico.warn(12)}<span>${X(o.scMsg, q)}</span>` : '';
+  const langue = o.langue || 'Français (France)';
+  const micro = o.micro || 'Micro de macOS';
+  const lMsg = o.launchMsg ? `${ico.warn(12)}<span>${X("Impossible d'activer le lancement à l'ouverture de session.", q)}</span>` : '';
+  const box = on => `<span class="box${on ? ' on' : ''}">${on ? ico.tick : ''}</span>`;
+  const popupMenu = (items, selected, top) => `<div class="menu" style="left:${20 + 16 + 180 + 12 + 56 - 22}px; top:${top}px; min-width:262px;">${items.map(x => x === '-' ? '<div class="msep"></div>' : `<div class="mi${x === selected ? ' hl' : ''}">${x === selected ? '<span class="check">✓</span>' : ''}${x}</div>`).join('')}</div>`;
+  let overlay = '';
+  if (o.open === 'langue') overlay = popupMenu(['Deutsch (Deutschland)', 'English (United States)', 'Français (France)'], langue, 20 + 114 + 16 + 8 - 2 * 22 - 2);
+  if (o.open === 'micro') overlay = popupMenu(['Micro de macOS', '-', 'Micro USB', 'Casque Bluetooth'], micro, 20 + 114 + 16 + 40 + 8 - 5);
+  const body = `
+    <div class="group">
+      <div class="row"><span class="lbl">${X('Raccourci', q)}</span><span class="ctlcol"><span class="shortcut${o.waiting ? ' wait' : ''}">${sc}</span></span></div>
+      <div style="display:flex; gap:12px"><span class="lbl"></span><span class="msg" style="width:296px">${scMsg}</span></div>
+      <div style="display:flex; justify-content:flex-end; height:44px; align-items:flex-start; padding-top:2px"><span class="btn">${X('Rétablir le raccourci par défaut', q)}</span></div>
+    </div>
+    <div class="group" style="margin-top:16px">
+      <div class="row"><span class="lbl">${P(X('Langue de dictée', q))}</span><span class="ctlcol"><span class="popup"><span class="val">${langue}</span><span class="chev">${ico.chev}</span></span></span></div>
+      <div class="row"><span class="lbl">${P(X('Micro', q))}</span><span class="ctlcol"><span class="popup"><span class="val">${micro}</span><span class="chev">${ico.chev}</span></span></span></div>
+    </div>
+    <div class="group" style="margin-top:16px">
+      <div class="row"><span class="check">${box(o.bips)}<span>${P(X('Bips au début et à la fin de la dictée', q))}</span></span></div>
+      <div class="row"><span class="check">${box(o.launch)}<span>${X("Lancer à l'ouverture de session", q)}</span></span></div>
+      <div class="msg" style="padding-left:22px">${lMsg}</div>
+    </div>
+    <div class="group" style="margin-top:16px">
+      <div class="row" style="min-height:48px"><span class="btn">${X("Ouvrir l'accueil", q)}</span><span class="help">${P(X('Autorisations micro et accessibilité', q))}</span></div>
+    </div>${overlay}`;
+  return win('Réglages', 560, 460, body);
+}
+
+/* ---------- Catalogue des écrans et états ---------- */
+const READY_CMD = 'Tout est prêt : tapotez ⌘ droite pour dicter.';
+const SECTIONS = [
+  { h: '1. Icône de la barre des menus et menu de l\'icône',
+    p: 'Image modèle monochrome de 18 × 18 pt : micro au contour au repos, micro plein avec ondes pendant une dictée (forme, pas couleur). Menu standard, trois éléments. Dessin de l\'icône : proposition à valider.',
+    states: [
+      ['Icône — repos (description « MALOREAN_VOX »)', menubar({}), 'dictee.montrer-l-etat-dans-l-icone.retour-au-repos'],
+      ['Icône — préparation de la langue (même aspect que la dictée en cours)', menubar({ busy: true }), 'dictee.montrer-l-etat-dans-l-icone.preparation'],
+      ['Icône — dictée en cours (description « MALOREAN_VOX — dictée en cours »)', menubar({ busy: true }), 'dictee.montrer-l-etat-dans-l-icone.en-cours'],
+      ['Menu — repos', menubar({ open: true, menu: [{ t: 'Démarrer la dictée', hl: true }, '-', { t: 'Réglages…' }, '-', { t: 'Quitter' }] }), 'menu.proposer.repos · dictee.demarrer.menu · dictee.refuser-sans-autorisation.accessibilite · dictee.refuser-sans-autorisation.les-deux · menu.proposer.reglages-une-seule-fenetre'],
+      ['Menu — pendant une dictée', menubar({ busy: true, open: true, menu: [{ t: 'Arrêter la dictée', hl: true }, '-', { t: 'Réglages…' }, '-', { t: 'Quitter' }] }), 'dictee.montrer-l-etat-dans-l-icone.en-cours · dictee.montrer-l-etat-dans-l-icone.preparation · dictee.arreter.menu · dictee.arreter.arret-simultane · menu.proposer.quitter-pendant-la-dictee'],
+      ['Menu — Mac en italien (contrôle de traduction)', menubar({ open: true, menu: [{ t: 'Avvia dettatura', hl: true }, '-', { t: P('Impostazioni…') }, '-', { t: P('Esci') }] }), 'interface.parler-la-langue-du-mac.menu-en-italien'],
+    ] },
+  { h: '2. Panneau d\'écoute',
+    p: 'Fenêtre « Panneau d\'écoute », non activante, de niveau flottant, centrée en bas de l\'écran de l\'application au premier plan, à 56 pt au-dessus du Dock. Rien n\'y est cliquable. Messages : 3 s, puis le panneau disparaît.',
+    states: [
+      ['Démarrage (avant le premier événement du moteur) — contenu proposé : barres à plat, sans voyant', hud('start'), 'dictee.demarrer.raccourci · dictee.demarrer.menu · raccourci.partout.autre-application · point ouvert'],
+      ['Préparation de la langue (sans voyant)', hud('prep'), 'dictee.montrer-la-preparation.premier-usage · dictee.montrer-l-ecoute.voyant · dictee.echec-de-preparation.nouvelle-tentative'],
+      ['Écoute — silence (élément « Niveau du micro » = 0,02)', hud('listen', 0.02), 'dictee.montrer-l-ecoute.voyant-reel · dictee.montrer-l-ecoute.focus-garde · dictee.montrer-l-ecoute.position'],
+      ['Écoute — parole (élément « Niveau du micro » = 0,4, élément « Voyant d\'écoute » présent)', hud('listen', 0.4), 'dictee.montrer-l-ecoute.niveau · dictee.montrer-l-ecoute.niveau-reel · dictee.montrer-l-ecoute.voyant'],
+      ['Message — échec de la préparation', hud('msg', 'Impossible de préparer la langue : vérifiez la connexion.'), 'dictee.echec-de-preparation.sans-reseau · dictee.echec-de-preparation.sans-bip'],
+      ['Message — arrêt du moteur de dictée', hud('msg', 'La dictée s\'est arrêtée.'), 'dictee.arret-du-moteur.texte-garde · dictee.arret-du-moteur.programme-termine · dictee.arret-du-moteur.message-trois-secondes · dictee.arret-du-moteur.muet-au-demarrage · dictee.arret-du-moteur.micro-debranche · dictee.demarrer.efface-le-message'],
+      ['Message — aucun micro', hud('msg', 'Aucun micro disponible.'), 'dictee.aucun-micro.debranche · dictee.aucun-micro.micro-choisi-debranche · dictee.biper.aucun-micro'],
+      ['Message — saisie sécurisée', hud('msg', 'Champ de mot de passe : rien n\'a été écrit.'), 'dictee.refuser-en-saisie-securisee.mot-de-passe'],
+      ['Pire cas — message le plus long allongé de 30 % : deux lignes, largeur maximale 520 pt', hud('msg2', 'Impossible de préparer la langue : vérifiez la connexion. ·················'), 'pseudo-traduction (architecture de l\'interface, règle 5)'],
+    ] },
+  { h: '3. Accueil',
+    p: 'Fenêtre de taille fixe 560 × 460 pt. Pastille d\'état (forme + couleur) et phrase exacte pour chaque autorisation ; bouton sous la phrase ; conclusion ancrée en bas. Mise à jour en 2 s au plus après un accord.',
+    states: [
+      ['Aucune autorisation accordée (première installation, micro jamais demandé)', accueil({ mic: 'jamais', acc: 'non' }), 'accueil.montrer-au-lancement.autorisation-manquante · accueil.nouvelle-version.premiere-installation · accueil.guider.micro · accueil.guider.accessibilite · dictee.refuser-sans-autorisation.les-deux'],
+      ['Micro refusé, accessibilité non accordée', accueil({ mic: 'refuse', acc: 'non' }), 'accueil.guider.micro-refuse · accueil.suivre.micro-accorde-dans-macos · dictee.refuser-sans-autorisation.micro'],
+      ['Une autorisation accordée (micro accordé, accessibilité non accordée)', accueil({ mic: 'accorde', acc: 'non' }), 'accueil.guider.etats · accueil.montrer-au-lancement.autorisation-manquante · accueil.suivre.accorde-dans-macos · accueil.suivre.micro-accorde-a-la-demande'],
+      ['Nouvelle version', accueil({ mic: 'accorde', acc: 'non', nv: true }), 'accueil.nouvelle-version.message · accueil.nouvelle-version.bouton · accueil.nouvelle-version.reautorisee'],
+      ['Tout est prêt (raccourci par défaut, touche seule)', accueil({ mic: 'accorde', acc: 'accorde', ready: READY_CMD }), 'accueil.conclure.pret · accueil.conclure.deja-pret · accueil.conclure.deja-pret-bout-en-bout · accueil.conclure.touche-seule · reglages.rouvrir-l-accueil.bouton'],
+      ['Tout est prêt (touche de fonction ou combinaison)', accueil({ mic: 'accorde', acc: 'accorde', ready: 'Tout est prêt : pressez ⌃⇧D pour dicter.' }), 'accueil.conclure.combinaison · accueil.conclure.raccourci-choisi (« Tout est prêt : pressez F5 pour dicter. »)'],
+    ] },
+  { h: '4. Réglages',
+    p: 'Fenêtre unique de taille fixe 560 × 460 pt, sans onglets, quatre groupes. Chaque changement s\'applique tout de suite. Zones de message réservées sous le contrôle « Raccourci » et sous la case « Lancer à l\'ouverture de session ».',
+    states: [
+      ['Valeurs par défaut', reglages({}), 'reglages.appliquer.valeurs-par-defaut · reglages.choisir-la-langue-de-dictee.defaut · reglages.lancer-a-l-ouverture-de-session.defaut · raccourci.retablir.defaut'],
+      ['Contrôle « Raccourci » en attente d\'un geste', reglages({ waiting: true }), 'raccourci.choisir.pas-de-bascule-pendant-l-attente · raccourci.choisir.combinaison · raccourci.choisir.touche-de-fonction · raccourci.choisir.touche-seule'],
+      ['Raccourci choisi « ⌃⇧D » (s\'applique tout de suite)', reglages({ shortcut: '⌃⇧D' }), 'raccourci.choisir.combinaison · raccourci.choisir.s-applique-tout-de-suite · raccourci.refuser-un-raccourci-de-macos.autre-application · raccourci.choisir.garde-apres-relance'],
+      ['Refus — touche de texte (reste en attente)', reglages({ waiting: true, scMsg: 'Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃.' }), 'raccourci.refuser-une-touche-de-texte.lettre · .seule · .option · .maj-et-option · .reste-en-attente · .non-garde'],
+      ['Refus — touche spéciale seule (reste en attente)', reglages({ waiting: true, scMsg: 'Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃.' }), 'raccourci.refuser-une-touche-speciale-seule.echap-seule · .espace-avec-maj · .retour-seul · .tab-avec-option · .fleche-avec-option · .espace-avec-maj-et-option'],
+      ['Refus — geste hors des formes (reste en attente)', reglages({ waiting: true, scMsg: 'Ce geste ne peut pas servir de raccourci.' }), 'raccourci.refuser-un-geste-hors-des-formes.deux-modificateurs-tapotes · .suppr-seule · .f13 · .reste-en-attente'],
+      ['Refus — raccourci de macOS (reste en attente)', reglages({ waiting: true, scMsg: 'Ce raccourci est déjà pris par macOS.' }), 'raccourci.refuser-un-raccourci-de-macos.spotlight · .reste-en-attente'],
+      ['Liste des langues de dictée ouverte (faux catalogue : fr-FR, de-DE, en-US)', reglages({ open: 'langue' }), 'reglages.choisir-la-langue-de-dictee.liste · reglages.choisir-la-langue-de-dictee.catalogue-de-macos · reglages.choisir-la-langue-de-dictee.pendant-la-dictee'],
+      ['Liste des micros ouverte', reglages({ open: 'micro' }), 'reglages.choisir-le-micro.liste · reglages.choisir-le-micro.choisi-branche'],
+      ['Micro choisi débranché', reglages({ micro: 'Micro USB (débranché)' }), 'reglages.choisir-le-micro.choisi-debranche · dictee.aucun-micro.micro-choisi-debranche'],
+      ['Bips et lancement à l\'ouverture de session cochés, langue « English (United States) »', reglages({ bips: true, launch: true, langue: 'English (United States)' }), 'reglages.appliquer.tout-de-suite · reglages.appliquer.relance · reglages.lancer-a-l-ouverture-de-session.activer · reglages.choisir-la-langue-de-dictee.choix-garde'],
+      ['Échec du lancement à l\'ouverture de session (case revenue décochée)', reglages({ launchMsg: true }), 'reglages.lancer-a-l-ouverture-de-session.echec'],
+      ['Pire cas — pseudo-traduction +30 %, message de refus visible', reglages({ pseudo: true, waiting: true, scMsg: 'Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃.', launchMsg: true }), 'taille fixe calculée sur la langue la plus longue (architecture de l\'interface, règle 4)'],
+    ] },
+];
+
+function render() {
+  const main = document.getElementById('main');
+  main.innerHTML = SECTIONS.map(s => `<section><h2>${s.h}</h2><p class="intro">${s.p}</p>${
+    s.states.map(([title, mock, ids]) => `<figure class="state"><h3>${title}</h3><div class="pair"><div class="scheme light">${mock}</div><div class="scheme dark">${mock}</div></div><figcaption class="ids">${ids}</figcaption></figure>`).join('')
+  }</section>`).join('');
+}
+render();
+
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  document.body.classList.remove('only-light', 'only-dark');
+  if (b.dataset.mode !== 'both') document.body.classList.add(b.dataset.mode);
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+document.getElementById('showprop').addEventListener('change', e => document.body.classList.toggle('hide-prop', !e.target.checked));
+</script>
+</body>
+</html>
