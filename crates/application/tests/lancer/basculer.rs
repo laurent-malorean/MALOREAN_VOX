@@ -164,3 +164,28 @@ fn an_answer_arriving_while_the_settings_are_closed_shows_at_the_next_opening() 
     assert!(bench.finish().iter().all(|view| *view == CHECKED));
     assert_eq!(service.calls(), vec![LoginCall::Register]);
 }
+
+/// Décision de la session principale (plan technique, « Décision prise pendant le développement ») : un refus de macOS
+/// alors que l'état relu est déjà celui voulu n'est pas un échec.
+#[test]
+fn a_registration_refused_while_macos_already_says_registered_shows_checked_without_a_message() {
+    let service = FakeLaunchAtLogin::saying(LoginItemStatus::Registered).refusing_registration();
+    let bench = bench(service.clone());
+
+    bench.requests.set(LaunchAtLogin::On);
+
+    assert_eq!(bench.finish(), vec![CHECKED]);
+    assert_eq!(service.calls(), vec![LoginCall::Register]);
+}
+
+/// Même décision pour le retrait : refusé, mais macOS dit déjà non inscrite.
+#[test]
+fn a_removal_refused_while_macos_already_says_not_registered_shows_unchecked_without_a_message() {
+    let service = FakeLaunchAtLogin::saying(LoginItemStatus::NotRegistered).refusing_removal();
+    let bench = bench(service.clone());
+
+    bench.requests.set(LaunchAtLogin::Off);
+
+    assert_eq!(bench.finish(), vec![UNCHECKED]);
+    assert_eq!(service.calls(), vec![LoginCall::Unregister]);
+}

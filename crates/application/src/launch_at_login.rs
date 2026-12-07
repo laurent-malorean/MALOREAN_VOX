@@ -3,7 +3,10 @@
 //! gèle jamais la fenêtre. Les demandes (case cochée ou décochée, Réglages ouverts) arrivent dans une seule file et
 //! sont traitées dans l'ordre.
 
-use crate::ports::{LaunchAtLoginNotice, LaunchAtLoginService, LaunchAtLoginView, SettingsDisplay};
+use crate::ports::{
+    LaunchAtLoginNotice, LaunchAtLoginRefused, LaunchAtLoginService, LaunchAtLoginView,
+    SettingsDisplay,
+};
 use domain::settings::LaunchAtLogin;
 use std::fmt;
 use std::sync::mpsc::{Receiver, Sender, channel};
@@ -119,9 +122,10 @@ impl SwitchLaunchAtLogin {
         }
     }
 
-    /// Fait la demande auprès de macOS, puis relit l'état qu'il dit : il devient l'état de la case. Un refus, ou un
-    /// état final contraire à la demande (dont l'approbation demandée, qui compte comme non inscrite), donne le
-    /// message d'activation ou de désactivation.
+    /// Fait la demande auprès de macOS, puis relit l'état qu'il dit : il devient l'état de la case. Un état final
+    /// contraire à la demande (refus, ou approbation demandée, qui compte comme non inscrite) donne le message
+    /// d'activation ou de désactivation. Un refus alors que macOS dit déjà l'état voulu n'est pas un échec : aucun
+    /// message (décision de la session principale).
     fn handle(&self, request: LaunchAtLoginRequest) -> LaunchAtLoginView {
         let (state, notice) = match request {
             LaunchAtLoginRequest::Refresh => (self.state_said_by_macos(), None),
@@ -130,8 +134,12 @@ impl SwitchLaunchAtLogin {
                     LaunchAtLogin::On => self.service.register(),
                     LaunchAtLogin::Off => self.service.unregister(),
                 };
+                // Le refus lui-même ne décide de rien : seul l'état relu ensuite compte.
+                match outcome {
+                    Ok(()) | Err(LaunchAtLoginRefused) => {}
+                }
                 let state = self.state_said_by_macos();
-                let failed = outcome.is_err() || state != wanted;
+                let failed = state != wanted;
                 (state, failed.then_some(failure_notice(wanted)))
             }
         };
