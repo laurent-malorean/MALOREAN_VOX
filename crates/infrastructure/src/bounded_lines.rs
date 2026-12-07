@@ -1,6 +1,8 @@
 //! Lecture ligne à ligne bornée de la sortie d'un programme Swift : une ligne trop longue n'est jamais gardée en
-//! entier en mémoire, et la lecture continue après elle.
+//! entier en mémoire, et la lecture continue après elle ; chaque ligne lisible est un objet JSON.
 
+use serde::de::DeserializeOwned;
+use serde_json::{Map, Value};
 use std::io::{BufRead, Read};
 
 /// Une ligne lue.
@@ -50,4 +52,12 @@ fn skip_line(input: &mut impl BufRead) {
             return;
         }
     }
+}
+
+/// Le message d'une ligne JSON, qui doit être un objet : la forme en liste, que `serde` accepte aussi pour un
+/// message à étiquette (`["listening"]`), est hors contrat. `None` pour une ligne illisible.
+#[must_use]
+pub fn json_message<T: DeserializeOwned>(line: &[u8]) -> Option<T> {
+    let object: Map<String, Value> = serde_json::from_slice(line).ok()?;
+    serde_json::from_value(Value::Object(object)).ok()
 }

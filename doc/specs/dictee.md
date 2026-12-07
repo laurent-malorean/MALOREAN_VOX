@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-117 critères, 86 testés, 31 sans test.
+117 critères, 88 testés, 29 sans test.
 
 Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
@@ -559,7 +559,7 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 - Alors la dictée reste en écoute après la ligne illisible, sans message
 - Et « Bonjour. Merci. » est écrit
 - Niveau : 2 (cas d'usage, faux moteur qui envoie une ligne illisible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/moteur/lignes.rs
 
 ##### dictee.arret-du-moteur.muet-au-demarrage
 - Étant donné une dictée démarrée à 0 s dont le moteur de dictée n'envoie aucun événement
@@ -630,7 +630,7 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 - Alors chaque ligne inattendue est ignorée comme une ligne illisible : la dictée reste en écoute, sans message, et le niveau du micro reste inchangé
 - Et « Bonjour. Merci. » est écrit
 - Niveau : 2 (cas d'usage, faux moteur qui envoie des lignes inattendues)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/moteur/lignes.rs
 
 ##### dictee.arret-du-moteur.echec-de-preparation-pendant-l-ecoute
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »

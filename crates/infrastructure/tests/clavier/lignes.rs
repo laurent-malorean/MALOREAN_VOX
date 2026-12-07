@@ -42,6 +42,8 @@ fn illegible_lines() -> Vec<String> {
         r#"{"type":"hello"}"#,
         r#"{"type":"key","action":"down","code":54,"flags":["cmd-right"]}"#,
         r#"{"action":"down","code":54,"character":null,"flags":["cmd-right"],"time_ns":1}"#,
+        r#"["key","down",54,null,["cmd-right"],1]"#,
+        r#"["key",{"action":"down","code":54,"character":null,"flags":["cmd-right"],"time_ns":1}]"#,
     ]
     .iter()
     .map(|l| (*l).to_owned())
@@ -119,6 +121,12 @@ fn ready_is_awaited_before_the_events() {
     read_signals(input, &sender);
     drop(sender);
     assert_eq!(receiver.into_iter().count(), 2);
+}
+
+#[test]
+fn ready_written_as_a_list_is_not_ready() {
+    let mut input = Cursor::new(b"[\"ready\"]\n".to_vec());
+    assert!(!wait_ready(&mut input));
 }
 
 #[test]

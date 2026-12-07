@@ -37,6 +37,6 @@ pub fn read_signals(mut input: impl BufRead, signals: &Sender<KeyboardSignal>) {
 fn next_line(input: &mut impl BufRead) -> Option<Option<KeyMessage>> {
     match bounded_lines::next_line(input, MAX_LINE_BYTES)? {
         Line::TooLong => Some(None),
-        Line::Bytes(bytes) => Some(serde_json::from_slice(&bytes).ok()),
+        Line::Bytes(bytes) => Some(bounded_lines::json_message(&bytes)),
     }
 }

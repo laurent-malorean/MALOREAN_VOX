@@ -549,7 +549,7 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 - Alors la dictée reste en écoute après la ligne illisible, sans message
 - Et « Bonjour. Merci. » est écrit
 - Niveau : 2 (cas d'usage, faux moteur qui envoie une ligne illisible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/moteur/lignes.rs
 
 ##### dictee.arret-du-moteur.muet-au-demarrage
 - Étant donné une dictée démarrée à 0 s dont le moteur de dictée n'envoie aucun événement
@@ -620,7 +620,7 @@ Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la prépar
 - Alors chaque ligne inattendue est ignorée comme une ligne illisible : la dictée reste en écoute, sans message, et le niveau du micro reste inchangé
 - Et « Bonjour. Merci. » est écrit
 - Niveau : 2 (cas d'usage, faux moteur qui envoie des lignes inattendues)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/moteur/lignes.rs
 
 ##### dictee.arret-du-moteur.echec-de-preparation-pendant-l-ecoute
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
