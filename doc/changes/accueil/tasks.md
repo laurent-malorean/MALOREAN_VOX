@@ -62,7 +62,10 @@
 - [ ] Étape 3 — Cas d'usage `WatchShortcut` : mise en route sur demande
 - [ ] Étape 4 — Cas d'usage `Welcome`
 - [ ] Étape 5 — Adaptateur : fichier des réglages, « déjà autorisé »
-- [ ] Étape 6 — Adaptateurs macOS : demande d'accès au micro et ouvreur des Réglages système
+- [x] Étape 6 — Adaptateurs macOS : demande d'accès au micro et ouvreur des Réglages système
+  - [x] accueil.guider.accessibilite (partie 2 : adresse de la page Accessibilité) : rouge → vert → nettoyage
+  - [x] accueil.guider.micro-refuse (partie 2 : adresse de la page Micro) : rouge → vert → nettoyage
+  - [x] accueil.nouvelle-version.bouton (partie 2 : adresse de la page Accessibilité) : rouge → vert → nettoyage
 - [ ] Étape 7 — Interface AppKit de l'accueil (dont `welcome_announcements`, rangée par le plan dans `macos::welcome_presentation`)
 - [ ] Étape 8 — Assemblage et bout en bout
 
@@ -172,6 +175,31 @@ Autres preuves de l'étape : propriétés `crates/domain/tests/accueil/propriete
 Mutation des lignes changées (`cargo mutants --package domain --in-diff`, dossier `tmp/mutants-copie-accueil`) : 59 mutants, 48 détectés, 11 non viables, **0 survivant**.
 
 Commit de l'étape 1 (tests et code ensemble) : `ac5b35f` (`feat(domain): decide the welcome view, the permission watch and the click guard`), barrière `scripts/ci.sh` verte.
+
+### Étape 6 — Adaptateurs macOS : demande d'accès au micro et ouvreur des Réglages système
+
+Faite par le développeur le 07/12/2026. Tests et code dans un seul commit (la barrière refuse un test rouge). Rouge vu avant le code, sur des fonctions pures vides (adresses vides, ouverture toujours réussie, réponse au micro toujours « jamais demandée »).
+
+| Critère | État | Prouvé par | Rouge vu |
+|---|---|---|---|
+| accueil.guider.accessibilite | ✅ fait (partie adaptateur : adresse de la page) | `crates/macos/tests/presentation/reglages_systeme.rs` | `left: "", right: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"` |
+| accueil.guider.micro-refuse | ✅ fait (partie adaptateur : adresse de la page) | `crates/macos/tests/presentation/reglages_systeme.rs` | `left: "", right: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone"` |
+| accueil.nouvelle-version.bouton | ✅ fait (partie adaptateur : adresse de la page) | `crates/macos/tests/presentation/reglages_systeme.rs` | même test que `guider.accessibilite` |
+
+Autres preuves de l'étape, sans critère propre (ils restent prouvés au niveau 2 par l'étape 4) :
+- Ouverture refusée par macOS → `SystemSettingsUnavailable` (`opening_result`, `reglages_systeme.rs`) : rouge `left: Ok(()), right: Err(SystemSettingsUnavailable)`.
+- Réponse de macOS à la demande d'accès au micro : vrai → `Granted`, faux → `Refused` (`microphone_answer`, `crates/macos/tests/systeme/accueil.rs`) : rouges `left: NeverAsked, right: Granted` et `left: NeverAsked, right: Refused`.
+- Niveau 3, `#[ignore = "mac: …"]` (`crates/macos/tests/systeme/accueil.rs`) : `SystemPermissionRequester` sur un Mac où le micro est accordé rend `Granted` une seule fois, sans montrer de demande (précondition vérifiée d'abord : sans micro accordé, le test échoue sans rien demander). Compile. Lancé une fois par le lanceur de tests : refusé, « autorisation accessibilité non accordée » au lanceur (autorisations données au test final de l'application). Lancé une fois directement depuis le terminal du développeur (micro accordé) : vert, 1 test.
+- `WorkspaceSystemSettings` n'est appelé par aucun test automatique (il ouvrirait les Réglages système du Mac de développement et la demande de macOS) : vérification réelle au plan de test (« Première installation réelle », « Micro refusé réel »).
+
+Port d'application défini au plus juste dans `crates/application/src/ports.rs` (manquant, l'étape 4 n'étant pas faite) : `PermissionRequester::ask_microphone(MicrophoneAnswer)`, `MicrophoneAnswer`, `SystemSettingsOpener::open(SystemSettingsPage) -> Result<(), SystemSettingsUnavailable>`, `SystemSettingsUnavailable`, tels que les décrit le plan. Aucun autre fichier de `crates/application` touché.
+
+Dépendance `block2` 0.6 (directe, `crates/macos`) : version 0.6.2 déjà résolue en dépendance indirecte, compatible avec `objc2` 0.6.5 ; licence MIT acceptée par `deny.toml` ; seule dépendance `objc2` ; `Cargo.lock` ne change que par la ligne `block2` de `macos` ; `cargo deny check` vert (advisories, bans, licenses, sources). `NSWorkspace` et la fonction `block2` d'`objc2-av-foundation` sont déjà actives par défaut : rien à activer. Repli non nécessaire.
+
+Écarts :
+- `opening_result(bool)` et `microphone_answer(bool)` ajoutées, publiques dans `macos::system_settings` et `macos::permissions` : fines traductions des réponses de macOS, testables sans système (le plan les annonce sans les nommer). Noms à reporter dans l'ontologie (« Autorisation »). Évolution voulue.
+- Constante `AVMediaTypeAudio` absente : `SystemPermissionRequester` répond aussitôt `Refused` (jamais `Granted`, jamais `NeverAsked` comme le veut le contrat du port) ; constante `kAXTrustedCheckOptionPrompt` absente : la page Accessibilité s'ouvre sans inscription. Détails non tranchés par le plan, décidés ici.
+- Mutation : aucun code métier changé (seule une déclaration de port, sans logique, dans `crates/application`) ; la mutation des cas d'usage ne porte rien de neuf.
 
 ## Rapport de cohérence
 - Écarts trouvés :

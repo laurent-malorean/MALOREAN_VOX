@@ -2,8 +2,9 @@
 
 use domain::dictation::{Beep, EngineSignal, IconState, MicLevel, PanelView, SessionId};
 use domain::keyboard::KeyboardEvent;
-use domain::permission::Permissions;
+use domain::permission::{PermissionState, Permissions};
 use domain::settings::{DictationLanguage, MicrophoneId, Settings};
+use domain::welcome::SystemSettingsPage;
 use domain::writing::{SecureInput, TextToWrite, WriteOutcome};
 use std::sync::mpsc::Receiver;
 use std::time::Duration;
@@ -141,6 +142,30 @@ pub trait DictationDisplay {
 pub trait PermissionsSource {
     /// L'état présent des autorisations.
     fn current(&self) -> Permissions;
+}
+
+/// Reçoit la réponse de macOS à la demande d'accès au micro : `Granted` ou `Refused`, jamais `NeverAsked`. Appelée
+/// au plus une fois, depuis n'importe quel fil.
+pub type MicrophoneAnswer = Box<dyn FnOnce(PermissionState) + Send>;
+
+/// Port de la demande d'accès au micro (bouton « Autoriser le micro » de l'accueil). Ne bloque jamais : la réponse
+/// de l'utilisateur arrive par `done`, au plus une fois.
+pub trait PermissionRequester {
+    /// Demande l'accès au micro, puis appelle `done` avec la réponse.
+    fn ask_microphone(&self, done: MicrophoneAnswer);
+}
+
+/// La page des Réglages système n'a pas pu être ouverte.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SystemSettingsUnavailable;
+
+/// Port de l'ouverture des Réglages système, sur la page où accorder une autorisation.
+pub trait SystemSettingsOpener {
+    /// Ouvre `page` des Réglages système.
+    ///
+    /// # Errors
+    /// `SystemSettingsUnavailable` si macOS refuse d'ouvrir la page.
+    fn open(&self, page: SystemSettingsPage) -> Result<(), SystemSettingsUnavailable>;
 }
 
 /// Port des réglages (lecture seule ici).

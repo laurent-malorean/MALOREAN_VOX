@@ -9,6 +9,7 @@ publish.workspace = true
 [dependencies]
 domain.workspace = true
 application.workspace = true
+block2 = "0.6"
 dispatch2 = "0.3"
 fluent-bundle = "0.16"
 objc2 = "0.6"

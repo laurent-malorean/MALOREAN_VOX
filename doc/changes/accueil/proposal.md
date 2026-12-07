@@ -29,7 +29,7 @@ Choix de l'agent (droit donné par l'humain le 07/12/2026 : « je te donne les d
 - Ontologie : à compléter par le plan technique (fenêtre de l'accueil, suivi des autorisations).
 - Spécification : à compléter par le QA.
 - Autres endroits qui supposaient l'ancienne règle : écoute du clavier mise en route seulement au lancement ; demande d'autorisation faite par la dictée.
-- Dépendances ajoutées : aucune prévue.
+- Dépendances ajoutées : `block2` 0.6 en dépendance directe de `crates/macos` (bloc Objective-C de la réponse à la demande d'accès au micro), ajoutée à l'étape 6 le 07/12/2026. Déjà présente en dépendance indirecte (`objc2-av-foundation`, `objc2-app-kit`), version 0.6.2 résolue, même auteur et même série qu'`objc2` 0.6.5 ; licence MIT (acceptée par `deny.toml`) ; seule dépendance : `objc2` ; `Cargo.lock` ne change que par la ligne `block2` de `macos` ; `cargo deny check` : advisories, bans, licenses, sources ok. `NSWorkspace` et la fonction `block2` d'`objc2-av-foundation` sont déjà dans les fonctions par défaut : aucune fonction à activer, aucune crate nouvelle.
 
 ## Hors périmètre
 - Retrait d'une autorisation pendant que l'application tourne (hors périmètre de la spécification).

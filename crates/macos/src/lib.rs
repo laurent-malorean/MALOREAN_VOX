@@ -16,4 +16,5 @@ pub mod panel_layout;
 pub mod permissions;
 pub mod presentation;
 pub mod status_item;
+pub mod system_settings;
 pub mod texts;

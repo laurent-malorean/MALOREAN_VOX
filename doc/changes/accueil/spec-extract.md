@@ -98,7 +98,7 @@ Le système doit enregistrer « déjà autorisé » dans le fichier des réglage
 - Quand l'utilisateur clique sur « Ouvrir les réglages d'accessibilité »
 - Alors la page « Confidentialité et sécurité › Accessibilité » des Réglages système est demandée au faux ouvreur des Réglages système
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système)
-- Test : ✅ crates/domain/tests/accueil/clics.rs
+- Test : ✅ crates/domain/tests/accueil/clics.rs, crates/macos/tests/presentation/reglages_systeme.rs
 
 ##### accueil.nouvelle-version.premiere-installation
 - Étant donné aucun fichier des réglages et l'autorisation accessibilité non accordée
@@ -241,7 +241,7 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Quand l'utilisateur clique sur « Ouvrir les réglages d'accessibilité » dans l'accueil
 - Alors la page « Confidentialité et sécurité › Accessibilité » des Réglages système est demandée au faux ouvreur des Réglages système
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système)
-- Test : ✅ crates/domain/tests/accueil/clics.rs
+- Test : ✅ crates/domain/tests/accueil/clics.rs, crates/macos/tests/presentation/reglages_systeme.rs
 
 ##### accueil.guider.micro
 - Étant donné l'autorisation micro jamais demandée
@@ -263,7 +263,7 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Quand l'utilisateur clique sur « Ouvrir les réglages du micro » dans l'accueil
 - Alors la page « Confidentialité et sécurité › Micro » des Réglages système est demandée au faux ouvreur des Réglages système
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système)
-- Test : ✅ crates/domain/tests/accueil/clics.rs
+- Test : ✅ crates/domain/tests/accueil/clics.rs, crates/macos/tests/presentation/reglages_systeme.rs
 
 ##### accueil.guider.etats-inverses
 - Étant donné l'autorisation micro refusée et l'autorisation accessibilité accordée

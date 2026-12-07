@@ -7,5 +7,6 @@ mod fenetre;
 mod identifiants;
 mod menu;
 mod mise_en_page;
+mod reglages_systeme;
 mod textes;
 mod vues;

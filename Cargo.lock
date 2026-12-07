@@ -301,6 +301,7 @@ name = "macos"
 version = "0.1.0"
 dependencies = [
  "application",
+ "block2",
  "dispatch2",
  "domain",
  "fluent-bundle",
