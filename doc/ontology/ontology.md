@@ -91,9 +91,9 @@ Sans objet : l'application ne range aucun objet de l'utilisateur.
 | `ecriture.refusee-en-saisie-securisee` | En saisie sécurisée, rien n'est écrit. | Oui | — |
 | `ecriture.rien-si-texte-vide` | Un texte reconnu vide n'est pas écrit. | Oui | — |
 | `raccourci.bascule` | Le raccourci de dictée démarre une dictée s'il n'y en a pas, et l'arrête sinon. | Oui | — |
-| `raccourci.une-pression-une-bascule` | Une pression ne bascule qu'une fois : la répétition d'une touche maintenue est ignorée. | Oui | — |
+| `raccourci.une-pression-une-bascule` | Une pression ne bascule qu'une fois : la répétition d'une touche maintenue est ignorée. | Oui | `domain::shortcut::ShortcutDetector` |
 | `raccourci.pas-celui-de-macos` | Un raccourci de dictée ne peut pas être un raccourci déjà pris par macOS. Un raccourci pris par une autre application est accepté. | Oui | — |
-| `tapotement.limite` | Un tapotement dure 500 ms au plus, sans autre touche entre la pression et le relâchement. | Oui | — |
+| `tapotement.limite` | Un tapotement dure 500 ms au plus, sans autre touche entre la pression et le relâchement. | Oui | `domain::shortcut::TapDetector` |
 | `langue-de-dictee.fixe-pendant-la-dictee` | La langue de dictée d'une dictée ne change pas pendant celle-ci. | Oui | — |
 | `panneau-d-ecoute.sans-focus` | Le panneau d'écoute ne prend jamais le focus. | Oui (niveau 4 : bout en bout) | — |
 | `reglages.illisibles-mis-de-cote` | Un fichier des réglages illisible n'est jamais réécrit : il est mis de côté et les valeurs par défaut s'appliquent. | Oui | — |
