@@ -15,7 +15,7 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Quand l'utilisateur relance l'application
 - Alors les bips sont toujours activés
 - Niveau : 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/enregistrer.rs
 
 ##### reglages.appliquer.tout-de-suite
 - Étant donné les bips désactivés
@@ -31,7 +31,7 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Et aucun fichier n'est mis de côté
 - Et le lancement à l'ouverture de session n'est pas lu dans les réglages : il vient de macOS seul (voir `reglages.lancer-a-l-ouverture-de-session.defaut`)
 - Niveau : 1 (domaine) et 3 (adaptateur : fichier des réglages absent)
-- Test : ✅ crates/domain/tests/reglages/lecture.rs
+- Test : ✅ crates/domain/tests/reglages/lecture.rs, crates/infrastructure/tests/reglages/lecture.rs
 
 ##### reglages.appliquer.libelles
 - Étant donné l'application construite lancée
@@ -46,21 +46,21 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Alors à chaque relance le fichier des réglages est lisible et entier, avec les bips soit désactivés (ancien fichier) soit activés (nouveau fichier)
 - Et aucun fichier n'est mis de côté
 - Niveau : 3 (adaptateur : fichier des réglages, arrêt brutal simulé)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/enregistrer.rs
 
 ##### reglages.appliquer.premier-enregistrement
 - Étant donné aucun fichier des réglages et aucun dossier des réglages
 - Quand l'utilisateur active les bips dans les Réglages, puis relance l'application
 - Alors le dossier et le fichier des réglages sont créés, et les bips sont toujours activés
 - Niveau : 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/enregistrer.rs
 
 ##### reglages.appliquer.changements-rapproches
 - Étant donné les bips désactivés et la langue de dictée `fr-FR`
 - Quand l'utilisateur active les bips, puis choisit la langue de dictée `en-US` moins de 10 ms après, puis relance l'application
 - Alors les bips sont activés et la langue de dictée est `en-US` : aucun des deux changements n'est perdu
 - Niveau : 3 (adaptateur : fichier des réglages, deux enregistrements rapprochés)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/enregistrer.rs
 
 ##### reglages.appliquer.fichier-verrouille
 - Étant donné un fichier des réglages lisible avec les bips désactivés, que l'application ne peut pas réécrire (fichier et dossier en lecture seule)
@@ -70,7 +70,7 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Et le fichier des réglages garde exactement son contenu d'origine, octet pour octet, et aucun fichier n'est mis de côté
 - Et, après une relance, les bips sont désactivés
 - Niveau : 2 (cas d'usage, faux fichier des réglages qui refuse l'écriture) et 3 (adaptateur : fichier et dossier en lecture seule)
-- Test : ✅ crates/application/tests/dicter/reglages.rs, crates/application/tests/regler/enregistrer.rs
+- Test : ✅ crates/application/tests/dicter/reglages.rs, crates/application/tests/regler/enregistrer.rs, crates/infrastructure/tests/reglages/enregistrer.rs
 
 ##### reglages.appliquer.fichier-verrouille-sous-le-controle-change
 - Étant donné un fichier des réglages lisible avec le raccourci de dictée « ⌘ droite » et le micro de macOS, que l'application ne peut pas réécrire (fichier et dossier en lecture seule), et le faux catalogue des micros avec « Micro USB » (`micro-usb-1`)
@@ -94,7 +94,7 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Alors aucun bip n'est joué : l'application ne relit pas le fichier des réglages pendant qu'elle tourne
 - Et, après une relance sans autre changement, les bips sont activés
 - Niveau : 3 (adaptateur : fichier des réglages modifié par le test)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/enregistrer.rs
 
 ##### reglages.appliquer.modification-externe-puis-changement
 - Étant donné l'application lancée avec les bips désactivés et la langue de dictée `fr-FR`, et un autre programme qui a écrit les bips activés dans le fichier des réglages
@@ -102,14 +102,14 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Alors la langue de dictée est `en-US` et les bips sont désactivés : le dernier enregistrement, celui de l'application, l'emporte en entier
 - Et le fichier des réglages est lisible et n'est pas mis de côté
 - Niveau : 3 (adaptateur : fichier des réglages modifié par le test)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/enregistrer.rs
 
 ##### reglages.appliquer.champ-inconnu-garde
 - Étant donné un fichier des réglages lisible qui contient, en plus des réglages connus, un champ inconnu `"theme": "sombre"` (écrit par une version plus récente)
 - Quand l'application se lance, puis l'utilisateur active les bips
 - Alors le fichier n'est pas mis de côté, et le fichier réécrit contient les bips activés et toujours `"theme": "sombre"`
 - Niveau : 1 (domaine) et 3 (adaptateur : fichier des réglages)
-- Test : ✅ crates/domain/tests/reglages/lecture.rs
+- Test : ✅ crates/domain/tests/reglages/lecture.rs, crates/infrastructure/tests/reglages/enregistrer.rs
 
 ### reglages.recevoir-la-dictee
 Quand une dictée s'arrête alors que les Réglages de MALOREAN_VOX sont au premier plan, le système doit écrire le texte reconnu dans leur champ de texte qui a le curseur, comme dans toute autre application.
@@ -146,7 +146,7 @@ Origine : critère `dictee.ecrire.reglages-de-vox`, déplacé de la spécificati
 - Alors à chaque réouverture le champ « Essai de la dictée » est vide
 - Et le fichier des réglages est inchangé, octet pour octet, et ne contient pas « Bonjour. »
 - Niveau : 2 (cas d'usage, faux d'interface : rien n'est enregistré), 3 (adaptateur : fichier des réglages) et 3 (fenêtre : champ vide à la réouverture)
-- Test : ✅ crates/application/tests/regler/ouvrir.rs
+- Test : ✅ crates/application/tests/regler/ouvrir.rs, crates/infrastructure/tests/reglages/enregistrer.rs
 
 ##### reglages.recevoir-la-dictee.raccourcis-d-edition
 - Étant donné les Réglages au premier plan, le curseur dans le champ « Essai de la dictée » qui contient « Bonjour le monde », le presse-papiers qui contient « Salut » (sauvegardé et rendu par le test)
@@ -257,7 +257,7 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Quand l'utilisateur active seulement les bips, puis l'application se relance avec un faux catalogue qui sait de nouveau transcrire `it-IT`
 - Alors la langue de dictée est `it-IT` : un choix de l'utilisateur n'est jamais remplacé par un défaut dans le fichier des réglages
 - Niveau : 2 (cas d'usage, faux catalogue des langues de dictée) et 3 (adaptateur : fichier des réglages)
-- Test : ✅ crates/application/tests/regler/langue.rs
+- Test : ✅ crates/application/tests/regler/langue.rs, crates/infrastructure/tests/reglages/enregistrer.rs
 
 ##### reglages.choisir-la-langue-de-dictee.identifiant-casse-differente
 - Étant donné un fichier des réglages lisible qui contient les bips activés et la langue de dictée `en-us` (casse différente de `en-US`), la langue préférée du Mac `fr-FR`, et macOS qui sait transcrire `fr-FR` et `en-US`
@@ -371,7 +371,7 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Quand l'utilisateur choisit « Micro de macOS », relance l'application, puis démarre une dictée
 - Alors le micro affiché est « Micro de macOS » et le faux moteur de dictée ne reçoit aucun identifiant de micro, alors que « Micro USB » est toujours branché
 - Niveau : 2 (cas d'usage, faux catalogue des micros, faux moteur) et 3 (adaptateur : fichier des réglages)
-- Test : ✅ crates/application/tests/dicter/reglages.rs, crates/application/tests/regler/micros.rs
+- Test : ✅ crates/application/tests/dicter/reglages.rs, crates/application/tests/regler/micros.rs, crates/infrastructure/tests/reglages/enregistrer.rs
 
 ### reglages.lancer-a-l-ouverture-de-session
 Là où le lancement à l'ouverture de session est activé, le système doit démarrer l'application à l'ouverture de la session macOS.
@@ -453,7 +453,7 @@ Là où le lancement à l'ouverture de session est activé, le système doit dé
 - Et le faux service de lancement n'a reçu aucune demande d'inscription
 - Et le fichier réécrit garde ce champ tel quel, comme tout champ inconnu
 - Niveau : 2 (cas d'usage, faux service de lancement) et 3 (adaptateur : fichier des réglages)
-- Test : ✅ crates/application/tests/lancer/etat.rs
+- Test : ✅ crates/application/tests/lancer/etat.rs, crates/infrastructure/tests/reglages/enregistrer.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.reponse-tardive
 - Étant donné « Lancer à l'ouverture de session » décoché et un faux service de lancement qui accepte l'inscription mais ne répond qu'après 5 s
@@ -482,35 +482,35 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Alors le fichier est renommé `reglages.illisible-20261207-140305`, dans le même dossier, avec son contenu `{pas du json` inchangé
 - Et les valeurs par défaut s'appliquent
 - Niveau : 1 (domaine, horloge de test) et 3 (adaptateur : fichier mis de côté)
-- Test : ✅ crates/domain/tests/reglages/lecture.rs, crates/domain/tests/reglages/mise_de_cote.rs
+- Test : ✅ crates/domain/tests/reglages/lecture.rs, crates/domain/tests/reglages/mise_de_cote.rs, crates/infrastructure/tests/reglages/lecture.rs
 
 ##### reglages.lire-un-fichier-illisible.vide
 - Étant donné un fichier des réglages de 0 octet
 - Quand l'application se lance
 - Alors le fichier est mis de côté, non réécrit, et les valeurs par défaut s'appliquent
 - Niveau : 1 (domaine) et 3 (adaptateur)
-- Test : ✅ crates/domain/tests/reglages/lecture.rs
+- Test : ✅ crates/domain/tests/reglages/lecture.rs, crates/infrastructure/tests/reglages/lecture.rs
 
 ##### reglages.lire-un-fichier-illisible.tronque
 - Étant donné un fichier des réglages tronqué au milieu : `{"beeps": tru`
 - Quand l'application se lance
 - Alors le fichier est mis de côté, non réécrit, et les bips sont désactivés (valeur par défaut)
 - Niveau : 1 (domaine) et 3 (adaptateur)
-- Test : ✅ crates/domain/tests/reglages/lecture.rs
+- Test : ✅ crates/domain/tests/reglages/lecture.rs, crates/infrastructure/tests/reglages/lecture.rs
 
 ##### reglages.lire-un-fichier-illisible.mis-de-cote-intact
 - Étant donné un fichier des réglages illisible mis de côté au lancement
 - Quand l'utilisateur active les bips dans les Réglages
 - Alors le fichier mis de côté garde exactement son contenu d'origine, octet pour octet
 - Niveau : 3 (adaptateur)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/mise_de_cote.rs
 
 ##### reglages.lire-un-fichier-illisible.deux-fois
 - Étant donné un premier fichier des réglages illisible déjà mis de côté sous le nom `reglages.illisible-20261207-140305`
 - Quand un second fichier des réglages illisible, de contenu `{pas du json non plus`, est trouvé au lancement suivant, l'horloge de test au 08/12/2026 09:15:00
 - Alors les deux fichiers sont gardés côte à côte, `reglages.illisible-20261207-140305` et `reglages.illisible-20261208-091500`, chacun avec son contenu d'origine
 - Niveau : 3 (adaptateur)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/mise_de_cote.rs
 
 ##### reglages.lire-un-fichier-illisible.valeur-absente
 - Étant donné un fichier des réglages lisible qui ne contient que le choix « bips activés »
@@ -525,14 +525,14 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Alors le raccourci de dictée est « ⌘ droite » (valeur par défaut), les bips sont activés et la langue de dictée est `en-US`
 - Et le fichier n'est pas mis de côté
 - Niveau : 1 (domaine) et 3 (adaptateur : fichier des réglages)
-- Test : ✅ crates/domain/tests/reglages/lecture.rs
+- Test : ✅ crates/domain/tests/reglages/lecture.rs, crates/infrastructure/tests/reglages/lecture.rs
 
 ##### reglages.lire-un-fichier-illisible.pas-un-objet
 - Étant donné un fichier des réglages dont le contenu est du JSON valide qui n'est pas un objet : un cas par essai, `[]`, `null`, `42`, `"bips"`
 - Quand l'application se lance
 - Alors le fichier est mis de côté, non réécrit, et les valeurs par défaut s'appliquent
 - Niveau : 1 (domaine)
-- Test : ✅ crates/domain/tests/reglages/lecture.rs
+- Test : ✅ crates/domain/tests/reglages/lecture.rs, crates/infrastructure/tests/reglages/lecture.rs
 
 ##### reglages.lire-un-fichier-illisible.mauvais-type
 - Étant donné un fichier des réglages lisible qui contient la langue de dictée `en-US` et, pour les bips, la valeur `"oui"` au lieu d'un booléen
@@ -546,14 +546,14 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Quand l'application se lance
 - Alors le fichier est mis de côté avec ses octets inchangés, et les valeurs par défaut s'appliquent
 - Niveau : 1 (domaine) et 3 (adaptateur)
-- Test : ✅ crates/domain/tests/reglages/lecture.rs
+- Test : ✅ crates/domain/tests/reglages/lecture.rs, crates/infrastructure/tests/reglages/lecture.rs
 
 ##### reglages.lire-un-fichier-illisible.trop-gros
 - Étant donné un fichier des réglages de 2 Mo (la limite est de 1 Mo, soit 1 000 000 octets)
 - Quand l'application se lance
 - Alors le fichier est mis de côté, non réécrit, les valeurs par défaut s'appliquent, et l'icône de la barre des menus apparaît en 2 s au plus après le lancement
 - Niveau : 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/lecture.rs
 
 ##### reglages.lire-un-fichier-illisible.taille-limite
 - Étant donné un fichier des réglages au contenu valide (bips activés) complété par des espaces, un cas par essai : 1 000 000 octets exactement ; 1 000 001 octets
@@ -561,14 +561,14 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Alors à 1 000 000 octets le fichier est lu, les bips sont activés et le fichier n'est pas mis de côté
 - Et à 1 000 001 octets le fichier est mis de côté, non réécrit, et les bips sont désactivés (valeur par défaut)
 - Niveau : 1 (fonction pure de l'adaptateur qui classe le fichier, sans disque) et 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/lecture.rs
 
 ##### reglages.lire-un-fichier-illisible.meme-seconde
 - Étant donné un fichier `reglages.illisible-20261207-140305` déjà présent, un fichier des réglages illisible de contenu `{autre`, et l'horloge de test au 07/12/2026 14:03:05
 - Quand l'application se lance
 - Alors le fichier illisible est mis de côté sous le nom `reglages.illisible-20261207-140305-2`, et `reglages.illisible-20261207-140305` garde son contenu d'origine : rien n'est écrasé
 - Niveau : 3 (adaptateur, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/mise_de_cote.rs
 
 ##### reglages.lire-un-fichier-illisible.mise-de-cote-impossible
 - Étant donné un fichier des réglages illisible dans un dossier en lecture seule
@@ -577,7 +577,7 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Et le message « Impossible d'enregistrer les réglages. » s'affiche sous la case « Bips au début et à la fin de la dictée »
 - Et le fichier illisible reste à sa place, octet pour octet : il n'est jamais réécrit
 - Niveau : 3 (adaptateur : dossier en lecture seule)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/mise_de_cote.rs
 
 ##### reglages.lire-un-fichier-illisible.lecture-refusee
 - Étant donné un fichier des réglages au contenu valide (bips activés) que l'application n'a pas le droit de lire
@@ -586,14 +586,14 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Et le message « Impossible d'enregistrer les réglages. » s'affiche sous le menu « Langue de dictée »
 - Et le fichier n'est ni mis de côté ni réécrit : son contenu et ses droits sont inchangés
 - Niveau : 3 (adaptateur : fichier sans droit de lecture)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/lecture.rs
 
 ##### reglages.lire-un-fichier-illisible.arret-brutal-pendant-la-mise-de-cote
 - Étant donné un fichier des réglages illisible de contenu `{pas du json`
 - Quand l'application est arrêtée brutalement à chaque étape possible de la mise de côté, puis relancée
 - Alors à chaque relance le contenu `{pas du json` existe exactement une fois, soit à la place du fichier des réglages (il est alors mis de côté), soit dans un fichier `reglages.illisible-…` : il n'est jamais perdu ni réécrit
 - Niveau : 3 (adaptateur : fichier des réglages, arrêt brutal simulé)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/mise_de_cote.rs
 
 ### reglages.rouvrir-l-accueil
 Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages, le système doit ouvrir l'accueil.
@@ -729,7 +729,7 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur relance l'application
 - Alors le raccourci de dictée est toujours « F5 »
 - Niveau : 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/enregistrer.rs
 
 ##### raccourci.choisir.touche-de-fonction-avec-maj-et-option
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -887,7 +887,7 @@ Si l'utilisateur choisit une lettre ou un chiffre sans ⌘ ni ⌃ (seul, ou avec
 - Quand l'utilisateur relance l'application
 - Alors le raccourci de dictée est toujours « ⌘ droite »
 - Niveau : 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/reglages/enregistrer.rs
 
 ##### raccourci.refuser-une-touche-de-texte.chiffre
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -1160,7 +1160,7 @@ Quand l'utilisateur choisit « Rétablir le raccourci par défaut », le systèm
 - Quand l'utilisateur choisit « Rétablir le raccourci par défaut », presse F5, tapote ⌘ droite, puis relance l'application
 - Alors F5 ne déclenche rien, le tapotement de ⌘ droite démarre une dictée, et après la relance le raccourci de dictée est toujours « ⌘ droite »
 - Niveau : 2 (cas d'usage) et 3 (adaptateur : fichier des réglages)
-- Test : ✅ crates/application/tests/surveiller/choisir.rs
+- Test : ✅ crates/application/tests/surveiller/choisir.rs, crates/infrastructure/tests/reglages/enregistrer.rs
 
 ## Règles de l'ontologie appliquées
 

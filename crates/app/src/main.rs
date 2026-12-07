@@ -16,11 +16,11 @@ use application::ports::{
 use application::watch_shortcut::WatchShortcut;
 use domain::settings::{DictationLanguage, TranscribableLanguage};
 use domain::shortcut::{DEFAULT_SHORTCUT, SystemShortcut};
-use infrastructure::default_settings::DefaultSettings;
 use infrastructure::engine::swift_microphones::SwiftMicrophoneCatalog;
 use infrastructure::engine::swift_transcriber::SwiftTranscriber;
 use infrastructure::keyboard::swift_keyboard::SwiftKeyboard;
 use infrastructure::keyboard::swift_secure_input::SwiftSecureInput;
+use infrastructure::settings_file::JsonSettingsFile;
 use infrastructure::system_clock::SystemClock;
 use macos::application::{accessory_application, interface_language, preferred_languages};
 use macos::beep_player::SystemBeepPlayer;
@@ -112,11 +112,11 @@ fn main() -> Result<(), Startup> {
     let display = AppKitDisplay::new(mtm, &texts, requests.clone());
     let keyboard = SwiftKeyboard::vox_clavier();
     let preferred = preferred_languages();
-    // Provisoire, jusqu'à l'étape 11 du changement `reglages` (assemblage) : pas encore de fichier des réglages, de
-    // fenêtre des Réglages ni de fil du lancement à l'ouverture de session.
+    // Provisoire, jusqu'à l'étape 11 du changement `reglages` (assemblage) : pas encore de fenêtre des Réglages ni de
+    // fil du lancement à l'ouverture de session.
     let (settings, _) = AdjustSettings::load(
         SettingsPorts {
-            store: Box::new(DefaultSettings),
+            store: Box::new(JsonSettingsFile::user()),
             clock: Box::new(SystemClock::new()),
             languages: Box::new(PreferredLanguagesAsTranscribable(preferred.clone())),
             microphones: Box::new(SwiftMicrophoneCatalog::vox_moteur()),
