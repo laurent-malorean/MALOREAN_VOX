@@ -3,58 +3,58 @@
 ## Tâches
 - [ ] Ontologie mise à jour (rien à changer : les noms de code viennent du plan technique)
 - [ ] Spécification mise à jour (lignes « Test » et « Couverture » régénérées par les contrôles)
-- [ ] dictee.demarrer.raccourci : rouge → vert → nettoyage
-- [ ] dictee.demarrer.menu : rouge → vert → nettoyage
+- [ ] dictee.demarrer.raccourci : rouge → vert → nettoyage (niveau 2 fait ; niveau 4 à l'étape 9)
+- [ ] dictee.demarrer.menu : rouge → vert → nettoyage (niveau 2 fait ; niveau 4 à l'étape 9)
 - [x] dictee.demarrer.une-seule : rouge → vert → nettoyage
-- [ ] dictee.demarrer.deux-tapotements-rapides : rouge → vert → nettoyage
-- [ ] dictee.demarrer.efface-le-message : rouge → vert → nettoyage
-- [ ] dictee.demarrer.evenements-de-l-ancienne-dictee : rouge → vert → nettoyage
-- [ ] dictee.refuser-sans-autorisation.micro : rouge → vert → nettoyage
-- [ ] dictee.refuser-sans-autorisation.accessibilite : rouge → vert → nettoyage
-- [ ] dictee.refuser-sans-autorisation.les-deux : rouge → vert → nettoyage
-- [ ] dictee.refuser-sans-autorisation.rien-ne-change : rouge → vert → nettoyage
-- [ ] dictee.refuser-sans-autorisation.accordee-ensuite : rouge → vert → nettoyage
-- [ ] dictee.montrer-l-ecoute.niveau : rouge → vert → nettoyage
+- [x] dictee.demarrer.deux-tapotements-rapides : rouge → vert → nettoyage
+- [x] dictee.demarrer.efface-le-message : rouge → vert → nettoyage
+- [x] dictee.demarrer.evenements-de-l-ancienne-dictee : rouge → vert → nettoyage
+- [x] dictee.refuser-sans-autorisation.micro : rouge → vert → nettoyage
+- [x] dictee.refuser-sans-autorisation.accessibilite : rouge → vert → nettoyage
+- [x] dictee.refuser-sans-autorisation.les-deux : rouge → vert → nettoyage
+- [x] dictee.refuser-sans-autorisation.rien-ne-change : rouge → vert → nettoyage
+- [x] dictee.refuser-sans-autorisation.accordee-ensuite : rouge → vert → nettoyage
+- [x] dictee.montrer-l-ecoute.niveau : rouge → vert → nettoyage
 - [ ] dictee.montrer-l-ecoute.niveau-reel : rouge → vert → nettoyage
-- [ ] dictee.montrer-l-ecoute.voyant : rouge → vert → nettoyage
+- [x] dictee.montrer-l-ecoute.voyant : rouge → vert → nettoyage
 - [ ] dictee.montrer-l-ecoute.voyant-reel : rouge → vert → nettoyage
 - [ ] dictee.montrer-l-ecoute.focus-garde : rouge → vert → nettoyage
 - [ ] dictee.montrer-l-ecoute.position : rouge → vert → nettoyage
 - [ ] dictee.montrer-l-ecoute.clic-sans-focus : rouge → vert → nettoyage
-- [ ] dictee.montrer-l-ecoute.niveau-hors-bornes : rouge → vert → nettoyage (niveau 1 fait ; niveau 2 à l'étape du cas d'usage)
+- [x] dictee.montrer-l-ecoute.niveau-hors-bornes : rouge → vert → nettoyage
 - [ ] dictee.montrer-l-ecoute.autre-ecran : rouge → vert → nettoyage
-- [ ] dictee.montrer-le-demarrage.sans-voyant : rouge → vert → nettoyage
-- [ ] dictee.montrer-la-preparation.premier-usage : rouge → vert → nettoyage
-- [ ] dictee.montrer-la-preparation.langue-prete : rouge → vert → nettoyage
+- [x] dictee.montrer-le-demarrage.sans-voyant : rouge → vert → nettoyage
+- [x] dictee.montrer-la-preparation.premier-usage : rouge → vert → nettoyage
+- [x] dictee.montrer-la-preparation.langue-prete : rouge → vert → nettoyage
 - [x] dictee.montrer-la-preparation.silence-ne-compte-pas : rouge → vert → nettoyage
-- [ ] dictee.montrer-la-preparation.annoncee-deux-fois : rouge → vert → nettoyage
-- [ ] dictee.echec-de-preparation.sans-reseau : rouge → vert → nettoyage
-- [ ] dictee.echec-de-preparation.nouvelle-tentative : rouge → vert → nettoyage
-- [ ] dictee.echec-de-preparation.sans-bip : rouge → vert → nettoyage
-- [ ] dictee.echec-de-preparation.sans-annonce : rouge → vert → nettoyage
+- [x] dictee.montrer-la-preparation.annoncee-deux-fois : rouge → vert → nettoyage
+- [x] dictee.echec-de-preparation.sans-reseau : rouge → vert → nettoyage
+- [x] dictee.echec-de-preparation.nouvelle-tentative : rouge → vert → nettoyage
+- [x] dictee.echec-de-preparation.sans-bip : rouge → vert → nettoyage
+- [x] dictee.echec-de-preparation.sans-annonce : rouge → vert → nettoyage
 - [ ] dictee.echec-de-preparation.message-entier : rouge → vert → nettoyage
 - [ ] dictee.echec-de-preparation.message-allonge : rouge → vert → nettoyage
-- [ ] dictee.arreter.raccourci : rouge → vert → nettoyage
-- [ ] dictee.arreter.menu : rouge → vert → nettoyage
+- [ ] dictee.arreter.raccourci : rouge → vert → nettoyage (niveau 2 fait ; niveau 4 à l'étape 9)
+- [x] dictee.arreter.menu : rouge → vert → nettoyage
 - [x] dictee.arreter.provisoire-fixe : rouge → vert → nettoyage
 - [x] dictee.arreter.plusieurs-textes-fixes : rouge → vert → nettoyage
 - [x] dictee.arreter.provisoire-corrige : rouge → vert → nettoyage
 - [x] dictee.arreter.jonction-espace-ajoutee : rouge → vert → nettoyage
 - [x] dictee.arreter.jonction-espace-deja-la : rouge → vert → nettoyage
 - [x] dictee.arreter.jonction-tel-quel : rouge → vert → nettoyage
-- [ ] dictee.arreter.pendant-la-preparation : rouge → vert → nettoyage (niveau 1 fait ; niveau 2 à l'étape du cas d'usage)
-- [ ] dictee.arreter.pendant-la-preparation-sans-message : rouge → vert → nettoyage
-- [ ] dictee.arreter.echap-n-annule-pas : rouge → vert → nettoyage
-- [ ] dictee.arreter.arret-simultane : rouge → vert → nettoyage
-- [ ] dictee.arreter.tapotement-pendant-l-ecriture : rouge → vert → nettoyage
-- [ ] dictee.arreter.tapotement-pendant-l-ecriture-ignore : rouge → vert → nettoyage
+- [x] dictee.arreter.pendant-la-preparation : rouge → vert → nettoyage
+- [x] dictee.arreter.pendant-la-preparation-sans-message : rouge → vert → nettoyage
+- [ ] dictee.arreter.echap-n-annule-pas : rouge → vert → nettoyage (niveau 2 fait ; niveau 3 à l'étape 9)
+- [x] dictee.arreter.arret-simultane : rouge → vert → nettoyage
+- [ ] dictee.arreter.tapotement-pendant-l-ecriture : rouge → vert → nettoyage (niveau 2 fait ; niveau 3 avec la fonction « Écriture dans le champ actif »)
+- [x] dictee.arreter.tapotement-pendant-l-ecriture-ignore : rouge → vert → nettoyage
 - [x] dictee.arreter.provisoire-remplace-par-le-fixe : rouge → vert → nettoyage
-- [ ] dictee.arreter.provisoire-efface : rouge → vert → nettoyage (niveau 1 fait ; niveau 2 à l'étape du cas d'usage)
-- [ ] dictee.arreter.unicode-intact : rouge → vert → nettoyage (niveau 1 fait ; niveau 2 à l'étape du cas d'usage)
-- [ ] dictee.arreter.evenement-tardif : rouge → vert → nettoyage
-- [ ] dictee.arreter.moteur-arrete : rouge → vert → nettoyage
+- [x] dictee.arreter.provisoire-efface : rouge → vert → nettoyage
+- [x] dictee.arreter.unicode-intact : rouge → vert → nettoyage
+- [x] dictee.arreter.evenement-tardif : rouge → vert → nettoyage
+- [ ] dictee.arreter.moteur-arrete : rouge → vert → nettoyage (niveau 2 fait ; niveau 3 à l'étape 7)
 - [ ] dictee.arreter.moteur-sans-reseau-ni-fichier : rouge → vert → nettoyage
-- [ ] dictee.arreter.menu-pendant-l-ecriture-ignore : rouge → vert → nettoyage
+- [x] dictee.arreter.menu-pendant-l-ecriture-ignore : rouge → vert → nettoyage
 - [x] dictee.arreter-au-silence.trente-secondes : rouge → vert → nettoyage
 - [x] dictee.arreter-au-silence.niveau-ne-compte-pas : rouge → vert → nettoyage
 - [x] dictee.arreter-au-silence.vingt-neuf-secondes : rouge → vert → nettoyage
@@ -62,46 +62,46 @@
 - [x] dictee.arreter-au-silence.texte-vide-ne-compte-pas : rouge → vert → nettoyage
 - [x] dictee.arreter-au-silence.espaces-ne-comptent-pas : rouge → vert → nettoyage
 - [x] dictee.arreter-au-silence.sans-aucune-parole : rouge → vert → nettoyage
-- [ ] dictee.arreter-au-silence.arret-simultane : rouge → vert → nettoyage
+- [x] dictee.arreter-au-silence.arret-simultane : rouge → vert → nettoyage
 - [x] dictee.arreter-au-silence.texte-fixe-relance-le-delai : rouge → vert → nettoyage
-- [ ] dictee.arret-du-moteur.texte-garde : rouge → vert → nettoyage
-- [ ] dictee.arret-du-moteur.provisoire-garde : rouge → vert → nettoyage
-- [ ] dictee.arret-du-moteur.programme-termine : rouge → vert → nettoyage
-- [ ] dictee.arret-du-moteur.message-trois-secondes : rouge → vert → nettoyage
-- [ ] dictee.arret-du-moteur.texte-vide : rouge → vert → nettoyage
+- [x] dictee.arret-du-moteur.texte-garde : rouge → vert → nettoyage
+- [x] dictee.arret-du-moteur.provisoire-garde : rouge → vert → nettoyage
+- [ ] dictee.arret-du-moteur.programme-termine : rouge → vert → nettoyage (niveau 2 fait ; niveau 3 à l'étape 7)
+- [x] dictee.arret-du-moteur.message-trois-secondes : rouge → vert → nettoyage
+- [x] dictee.arret-du-moteur.texte-vide : rouge → vert → nettoyage
 - [ ] dictee.arret-du-moteur.ligne-illisible : rouge → vert → nettoyage
-- [ ] dictee.arret-du-moteur.muet-au-demarrage : rouge → vert → nettoyage
-- [ ] dictee.arret-du-moteur.pendant-la-preparation : rouge → vert → nettoyage
-- [ ] dictee.arret-du-moteur.echec-pendant-la-preparation : rouge → vert → nettoyage
-- [ ] dictee.arret-du-moteur.preparation-annoncee : rouge → vert → nettoyage
-- [ ] dictee.arret-du-moteur.micro-debranche : rouge → vert → nettoyage
-- [ ] dictee.arret-du-moteur.fin-inattendue : rouge → vert → nettoyage
-- [ ] dictee.arret-du-moteur.lancement-impossible : rouge → vert → nettoyage
-- [ ] dictee.arret-du-moteur.muet-puis-tardif : rouge → vert → nettoyage
+- [x] dictee.arret-du-moteur.muet-au-demarrage : rouge → vert → nettoyage
+- [x] dictee.arret-du-moteur.pendant-la-preparation : rouge → vert → nettoyage
+- [x] dictee.arret-du-moteur.echec-pendant-la-preparation : rouge → vert → nettoyage
+- [x] dictee.arret-du-moteur.preparation-annoncee : rouge → vert → nettoyage
+- [x] dictee.arret-du-moteur.micro-debranche : rouge → vert → nettoyage
+- [x] dictee.arret-du-moteur.fin-inattendue : rouge → vert → nettoyage
+- [ ] dictee.arret-du-moteur.lancement-impossible : rouge → vert → nettoyage (niveau 2 fait ; niveau 3 à l'étape 7)
+- [x] dictee.arret-du-moteur.muet-puis-tardif : rouge → vert → nettoyage
 - [ ] dictee.arret-du-moteur.lignes-inattendues : rouge → vert → nettoyage
-- [ ] dictee.arret-du-moteur.echec-de-preparation-pendant-l-ecoute : rouge → vert → nettoyage
-- [ ] dictee.arret-du-moteur.aucun-micro-pendant-l-ecoute : rouge → vert → nettoyage
-- [ ] dictee.aucun-micro.debranche : rouge → vert → nettoyage
-- [ ] dictee.aucun-micro.micro-choisi-debranche : rouge → vert → nettoyage
-- [ ] dictee.aucun-micro.apres-la-preparation : rouge → vert → nettoyage
-- [ ] dictee.biper.actives : rouge → vert → nettoyage
-- [ ] dictee.biper.desactives : rouge → vert → nettoyage
-- [ ] dictee.biper.apres-la-preparation : rouge → vert → nettoyage
-- [ ] dictee.biper.silence : rouge → vert → nettoyage
-- [ ] dictee.biper.arret-pendant-la-preparation : rouge → vert → nettoyage
-- [ ] dictee.biper.arret-du-moteur : rouge → vert → nettoyage
-- [ ] dictee.biper.arret-du-moteur-pendant-la-preparation : rouge → vert → nettoyage
-- [ ] dictee.biper.arret-en-demarrage : rouge → vert → nettoyage
-- [ ] dictee.biper.aucun-micro : rouge → vert → nettoyage
-- [ ] dictee.biper.saisie-securisee : rouge → vert → nettoyage
-- [ ] dictee.biper.texte-vide : rouge → vert → nettoyage
-- [ ] dictee.biper.son-impossible : rouge → vert → nettoyage
+- [x] dictee.arret-du-moteur.echec-de-preparation-pendant-l-ecoute : rouge → vert → nettoyage
+- [x] dictee.arret-du-moteur.aucun-micro-pendant-l-ecoute : rouge → vert → nettoyage
+- [x] dictee.aucun-micro.debranche : rouge → vert → nettoyage
+- [x] dictee.aucun-micro.micro-choisi-debranche : rouge → vert → nettoyage
+- [x] dictee.aucun-micro.apres-la-preparation : rouge → vert → nettoyage
+- [x] dictee.biper.actives : rouge → vert → nettoyage
+- [x] dictee.biper.desactives : rouge → vert → nettoyage
+- [x] dictee.biper.apres-la-preparation : rouge → vert → nettoyage
+- [x] dictee.biper.silence : rouge → vert → nettoyage
+- [x] dictee.biper.arret-pendant-la-preparation : rouge → vert → nettoyage
+- [x] dictee.biper.arret-du-moteur : rouge → vert → nettoyage
+- [x] dictee.biper.arret-du-moteur-pendant-la-preparation : rouge → vert → nettoyage
+- [x] dictee.biper.arret-en-demarrage : rouge → vert → nettoyage
+- [x] dictee.biper.aucun-micro : rouge → vert → nettoyage
+- [ ] dictee.biper.saisie-securisee : rouge → vert → nettoyage (avec la fonction « Écriture dans le champ actif », plan technique)
+- [x] dictee.biper.texte-vide : rouge → vert → nettoyage
+- [x] dictee.biper.son-impossible : rouge → vert → nettoyage
 - [ ] dictee.montrer-l-etat-dans-l-icone.en-cours : rouge → vert → nettoyage
-- [ ] dictee.montrer-l-etat-dans-l-icone.preparation : rouge → vert → nettoyage
-- [ ] dictee.montrer-l-etat-dans-l-icone.retour-au-repos : rouge → vert → nettoyage
-- [ ] dictee.montrer-l-etat-dans-l-icone.demarrage : rouge → vert → nettoyage
-- [ ] dictee.montrer-l-etat-dans-l-icone.pendant-l-ecriture : rouge → vert → nettoyage
-- [ ] dictee.montrer-l-etat-dans-l-icone.retour-au-repos-apres-un-echec : rouge → vert → nettoyage
+- [x] dictee.montrer-l-etat-dans-l-icone.preparation : rouge → vert → nettoyage
+- [ ] dictee.montrer-l-etat-dans-l-icone.retour-au-repos : rouge → vert → nettoyage (niveau 2 fait ; niveau 4 à l'étape 9)
+- [x] dictee.montrer-l-etat-dans-l-icone.demarrage : rouge → vert → nettoyage
+- [x] dictee.montrer-l-etat-dans-l-icone.pendant-l-ecriture : rouge → vert → nettoyage
+- [x] dictee.montrer-l-etat-dans-l-icone.retour-au-repos-apres-un-echec : rouge → vert → nettoyage
 - [ ] raccourci.partout.autre-application : rouge → vert → nettoyage
 - [ ] raccourci.partout.arret-depuis-une-autre-application : rouge → vert → nettoyage
 - [ ] Suite complète, couverture, mutation au-dessus des seuils
@@ -117,12 +117,12 @@
 | dictee.arreter.jonction-espace-deja-la | ✅ fait (niveau 1) | crates/domain/tests/dictee/texte_reconnu.rs |
 | dictee.arreter.jonction-tel-quel | ✅ fait (niveau 1) | crates/domain/tests/dictee/texte_reconnu.rs |
 | dictee.arreter.provisoire-remplace-par-le-fixe | ✅ fait (niveau 1) | crates/domain/tests/dictee/texte_reconnu.rs |
-| dictee.arreter.provisoire-efface | ⚠ partiel : niveau 1 fait, niveau 2 (faux écrivain) à l'étape 4 | crates/domain/tests/dictee/texte_reconnu.rs |
-| dictee.arreter.unicode-intact | ⚠ partiel : niveau 1 fait, niveau 2 (faux écrivain) à l'étape 4 | crates/domain/tests/dictee/texte_reconnu.rs |
-| dictee.montrer-l-ecoute.niveau-hors-bornes | ⚠ partiel : niveau 1 fait, niveau 2 (faux panneau) à l'étape 4 | crates/domain/tests/dictee/niveau_du_micro.rs |
+| dictee.arreter.provisoire-efface | ✅ fait (niveaux 1 et 2) | crates/domain/tests/dictee/texte_reconnu.rs, crates/application/tests/dicter/arreter.rs |
+| dictee.arreter.unicode-intact | ✅ fait (niveaux 1 et 2) | crates/domain/tests/dictee/texte_reconnu.rs, crates/application/tests/dicter/arreter.rs |
+| dictee.montrer-l-ecoute.niveau-hors-bornes | ✅ fait (niveaux 1 et 2) | crates/domain/tests/dictee/niveau_du_micro.rs, crates/application/tests/dicter/affichage.rs |
 | Propriété de la jonction (plan, étape 1) | ✅ fait | proptest dans crates/domain/tests/dictee/texte_reconnu.rs |
 | dictee.demarrer.une-seule | ✅ fait (niveau 1) | crates/domain/tests/dictee/demarrer_et_arreter.rs |
-| dictee.arreter.pendant-la-preparation | ⚠ partiel : niveau 1 fait, niveau 2 (faux moteur) à l'étape 4 | crates/domain/tests/dictee/demarrer_et_arreter.rs |
+| dictee.arreter.pendant-la-preparation | ✅ fait (niveaux 1 et 2) | crates/domain/tests/dictee/demarrer_et_arreter.rs, crates/application/tests/dicter/arreter.rs |
 | dictee.montrer-la-preparation.silence-ne-compte-pas | ✅ fait (niveau 1) | crates/domain/tests/dictee/silence.rs |
 | dictee.arreter-au-silence.trente-secondes | ✅ fait (niveau 1) | crates/domain/tests/dictee/silence.rs |
 | dictee.arreter-au-silence.niveau-ne-compte-pas | ✅ fait (niveau 1) | crates/domain/tests/dictee/silence.rs |
@@ -134,9 +134,77 @@
 | dictee.arreter-au-silence.texte-fixe-relance-le-delai | ✅ fait (niveau 1) | crates/domain/tests/dictee/silence.rs |
 | Règles `raccourci.bascule`, `dictee.une-seule-a-la-fois`, `dictee.tout-arret-ecrit`, `dictee.pas-d-annulation`, `dictee.silence-arrete` | ✅ testées au niveau 1 (`@rule`) | crates/domain/tests/dictee/demarrer_et_arreter.rs, silence.rs, proprietes.rs |
 | Propriété de la machine d'états (plan, étape 2) | ✅ fait | proptest dans crates/domain/tests/dictee/proprietes.rs |
-| Règle `autorisation.requise-pour-dicter` (plan, étape 3) | ✅ testée au niveau 1 (`@rule`) ; critères `dictee.refuser-sans-autorisation.*` prouvés à l'étape 4 | crates/domain/tests/dictee/autorisations_et_micro.rs |
-| Micro à ouvrir et réglages par défaut (plan, étape 3) | ✅ tests unitaires ; critère `dictee.aucun-micro.micro-choisi-debranche` prouvé à l'étape 4 | crates/domain/tests/dictee/autorisations_et_micro.rs |
-| Autres critères (étapes 4 à 9 du plan) | ❌ non fait | rendu au coordinateur après l'étape 3, à reprendre par un nouvel agent |
+| Règle `autorisation.requise-pour-dicter` (plan, étape 3) | ✅ testée aux niveaux 1 et 2 (`@rule`) | crates/domain/tests/dictee/autorisations_et_micro.rs, crates/application/tests/dicter/refuser.rs |
+| Micro à ouvrir et réglages par défaut (plan, étape 3) | ✅ tests unitaires ; critère `dictee.aucun-micro.micro-choisi-debranche` prouvé à l'étape 4 (ligne plus bas) | crates/domain/tests/dictee/autorisations_et_micro.rs |
+| dictee.demarrer.deux-tapotements-rapides | ✅ fait (niveau 2) | crates/application/tests/dicter/demarrer.rs |
+| dictee.demarrer.efface-le-message | ✅ fait (niveau 2) | crates/application/tests/dicter/demarrer.rs |
+| dictee.demarrer.evenements-de-l-ancienne-dictee | ✅ fait (niveau 2) | crates/application/tests/dicter/demarrer.rs |
+| dictee.aucun-micro.micro-choisi-debranche | ✅ fait (niveau 2) | crates/application/tests/dicter/demarrer.rs |
+| dictee.demarrer.raccourci | ⚠ partiel : niveau 2 fait, niveau 4 à l'étape 9 | crates/application/tests/dicter/demarrer.rs |
+| dictee.demarrer.menu | ⚠ partiel : niveau 2 fait, niveau 4 à l'étape 9 | crates/application/tests/dicter/demarrer.rs |
+| dictee.refuser-sans-autorisation.micro | ✅ fait (niveau 2) | crates/application/tests/dicter/refuser.rs |
+| dictee.refuser-sans-autorisation.accessibilite | ✅ fait (niveau 2) | crates/application/tests/dicter/refuser.rs |
+| dictee.refuser-sans-autorisation.les-deux | ✅ fait (niveau 2) | crates/application/tests/dicter/refuser.rs |
+| dictee.refuser-sans-autorisation.rien-ne-change | ✅ fait (niveau 2) | crates/application/tests/dicter/refuser.rs |
+| dictee.refuser-sans-autorisation.accordee-ensuite | ✅ fait (niveau 2) | crates/application/tests/dicter/refuser.rs |
+| dictee.montrer-le-demarrage.sans-voyant | ✅ fait (niveau 2) | crates/application/tests/dicter/affichage.rs |
+| dictee.montrer-l-ecoute.niveau | ✅ fait (niveau 2) | crates/application/tests/dicter/affichage.rs |
+| dictee.montrer-l-ecoute.voyant | ✅ fait (niveau 2) | crates/application/tests/dicter/affichage.rs |
+| dictee.montrer-la-preparation.premier-usage | ✅ fait (niveau 2) | crates/application/tests/dicter/affichage.rs |
+| dictee.montrer-la-preparation.langue-prete | ✅ fait (niveau 2) | crates/application/tests/dicter/affichage.rs |
+| dictee.montrer-la-preparation.annoncee-deux-fois | ✅ fait (niveau 2) | crates/application/tests/dicter/affichage.rs |
+| dictee.montrer-l-etat-dans-l-icone.preparation | ✅ fait (niveau 2) | crates/application/tests/dicter/affichage.rs |
+| dictee.montrer-l-etat-dans-l-icone.demarrage | ✅ fait (niveau 2) | crates/application/tests/dicter/affichage.rs |
+| dictee.montrer-l-etat-dans-l-icone.pendant-l-ecriture | ✅ fait (niveau 2) | crates/application/tests/dicter/affichage.rs |
+| dictee.montrer-l-etat-dans-l-icone.retour-au-repos-apres-un-echec | ✅ fait (niveau 2) | crates/application/tests/dicter/affichage.rs |
+| dictee.montrer-l-etat-dans-l-icone.retour-au-repos | ⚠ partiel : niveau 2 fait, niveau 4 à l'étape 9 | crates/application/tests/dicter/affichage.rs |
+| dictee.arreter.menu | ✅ fait (niveau 2) | crates/application/tests/dicter/arreter.rs |
+| dictee.arreter.pendant-la-preparation-sans-message | ✅ fait (niveau 2) | crates/application/tests/dicter/arreter.rs |
+| dictee.arreter.arret-simultane | ✅ fait (niveau 2) | crates/application/tests/dicter/arreter.rs |
+| dictee.arreter.tapotement-pendant-l-ecriture-ignore | ✅ fait (niveau 2) | crates/application/tests/dicter/arreter.rs |
+| dictee.arreter.menu-pendant-l-ecriture-ignore | ✅ fait (niveau 2) | crates/application/tests/dicter/arreter.rs |
+| dictee.arreter.evenement-tardif | ✅ fait (niveau 2) | crates/application/tests/dicter/arreter.rs |
+| dictee.arreter-au-silence.arret-simultane | ✅ fait (niveau 2) | crates/application/tests/dicter/arreter.rs |
+| dictee.arreter.raccourci | ⚠ partiel : niveau 2 fait, niveau 4 à l'étape 9 | crates/application/tests/dicter/arreter.rs |
+| dictee.arreter.echap-n-annule-pas | ⚠ partiel : niveau 2 fait (Échap passé à `WatchShortcut` relié à la file de la dictée), niveau 3 à l'étape 9 | crates/application/tests/dicter/arreter.rs |
+| dictee.arreter.tapotement-pendant-l-ecriture | ⚠ partiel : niveau 2 fait, niveau 3 (application cible) avec la fonction « Écriture dans le champ actif » | crates/application/tests/dicter/arreter.rs |
+| dictee.arreter.moteur-arrete | ⚠ partiel : niveau 2 fait (5 causes, fin forcée à 2 s pile, pas à 1,999 s), niveau 3 à l'étape 7 | crates/application/tests/dicter/arreter.rs |
+| dictee.echec-de-preparation.sans-reseau | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
+| dictee.echec-de-preparation.nouvelle-tentative | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
+| dictee.echec-de-preparation.sans-bip | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
+| dictee.echec-de-preparation.sans-annonce | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
+| dictee.arret-du-moteur.texte-garde | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
+| dictee.arret-du-moteur.provisoire-garde | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
+| dictee.arret-du-moteur.message-trois-secondes | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
+| dictee.arret-du-moteur.texte-vide | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
+| dictee.arret-du-moteur.muet-au-demarrage | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
+| dictee.arret-du-moteur.pendant-la-preparation | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
+| dictee.arret-du-moteur.echec-pendant-la-preparation | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
+| dictee.arret-du-moteur.preparation-annoncee | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
+| dictee.arret-du-moteur.micro-debranche | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
+| dictee.arret-du-moteur.fin-inattendue | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
+| dictee.arret-du-moteur.muet-puis-tardif | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
+| dictee.arret-du-moteur.echec-de-preparation-pendant-l-ecoute | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
+| dictee.arret-du-moteur.aucun-micro-pendant-l-ecoute | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
+| dictee.aucun-micro.debranche | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
+| dictee.aucun-micro.apres-la-preparation | ✅ fait (niveau 2) | crates/application/tests/dicter/moteur.rs |
+| dictee.arret-du-moteur.programme-termine | ⚠ partiel : niveau 2 fait, niveau 3 à l'étape 7 | crates/application/tests/dicter/moteur.rs |
+| dictee.arret-du-moteur.lancement-impossible | ⚠ partiel : niveau 2 fait, niveau 3 à l'étape 7 | crates/application/tests/dicter/moteur.rs |
+| dictee.biper.actives | ✅ fait (niveau 2) | crates/application/tests/dicter/bips.rs |
+| dictee.biper.desactives | ✅ fait (niveau 2) | crates/application/tests/dicter/bips.rs |
+| dictee.biper.apres-la-preparation | ✅ fait (niveau 2) | crates/application/tests/dicter/bips.rs |
+| dictee.biper.silence | ✅ fait (niveau 2) | crates/application/tests/dicter/bips.rs |
+| dictee.biper.arret-pendant-la-preparation | ✅ fait (niveau 2) | crates/application/tests/dicter/bips.rs |
+| dictee.biper.arret-du-moteur | ✅ fait (niveau 2) | crates/application/tests/dicter/bips.rs |
+| dictee.biper.arret-du-moteur-pendant-la-preparation | ✅ fait (niveau 2) | crates/application/tests/dicter/bips.rs |
+| dictee.biper.arret-en-demarrage | ✅ fait (niveau 2) | crates/application/tests/dicter/bips.rs |
+| dictee.biper.aucun-micro | ✅ fait (niveau 2) | crates/application/tests/dicter/bips.rs |
+| dictee.biper.texte-vide | ✅ fait (niveau 2) | crates/application/tests/dicter/bips.rs |
+| dictee.biper.son-impossible | ✅ fait (niveau 2) | crates/application/tests/dicter/bips.rs |
+| dictee.biper.saisie-securisee | ❌ non fait : exige le faux état de la saisie sécurisée, avec la fonction « Écriture dans le champ actif » (plan technique, à confirmer par le juge) | — |
+| Règle `dictee.pas-d-annulation` | ✅ testée aussi au niveau 2 (`@rule`, Échap) | crates/application/tests/dicter/arreter.rs |
+| `Dictation::starts`, `DictationRequests`, `Dictate::run` (plan, étape 4) | ✅ tests unitaires et de la boucle | crates/domain/tests/dictee/demarrer_et_arreter.rs, crates/application/tests/dicter/boucle.rs |
+| Autres critères (étapes 5 à 9 du plan) | ❌ non fait | rendu au coordinateur après l'étape 4 |
 
 ### Étape 1 du plan technique (domaine : texte reconnu, parole, niveau du micro)
 
@@ -182,6 +250,32 @@
   - `Permissions` n'a pas de valeur par défaut : une autorisation se lit toujours auprès de macOS.
 - Pour l'étape 4 : `Dictate` appelle `may_dictate` à chaque demande de démarrage sur l'état lu par `PermissionsSource`, `microphone_to_open` seulement si un micro est choisi (catalogue interrogé à ce moment-là seulement), et ne réécrit jamais les réglages.
 
+### Étape 4 du plan technique (cas d'usage `Dictate`, niveau 2)
+
+- Rouge : ports, `DictationRequests` et un `Dictate` à comportement vide (`handle` ne fait rien, `deadline` rend `None`, `run` rend la main), puis les tests ; lancés et vus échouer : 77 tests sur 82 en échec. Raison principale (58 fois) : `le moteur de dictée a été lancé` (aucun lancement par le raccourci de dictée ni le menu) ; les autres : `left: 0, right: 1` (lancements, accueil), `left: Hidden, right: Starting`, `left: [], right: [Dictating]`, index hors bornes sur les demandes reçues par le faux moteur, et pour la boucle `lancement du moteur de dictée : toujours pas après 5 s`. Passaient déjà : les 4 tests de `DictationRequests` (code réel dès le rouge) et `dictee.refuser-sans-autorisation.rien-ne-change` (vrai aussi pour un cas d'usage qui ne fait rien : filet, pas preuve ; les quatre autres critères de refus, eux, échouaient). Test de `Dictation::starts` vu échouer à la compilation (méthode absente). Rouge non commité seul (la barrière refuse un test qui échoue), accepté par le coordinateur ; test et code dans le commit `c37ff8b`.
+- Vert : `application::ports::{EngineRequest, EngineSink, EngineUnavailable, EngineSession, Transcriber, WriteDone, TextWriter, BeepUnavailable, BeepPlayer, DictationDisplay, PermissionsSource, SettingsStore, MicrophoneCatalog}` ; `application::dictation_requests::{DictationInput, DictationRequests, Feedback}` ; `application::dictate::{Dictate, DictationPorts, ENGINE_KILL_DELAY}` ; `domain::dictation::Dictation::starts`.
+- Nettoyage : `Dictation::request` s'appuie sur `starts` (une seule écriture de `raccourci.bascule`) ; alias de types dans deux tests (lint de complexité) ; horloge de la boucle réglée pour qu'aucun test n'attende en vrai (82 tests en 0,1 s environ hors compilation).
+- Couverture (mesurée après le vert) : `dictate.rs` lignes 96,2 %, branches 92,9 % ; `dictation_requests.rs` lignes 100 % ; `domain/src/dictation.rs` lignes 98,4 %, branches 97,8 %. Barrière verte (`scripts/ci.sh`).
+- Mutation de `crates/application/src/dictate.rs`, `crates/application/src/dictation_requests.rs` et `crates/domain/src/dictation.rs` (commande de la CI limitée aux trois fichiers) : 95 mutants, 40 détectés, 55 non viables, aucun survivant. Rejeu à part avec `--cap-lints true` (les non viables l'étaient surtout par le lint « variable inutilisée ») : 95 mutants, 77 détectés, 17 non viables (valeurs par défaut impossibles à construire, `&&` en `||` dans un `if let` chaîné), 1 survivant : `Debug` de `DictationPorts` remplacé par `Ok(())`. Traité aussitôt par un test de l'affichage de débogage des ports (`crates/application/tests/dicter/boucle.rs`) puis rejoué : 1 mutant, 1 détecté.
+- Choix de l'agent (détails mineurs, sans changement des critères) :
+  - `Dictation::starts(request)` ajouté au domaine : le cas d'usage doit lire les autorisations avant que le domaine ne démarre la dictée (sinon le panneau et l'icône changeraient avant le refus) ; il demande au domaine si la demande démarre, au lieu de recopier `raccourci.bascule`.
+  - File d'entrée : `DictationRequests::channel()` rend l'envoyeur et la file ; `DictationRequests` garde l'envoyeur dans un `Arc`, et `Feedback` (donné à `Dictate`) n'en garde qu'une référence faible. Raison : si `Dictate` gardait un envoyeur, la file ne se fermerait jamais et `run` ne finirait pas « quand tous les émetteurs sont fermés » (plan). Conséquence : une demande de démarrage restée dans la file après la disparition du dernier `DictationRequests` (application qui quitte) est traitée comme un lancement impossible (aucun signal du moteur ne pourrait revenir) ; un texte à écrire à ce moment est quand même remis à l'écrivain.
+  - Ports regroupés dans `DictationPorts` (huit ports en `Box<dyn … + Send>`) plutôt qu'en huit paramètres génériques : `Dictate` reste un type simple, déplaçable sur son fil.
+  - Les délais échus passent avant chaque entrée (piste de l'étape 2) : un tapotement à l'instant où le silence arrête la dictée la trouve déjà en écriture, il est ignoré (`dictee.arreter-au-silence.arret-simultane`).
+  - Réglages lus à chaque démarrage accepté, gardés pour toute la dictée (bip de fin compris) ; jamais lus lors d'un refus ni d'un arrêt ; jamais réécrits. Le catalogue des micros n'est interrogé que si un micro est choisi.
+  - Autorisations lues seulement pour une demande qui démarre (pas pour arrêter).
+  - Moteurs à finir : liste des moteurs arrêtés ; à la fin de chaque entrée, un moteur fini est oublié, un moteur non fini à son échéance (arrêt + 2 s, comparé par « au moins ») est tué. Un moteur qui s'arrête seul ne laisse donc aucune échéance.
+  - `Effect::Ended` : rien à faire dans le cas d'usage (message et bip déjà décidés par le domaine).
+  - Bip impossible et file fermée : résultats abandonnés volontairement, par un `match` explicite et commenté, jamais par `let _`.
+  - `run` sans échéance attend la prochaine entrée sans limite : c'est l'attente de la prochaine demande de l'utilisateur ; elle se termine quand la file se ferme.
+  - Faux d'interface : le libellé du menu se déduit de l'aspect de l'icône, comme dans l'interface réelle (plan d'interface) ; « niveau du micro 0 » au démarrage est prouvé par la vue `Starting` (dessinée au niveau 0) et l'absence de tout niveau reçu.
+  - `dictee.montrer-l-ecoute.niveau-hors-bornes`, partie 2 : le faux moteur envoie `MicLevel::new(1.7)` puis `MicLevel::new(-0.2)` ; la borne est posée à la construction du niveau (lecture du contrat à l'étape 5), le faux panneau reçoit 1 puis 0.
+  - `dictee.arreter.echap-n-annule-pas`, partie 2 : Échap pressé puis relâché passe par `WatchShortcut` relié à la vraie file de la dictée ; aucune demande n'arrive, la dictée continue, puis le tapotement de ⌘ droite écrit « Bonjour. ».
+  - Faux moteur : un ordre d'arrêt ne coupe pas ses signaux (un vrai moteur peut encore envoyer après l'ordre d'arrêt) ; seule la fin forcée les coupe.
+- Non fait, laissé par le plan : `dictee.biper.saisie-securisee` (fonction « Écriture dans le champ actif »).
+- Pour l'étape 5 : `read_engine` appelle un `EngineSink` (type du port, déjà là) ; les tests `ligne-illisible` et `lignes-inattendues` vivent dans `infrastructure` et peuvent reprendre le banc d'essai de l'étape 4 sans le recopier par `#[path = "../../../application/tests/dicter/fakes.rs"]` et `support.rs` (le banc ne dépend que des crates `application` et `domain`). Le banc offre `Rig::pump` pour traiter la file après des signaux envoyés par un autre chemin que le faux moteur.
+- Pour l'étape 9 : `crates/app` assemble `DictationRequests::channel()`, donne une copie de `DictationRequests` à `WatchShortcut` et une au menu, et construit `Dictate::new(ports, requests.feedback())` ; `Dictate::run(inputs)` sur son propre fil.
+
 ## Rapport de cohérence
-- Écarts trouvés : aucun avec la spécification ni l'ontologie. Avec le plan technique, à l'étape 2 : message et délai de 3 s gardés par le domaine au lieu du cas d'usage, et `written` qui reçoit l'heure (détails tranchés par l'agent, ci-dessus).
+- Écarts trouvés : aucun avec la spécification ni l'ontologie. Avec le plan technique, à l'étape 2 : message et délai de 3 s gardés par le domaine au lieu du cas d'usage, et `written` qui reçoit l'heure ; à l'étape 4 : `Dictation::starts` ajouté au domaine, `DictationRequests` qui garde son envoyeur dans un `Arc` avec un retour faible (`Feedback`) pour que la file puisse se fermer, ports regroupés dans `DictationPorts` (détails tranchés par l'agent, ci-dessus).
 - Décisions à valider : aucune.

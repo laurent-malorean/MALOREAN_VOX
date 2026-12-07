@@ -133,3 +133,18 @@ fn the_use_case_can_be_printed_for_debugging() {
     let rig = Rig::new();
     assert!(format!("{rig:?}").contains("Dictate"));
 }
+
+#[test]
+fn the_ports_can_be_printed_for_debugging() {
+    let ports = DictationPorts {
+        transcriber: Box::new(FakeEngine::default()),
+        writer: Box::new(FakeWriter::default()),
+        beeps: Box::new(FakeBeeps::default()),
+        display: Box::new(FakeDisplay::default()),
+        permissions: Box::new(FakePermissions::default()),
+        settings: Box::new(FakeSettings::default()),
+        microphones: Box::new(FakeCatalog::default()),
+        clock: Box::new(FakeClock::default()),
+    };
+    assert_eq!(format!("{ports:?}"), "DictationPorts { .. }");
+}
