@@ -5,11 +5,17 @@
 //! endroit (une crate d'adaptateurs ne peut pas dépendre de l'interface) : une divergence rend l'élément introuvable
 //! et le test échoue.
 
+use application::ports::Clock;
+use infrastructure::system_clock::SystemClock;
+use serde::Deserialize;
 use serde_json::Value;
 use std::ffi::OsStr;
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::channel;
+use std::thread;
+use std::time::Duration;
 
 pub(crate) const LISTENING_PANEL: &str = "vox.panneau-d-ecoute";
 pub(crate) const LISTENING_INDICATOR: &str = "vox.voyant-d-ecoute";
@@ -17,6 +23,8 @@ pub(crate) const MIC_LEVEL: &str = "vox.niveau-du-micro";
 pub(crate) const MESSAGE: &str = "vox.message";
 pub(crate) const STATUS_ICON: &str = "vox.icone";
 pub(crate) const MENU_DICTATE: &str = "vox.menu.dicter";
+pub(crate) const MENU_SETTINGS: &str = "vox.menu.reglages";
+pub(crate) const MENU_QUIT: &str = "vox.menu.quitter";
 
 /// Attente maximale d'un changement à l'écran après un geste.
 pub(crate) const SCREEN_TIMEOUT_MS: u64 = 5_000;
@@ -117,15 +125,101 @@ pub(crate) struct Seams {
     pub(crate) engine: Option<&'static str>,
 }
 
+/// Un élément du menu de l'icône, tel que le lit l'accessibilité (commande `menu-elements` du pilote).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub(crate) struct MenuEntry {
+    /// `AXMenuItem`, ou `separateur`.
+    pub(crate) role: String,
+    #[serde(rename = "titre")]
+    pub(crate) title: Option<String>,
+    #[serde(rename = "identifiant")]
+    pub(crate) id: Option<String>,
+    /// L'équivalent clavier de l'élément, s'il en a un.
+    #[serde(rename = "raccourci")]
+    pub(crate) shortcut: Option<String>,
+}
+
+impl MenuEntry {
+    /// Un élément actif, sans équivalent clavier.
+    pub(crate) fn item(title: &str, id: &str) -> Self {
+        Self {
+            role: "AXMenuItem".to_owned(),
+            title: Some(title.to_owned()),
+            id: Some(id.to_owned()),
+            shortcut: None,
+        }
+    }
+
+    pub(crate) fn separator() -> Self {
+        Self {
+            role: "separateur".to_owned(),
+            title: None,
+            id: None,
+            shortcut: None,
+        }
+    }
+}
+
+/// Vrai si le processus `pid` tourne encore.
+pub(crate) fn running(pid: u32) -> bool {
+    Command::new("kill")
+        .args(["-0", &pid.to_string()])
+        .stderr(Stdio::null())
+        .status()
+        .expect("kill lancé")
+        .success()
+}
+
+/// Les processus du Mac nommés exactement `name`.
+pub(crate) fn processes_named(name: &str) -> Vec<u32> {
+    let output = Command::new("pgrep")
+        .args(["-x", name])
+        .output()
+        .expect("pgrep lancé");
+    String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .map(|pid| pid.trim().parse().expect("numéro de processus"))
+        .collect()
+}
+
+/// Pause entre deux essais de `within` : un essai lance souvent un processus (`kill -0`, `pgrep`).
+const RETRY_PAUSE: Duration = Duration::from_millis(50);
+
+/// Répète `test` jusqu'à ce qu'il réussisse ou que `limit` soit écoulée ; vrai s'il a réussi à temps. Deux essais
+/// sont espacés de `RETRY_PAUSE` au plus, sans dépasser `limit`.
+pub(crate) fn within(limit: Duration, mut test: impl FnMut() -> bool) -> bool {
+    let clock = SystemClock::new();
+    let started = clock.now();
+    // Canal jamais alimenté, gardé ouvert : `recv_timeout` y attend toute la durée demandée, puis rend la main.
+    let (_keep_open, never) = channel::<()>();
+    loop {
+        if test() {
+            return true;
+        }
+        let elapsed = clock.now().since(started);
+        if elapsed >= limit {
+            return false;
+        }
+        let _no_message = never.recv_timeout(RETRY_PAUSE.min(limit - elapsed));
+    }
+}
+
 /// L'application d'essai en cours ; elle est arrêtée à la fin du test, même s'il échoue.
 #[derive(Debug)]
 pub(crate) struct App {
-    child: Child,
+    pid: u32,
+    /// Absent une fois la fin de l'application attendue (`exits_within`).
+    child: Option<Child>,
 }
 
 impl App {
     /// Lance l'application d'essai en français (textes comparés) et attend son icône et son écoute du clavier.
     pub(crate) fn launch(seams: Seams) -> Self {
+        Self::launch_in(seams, "(fr)")
+    }
+
+    /// Comme `launch`, avec les langues préférées `languages` (forme de `-AppleLanguages`, par exemple `(it-IT)`).
+    pub(crate) fn launch_in(seams: Seams, languages: &str) -> Self {
         // L'application d'essai hérite des autorisations du lanceur de tests : sans elles, la dictée est refusée.
         assert_eq!(
             pilot(&["autorisations"]),
@@ -133,15 +227,17 @@ impl App {
             "accorder l'accès au micro et l'accessibilité au lanceur de tests"
         );
         let mut command = Command::new(essais_app().join("Contents/MacOS/malorean-vox"));
-        command.args(["-AppleLanguages", "(fr)"]);
+        command.args(["-AppleLanguages", languages]);
         if let Some(file) = &seams.audio_file {
             command.env("MALOREAN_VOX_FICHIER_AUDIO", file);
         }
         if let Some(engine) = seams.engine {
             command.env("MALOREAN_VOX_MOTEUR", engine);
         }
+        let child = command.spawn().expect("application d'essai lancée");
         let app = Self {
-            child: command.spawn().expect("application d'essai lancée"),
+            pid: child.id(),
+            child: Some(child),
         };
         assert!(
             app.wait_for(STATUS_ICON, true, SCREEN_TIMEOUT_MS),
@@ -160,7 +256,40 @@ impl App {
     }
 
     pub(crate) fn pid(&self) -> u32 {
-        self.child.id()
+        self.pid
+    }
+
+    /// Les programmes lancés par l'application et qui tournent : numéro et nom.
+    pub(crate) fn children(&self) -> Vec<(u32, String)> {
+        let output = Command::new("pgrep")
+            .args(["-l", "-P", &self.pid.to_string()])
+            .output()
+            .expect("pgrep lancé");
+        String::from_utf8_lossy(&output.stdout)
+            .lines()
+            .map(|line| {
+                let (pid, name) = line.trim().split_once(' ').expect("numéro et nom");
+                (pid.parse().expect("numéro de processus"), name.to_owned())
+            })
+            .collect()
+    }
+
+    /// Attend la fin de l'application, `limit` au plus ; vrai si elle s'est terminée à temps. Sinon, elle est arrêtée.
+    pub(crate) fn exits_within(&mut self, limit: Duration) -> bool {
+        let mut child = self.child.take().expect("application en cours");
+        let (sender, exited) = channel();
+        thread::spawn(move || {
+            sender.send(child.wait()).ok();
+        });
+        let ended = exited.recv_timeout(limit).is_ok();
+        if !ended {
+            // Application encore là après le délai : arrêtée pour ne pas survivre au test, qui échoue sur `false`.
+            Command::new("kill")
+                .args(["-9", &self.pid.to_string()])
+                .status()
+                .ok();
+        }
+        ended
     }
 
     /// Attend que l'élément `id` soit présent (ou absent) ; vrai s'il l'est avant `ms`.
@@ -226,8 +355,28 @@ impl App {
     /// Ouvre le menu de l'icône : la description de l'icône et le libellé de l'élément « dicter » ; le menu est
     /// refermé, ou l'élément choisi si `choose`.
     pub(crate) fn menu(&self, choose: bool) -> (String, String) {
+        self.menu_item(MENU_DICTATE, choose)
+    }
+
+    /// Ouvre le menu de l'icône, choisit l'élément `id` et rend son libellé.
+    pub(crate) fn choose(&self, id: &str) -> String {
+        self.menu_item(id, true).1
+    }
+
+    /// Ouvre le menu de l'icône, lit tous ses éléments dans l'ordre, puis le referme.
+    pub(crate) fn menu_entries(&self) -> Vec<MenuEntry> {
+        let reply = pilot(&["menu-elements", &self.pid().to_string(), STATUS_ICON]);
+        assert_eq!(
+            reply["trouve"], true,
+            "icône de la barre des menus : {reply}"
+        );
+        serde_json::from_value(reply["elements"].clone()).expect("éléments du menu lisibles")
+    }
+
+    /// Comme `menu`, pour l'élément `id`.
+    fn menu_item(&self, id: &str, choose: bool) -> (String, String) {
         let pid = self.pid().to_string();
-        let mut args = vec!["menu", &pid, STATUS_ICON, MENU_DICTATE];
+        let mut args = vec!["menu", &pid, STATUS_ICON, id];
         if choose {
             args.push("choisir");
         }
@@ -244,8 +393,10 @@ impl App {
 impl Drop for App {
     fn drop(&mut self) {
         // Arrêt de l'application d'essai : elle ne survit jamais au test ; déjà finie, il n'y a rien à arrêter.
-        self.child.kill().ok();
-        self.child.wait().ok();
+        if let Some(child) = &mut self.child {
+            child.kill().ok();
+            child.wait().ok();
+        }
     }
 }
 

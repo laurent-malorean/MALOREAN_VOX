@@ -2,6 +2,8 @@
 //! langue de dictée par défaut, liste des micros, lancement à l'ouverture de session, nom d'un fichier mis de côté.
 //! Le domaine ne lit pas de JSON : l'adaptateur du fichier lui passe les champs connus (`SettingsRead`).
 
+use crate::shortcut::DictationShortcut;
+
 /// Taille maximale d'un fichier des réglages lisible, en octets (1 Mo) ; au-delà, il est illisible.
 pub const SETTINGS_FILE_MAX_BYTES: u64 = 1_000_000;
 
@@ -64,6 +66,8 @@ pub struct TranscribableLanguage {
 pub struct Settings {
     /// Bips de début et de fin.
     pub beeps: Beeps,
+    /// Raccourci de dictée choisi ; `None` tant que l'utilisateur n'a rien choisi (« ⌘ droite » s'applique).
+    pub dictation_shortcut: Option<DictationShortcut>,
     /// Micro choisi.
     pub microphone: MicrophoneChoice,
     /// Langue de dictée choisie ; `None` tant que l'utilisateur n'a rien choisi (jamais un défaut).
@@ -98,7 +102,7 @@ pub struct StoredFields {
     pub dictation_language: Option<StoredValue>,
     /// `"microphone"`.
     pub microphone: Option<StoredValue>,
-    /// `"dictation_shortcut"` (décodé par le raccourci de dictée).
+    /// `"dictation_shortcut"` (décodé par `DictationShortcut::from_stored`).
     pub dictation_shortcut: Option<StoredValue>,
 }
 
@@ -165,6 +169,10 @@ impl Settings {
             Some(StoredValue::Text(id)) if !id.is_empty() => Some(DictationLanguage(id)),
             _ => None,
         };
+        let dictation_shortcut = match fields.dictation_shortcut {
+            Some(StoredValue::Text(text)) => DictationShortcut::from_stored(&text),
+            _ => None,
+        };
         let microphone = match fields.microphone {
             Some(StoredValue::Microphone { id, name }) if !id.is_empty() => {
                 MicrophoneChoice::Chosen(Microphone {
@@ -176,6 +184,7 @@ impl Settings {
         };
         Self {
             beeps,
+            dictation_shortcut,
             microphone,
             dictation_language,
         }
@@ -197,7 +206,9 @@ impl Settings {
                     name: microphone.name.clone(),
                 }),
             },
-            dictation_shortcut: None,
+            dictation_shortcut: self
+                .dictation_shortcut
+                .map(|shortcut| StoredValue::Text(shortcut.to_stored())),
         }
     }
 }

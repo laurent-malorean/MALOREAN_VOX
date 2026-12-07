@@ -105,6 +105,18 @@ impl Rig {
         self.pump();
     }
 
+    /// L'utilisateur choisit « Réglages… » dans le menu de l'icône.
+    pub(crate) fn menu_settings(&mut self) {
+        self.requests.open_settings();
+        self.pump();
+    }
+
+    /// L'utilisateur choisit « Quitter » dans le menu de l'icône.
+    pub(crate) fn menu_quit(&mut self) {
+        self.requests.quit();
+        self.pump();
+    }
+
     /// Le moteur de dictée du dernier lancement envoie `event`.
     pub(crate) fn sends(&mut self, event: EngineEvent) {
         self.engine.send(EngineSignal::Event(event));

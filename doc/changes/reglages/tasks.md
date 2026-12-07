@@ -23,45 +23,48 @@
 - [x] Propriétés : chargement de champs quelconques (fichier gardé, chaque champ mal formé seul à son défaut) ; `stored_fields` puis chargement redonne les mêmes réglages ; langue par défaut transcrite ou `en-US` ; libellés des micros distincts et micro choisi sélectionné
 
 ### Étape 2 — Domaine : raccourci
-- [ ] raccourci.choisir.combinaison (partie 1) : rouge → vert → nettoyage
-- [ ] raccourci.choisir.touche-de-fonction : rouge → vert → nettoyage
-- [ ] raccourci.choisir.touche-de-fonction-avec-maj : rouge → vert → nettoyage
-- [ ] raccourci.choisir.touche-de-fonction-avec-option : rouge → vert → nettoyage
-- [ ] raccourci.choisir.touche-seule : rouge → vert → nettoyage
-- [ ] raccourci.choisir.touche-speciale-avec-ctrl : rouge → vert → nettoyage
-- [ ] raccourci.choisir.touche-de-fonction-avec-maj-et-option : rouge → vert → nettoyage
-- [ ] raccourci.choisir.touche-de-fonction-avec-cmd : rouge → vert → nettoyage
-- [ ] raccourci.choisir.ponctuation-avec-cmd : rouge → vert → nettoyage
-- [ ] raccourci.choisir.autre-touche-avec-ctrl : rouge → vert → nettoyage
-- [ ] raccourci.choisir.modificateurs-puis-touche : rouge → vert → nettoyage
-- [ ] raccourci.choisir.modificateur-maintenu (partie 1) : rouge → vert → nettoyage
-- [ ] raccourci.choisir.verrouillage-des-majuscules : rouge → vert → nettoyage
-- [ ] raccourci.refuser-une-touche-de-texte.lettre : rouge → vert → nettoyage
-- [ ] raccourci.refuser-une-touche-de-texte.seule : rouge → vert → nettoyage
-- [ ] raccourci.refuser-une-touche-de-texte.option : rouge → vert → nettoyage
-- [ ] raccourci.refuser-une-touche-de-texte.maj-et-option : rouge → vert → nettoyage
-- [ ] raccourci.refuser-une-touche-de-texte.chiffre : rouge → vert → nettoyage
-- [ ] raccourci.refuser-une-touche-de-texte.lettre-accentuee : rouge → vert → nettoyage
-- [ ] raccourci.refuser-une-touche-speciale-seule.echap-seule : rouge → vert → nettoyage
-- [ ] raccourci.refuser-une-touche-speciale-seule.espace-avec-maj : rouge → vert → nettoyage
-- [ ] raccourci.refuser-une-touche-speciale-seule.retour-seul : rouge → vert → nettoyage
-- [ ] raccourci.refuser-une-touche-speciale-seule.tab-avec-option : rouge → vert → nettoyage
-- [ ] raccourci.refuser-une-touche-speciale-seule.fleche-avec-option : rouge → vert → nettoyage
-- [ ] raccourci.refuser-une-touche-speciale-seule.espace-avec-maj-et-option : rouge → vert → nettoyage
-- [ ] raccourci.refuser-une-touche-speciale-seule.fleche-seule : rouge → vert → nettoyage
-- [ ] raccourci.refuser-un-geste-hors-des-formes.deux-modificateurs-tapotes : rouge → vert → nettoyage
-- [ ] raccourci.refuser-un-geste-hors-des-formes.suppr-seule : rouge → vert → nettoyage
-- [ ] raccourci.refuser-un-geste-hors-des-formes.f13 (partie 1) : rouge → vert → nettoyage
-- [ ] raccourci.refuser-un-geste-hors-des-formes.ponctuation-seule : rouge → vert → nettoyage
-- [ ] raccourci.refuser-un-geste-hors-des-formes.f19-avec-cmd : rouge → vert → nettoyage
-- [ ] raccourci.retablir.defaut : rouge → vert → nettoyage
-- [ ] raccourci.retablir.deja-par-defaut (partie 1) : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.valeur-invalide (partie raccourci : « Maj+A » refusé au chargement) : rouge → vert → nettoyage
-- [ ] reglages.appliquer.valeurs-par-defaut (partie raccourci : « ⌘ droite ») : rouge → vert → nettoyage
+- [x] raccourci.choisir.combinaison (partie 1) : rouge → vert → nettoyage
+- [x] raccourci.choisir.touche-de-fonction : rouge → vert → nettoyage
+- [x] raccourci.choisir.touche-de-fonction-avec-maj : rouge → vert → nettoyage
+- [x] raccourci.choisir.touche-de-fonction-avec-option : rouge → vert → nettoyage
+- [x] raccourci.choisir.touche-seule : rouge → vert → nettoyage
+- [x] raccourci.choisir.touche-speciale-avec-ctrl : rouge → vert → nettoyage
+- [x] raccourci.choisir.touche-de-fonction-avec-maj-et-option : rouge → vert → nettoyage
+- [x] raccourci.choisir.touche-de-fonction-avec-cmd : rouge → vert → nettoyage
+- [x] raccourci.choisir.ponctuation-avec-cmd : rouge → vert → nettoyage
+- [x] raccourci.choisir.autre-touche-avec-ctrl : rouge → vert → nettoyage
+- [x] raccourci.choisir.modificateurs-puis-touche : rouge → vert → nettoyage
+- [x] raccourci.choisir.modificateur-maintenu (partie 1) : rouge → vert → nettoyage
+- [x] raccourci.choisir.verrouillage-des-majuscules : rouge → vert → nettoyage
+- [x] raccourci.choisir.deux-modificateurs-maintenus (partie 1) : rouge → vert → nettoyage
+- [x] raccourci.choisir.ordre-des-modificateurs (partie 1) : rouge → vert → nettoyage
+- [x] raccourci.choisir.cmd-w-pendant-l-attente (partie 1) : rouge → vert → nettoyage
+- [x] raccourci.refuser-une-touche-de-texte.lettre : rouge → vert → nettoyage
+- [x] raccourci.refuser-une-touche-de-texte.seule : rouge → vert → nettoyage
+- [x] raccourci.refuser-une-touche-de-texte.option : rouge → vert → nettoyage
+- [x] raccourci.refuser-une-touche-de-texte.maj-et-option : rouge → vert → nettoyage
+- [x] raccourci.refuser-une-touche-de-texte.chiffre : rouge → vert → nettoyage
+- [x] raccourci.refuser-une-touche-de-texte.lettre-accentuee : rouge → vert → nettoyage
+- [x] raccourci.refuser-une-touche-speciale-seule.echap-seule : rouge → vert → nettoyage
+- [x] raccourci.refuser-une-touche-speciale-seule.espace-avec-maj : rouge → vert → nettoyage
+- [x] raccourci.refuser-une-touche-speciale-seule.retour-seul : rouge → vert → nettoyage
+- [x] raccourci.refuser-une-touche-speciale-seule.tab-avec-option : rouge → vert → nettoyage
+- [x] raccourci.refuser-une-touche-speciale-seule.fleche-avec-option : rouge → vert → nettoyage
+- [x] raccourci.refuser-une-touche-speciale-seule.espace-avec-maj-et-option : rouge → vert → nettoyage
+- [x] raccourci.refuser-une-touche-speciale-seule.fleche-seule : rouge → vert → nettoyage
+- [x] raccourci.refuser-un-geste-hors-des-formes.deux-modificateurs-tapotes : rouge → vert → nettoyage
+- [x] raccourci.refuser-un-geste-hors-des-formes.suppr-seule : rouge → vert → nettoyage
+- [x] raccourci.refuser-un-geste-hors-des-formes.f13 (partie 1) : rouge → vert → nettoyage
+- [x] raccourci.refuser-un-geste-hors-des-formes.ponctuation-seule : rouge → vert → nettoyage
+- [x] raccourci.refuser-un-geste-hors-des-formes.f19-avec-cmd : rouge → vert → nettoyage
+- [x] raccourci.retablir.defaut : rouge → vert → nettoyage
+- [x] raccourci.retablir.deja-par-defaut (partie 1) : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.valeur-invalide (partie raccourci : « Maj+A » refusé au chargement) : rouge → vert → nettoyage
+- [x] reglages.appliquer.valeurs-par-defaut (partie raccourci : « ⌘ droite ») : rouge → vert → nettoyage
 
 ### Étape 3 — Domaine : dictée
-- [ ] reglages.choisir-la-langue-de-dictee.pendant-la-dictee : rouge → vert → nettoyage
-- [ ] « Ouvrir l'accueil » ne change aucun état et est ignoré après « Quitter » : rouge → vert → nettoyage
+- [x] reglages.choisir-la-langue-de-dictee.pendant-la-dictee : rouge → vert → nettoyage
+- [x] « Ouvrir l'accueil » ne change aucun état et est ignoré après « Quitter » : rouge → vert → nettoyage
 
 ### Étape 4 — Cas d'usage AdjustSettings
 - [ ] reglages.appliquer.fichier-verrouille (partie 2) : rouge → vert → nettoyage
@@ -209,9 +212,6 @@
 - [ ] reglages.lire-un-fichier-illisible.taille-limite : rouge → vert → nettoyage
 - [ ] reglages.ouvrir-une-seule-fenetre.sans-focus-a-l-ouverture : rouge → vert → nettoyage
 - [ ] reglages.ouvrir-une-seule-fenetre.cmd-w-ferme : rouge → vert → nettoyage
-- [ ] raccourci.choisir.deux-modificateurs-maintenus : rouge → vert → nettoyage
-- [ ] raccourci.choisir.ordre-des-modificateurs : rouge → vert → nettoyage
-- [ ] raccourci.choisir.cmd-w-pendant-l-attente : rouge → vert → nettoyage
 
 ### Fin
 - [ ] Étape 12 — Ontologie et traçabilité (noms de code listés dans « Données » du plan technique, reportés par la session principale)
@@ -251,7 +251,86 @@ Mutation des lignes changées (`cargo mutants --package domain --in-diff`, diff 
 | reglages.lire-un-fichier-illisible.valeur-invalide | ✅ fait (partie 1, hors raccourci) | `lecture::a_refused_shortcut_does_not_spoil_the_other_fields_nor_the_file` |
 | reglages.lire-un-fichier-illisible.mauvais-type | ✅ fait | `lecture::beeps_of_the_wrong_type_stay_off_and_the_language_still_applies` |
 | reglages.choisir-la-langue-de-dictee.identifiant-casse-differente | ✅ fait | `lecture::a_language_identifier_of_another_case_is_kept_but_the_mac_language_is_used` |
-| Étapes 2 à 12 | ❌ non fait | hors de cette passe |
+| Étapes 2 à 12 | voir les passes suivantes | |
+
+Étape 2 (domaine : raccourci), faite par le développeur le 07/12/2026. Tests : `crates/domain/tests/raccourci/` (`choisir.rs`, `refuser.rs`, `retablir.rs`, `enregistrer.rs`, `proprietes_du_choix.rs`, appui `common.rs`), `crates/domain/tests/reglages/` (`lecture.rs`, `proprietes.rs`). Code : `crates/domain/src/shortcut.rs` (`ShortcutRefusal`, `DictationShortcut::{from_gesture, to_stored, from_stored}`, `ShortcutCapture`, `CaptureStep`, `SystemShortcut`, `is_taken_by_macos`, `effective_dictation_shortcut`), `crates/domain/src/settings.rs` (`Settings::dictation_shortcut`, décodé par `from_stored`, écrit par `to_stored`), `crates/domain/src/keyboard.rs` (`Modifiers::union`, `KeyCharacter::character`).
+
+Rouge vu : la barrière de commit refuse un test rouge ; test et code sont donc commités ensemble (commit `847fc45`, « feat(domain): choose the dictation shortcut from a gesture and store it in the settings »). Le rouge a été vu avant le code en deux temps : d'abord la compilation (`unresolved imports domain::shortcut::CaptureStep, ShortcutCapture, ShortcutRefusal`, `no method named to_stored found for enum DictationShortcut`, `no variant, associated function, or constant named from_gesture`, `struct Settings has no field named dictation_shortcut`), puis, sur une ébauche aux corps vides (attente toujours `Pending`, `from_stored` → rien, `to_stored` → texte vide, `is_taken_by_macos` → faux), 53 tests du raccourci sur 104 et 4 des réglages sur 46 en échec d'assertion, par exemple :
+- `raccourci.choisir.combinaison`, `.touche-de-fonction`, `-avec-maj`, `-avec-option`, `-avec-maj-et-option`, `-avec-cmd`, `.touche-seule`, `.touche-speciale-avec-ctrl`, `.ponctuation-avec-cmd`, `.autre-touche-avec-ctrl`, `.verrouillage-des-majuscules` : `left: 0, right: 1` (aucun geste rendu, un attendu) ;
+- `raccourci.choisir.modificateurs-puis-touche` : `left: [], right: [Ok(Combination { key: Character('d'), modifiers: Modifiers(12) })]` ;
+- `raccourci.choisir.modificateur-maintenu`, `.deux-modificateurs-maintenus` : `left: [], right: [Ok(FunctionKey(5) …)]` (le geste suivant n'était pas reconnu) ;
+- chaque critère de `raccourci.refuser-une-touche-de-texte.*`, `raccourci.refuser-une-touche-speciale-seule.*` et `raccourci.refuser-un-geste-hors-des-formes.*` cité ici : `left: 0, right: 1` (aucun refus rendu) ;
+- `raccourci.retablir.defaut`, `.deja-par-defaut` : `left: "", right: "Cmd droite"` et `from_gesture` → `Err(NotAShortcut)` au lieu de `Ok(⌘ droite)` ;
+- `reglages.appliquer.valeurs-par-defaut` : `left: "", right: "Cmd droite"` ; propriété d'aller-retour des réglages : raccourci perdu à la relecture.
+`reglages.lire-un-fichier-illisible.valeur-invalide` (partie raccourci) passait déjà sur l'ébauche, qui ne lisait aucun raccourci : son rouge réel est le voisin `a_shortcut_read_from_the_file_is_the_choice_of_the_user` (`left: None, right: Some(FunctionKey(5))`), qui empêche de le satisfaire en ignorant le champ.
+
+Graines `proptest` : celles nées de l'ébauche rouge (`proprietes.txt`, `proprietes_du_choix.txt`) ont été supprimées ; aucune n'est née du code final. Les propriétés nouvelles sont dans `raccourci/proprietes_du_choix.rs`, pour que leurs graines éventuelles aient leur propre fichier (pas de conflit avec `icone-et-menu`).
+
+Mutation des lignes changées (`cargo mutants --package domain --in-diff`, diff de `crates/domain/src`) : premier passage 66 mutants, 2 survivants (`Modifiers::union` : `|` → `^` ; `stored_character` : garde remplacée par vrai), tués par deux tests ajoutés (`choisir::modifiers_tapped_with_one_already_held_before_the_wait_are_not_a_shortcut`, `enregistrer::a_character_whose_capital_is_another_key_is_written_as_it_is`) ; second passage : 66 mutants, 56 détectés, 10 non compilables, aucun survivant.
+
+| Exigence / critère / règle | État | Prouvé par |
+|---|---|---|
+| raccourci.choisir.combinaison | ✅ fait (partie 1) | `choisir::control_shift_d_becomes_the_shortcut` |
+| raccourci.choisir.touche-de-fonction | ✅ fait | `choisir::f5_becomes_the_shortcut` |
+| raccourci.choisir.touche-de-fonction-avec-maj | ✅ fait | `choisir::shift_f5_becomes_the_shortcut` |
+| raccourci.choisir.touche-de-fonction-avec-option | ✅ fait | `choisir::option_f5_becomes_the_shortcut` |
+| raccourci.choisir.touche-seule | ✅ fait | `choisir::a_tap_of_left_option_becomes_the_shortcut` |
+| raccourci.choisir.touche-speciale-avec-ctrl | ✅ fait | `choisir::control_return_becomes_the_shortcut` |
+| raccourci.choisir.touche-de-fonction-avec-maj-et-option | ✅ fait | `choisir::shift_option_f5_becomes_the_shortcut` |
+| raccourci.choisir.touche-de-fonction-avec-cmd | ✅ fait | `choisir::command_f5_becomes_the_shortcut` |
+| raccourci.choisir.ponctuation-avec-cmd | ✅ fait | `choisir::command_comma_becomes_the_shortcut` |
+| raccourci.choisir.autre-touche-avec-ctrl | ✅ fait | `choisir::control_delete_becomes_the_shortcut` |
+| raccourci.choisir.modificateurs-puis-touche | ✅ fait | `choisir::modifiers_pressed_first_are_not_a_gesture_of_their_own` |
+| raccourci.choisir.modificateur-maintenu | ✅ fait (partie 1) | `choisir::a_modifier_held_800_ms_alone_is_no_gesture_and_the_wait_goes_on` |
+| raccourci.choisir.deux-modificateurs-maintenus | ✅ fait (partie 1, domaine ; partie 2 au cas d'usage) | `choisir::two_modifiers_held_800_ms_together_are_no_gesture_and_the_wait_goes_on` |
+| raccourci.choisir.verrouillage-des-majuscules | ✅ fait | `choisir::caps_lock_gives_the_same_shortcut` |
+| raccourci.choisir.ordre-des-modificateurs | ✅ fait (partie 1 ; le libellé « ⌃⌥⇧⌘F5 » à l'étape 10) | `choisir::the_order_in_which_the_modifiers_are_pressed_does_not_matter` |
+| raccourci.choisir.cmd-w-pendant-l-attente | ✅ fait (partie 1 ; la fenêtre qui reste ouverte aux étapes 5, 10 et 11) | `choisir::command_w_is_a_gesture_like_any_combination` |
+| raccourci.refuser-une-touche-de-texte.lettre | ✅ fait | `refuser::shift_a_would_type_text` |
+| raccourci.refuser-une-touche-de-texte.seule | ✅ fait | `refuser::a_alone_would_type_text` |
+| raccourci.refuser-une-touche-de-texte.option | ✅ fait | `refuser::option_e_would_type_text` |
+| raccourci.refuser-une-touche-de-texte.maj-et-option | ✅ fait | `refuser::shift_option_a_would_type_text` |
+| raccourci.refuser-une-touche-de-texte.chiffre | ✅ fait | `refuser::a_digit_alone_would_type_text_from_the_top_row_or_the_keypad` |
+| raccourci.refuser-une-touche-de-texte.lettre-accentuee | ✅ fait | `refuser::an_accented_letter_alone_would_type_text` |
+| raccourci.refuser-une-touche-speciale-seule.echap-seule | ✅ fait | `refuser::escape_alone_cannot_serve_alone` |
+| raccourci.refuser-une-touche-speciale-seule.espace-avec-maj | ✅ fait | `refuser::shift_space_cannot_serve_alone` |
+| raccourci.refuser-une-touche-speciale-seule.retour-seul | ✅ fait | `refuser::return_alone_cannot_serve_alone` |
+| raccourci.refuser-une-touche-speciale-seule.tab-avec-option | ✅ fait | `refuser::option_tab_cannot_serve_alone` |
+| raccourci.refuser-une-touche-speciale-seule.fleche-avec-option | ✅ fait | `refuser::option_left_arrow_cannot_serve_alone` |
+| raccourci.refuser-une-touche-speciale-seule.espace-avec-maj-et-option | ✅ fait | `refuser::shift_option_space_cannot_serve_alone` |
+| raccourci.refuser-une-touche-speciale-seule.fleche-seule | ✅ fait | `refuser::up_arrow_alone_cannot_serve_alone` |
+| raccourci.refuser-un-geste-hors-des-formes.deux-modificateurs-tapotes | ✅ fait | `refuser::two_modifiers_tapped_together_are_not_a_shortcut` |
+| raccourci.refuser-un-geste-hors-des-formes.suppr-seule | ✅ fait | `refuser::delete_alone_is_not_a_shortcut` |
+| raccourci.refuser-un-geste-hors-des-formes.f13 | ✅ fait (partie 1, attente qui continue comprise) | `refuser::f13_is_not_a_shortcut_and_the_wait_goes_on` |
+| raccourci.refuser-un-geste-hors-des-formes.ponctuation-seule | ✅ fait | `refuser::a_comma_alone_is_not_a_shortcut` |
+| raccourci.refuser-un-geste-hors-des-formes.f19-avec-cmd | ✅ fait | `refuser::command_f19_is_not_a_shortcut` |
+| raccourci.retablir.defaut | ✅ fait | `retablir::restoring_makes_right_command_tapped_the_shortcut_again` |
+| raccourci.retablir.deja-par-defaut | ✅ fait (partie 1) | `retablir::restoring_when_already_by_default_is_accepted_without_refusal_and_still_toggles` |
+| reglages.lire-un-fichier-illisible.valeur-invalide | ✅ fait (partie 1, raccourci compris) | `lecture::a_refused_shortcut_does_not_spoil_the_other_fields_nor_the_file` |
+| reglages.appliquer.valeurs-par-defaut | ✅ fait (partie 1, raccourci compris) | `lecture::without_a_settings_file_the_defaults_apply_and_nothing_is_set_aside` |
+| règle raccourci.pas-celui-de-macos | ✅ fait (domaine) | `enregistrer::a_shortcut_active_in_macos_is_taken`, `…_disabled_in_macos_or_absent_…`, `other_modifiers_or_another_key_are_not_taken`, `the_effective_shortcut_is_the_choice_unless_macos_takes_it` |
+| Propriétés | ✅ fait | `proprietes_du_choix` : aller-retour `from_stored(to_stored(s))` pour tout raccourci accepté ; lettre ou chiffre sans ⌘ ni ⌃ refusé ; attente qui ignore tout événement jusqu'à son début. `reglages/proprietes` : aller-retour des réglages avec le raccourci |
+
+Étape 3 (domaine : dictée), faite par le développeur le 07/12/2026, après la fusion du menu de l'icône (« Quitter », « Réglages… »). Tests : `crates/domain/tests/dictee/` (`langue.rs`, `accueil.rs` nouveaux ; `quitter.rs`, `proprietes.rs`, aides `support.rs` : `french`, `english`, `language_of`), appels mis à jour dans `dictee/` et `ecriture/`. Code : `crates/domain/src/dictation.rs` (`Request::OpenWelcome`, `Effect::OpenWelcome`, `Effect::StartEngine(SessionId, DictationLanguage)`, `language` porté par `DictationState::{Starting, Preparing, Listening, Writing}`, `Dictation::request(request, now, next_language)` ; `Dictation::engine` réécrit en un seul `match` sur l'état, comportement inchangé), `crates/application/src/dictate.rs` (adaptation provisoire, voir écarts).
+
+Rouge vu : la barrière de commit refuse un test rouge ; test et code sont donc commités ensemble (commit `df33897`, « feat(domain): fix the dictation language at start and ask for the welcome from the settings »). Le rouge a été vu avant le code en deux temps : d'abord la compilation (`no variant … named OpenWelcome found for enum Request`, `this method takes 2 arguments but 3 arguments were supplied`, `variant DictationState::Starting has no field named language`, `this enum variant takes 1 argument but 2 arguments were supplied`), puis, sur une ébauche qui ignorait « Ouvrir l'accueil » et relisait la langue à chaque demande, 6 tests en échec d'assertion :
+- `reglages.choisir-la-langue-de-dictee.pendant-la-dictee` : `left: Some(DictationLanguage("en-US")), right: Some(DictationLanguage("fr-FR"))` ;
+- `langue::a_request_that_starts_nothing_does_not_change_the_language_of_the_dictation` : `Starting { … language: "en-US" }` au lieu de `"fr-FR"` ;
+- propriété `whatever_the_inputs_one_dictation_at_most_and_one_writing_per_dictation` : `left: Some("de-DE"), right: Some("en-US") : langue changée pendant la dictée` ;
+- « Ouvrir l'accueil » au repos, pendant la dictée et deux fois : `left: [], right: [OpenWelcome]`.
+La graine `proptest` née de l'ébauche n'a pas été gardée (`proprietes.regressions` inchangé).
+
+Mutation des lignes changées (`cargo mutants --package domain --package application --in-diff`, diff du commit `df33897`) : 26 mutants, 25 détectés, 1 non compilable, aucun survivant.
+
+Écarts signalés :
+- `Dictate` (étape 7 à venir) : `Effect::OpenWelcome` est ignoré, faute de demande postée (`DictationRequests::open_welcome` vient avec `AdjustSettings`) ; la langue de `Effect::StartEngine` n'est pas lue, le moteur de dictée reçoit encore la langue des réglages (`None` : macOS choisit). La langue passée au domaine est celle des réglages, ou `en-US` faute de choix, valeur sans effet jusqu'à l'étape 7, qui la remplace par `AdjustSettings::next_dictation`. Commentaires « Provisoire » sur les deux lignes.
+- `WritingBeforeQuit` ne porte pas la langue (le plan ne la cite pas ; aucune dictée ne reprend après « Quitter »).
+
+| Exigence / critère / règle | État | Prouvé par |
+|---|---|---|
+| reglages.choisir-la-langue-de-dictee.pendant-la-dictee | ✅ fait | `langue::a_language_chosen_during_a_dictation_waits_for_the_next_one` |
+| règle langue-de-dictee.fixe-pendant-la-dictee | ✅ fait (domaine) | `langue::a_request_that_starts_nothing_does_not_change_the_language_of_the_dictation`, propriété `whatever_the_inputs_one_dictation_at_most_and_one_writing_per_dictation` (langue du lancement = langue de la demande, inchangée pendant la dictée) |
+| « Ouvrir l'accueil » (appui de `reglages.rouvrir-l-accueil.bouton` et `.pendant-la-dictee`, prouvés à l'étape 7) | ✅ fait (domaine) | `accueil::open_welcome_at_rest_asks_for_the_welcome_and_changes_nothing_else`, `…_during_a_dictation_or_the_writing_leaves_the_dictation_unchanged`, `open_welcome_twice_asks_twice_and_the_dictation_goes_on`, `quitter::every_request_after_quit_is_ignored`, propriété `after_quit_…` (aucun `OpenWelcome` après « Quitter ») |
 
 ## Rapport de cohérence
 - Écarts trouvés :
@@ -260,4 +339,13 @@ Mutation des lignes changées (`cargo mutants --package domain --in-diff`, diff 
   - Hypothèse de détail (doute, à reporter par le QA s'il le juge utile) : une langue de dictée ou un identifiant de micro vides dans le fichier sont des valeurs mal formées (défaut de ce seul champ). Prouvé par `lecture::an_empty_language_or_microphone_identifier_is_malformed`.
   - Fichiers touchés hors de `domain::settings` (changement de contenu de `MicrophoneChoice::Chosen` voulu par le plan) : `crates/domain/tests/dictee/autorisations_et_micro.rs` et `crates/application/tests/dicter/demarrer.rs`, aides de test seulement (le micro choisi porte un nom). Aucun code de `domain::dictation` ni de l'application n'a changé.
   - Critères que le plan technique n'attribue à aucune étape : listés dans « Tâches » ci-dessus (douze critères) ; à attribuer par l'architecte.
-- Décisions à valider : report du champ du raccourci à l'étape 2 (ci-dessus).
+- Étape 2 :
+  - Fait ici, comme demandé : le champ « raccourci de dictée » des réglages laissé par l'étape 1 (ajout, décodage par `from_stored`, écriture par `to_stored`, parties raccourci de `valeurs-par-defaut` et `valeur-invalide`, propriété d'aller-retour).
+  - Nom nouveau, à reporter dans l'ontologie (évolution voulue) : `domain::shortcut::effective_dictation_shortcut(choice, taken)`, « le choix, sauf s'il manque ou si macOS le prend ; alors ⌘ droite ». Il donne à `AdjustSettings::effective_shortcut` (étape 4) une seule implémentation de la règle `raccourci.pas-celui-de-macos` au chargement, sur le modèle d'`effective_dictation_language`.
+  - Petits ajouts au clavier du domaine (`Modifiers::union`, `KeyCharacter::character`), nécessaires à l'attente et à l'écriture.
+  - `GestureState::Modifiers` porte aussi `first` (le premier modificateur pressé) en plus de `pressed`, `involved`, `first_press` du plan : c'est la touche seule du tapotement.
+  - Hypothèses de détail (doute, à reporter par le QA s'il le juge utile) : la pression qui commence l'attente (heure égale à `since`) est ignorée comme les événements antérieurs ; un modificateur enfoncé avant l'attente et encore tenu au tapotement d'un autre rend le geste refusé (« Ce geste ne peut pas servir de raccourci. ») ; les deux ⌘ tapotés ensemble sont refusés comme deux modificateurs ; une touche sans caractère ni nom est refusée même avec ⌘. Prouvé par les tests sans étiquette de `choisir.rs` et `refuser.rs`.
+  - Écriture d'un caractère : en capitale quand elle se relit comme la même touche (« Ctrl+Shift+D », comme l'exemple du contrat), sinon tel quel (« Cmd+ı »). Lecture : capitale ou minuscule, même touche.
+  - `raccourci.choisir.deux-modificateurs-maintenus`, `.ordre-des-modificateurs`, `.cmd-w-pendant-l-attente` : parties 1 attribuées à l'étape 2 par l'architecte pendant ce passage (commit `878f982`), faites ici. Rouge : `deux-modificateurs-maintenus` et `ordre-des-modificateurs` ont été vus rouges sur l'ébauche (`left: [], right: [Ok(FunctionKey(5) …)]` et `left: 0, right: 1`) avant le code ; l'étiquette et l'assertion `to_stored` de `ordre-des-modificateurs` ont été ajoutées après le code. `cmd-w-pendant-l-attente` a été écrit après le code (attribution arrivée après) : aucun rouge vu ; ⌘W suit la règle générale des combinaisons, déjà prouvée rouge puis verte par `ponctuation-avec-cmd` et `combinaison`.
+  - Hors du domaine du raccourci : un champ ajouté dans l'aide de test `crates/domain/tests/dictee/autorisations_et_micro.rs` (`dictation_shortcut: None`), seule conséquence du nouveau champ de `Settings` ; aucun code de `domain::dictation` ni de l'application n'a changé.
+- Décisions à valider : report du champ du raccourci à l'étape 2 (fait à l'étape 2) ; nom nouveau `effective_dictation_shortcut`.

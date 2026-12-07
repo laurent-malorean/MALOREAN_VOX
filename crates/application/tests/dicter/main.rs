@@ -11,6 +11,7 @@ mod boucle;
 mod demarrer;
 mod ecrire;
 mod fakes;
+mod menu;
 mod moteur;
 mod refuser;
 mod saisie_securisee;

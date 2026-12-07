@@ -8,9 +8,11 @@ use crate::ports::{
     MicrophoneCatalog, Moment, PermissionsSource, SecureInputState, SettingsStore, TextWriter,
     Transcriber,
 };
-use domain::dictation::{Beep, Dictation, Effect, Request, SessionId, Step};
+use domain::dictation::{Beep, Dictation, DictationState, Effect, Request, SessionId, Step};
 use domain::permission::may_dictate;
-use domain::settings::{Beeps, MicrophoneChoice, MicrophoneId, Settings, microphone_to_open};
+use domain::settings::{
+    Beeps, DictationLanguage, MicrophoneChoice, MicrophoneId, Settings, microphone_to_open,
+};
 use domain::writing::{TextToWrite, WriteOutcome};
 use std::fmt;
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
@@ -111,6 +113,10 @@ impl Dictate {
             DictationInput::Tick => {}
         }
         self.finish_engines(now);
+        if self.engine.is_none() && self.stopping.is_empty() {
+            let step = self.dictation.engines_finished();
+            self.apply(step, now);
+        }
     }
 
     /// La plus proche échéance : délai de la dictée (démarrage, silence, message) ou fin forcée d'un moteur de dictée.
@@ -124,10 +130,11 @@ impl Dictate {
     }
 
     /// La boucle du fil de la dictée : attend l'entrée suivante au plus jusqu'à la prochaine échéance, puis fait
-    /// passer le temps. Sans échéance, elle attend la prochaine demande de l'utilisateur. Elle se termine quand la file
-    /// se ferme (application qui quitte).
+    /// passer le temps. Sans échéance, elle attend la prochaine demande de l'utilisateur. Elle se termine dès que la fin
+    /// de l'application est demandée (« Quitter », moteurs de dictée finis ou tués), même si la file reste ouverte, ou
+    /// quand la file se ferme.
     pub fn run(mut self, inputs: Receiver<DictationInput>) {
-        loop {
+        while *self.dictation.state() != DictationState::Quit {
             let next = match self.deadline() {
                 Some(deadline) => inputs.recv_timeout(deadline.since(self.ports.clock.now())),
                 None => inputs.recv().map_err(|_| RecvTimeoutError::Disconnected),
@@ -150,20 +157,33 @@ impl Dictate {
             }
             self.settings = self.ports.settings.load();
         }
-        let step = self.dictation.request(request, now);
+        // Provisoire, jusqu'à l'étape 7 du changement `reglages` (`AdjustSettings::next_dictation`) : le moteur de
+        // dictée reçoit encore la langue lue dans les réglages (`None` : macOS choisit), et celle que le domaine porte
+        // dans `Effect::StartEngine` n'est pas encore lue.
+        let next_language = self
+            .settings
+            .dictation_language
+            .clone()
+            .unwrap_or_else(|| DictationLanguage(DictationLanguage::FALLBACK.to_owned()));
+        let step = self.dictation.request(request, now, &next_language);
         self.apply(step, now);
     }
 
     fn apply(&mut self, step: Step, now: Moment) {
         for effect in step {
             match effect {
-                Effect::StartEngine(session) => self.start_engine(session, now),
+                Effect::StartEngine(session, _) => self.start_engine(session, now),
                 Effect::StopEngine(session) => self.stop_engine(session, now),
                 Effect::Show(view) => self.ports.display.show_panel(view),
                 Effect::Level(level) => self.ports.display.show_level(level),
                 Effect::Icon(icon) => self.ports.display.show_icon(icon),
                 Effect::Beep(beep) => self.beep(beep),
                 Effect::Write(session, text) => self.write(session, text, now),
+                Effect::OpenSettings => self.ports.display.open_settings(),
+                // Provisoire, jusqu'à l'étape 7 du changement `reglages` : aucune demande « Ouvrir l'accueil » n'est
+                // encore postée (`DictationRequests::open_welcome` vient avec `AdjustSettings`).
+                Effect::OpenWelcome => {}
+                Effect::QuitApplication => self.ports.display.quit_application(),
                 Effect::Ended(_) => {}
             }
         }
@@ -212,7 +232,8 @@ impl Dictate {
         }
     }
 
-    /// Oublie les moteurs de dictée finis ; tue ceux qui ne le sont pas à leur échéance.
+    /// Oublie les moteurs de dictée finis ; tue ceux qui ne le sont pas à leur échéance. Une fois aucun moteur de
+    /// dictée vivant, `handle` le dit à la dictée : après « Quitter », c'est la fin de l'application.
     fn finish_engines(&mut self, now: Moment) {
         self.stopping.retain(|engine| {
             if engine.handle.is_finished() {

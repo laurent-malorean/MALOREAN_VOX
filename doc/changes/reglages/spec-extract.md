@@ -145,7 +145,7 @@ Origine : critère `dictee.ecrire.reglages-de-vox`, déplacé de la spécificati
 - Quand l'utilisateur ferme les Réglages puis les rouvre, puis relance l'application et rouvre les Réglages
 - Alors à chaque réouverture le champ « Essai de la dictée » est vide
 - Et le fichier des réglages est inchangé, octet pour octet, et ne contient pas « Bonjour. »
-- Niveau : 2 (cas d'usage, faux d'interface) et 3 (adaptateur : fichier des réglages)
+- Niveau : 2 (cas d'usage, faux d'interface : rien n'est enregistré), 3 (adaptateur : fichier des réglages) et 3 (fenêtre : champ vide à la réouverture)
 - Test : ❌ aucun
 
 ##### reglages.recevoir-la-dictee.raccourcis-d-edition
@@ -221,7 +221,7 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Quand l'utilisateur choisit la langue de dictée `en-US`
 - Alors la dictée en cours reste en `fr-FR` et la suivante sera en `en-US`
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/dictee/langue.rs
 
 ##### reglages.choisir-la-langue-de-dictee.choix-garde
 - Étant donné la langue de dictée « English (United States) » choisie par l'utilisateur sur un Mac dont la langue préférée est `fr-FR`
@@ -560,7 +560,7 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Quand l'application se lance
 - Alors à 1 000 000 octets le fichier est lu, les bips sont activés et le fichier n'est pas mis de côté
 - Et à 1 000 001 octets le fichier est mis de côté, non réécrit, et les bips sont désactivés (valeur par défaut)
-- Niveau : 1 (domaine) et 3 (adaptateur : fichier des réglages)
+- Niveau : 1 (fonction pure de l'adaptateur qui classe le fichier, sans disque) et 3 (adaptateur : fichier des réglages)
 - Test : ❌ aucun
 
 ##### reglages.lire-un-fichier-illisible.meme-seconde
@@ -708,42 +708,42 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur presse Ctrl+Maj+D
 - Alors le raccourci de dictée devient « ⌃⇧D » et s'applique tout de suite
 - Niveau : 1 (domaine) et 4 (bout en bout, Réglages pilotés par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.touche-de-fonction
 - Étant donné le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse F5
 - Alors le raccourci de dictée devient « F5 »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.touche-de-fonction-avec-maj
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse Maj+F5
 - Alors le raccourci de dictée devient « ⇧F5 », sans message sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.touche-de-fonction-avec-option
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse Option+F5
 - Alors le raccourci de dictée devient « ⌥F5 », sans message sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.touche-seule
 - Étant donné le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur tapote ⌥ gauche
 - Alors le raccourci de dictée devient « ⌥ gauche »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.touche-speciale-avec-ctrl
 - Étant donné le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse Ctrl+Retour
 - Alors le raccourci de dictée devient « ⌃Retour », sans message sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.pas-de-bascule-pendant-l-attente
 - Étant donné le raccourci de dictée « ⌘ droite », aucune dictée en cours et le contrôle « Raccourci » en attente d'un geste
@@ -771,28 +771,28 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur presse Maj+Option+F5
 - Alors le raccourci de dictée devient « ⌥⇧F5 », sans message sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.touche-de-fonction-avec-cmd
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse Cmd+F5
 - Alors le raccourci de dictée devient « ⌘F5 », sans message sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.ponctuation-avec-cmd
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse Cmd+virgule
 - Alors le raccourci de dictée devient « ⌘, », sans message sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.autre-touche-avec-ctrl
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse Ctrl+Suppr (la touche d'effacement arrière, ⌫)
 - Alors le raccourci de dictée devient « ⌃Suppr », sans message sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.fin-de-l-attente
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -813,28 +813,28 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur presse ⌃ gauche, puis ⇧ gauche 80 ms après, puis D 80 ms après, puis relâche les trois touches
 - Alors le raccourci de dictée devient « ⌃⇧D », et à aucun moment « ⌃ gauche » : les modificateurs pressés d'abord ne forment pas un geste à eux seuls
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.modificateur-maintenu
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse ⌥ gauche, le maintient 800 ms, puis le relâche sans autre touche
 - Alors le raccourci de dictée reste « ⌘ droite », aucun message n'apparaît, et le contrôle reste en attente d'un geste
 - Niveau : 1 (domaine) et 2 (cas d'usage, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.deux-modificateurs-maintenus
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse ⌘ gauche et ⇧ gauche ensemble, les maintient 800 ms, puis les relâche sans autre touche
 - Alors le raccourci de dictée reste « ⌘ droite », aucun message n'apparaît sous le contrôle « Raccourci », et le contrôle reste en attente d'un geste : une pression de F5 qui suit fait du raccourci de dictée « F5 »
 - Niveau : 1 (domaine) et 2 (cas d'usage, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.ordre-des-modificateurs
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse ⌘, puis ⇧, puis ⌥, puis ⌃, puis F5
 - Alors le raccourci de dictée devient « ⌃⌥⇧⌘F5 » : les modificateurs s'affichent dans l'ordre ⌃⌥⇧⌘, quel que soit l'ordre de leur pression
-- Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Niveau : 1 (domaine : même raccourci quel que soit l'ordre de pression, ordre gardé dans le fichier) et 1 (présentation : libellé « ⌃⌥⇧⌘F5 »)
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.cmd-w-pendant-l-attente
 - Étant donné le raccourci de dictée « ⌘ droite », les Réglages au premier plan et le contrôle « Raccourci » en attente d'un geste
@@ -842,7 +842,7 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Alors le raccourci de dictée devient « ⌘W », sans message sous le contrôle « Raccourci »
 - Et les Réglages restent ouverts : pendant l'attente d'un geste, ⌘W est un geste et ne ferme pas la fenêtre
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, Réglages lus par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.cote-de-la-touche-seule
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -856,7 +856,7 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 - Quand l'utilisateur presse Ctrl+D
 - Alors le raccourci de dictée devient « ⌃D », le même qu'avec le verrouillage des majuscules inactif
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/choisir.rs
 
 ##### raccourci.choisir.meme-raccourci
 - Étant donné le raccourci de dictée « ⌘ droite », aucune dictée en cours et le contrôle « Raccourci » en attente d'un geste
@@ -883,7 +883,7 @@ Si l'utilisateur choisit une lettre ou un chiffre sans ⌘ ni ⌃ (seul, ou avec
 - Alors le raccourci de dictée ne change pas
 - Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/refuser.rs
 
 ##### raccourci.refuser-une-touche-de-texte.seule
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -891,7 +891,7 @@ Si l'utilisateur choisit une lettre ou un chiffre sans ⌘ ni ⌃ (seul, ou avec
 - Alors le raccourci de dictée reste « ⌘ droite »
 - Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/refuser.rs
 
 ##### raccourci.refuser-une-touche-de-texte.option
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -899,7 +899,7 @@ Si l'utilisateur choisit une lettre ou un chiffre sans ⌘ ni ⌃ (seul, ou avec
 - Alors le raccourci de dictée reste « ⌘ droite »
 - Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/refuser.rs
 
 ##### raccourci.refuser-une-touche-de-texte.maj-et-option
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -907,7 +907,7 @@ Si l'utilisateur choisit une lettre ou un chiffre sans ⌘ ni ⌃ (seul, ou avec
 - Alors le raccourci de dictée reste « ⌘ droite »
 - Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/refuser.rs
 
 ##### raccourci.refuser-une-touche-de-texte.reste-en-attente
 - Étant donné le raccourci de dictée « ⌘ droite » et Maj+A refusé dans le contrôle « Raccourci »
@@ -930,7 +930,7 @@ Si l'utilisateur choisit une lettre ou un chiffre sans ⌘ ni ⌃ (seul, ou avec
 - Alors le raccourci de dictée reste « ⌘ droite »
 - Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/refuser.rs
 
 ##### raccourci.refuser-une-touche-de-texte.lettre-accentuee
 - Étant donné un clavier AZERTY, le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -938,7 +938,7 @@ Si l'utilisateur choisit une lettre ou un chiffre sans ⌘ ni ⌃ (seul, ou avec
 - Alors le raccourci de dictée reste « ⌘ droite »
 - Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/refuser.rs
 
 ### raccourci.refuser-une-touche-speciale-seule
 Si l'utilisateur choisit Échap, Espace, Retour, Tab ou une flèche sans ⌘ ni ⌃ (seul, ou avec Maj, Option ou les deux), alors le système doit refuser ce raccourci et montrer « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. ».
@@ -951,7 +951,7 @@ Si l'utilisateur choisit Échap, Espace, Retour, Tab ou une flèche sans ⌘ ni 
 - Alors le raccourci de dictée reste « ⌘ droite »
 - Et le message « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/refuser.rs
 
 ##### raccourci.refuser-une-touche-speciale-seule.espace-avec-maj
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -959,7 +959,7 @@ Si l'utilisateur choisit Échap, Espace, Retour, Tab ou une flèche sans ⌘ ni 
 - Alors le raccourci de dictée reste « ⌘ droite »
 - Et le message « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/refuser.rs
 
 ##### raccourci.refuser-une-touche-speciale-seule.retour-seul
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -967,7 +967,7 @@ Si l'utilisateur choisit Échap, Espace, Retour, Tab ou une flèche sans ⌘ ni 
 - Alors le raccourci de dictée reste « ⌘ droite »
 - Et le message « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/refuser.rs
 
 ##### raccourci.refuser-une-touche-speciale-seule.tab-avec-option
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -975,7 +975,7 @@ Si l'utilisateur choisit Échap, Espace, Retour, Tab ou une flèche sans ⌘ ni 
 - Alors le raccourci de dictée reste « ⌘ droite »
 - Et le message « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/refuser.rs
 
 ##### raccourci.refuser-une-touche-speciale-seule.fleche-avec-option
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -983,7 +983,7 @@ Si l'utilisateur choisit Échap, Espace, Retour, Tab ou une flèche sans ⌘ ni 
 - Alors le raccourci de dictée reste « ⌘ droite »
 - Et le message « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/refuser.rs
 
 ##### raccourci.refuser-une-touche-speciale-seule.espace-avec-maj-et-option
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -991,7 +991,7 @@ Si l'utilisateur choisit Échap, Espace, Retour, Tab ou une flèche sans ⌘ ni 
 - Alors le raccourci de dictée reste « ⌘ droite »
 - Et le message « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/refuser.rs
 
 ##### raccourci.refuser-une-touche-speciale-seule.fleche-seule
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -999,7 +999,7 @@ Si l'utilisateur choisit Échap, Espace, Retour, Tab ou une flèche sans ⌘ ni 
 - Alors le raccourci de dictée reste « ⌘ droite »
 - Et le message « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/refuser.rs
 
 ### raccourci.refuser-un-geste-hors-des-formes
 Si l'utilisateur fait dans le contrôle « Raccourci » un geste qui n'est ni une touche seule, ni une touche de fonction (F1 à F12), ni une combinaison, ni un des refus ci-dessus, alors le système doit refuser ce geste (F13 à F19 comprises, seules ou avec des modificateurs), montrer « Ce geste ne peut pas servir de raccourci. » et laisser le contrôle « Raccourci » en attente d'un geste.
@@ -1012,7 +1012,7 @@ Si l'utilisateur fait dans le contrôle « Raccourci » un geste qui n'est ni un
 - Alors le raccourci de dictée reste « ⌘ droite »
 - Et le message « Ce geste ne peut pas servir de raccourci. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/refuser.rs
 
 ##### raccourci.refuser-un-geste-hors-des-formes.suppr-seule
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -1020,7 +1020,7 @@ Si l'utilisateur fait dans le contrôle « Raccourci » un geste qui n'est ni un
 - Alors le raccourci de dictée reste « ⌘ droite »
 - Et le message « Ce geste ne peut pas servir de raccourci. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/refuser.rs
 
 ##### raccourci.refuser-un-geste-hors-des-formes.f13
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -1029,7 +1029,7 @@ Si l'utilisateur fait dans le contrôle « Raccourci » un geste qui n'est ni un
 - Et le message « Ce geste ne peut pas servir de raccourci. » apparaît sous le contrôle « Raccourci »
 - Et le contrôle « Raccourci » reste en attente d'un geste : une pression de F5 qui suit, sans cliquer de nouveau sur le contrôle, fait du raccourci de dictée « F5 »
 - Niveau : 1 (domaine) et 2 (cas d'usage, pour l'attente)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/refuser.rs
 
 ##### raccourci.refuser-un-geste-hors-des-formes.reste-en-attente
 - Étant donné le raccourci de dictée « ⌘ droite » et ⌘ gauche et ⇧ gauche tapotés ensemble, refusés dans le contrôle « Raccourci »
@@ -1045,7 +1045,7 @@ Si l'utilisateur fait dans le contrôle « Raccourci » un geste qui n'est ni un
 - Alors le raccourci de dictée reste « ⌘ droite »
 - Et le message « Ce geste ne peut pas servir de raccourci. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/refuser.rs
 
 ##### raccourci.refuser-un-geste-hors-des-formes.f19-avec-cmd
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -1053,7 +1053,7 @@ Si l'utilisateur fait dans le contrôle « Raccourci » un geste qui n'est ni un
 - Alors le raccourci de dictée reste « ⌘ droite »
 - Et le message « Ce geste ne peut pas servir de raccourci. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/refuser.rs
 
 ##### raccourci.refuser-un-geste-hors-des-formes.message-remplace
 - Étant donné le raccourci de dictée « ⌘ droite » et Maj+A refusé dans le contrôle « Raccourci », avec le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. »
@@ -1167,14 +1167,14 @@ Quand l'utilisateur choisit « Rétablir le raccourci par défaut », le systèm
 - Quand l'utilisateur choisit « Rétablir le raccourci par défaut »
 - Alors le raccourci de dictée redevient « ⌘ droite »
 - Niveau : 1 (domaine)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/retablir.rs
 
 ##### raccourci.retablir.deja-par-defaut
 - Étant donné le raccourci de dictée « ⌘ droite »
 - Quand l'utilisateur choisit « Rétablir le raccourci par défaut »
 - Alors le raccourci de dictée reste « ⌘ droite », sans message, et une dictée démarre toujours au tapotement de ⌘ droite
 - Niveau : 1 (domaine) et 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/raccourci/retablir.rs
 
 ##### raccourci.retablir.pendant-l-attente
 - Étant donné le raccourci de dictée « F5 » et le contrôle « Raccourci » en attente d'un geste

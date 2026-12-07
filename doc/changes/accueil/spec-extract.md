@@ -711,7 +711,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Quand l'utilisateur ouvre le menu de l'icône
 - Alors le premier élément du menu, lu par l'accessibilité, est « Avvia dettatura »
 - Niveau : 4 (bout en bout, menu lu par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/menu.rs
 
 ##### interface.parler-la-langue-du-mac.anglais-du-mac
 - Étant donné les langues préférées du Mac `en-GB`, puis `fr-FR`
@@ -782,7 +782,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 - Quand l'utilisateur ouvre le menu de l'icône
 - Alors le premier élément du menu, lu par l'accessibilité, est « Start Dictation »
 - Niveau : 4 (bout en bout, menu lu par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/menu.rs
 
 ##### interface.parler-la-langue-du-mac.accueil-dans-les-six-langues
 - Étant donné chacune des six langues de l'interface

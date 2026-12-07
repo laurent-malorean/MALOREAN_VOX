@@ -1,7 +1,8 @@
 //! Événements du moteur de dictée : préparation, écoute, niveau, arrêts du moteur, délais du démarrage et du message.
 
 use crate::support::{
-    at, at_ms, event, is_listening, listening, listening_with_bonjour, preparing, started, to_write,
+    at, at_ms, event, french, is_listening, listening, listening_with_bonjour, preparing, started,
+    to_write,
 };
 use domain::dictation::{
     Beep, Dictation, DictationState, Effect, EndCause, EngineEvent, EngineSignal, IconState,
@@ -62,7 +63,13 @@ fn the_preparation_is_shown_once_even_if_announced_twice() {
 
     assert_eq!(first, vec![Effect::Show(PanelView::Preparing)]);
     assert!(second.is_empty());
-    assert_eq!(dictation.state(), &DictationState::Preparing { session });
+    assert_eq!(
+        dictation.state(),
+        &DictationState::Preparing {
+            session,
+            language: french()
+        }
+    );
 }
 
 #[test]
@@ -80,6 +87,7 @@ fn the_listening_shows_the_indicator_and_plays_the_start_beep() {
         assert_eq!(
             dictation.state(),
             &DictationState::Listening {
+                language: french(),
                 session,
                 text: domain::dictation::RecognizedText::default(),
                 level: MicLevel::ZERO,
@@ -147,7 +155,7 @@ fn texts_and_microphone_before_the_listening_are_ignored() {
         .is_empty()
     );
 
-    let step = dictation.request(Request::Toggle, at(4));
+    let step = dictation.request(Request::Toggle, at(4), &french());
 
     assert!(
         !step
@@ -177,6 +185,7 @@ fn an_engine_failure_during_the_listening_writes_the_text_then_shows_the_notice_
     assert_eq!(
         dictation.state(),
         &DictationState::Writing {
+            language: french(),
             session,
             after: Some(Notice::DictationStopped),
             since: at(5),
@@ -317,7 +326,13 @@ fn an_announced_preparation_has_no_time_limit() {
 
     // Le silence de l'écoute (30 s après 0) ne compte plus ; le délai de l'écriture (30 s après 1) n'est pas atteint.
     assert!(dictation.tick(at(30)).is_empty());
-    assert_eq!(dictation.state(), &DictationState::Preparing { session });
+    assert_eq!(
+        dictation.state(),
+        &DictationState::Preparing {
+            session,
+            language: french()
+        }
+    );
 }
 
 #[test]
@@ -357,14 +372,14 @@ fn a_new_dictation_hides_the_notice() {
     let (mut dictation, session) = listening(at(0));
     event(&mut dictation, session, EngineEvent::Failed, at(1));
 
-    let step = dictation.request(Request::Toggle, at(2));
+    let step = dictation.request(Request::Toggle, at(2), &french());
 
     assert_eq!(
         step,
         vec![
             Effect::Show(PanelView::Starting),
             Effect::Icon(IconState::Dictating),
-            Effect::StartEngine(SessionId(session.0 + 1)),
+            Effect::StartEngine(SessionId(session.0 + 1), french()),
         ]
     );
     assert_eq!(dictation.deadline(), Some(at(12)));
@@ -373,9 +388,9 @@ fn a_new_dictation_hides_the_notice() {
 #[test]
 fn events_of_an_older_dictation_are_ignored() {
     let (mut dictation, first) = listening_with_bonjour(at(0));
-    dictation.request(Request::Toggle, at(1));
+    dictation.request(Request::Toggle, at(1), &french());
     dictation.written(first, WriteOutcome::Written, at(2));
-    dictation.request(Request::Toggle, at(3));
+    dictation.request(Request::Toggle, at(3), &french());
     let second = SessionId(first.0 + 1);
     event(&mut dictation, second, EngineEvent::Listening, at(3));
     let before = dictation.state().clone();
@@ -397,7 +412,7 @@ fn events_of_an_older_dictation_are_ignored() {
     );
     assert_eq!(dictation.state(), &before);
 
-    let step = dictation.request(Request::Toggle, at(5));
+    let step = dictation.request(Request::Toggle, at(5), &french());
     assert!(
         !step
             .iter()
@@ -408,7 +423,7 @@ fn events_of_an_older_dictation_are_ignored() {
 #[test]
 fn late_events_during_the_writing_are_ignored() {
     let (mut dictation, session) = listening_with_bonjour(at(0));
-    dictation.request(Request::Toggle, at(1));
+    dictation.request(Request::Toggle, at(1), &french());
 
     assert!(
         event(
@@ -425,6 +440,7 @@ fn late_events_during_the_writing_are_ignored() {
     assert_eq!(
         dictation.state(),
         &DictationState::Writing {
+            language: french(),
             session,
             after: None,
             since: at(1),
