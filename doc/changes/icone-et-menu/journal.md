@@ -13,7 +13,8 @@ Tenu par la session principale (`/change`) : une ligne à la fin de chaque étap
 | Validation de la préparation | session principale (droit donné par l'humain) | 17:50 | 17:50 | 0 | validée |
 | Développeur, étape 4 (Quitter et Réglages… dans le domaine) | developer | 18:07 | 18:13 | 0 | 2 commits, 16 rouges puis verts, mutation sans survivant |
 | Développeur, étape 5 (cas d'usage) | developer | 18:14 | 18:20 | 0 | 2 commits, 19 critères, 14 rouges puis verts, 5 mutants détectés sur 5 |
-| Développeur, étape 6 (interface AppKit) | developer | 18:20 | — | 0 | en cours |
+| Développeur, étape 6 (interface AppKit) | developer | 18:20 | 18:25 | 0 | 2 commits, menu à cinq lignes, fin par AppKit, mutation sans survivant |
+| Développeur, étape 7 (bout en bout) | developer | 18:25 | — | 0 | en cours |
 
 ## Totaux
 - Durée totale : <min> ; dont attente de l'humain : <min>
