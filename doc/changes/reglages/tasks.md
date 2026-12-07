@@ -122,16 +122,19 @@
 - [x] Tri des langues sans tenir compte des accents (décision de la session principale) : rouge → vert → nettoyage
 
 ### Étape 6 — Cas d'usage SwitchLaunchAtLogin
-- [ ] reglages.lancer-a-l-ouverture-de-session.defaut (partie 2) : rouge → vert → nettoyage
-- [ ] reglages.lancer-a-l-ouverture-de-session.activer : rouge → vert → nettoyage
-- [ ] reglages.lancer-a-l-ouverture-de-session.desactiver : rouge → vert → nettoyage
-- [ ] reglages.lancer-a-l-ouverture-de-session.echec : rouge → vert → nettoyage
-- [ ] reglages.lancer-a-l-ouverture-de-session.echec-de-la-desactivation : rouge → vert → nettoyage
-- [ ] reglages.lancer-a-l-ouverture-de-session.message-efface : rouge → vert → nettoyage
-- [ ] reglages.lancer-a-l-ouverture-de-session.etat-reel : rouge → vert → nettoyage
-- [ ] reglages.lancer-a-l-ouverture-de-session.reponse-tardive : rouge → vert → nettoyage
-- [ ] reglages.lancer-a-l-ouverture-de-session.deux-clics-rapides : rouge → vert → nettoyage
-- [ ] reglages.lancer-a-l-ouverture-de-session.approbation-requise : rouge → vert → nettoyage
+- [x] reglages.lancer-a-l-ouverture-de-session.defaut (partie 2) : rouge → vert → nettoyage
+- [x] reglages.lancer-a-l-ouverture-de-session.activer : rouge → vert → nettoyage
+- [x] reglages.lancer-a-l-ouverture-de-session.desactiver : rouge → vert → nettoyage
+- [x] reglages.lancer-a-l-ouverture-de-session.echec : rouge → vert → nettoyage
+- [x] reglages.lancer-a-l-ouverture-de-session.echec-de-la-desactivation : rouge → vert → nettoyage
+- [x] reglages.lancer-a-l-ouverture-de-session.message-efface : rouge → vert → nettoyage
+- [x] reglages.lancer-a-l-ouverture-de-session.etat-reel : rouge → vert → nettoyage
+- [x] reglages.lancer-a-l-ouverture-de-session.reponse-tardive : rouge → vert → nettoyage
+- [x] reglages.lancer-a-l-ouverture-de-session.deux-clics-rapides : rouge → vert → nettoyage
+- [x] reglages.lancer-a-l-ouverture-de-session.approbation-requise : rouge → vert → nettoyage
+- [x] reglages.lancer-a-l-ouverture-de-session.approbation-demandee-a-l-ouverture : rouge → vert → nettoyage
+- [x] reglages.lancer-a-l-ouverture-de-session.fichier-sans-effet (partie 2 ; partie 3 : étape 8) : rouge → vert → nettoyage
+- [x] Reportés ici par l'étape 4 : `refresh` dans `AdjustSettings::opened`, `SettingsView::launch_at_login`, `LaunchAtLoginView`, `SettingsDisplay::show_launch_at_login` : rouge → vert → nettoyage
 
 ### Étape 7 — Cas d'usage Dictate : réglages en vigueur
 - [ ] reglages.appliquer.tout-de-suite : rouge → vert → nettoyage
@@ -211,8 +214,8 @@
 - [ ] reglages.recevoir-la-dictee.essai-jamais-enregistre : rouge → vert → nettoyage (partie 2 faite à l'étape 4 ; parties 3 aux étapes 8 et 10)
 - [ ] reglages.recevoir-la-dictee.raccourcis-d-edition : rouge → vert → nettoyage
 - [ ] reglages.recevoir-la-dictee.raccourcis-d-edition-champ-vide : rouge → vert → nettoyage
-- [ ] reglages.lancer-a-l-ouverture-de-session.approbation-demandee-a-l-ouverture : rouge → vert → nettoyage
-- [ ] reglages.lancer-a-l-ouverture-de-session.fichier-sans-effet : rouge → vert → nettoyage
+- [x] reglages.lancer-a-l-ouverture-de-session.approbation-demandee-a-l-ouverture : rouge → vert → nettoyage (fait à l'étape 6)
+- [ ] reglages.lancer-a-l-ouverture-de-session.fichier-sans-effet : rouge → vert → nettoyage (partie 2 faite à l'étape 6 ; partie 3 : étape 8)
 - [ ] reglages.lire-un-fichier-illisible.taille-limite : rouge → vert → nettoyage
 - [ ] reglages.ouvrir-une-seule-fenetre.sans-focus-a-l-ouverture : rouge → vert → nettoyage
 - [ ] reglages.ouvrir-une-seule-fenetre.cmd-w-ferme : rouge → vert → nettoyage
@@ -449,6 +452,42 @@ Couverture mesurée par la barrière (`cargo llvm-cov nextest --branch`) : code 
 | reglages.choisir-la-langue-de-dictee.ordre-alphabetique | ✅ fait (accents ignorés) | `langue::the_alphabetical_order_ignores_the_accents` |
 | règle raccourci.pas-celui-de-macos | ✅ fait (au choix, en plus du chargement) | `choisir::command_space_active_in_macos_is_refused`, `…_disabled_in_macos_is_accepted`, `shift_command_space_is_not_spotlight` |
 | règle raccourci.une-pression-une-bascule, tapotement.limite | inchangées (`ShortcutDetector`, `TapDetector`) ; tests existants verts | `surveiller` (tests existants) |
+
+Étape 6 (cas d'usage `SwitchLaunchAtLogin`), faite par le développeur le 07/12/2026. Code : `crates/application/src/launch_at_login.rs` (nouveau : `SwitchLaunchAtLogin::{new, run}`, `LaunchAtLoginRequests::{channel, set, refresh, last_state}`, `LaunchAtLoginQueue`, `LaunchAtLoginRequest::{Set, Refresh}`), `crates/application/src/ports.rs` (`LaunchAtLoginService`, `LaunchAtLoginRefused`, `LaunchAtLoginView`, `LaunchAtLoginNotice::{EnableFailed, DisableFailed}`, `SettingsView::launch_at_login`, `SettingsDisplay::show_launch_at_login`), `crates/application/src/adjust_settings.rs` (`SettingsPorts::launch_at_login` ; `opened` demande `refresh` après avoir montré le contenu ; le contenu montre le dernier état lu). Tests : `crates/application/tests/lancer/` (nouveau : `basculer.rs`, `etat.rs`, banc d'essai `main.rs`, faux `fakes.rs` : `FakeLaunchAtLogin`, `WindowDisplay`) ; faux partagés `crates/application/tests/regler/fakes.rs` (variante `Shown::LaunchAtLogin`, `Mac::launch_at_login`) ; `regler/ouvrir.rs` nomme le nouveau champ de `SettingsView` dans sa déstructuration (aucun champ pour le texte d'essai, inchangé).
+
+Rouge vu : la barrière de commit refuse un test rouge ; test et code sont donc commités ensemble (commit `ba42325`, « feat(application): switch launch at login from the settings, as macOS says it »). Le rouge a été vu avant le code sur une ébauche qui compilait (types et file en place, `run` qui vidait la file sans rien faire, `opened` sans `refresh`, contenu toujours « non inscrit ») : 13 tests sur 13 rouges, chacun pour la bonne raison :
+- `activer`, `desactiver`, `echec`, `echec-de-la-desactivation`, `approbation-requise`, `defaut`, `approbation-demandee-a-l-ouverture`, `fichier-sans-effet` : `left: []` (aucun état de la case montré ; attendus `[LaunchAtLoginView { state: On, notice: None }]`, `[… Off, notice: Some(EnableFailed)]`, `[… On, notice: Some(DisableFailed)]`, `[… Off, notice: None }]`) ;
+- `message-efface`, `deux-clics-rapides`, `etat-reel` et le test sans étiquette du contenu : « un état de la case est montré » (attente de 5 s au plus, rien n'arrive) ;
+- `reponse-tardive` : « le faux service a répondu » (l'inscription n'était jamais demandée).
+
+Mutation des lignes changées (`cargo mutants --package domain --package application --in-diff`, diff de `crates/application/src`, `TMPDIR` dans `tmp/mutants-copie` du dépôt principal) : premier passage 15 mutants, 9 détectés, 5 non compilables, 1 survivant (le `Debug` écrit à la main de `SwitchLaunchAtLogin`), tué par le test ajouté `the_use_case_prints_its_queue_but_not_its_ports` ; second passage : 15 mutants, 10 détectés, 5 non compilables, aucun survivant.
+
+Couverture mesurée (`cargo llvm-cov nextest --branch`, comme la barrière) : code métier lignes 99,4 %, branches 96,5 % (`launch_at_login.rs` : 100 % et 100 %) ; reste lignes 96,8 %, branches 88,3 %.
+
+Écarts signalés :
+- `reponse-tardive` : « répond après 5 s » et « horloge de test » sont simulés par une réponse retenue : le faux service n'inscrit qu'une fois libéré par le test, puis le dit (attente de 5 s au plus, sans `sleep`). Le cas d'usage ne lit aucune heure : la durée n'y change rien, seul l'ordre compte (Réglages fermés avant la réponse, rouverts après). La fenêtre fermée est le faux affichage `WindowDisplay`, sans effet quand elle est fermée, comme le contrat du port.
+- Dernier état lu : `LaunchAtLoginRequests` et `LaunchAtLoginQueue` partagent le dernier état dit par macOS ; `AdjustSettings::settings_view` le montre sans message. Il vaut « non inscrit » tant que rien n'a été lu. Pour que la première ouverture montre l'état réel avant la réponse de `refresh`, l'assemblage (étape 11) pose un `refresh()` au lancement, sur le fil du lancement (jamais d'appel à macOS sur le fil principal). Rien n'est lu au démarrage du cas d'usage lui-même.
+- `AdjustSettings::opened` pose `refresh` après `show_settings`, sous le verrou : l'état relu est toujours montré après le contenu, jamais recouvert par un contenu plus ancien (prouvé par `defaut` : contenu, puis état de la case).
+- Refus : une demande refusée par macOS, ou dont l'état relu est contraire à la demande, donne le message ; un refus alors que macOS dit déjà l'état voulu donne aussi le message (« refus ou état final contraire », lu à la lettre dans le plan). Hypothèse de détail, sans critère.
+- `SettingsPorts` reçoit `launch_at_login: LaunchAtLoginRequests` (ce n'est pas un port, mais ce dont `opened` a besoin) ; les tests des réglages, du raccourci et de la dictée y mettent une file que personne ne lit (demandes abandonnées volontairement, comme les autres files fermées).
+- `fichier-sans-effet` : partie 2 faite ici (aucune source de l'état dans `Settings` ni dans `StoredFields` : un fichier aux bips activés, une ouverture et deux changements des bips ne demandent rien au service et laissent la case décochée). Le champ `"launch_at_login": true` réécrit tel quel est une propriété de l'adaptateur du fichier (partie 3, étape 8).
+- Noms nouveaux, à reporter dans l'ontologie : `LaunchAtLoginRefused`, `LaunchAtLoginQueue`, `LaunchAtLoginRequest::{Set, Refresh}`, `LaunchAtLoginRequests::last_state`, `SettingsPorts::launch_at_login` (les autres noms du lancement sont déjà dans « Données » du plan).
+
+| Exigence / critère / règle | État | Prouvé par |
+|---|---|---|
+| reglages.lancer-a-l-ouverture-de-session.defaut | ✅ fait (partie 2 ; domaine : étape 1) | `etat::without_a_file_and_not_registered_the_box_opens_unchecked_without_any_request` |
+| reglages.lancer-a-l-ouverture-de-session.activer | ✅ fait | `basculer::checking_the_box_registers_the_application_with_macos` |
+| reglages.lancer-a-l-ouverture-de-session.desactiver | ✅ fait | `basculer::unchecking_the_box_removes_the_registration` |
+| reglages.lancer-a-l-ouverture-de-session.echec | ✅ fait | `basculer::a_registration_refused_by_macos_unchecks_the_box_with_the_enable_message` |
+| reglages.lancer-a-l-ouverture-de-session.approbation-requise | ✅ fait | `basculer::a_registration_that_ends_waiting_for_approval_is_a_refusal_and_opens_nothing` |
+| reglages.lancer-a-l-ouverture-de-session.approbation-demandee-a-l-ouverture | ✅ fait | `etat::approval_asked_by_macos_shows_the_box_unchecked_without_a_message` |
+| reglages.lancer-a-l-ouverture-de-session.echec-de-la-desactivation | ✅ fait | `basculer::a_removal_refused_by_macos_checks_the_box_again_with_the_disable_message` |
+| reglages.lancer-a-l-ouverture-de-session.message-efface | ✅ fait | `basculer::checking_again_once_macos_accepts_removes_the_message` |
+| reglages.lancer-a-l-ouverture-de-session.etat-reel | ✅ fait | `etat::a_registration_removed_in_the_system_settings_shows_unchecked_at_the_next_opening` |
+| reglages.lancer-a-l-ouverture-de-session.fichier-sans-effet | ✅ fait (partie 2 ; fichier : étape 8) | `etat::the_settings_file_never_says_whether_the_application_launches_at_login` |
+| reglages.lancer-a-l-ouverture-de-session.reponse-tardive | ✅ fait (réponse retenue, voir les écarts) | `basculer::an_answer_arriving_while_the_settings_are_closed_shows_at_the_next_opening` |
+| reglages.lancer-a-l-ouverture-de-session.deux-clics-rapides | ✅ fait | `basculer::checking_then_unchecking_quickly_registers_then_removes_and_shows_only_the_end` |
+| Contenu des Réglages : dernier état lu, sans message | ✅ fait (sans étiquette) | `etat::the_content_of_the_settings_shows_the_last_state_said_by_macos` |
 
 ## Rapport de cohérence
 - Écarts trouvés :
