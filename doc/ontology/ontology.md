@@ -1,0 +1,145 @@
+# Ontologie — MALOREAN_VOX
+
+État : **brouillon, à valider par l'utilisateur** (07/12/2026). Aucun code n'existe encore : la colonne « Code » donne les noms à employer, repris de MALOREAN_NOTES quand la notion y existe.
+
+## Concepts
+
+### Dictée
+
+| Mot | Code | Définition |
+|---|---|---|
+| Dictée | `Dictation` | La fonction de l'application, et une session de cette fonction : du démarrage à l'écriture du texte reconnu. L'utilisateur parle, le texte s'écrit dans le champ actif. Ce n'est pas l'écoute seule (voir « Écoute »). Règles : `dictee.une-seule-a-la-fois`, `dictee.tout-arret-ecrit`, `dictee.pas-d-annulation`. |
+| Écoute | `Listening` | La période où le micro est ouvert pour une dictée, du démarrage du moteur de dictée à sa fin. Une dictée a au plus une écoute. |
+| Moteur de dictée | `Transcriber` (port), `vox-moteur` (programme Swift) | Ce qui transforme la voix en texte : le moteur de reconnaissance vocale de macOS, sur le Mac, sans connexion, lancé par l'application comme un programme séparé. Il envoie des événements : texte provisoire, texte fixé, niveau du micro, échec, fin. Règle : `dictee.son-reste-sur-le-mac`. |
+| Texte provisoire | `provisionalText` | Le texte que le moteur de dictée peut encore corriger. Jamais montré à l'utilisateur. À l'arrêt, il est fixé tel quel. |
+| Texte fixé | `fixedText` | Le texte que le moteur de dictée ne corrigera plus. |
+| Texte reconnu | `RecognizedText` | Tout le texte d'une dictée au moment de l'arrêt : les textes fixés, dans l'ordre, suivis du texte provisoire fixé tel quel. C'est lui qui est écrit. Ponctuation et majuscules viennent du moteur de dictée. |
+| Silence | `Silence`, `SILENCE_TIMEOUT` | Trente secondes sans parole pendant l'écoute : seul un texte provisoire ou fixé non vide compte comme parole, le niveau du micro ne compte pas. Règle : `dictee.silence-arrete`. |
+| Niveau du micro | `MicLevel` | L'intensité du son capté, environ dix fois par seconde, montrée par le panneau d'écoute. Ne compte jamais comme parole. |
+| Langue de dictée | `DictationLanguage`, `dictation_language` | La langue que le moteur de dictée reconnaît : une langue que macOS sait transcrire (identifiant comme `fr-FR`). Par défaut, la langue du Mac. Ce n'est pas la langue de l'interface. Règle : `langue-de-dictee.fixe-pendant-la-dictee`. |
+| Préparation de la langue | `preparing` | Le téléchargement par macOS du modèle d'une langue de dictée à son premier usage. Ensuite tout fonctionne hors connexion. |
+
+### Écriture
+
+| Mot | Code | Définition |
+|---|---|---|
+| Écriture | `TextWriter` (port), `write` | L'envoi du texte reconnu, d'un bloc, à la fin de la dictée, vers le champ actif, par une frappe simulée. Ce n'est pas un collage : le presse-papiers n'est jamais touché. Règles : `ecriture.sans-presse-papiers`, `ecriture.toujours-envoyee`, `ecriture.vers-le-champ-actif-a-l-arret`, `ecriture.refusee-en-saisie-securisee`, `ecriture.rien-si-texte-vide`. |
+| Champ actif | — | Le champ de texte qui a le focus dans l'application au premier plan. L'application ne le détecte pas : macOS ne sait pas le dire dans tous les logiciels (essai du 07/12/2026). |
+| Application au premier plan | `frontmostApplication` | L'application qui reçoit le clavier. Ce n'est jamais MALOREAN_VOX pendant une dictée : le panneau d'écoute ne prend pas le focus. |
+| Saisie sécurisée | `SecureInput` | L'état de macOS pendant la frappe dans un champ de mot de passe : il bloque toute frappe simulée. |
+
+### Raccourci
+
+| Mot | Code | Définition |
+|---|---|---|
+| Raccourci de dictée | `DictationShortcut`, `dictation_shortcut`, `DEFAULT_SHORTCUT` | Le geste du clavier qui démarre et arrête la dictée (un seul pour les deux), dans n'importe quelle application. Par défaut « ⌘ droite » tapoté. Trois formes, comme dans MALOREAN_NOTES : une combinaison (des modificateurs dont Ctrl ou Cmd, plus une lettre, un chiffre ou F1 à F12), une touche de fonction seule (F1 à F12), ou une touche seule. Règles : `raccourci.bascule`, `raccourci.une-pression-une-bascule`. |
+| Touche seule | `Tap` | Une touche de modificateur (Cmd, Option, Ctrl, Maj), côté gauche ou droit, prise seule comme raccourci de dictée et déclenchée par un tapotement. Écrite `Cmd droite`, montrée « ⌘ droite ». |
+| Tapotement | `TapDetector`, `TAP_LIMIT_MS` | Presser puis relâcher une touche seule en 500 ms au plus, sans aucune autre touche entre les deux. Sinon, c'est le début d'une combinaison ordinaire (Cmd+C…) ou un maintien : rien ne se déclenche. Règle : `tapotement.limite`. |
+
+### Interface
+
+| Mot | Code | Définition |
+|---|---|---|
+| Icône de la barre des menus | `StatusIcon` | La présence de l'application à l'écran : l'application n'a pas de fenêtre principale. Son aspect montre si une dictée est en cours. |
+| Menu de l'icône | `StatusMenu` | Le menu ouvert par l'icône de la barre des menus : « Démarrer la dictée » (« Arrêter la dictée » pendant une dictée), « Réglages… », « Quitter ». |
+| Panneau d'écoute | `ListeningPanel` | La petite fenêtre flottante montrée pendant une dictée : un voyant et le niveau du micro, jamais le texte. Elle montre aussi la préparation de la langue et les messages. Règle : `panneau-d-ecoute.sans-focus`. |
+| Message | `Notice` | Un texte court montré quelques secondes dans le panneau d'écoute, pour une erreur ou un refus. |
+| Réglages | `Settings`, `settings.json` | La fenêtre des choix de l'utilisateur : raccourci de dictée, langue de dictée, micro, bips, lancement à l'ouverture de session. Chaque changement s'applique tout de suite, sans bouton « Enregistrer ». |
+| Accueil | `Welcome` | La fenêtre qui guide l'utilisateur pour accorder les autorisations, montrée au lancement tant qu'une autorisation manque, et ouvrable depuis les Réglages. |
+| Autorisation | `Permission` | Un accord que macOS demande à l'utilisateur : « micro » (pour entendre) et « accessibilité » (pour l'écriture et le raccourci de dictée dans les autres applications). Accordée ou non. Règle : `autorisation.requise-pour-dicter`. |
+| Micro | `Microphone` | L'appareil qui capte la voix : par défaut celui de macOS, ou celui choisi dans les Réglages. |
+| Bip | `Beeps`, `beeps` | Un court son au début de l'écoute et à la fin de la dictée. Désactivés par défaut. |
+| Lancement à l'ouverture de session | `LaunchAtLogin` | L'application démarre seule quand l'utilisateur ouvre sa session macOS. |
+| Langue de l'interface | `InterfaceLanguage` | La langue dans laquelle l'application parle à l'utilisateur : allemand, anglais, espagnol, français, italien ou portugais du Brésil. Celle du Mac, l'anglais sinon. Ce n'est pas la langue de dictée. |
+
+## Relations
+
+| Relation | À la suppression, au déplacement, à la restauration |
+|---|---|
+| Une dictée a au plus une écoute | Sans objet : rien n'est gardé après la dictée. |
+| Une dictée a une langue de dictée, fixée au démarrage | Changer la langue de dictée dans les Réglages pendant une dictée ne touche que les dictées suivantes (règle : `langue-de-dictee.fixe-pendant-la-dictee`). |
+| Le raccourci de dictée et le menu de l'icône démarrent et arrêtent la même dictée | Sans objet. |
+
+## Identité
+
+| Concept | Ce qui le rend unique | Comparaison des noms | En cas de doublon |
+|---|---|---|---|
+| Dictée | Il n'y en a qu'une à la fois | Sans objet | Une seconde demande de démarrage arrête la dictée en cours (bascule). |
+| Langue de dictée | Son identifiant macOS (`fr-FR`) | Identifiant exact | Sans objet. |
+| Micro | Son identifiant macOS | Identifiant exact | Sans objet. |
+
+## Ce qui peut entrer dans un conteneur
+
+Sans objet : l'application ne range aucun objet de l'utilisateur.
+
+## Règles
+
+| Identifiant | Règle | Testable | Appliquée où |
+|---|---|---|---|
+| `dictee.une-seule-a-la-fois` | Il y a au plus une dictée en cours. | Oui | — |
+| `dictee.tout-arret-ecrit` | Tout arrêt d'une dictée (raccourci, menu, silence, arrêt du moteur de dictée) écrit le texte reconnu. | Oui | — |
+| `dictee.pas-d-annulation` | Une dictée ne s'annule pas : il n'existe aucun geste qui arrête sans écrire. | Oui | — |
+| `dictee.silence-arrete` | Après trente secondes de silence, la dictée s'arrête. | Oui | — |
+| `dictee.son-reste-sur-le-mac` | Le son est traité sur le Mac, jamais envoyé ni enregistré sur le disque ; rien n'est gardé après l'écriture. | Non (relecture : aucune écriture de fichier ni connexion dans le moteur de dictée) | — |
+| `ecriture.sans-presse-papiers` | L'écriture ne lit ni ne modifie le presse-papiers. | Oui | — |
+| `ecriture.toujours-envoyee` | Le texte reconnu est envoyé même si aucun champ actif n'est détecté. | Oui | — |
+| `ecriture.vers-le-champ-actif-a-l-arret` | Le texte reconnu va au champ actif au moment de l'arrêt, pas à celui du démarrage. | Non (dépend de macOS : vérification manuelle) | — |
+| `ecriture.refusee-en-saisie-securisee` | En saisie sécurisée, rien n'est écrit. | Oui | — |
+| `ecriture.rien-si-texte-vide` | Un texte reconnu vide n'est pas écrit. | Oui | — |
+| `raccourci.bascule` | Le raccourci de dictée démarre une dictée s'il n'y en a pas, et l'arrête sinon. | Oui | — |
+| `raccourci.une-pression-une-bascule` | Une pression ne bascule qu'une fois : la répétition d'une touche maintenue est ignorée. | Oui | — |
+| `tapotement.limite` | Un tapotement dure 500 ms au plus, sans autre touche entre la pression et le relâchement. | Oui | — |
+| `langue-de-dictee.fixe-pendant-la-dictee` | La langue de dictée d'une dictée ne change pas pendant celle-ci. | Oui | — |
+| `panneau-d-ecoute.sans-focus` | Le panneau d'écoute ne prend jamais le focus. | Non (dépend de macOS : vérification manuelle) | — |
+| `autorisation.requise-pour-dicter` | Une dictée ne démarre que si les autorisations micro et accessibilité sont accordées. | Oui | — |
+
+## États et transitions
+
+| Concept | États | Transitions autorisées |
+|---|---|---|
+| Dictée | repos, préparation de la langue, écoute, écriture | repos → préparation de la langue → écoute ; repos → écoute (langue déjà prête) ; écoute → écriture → repos ; préparation de la langue → repos (échec du téléchargement) ; préparation de la langue → écriture (arrêt demandé : texte reconnu vide, donc rien n'est écrit) |
+| Autorisation | non accordée, accordée | Dans les deux sens, par l'utilisateur dans les Réglages système de macOS |
+
+## Comportements par concept
+
+| Concept | Modifications simultanées | Données anciennes ou abîmées | Valeurs par défaut |
+|---|---|---|---|
+| Réglages | Sans objet : une seule fenêtre de Réglages | ⚠ À clarifier : fichier des réglages illisible → valeurs par défaut utilisées et fichier mis de côté, jamais réécrit ? | Raccourci « ⌘ droite » tapoté ; langue de dictée : celle du Mac ; micro : celui de macOS ; bips désactivés ; lancement à l'ouverture de session : ⚠ À clarifier (activé ou désactivé ?). Un choix de l'utilisateur n'est jamais remplacé par un défaut. |
+| Dictée | Sans objet (règle `dictee.une-seule-a-la-fois`) | Sans objet : rien n'est gardé | Sans objet |
+
+## Écarts
+
+| Type | Écart | Concept ou règle | Suite |
+|---|---|---|---|
+| — | Aucun : le logiciel n'existe pas encore. | — | — |
+
+## Mots à ne pas confondre
+
+| Mot | Sens A | Sens B | Comment distinguer |
+|---|---|---|---|
+| Langue | Langue de dictée (ce que le moteur reconnaît) | Langue de l'interface (ce que l'application affiche) | Toujours écrire le mot complet. |
+| Accessibilité | L'autorisation de macOS dont VOX a besoin | La page « Accessibilité » des Réglages système (vision, audition…), qui ne la donne pas | L'autorisation se trouve dans « Confidentialité et sécurité » ; dire « autorisation accessibilité ». |
+| Micro | L'appareil | L'autorisation micro | Dire « autorisation micro » pour l'accord de macOS. |
+| Dictée | La fonction et la session | L'écoute | L'écoute est seulement la période où le micro est ouvert. |
+
+## Mots refusés
+
+| Mot refusé | Mot retenu |
+|---|---|
+| Saisie vocale | Dictée |
+| Overlay | Panneau d'écoute |
+| Hotkey | Raccourci de dictée |
+| Collage | Écriture |
+
+## Traçabilité vers le code
+
+| Concept | Réalisé par | Preuve |
+|---|---|---|
+| — | Aucun code encore. | — |
+
+## Index des décisions
+
+| Date | Décision | Changement | Statut |
+|---|---|---|---|
+| 2026-12-07 | Cadrage de la V1 | `doc/decisions/2026-12-07-cadrage-v1.md` | En vigueur |
+| 2026-12-07 | Choix techniques de la V1 | `doc/decisions/2026-12-07-choix-techniques-v1.md` | En vigueur |
