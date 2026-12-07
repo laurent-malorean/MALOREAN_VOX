@@ -12,6 +12,7 @@ mod contrat;
 )]
 mod fakes;
 mod lignes;
+mod lignes_bornees;
 #[path = "../../../application/tests/dicter/support.rs"]
 #[expect(
     dead_code,
