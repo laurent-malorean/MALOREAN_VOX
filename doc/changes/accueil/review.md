@@ -17,3 +17,22 @@ Révision : ede4ca37c5f26d7d30652678f62b7830d7a37bba
 - Mutation des lignes métier changées par rapport à origin/reglages : 100 mutants, 97 terminés au moment du jugement (66 détectés, 5 timeouts, 26 non viables), 0 survivant.
 - Pas de `catch` vide, de `sleep` ni de test silencieux ; les `#[ignore]` du niveau 4 portent le motif `mac:` ; exceptions avec motif et date.
 - Dépendance `block2` justifiée à la proposition (licence, cargo deny).
+
+## Passage 2
+Verdict : Accepté
+Révision : 78bc62720e5c9bbfacc8db0986aff8056df5edad
+
+Mesures relevées par le juge sur cette révision :
+- `git diff ede4ca3 HEAD --stat -- crates tools scripts` : vide. Le code n'a pas changé depuis le passage 1 ; couverture et mutation du passage 1 non rejouées, leurs résultats tiennent (métier lignes 99,7 % / branches 98,8 % ; reste lignes 97,1 % / branches 86,0 % ; mutation 0 survivant).
+- Branche contenant `origin/main` ; aucun fichier hors `doc/` non commité.
+
+Reprises vérifiées :
+- Point bloquant 1 (tests du niveau 4 jamais vus verts) : décision écrite dans `proposal.md` (« Décision ajoutée le 07/12/2026 après le passage 1 du juge »). L'autorisation du lanceur (Accessibilité, Micro) est un geste humain ; les tests sont écrits, compilés, lancés une fois et échouent tous au contrôle de départ. Aucun test retiré ou désactivé, aucun seuil changé ; la livraison reste bloquée tant qu'ils ne sont pas verts. Même traitement que `icone-et-menu` (accepté avec réserve). Levé, avec réserve.
+- Point bloquant 2 (vérifications manuelles) : décision écrite, motif vérifiable (macOS ne permet pas d'accorder ni de refuser une autorisation par programme) ; rendu, VoiceOver et clavier restent prouvés par des tests du niveau 4. C'est l'une des deux issues admises au passage 1. Levé, avec réserve.
+- Point mineur sur la couverture (99,2 % annoncé, 98,8 % mesuré) : écart de bilan sans effet sur les seuils, tenus.
+
+Réserve (non imputable au développeur) : tant que `scripts/ci.sh --fonction` n'a pas été joué avec le lanceur autorisé et que les tests du niveau 4 de l'accueil ne sont pas verts, la livraison (`release --archive`) doit rester refusée. Au premier passage autorisé, confirmer que la raison de l'exception d'activation (`activateIgnoringOtherApps`, revue 2027-03-01) reste vraie.
+
+### Points
+- [mineur] doc/changes/accueil/tasks.md et test-plan.md — cases du niveau 4 et de la passe finale restent à `[ ]` jusqu'au test final humain ; à cocher avec le résultat au bilan.
+- [mineur] Bilan : corriger « branches métier 99,2 % » en 98,8 %.
