@@ -201,31 +201,33 @@
 - [x] raccourci.choisir.cmd-w-pendant-l-attente (fenêtre restée ouverte) : rouge → vert → nettoyage
 
 ### Étape 11 — Assemblage et bout en bout
-- [ ] reglages.appliquer.libelles : rouge → vert → nettoyage
-- [ ] reglages.recevoir-la-dictee.champ-de-texte : rouge → vert → nettoyage
-- [ ] reglages.recevoir-la-dictee.aucun-reglage-change : rouge → vert → nettoyage
-- [ ] reglages.recevoir-la-dictee.controle-raccourci-en-attente : rouge → vert → nettoyage
-- [ ] reglages.ouvrir-une-seule-fenetre.depuis-le-menu : rouge → vert → nettoyage
-- [ ] reglages.ouvrir-une-seule-fenetre.ramenee-au-premier-plan : rouge → vert → nettoyage
-- [ ] raccourci.choisir.combinaison (partie 4) : rouge → vert → nettoyage
-- [ ] raccourci.choisir.pas-de-bascule-pendant-l-attente (partie 4) : rouge → vert → nettoyage
-- [ ] raccourci.choisir.au-clavier (partie 4) : rouge → vert → nettoyage
-- [ ] raccourci.annuler-l-attente.second-clic (partie 4) : rouge → vert → nettoyage
-- [ ] raccourci.annuler-l-attente.fermeture (partie 4) : rouge → vert → nettoyage
-- [ ] raccourci.annuler-l-attente.perte-du-premier-plan (partie 4) : rouge → vert → nettoyage
-- [ ] reglages.lire-un-fichier-illisible.trop-gros (icône en 2 s) : rouge → vert → nettoyage
+- [x] reglages.appliquer.libelles : rouge → vert → nettoyage
+- [x] reglages.recevoir-la-dictee.champ-de-texte : rouge → vert → nettoyage
+- [x] reglages.recevoir-la-dictee.aucun-reglage-change : rouge → vert → nettoyage
+- [x] reglages.recevoir-la-dictee.controle-raccourci-en-attente : rouge → vert → nettoyage
+- [x] reglages.ouvrir-une-seule-fenetre.depuis-le-menu : rouge → vert → nettoyage
+- [x] reglages.ouvrir-une-seule-fenetre.ramenee-au-premier-plan : rouge → vert → nettoyage
+- [x] raccourci.choisir.combinaison (partie 4) : rouge → vert → nettoyage
+- [x] raccourci.choisir.pas-de-bascule-pendant-l-attente (partie 4) : rouge → vert → nettoyage
+- [x] raccourci.choisir.au-clavier (partie 4) : rouge → vert → nettoyage
+- [x] raccourci.annuler-l-attente.second-clic (partie 4) : rouge → vert → nettoyage
+- [x] raccourci.annuler-l-attente.fermeture (partie 4) : rouge → vert → nettoyage
+- [x] raccourci.annuler-l-attente.perte-du-premier-plan (partie 4) : rouge → vert → nettoyage
+- [x] reglages.lire-un-fichier-illisible.trop-gros (icône en 2 s) : rouge → vert → nettoyage
 - [ ] reglages.rouvrir-l-accueil.double-clic (attend la fonction Accueil) : rouge → vert → nettoyage
+- [x] raccourci.choisir.cmd-w-pendant-l-attente (partie 4) : rouge → vert → nettoyage
+- [x] Assemblage (`app::main`) : fenêtre des Réglages reliée, raccourci en vigueur lu au lancement, fil du lancement à l'ouverture de session : rouge → vert → nettoyage
 
 ### Critères que le plan technique n'attribue à aucune étape
 - [x] reglages.appliquer.fichier-verrouille-sous-le-controle-change : rouge → vert → nettoyage (cas « Raccourci » fait à l'étape 5 ; cas « Micro » fait à l'étape 7)
 - [x] reglages.recevoir-la-dictee.essai-jamais-enregistre : rouge → vert → nettoyage (partie 2 faite à l'étape 4 ; partie 3 fichier faite à l'étape 8 ; partie 3 fenêtre faite à l'étape 10)
-- [ ] reglages.recevoir-la-dictee.raccourcis-d-edition : rouge → vert → nettoyage
-- [ ] reglages.recevoir-la-dictee.raccourcis-d-edition-champ-vide : rouge → vert → nettoyage
+- [x] reglages.recevoir-la-dictee.raccourcis-d-edition : rouge → vert → nettoyage
+- [x] reglages.recevoir-la-dictee.raccourcis-d-edition-champ-vide : rouge → vert → nettoyage
 - [x] reglages.lancer-a-l-ouverture-de-session.approbation-demandee-a-l-ouverture : rouge → vert → nettoyage (fait à l'étape 6)
 - [x] reglages.lancer-a-l-ouverture-de-session.fichier-sans-effet : rouge → vert → nettoyage (partie 2 faite à l'étape 6 ; partie 3 faite à l'étape 8)
 - [x] reglages.lire-un-fichier-illisible.taille-limite : rouge → vert → nettoyage (fait à l'étape 8)
-- [ ] reglages.ouvrir-une-seule-fenetre.sans-focus-a-l-ouverture : rouge → vert → nettoyage
-- [ ] reglages.ouvrir-une-seule-fenetre.cmd-w-ferme : rouge → vert → nettoyage
+- [x] reglages.ouvrir-une-seule-fenetre.sans-focus-a-l-ouverture : rouge → vert → nettoyage
+- [x] reglages.ouvrir-une-seule-fenetre.cmd-w-ferme : rouge → vert → nettoyage
 
 ### Fin
 - [ ] Étape 12 — Ontologie et traçabilité (noms de code listés dans « Données » du plan technique, reportés par la session principale)
@@ -680,6 +682,43 @@ Mutation : aucun code métier changé à cette étape (domaine et cas d'usage in
 | Contrôle « Raccourci » (clic, second clic, Espace, touches avalées, focus, accessibilité) | ✅ fait (sans étiquette ; parties 4 des critères : étape 11) | `appkit/raccourci.rs` (7 tests) |
 | Fenêtre des Réglages (taille, identifiants, focus, tabulations, contenu, choix, messages, fermeture, fils) | ✅ fait (sans étiquette ; critères de bout en bout : étape 11) | `appkit/reglages.rs`, `appkit/reglages_clavier.rs` |
 | Lancement à l'ouverture de session (`SystemLaunchAtLogin`) | ✅ lecture de l'état prouvée ; ⏳ inscription et retrait jamais appelés par un test | `systeme/lancement.rs` (3 tests) |
+
+Étape 11 (assemblage et bout en bout), faite par le développeur le 07/12/2026, commit `16fd177`. Code : `crates/app/src/main.rs` (fonction `settings` : `AdjustSettings::load`, `AppKitSettingsDisplay::attach` avec `SettingsInputs`, `SwitchLaunchAtLogin` sur son fil après `LaunchAtLoginRequests::refresh` au démarrage, `WatchShortcut::choosing` à la place de `WatchShortcut::new(DEFAULT_SHORTCUT, …)` ; dans l'application d'essai seulement, `settings_file` lit `MALOREAN_VOX_DOSSIER_REGLAGES` et `launch_at_login_service` rend `InMemoryLaunchAtLogin`). Les trois provisoires des étapes 7 à 10 sont levés : « Réglages… » ouvre la fenêtre, le raccourci choisi est lu au lancement, le fil du lancement tourne. Tests : `crates/infrastructure/tests/mac/reglages.rs` (18 tests, `#[ignore = "mac: …"]`). Appuis : `tools/pilote/vox-pilote.swift` (commandes `fenetres`, `focus`, `focaliser`, `ecrire-valeur`, `selection`, `liste-ouverte`, `fermer`) ; `crates/infrastructure/swift/tests/vox-simulateur.swift` (ligne `premier-plan-attendu <pid>|cible`) ; `crates/infrastructure/tests/mac/pilote.rs` (`Seams::settings_dir`, `fresh_settings_dir`, `App::settings_dir`, `App::icon_after`, identifiants des Réglages) ; `support.rs` (`Line::expect_front`).
+
+Rouge : **non vu pour la bonne raison**. Les 18 tests exigent l'autorisation accessibilité, absente hors du test final de l'application. Lancés une fois (`cargo nextest run -p infrastructure --test mac --run-ignored only --no-fail-fast -E 'test(/^reglages::/)'`, application d'essai construite par `scripts/construire-app.sh --essais`) : 18 échecs, tous au contrôle des autorisations (`left: {"accessibilite": false, "micro": "accordee"}`, `pilote.rs:255`), aucun autre échec. Compilation de tous les tests du Mac vérifiée (`cargo nextest run --workspace --run-ignored only --no-run`). Test et code dans le même commit (demande de la session principale). L'assemblage passe la barrière (888 tests verts, couverture inchangée : métier lignes 99,4 %, branches 96,1 % ; reste lignes 97,7 %, branches 88,3 % ; `main.rs` hors mesure par motif écrit dans `scripts/ci.sh`). Mutation : aucun code métier changé, pas de passage.
+
+Écarts et décisions de détail :
+- Application d'essai : le lancement à l'ouverture de session y est gardé en mémoire (`InMemoryLaunchAtLogin`, non inscrite au lancement), jamais auprès de macOS : un test qui cocherait la case par erreur (par exemple une frappe de la dictée sur la case, `aucun-reglage-change`) ne peut pas inscrire l'application d'essai à l'ouverture de session du Mac. Le binaire livré garde `SystemLaunchAtLogin`. Écart au plan (qui ne prévoit que le dossier des réglages comme couture) : à reporter.
+- Chaque application d'essai reçoit un dossier des réglages neuf (`MALOREAN_VOX_DOSSIER_REGLAGES`, sous `target/tmp`), même dans les tests des autres fonctions : plus aucun test de bout en bout ne lit ni n'écrit le fichier de l'utilisateur. `dictee.ecrire.rien-garde` surveille désormais le dossier des réglages de l'application d'essai au lieu de celui de l'utilisateur. `SETTINGS_DIR` de `moteur.rs` confirmé (`Library/Application Support/MALOREAN_VOX`), commentaire mis à jour ; le test du moteur seul n'en lit que la liste et les dates.
+- Simulateur : il refusait toute frappe quand l'application cible n'était pas au premier plan ; la ligne `premier-plan-attendu <pid>` reporte cette garde sur l'application d'essai (Réglages au premier plan), sans jamais envoyer une frappe à une autre application.
+- Pilote : la fenêtre se ferme par son bouton de fermeture (`fermer`), le focus se donne par l'accessibilité (`focaliser`), le texte du champ d'essai se pose par l'accessibilité (`ecrire-valeur`), comme données de départ.
+- `controle-raccourci-en-attente` : l'arrêt par le silence attend jusqu'à 60 s (délai de silence de 30 s, puis l'écriture).
+- `raccourcis-d-edition` : le presse-papiers est mis à « Salut » et relu par le simulateur, qui le relève à son lancement et le remet à sa fin ; aucun autre test des Réglages n'y touche.
+- `reglages.rouvrir-l-accueil.double-clic` : non fait, attend la fonction Accueil (proposition).
+- Non fait : lancement à la main de l'application d'essai pour vérifier l'assemblage hors autorisations (refusé par le contrôle des actions de l'agent) ; la vérification reste aux tests de niveau 4 au test final.
+
+| Exigence / critère / règle | État | Prouvé par |
+|---|---|---|
+| reglages.appliquer.libelles | ⏳ écrit, non exécuté (autorisation accessibilité absente) | `reglages::the_settings_window_names_its_eight_controls` |
+| reglages.recevoir-la-dictee.champ-de-texte | ⏳ écrit, non exécuté | `reglages::a_dictation_writes_in_the_try_field_of_the_settings_in_front` |
+| reglages.recevoir-la-dictee.aucun-reglage-change | ⏳ écrit, non exécuté | `reglages::a_dictation_typed_on_a_control_that_is_no_text_field_changes_no_setting` |
+| reglages.recevoir-la-dictee.controle-raccourci-en-attente | ⏳ écrit, non exécuté | `reglages::a_dictation_typed_while_the_shortcut_control_waits_is_no_gesture` |
+| reglages.recevoir-la-dictee.raccourcis-d-edition | ⏳ écrit, non exécuté | `reglages::the_editing_shortcuts_work_in_the_try_field_as_in_any_field_of_macos` |
+| reglages.recevoir-la-dictee.raccourcis-d-edition-champ-vide | ⏳ écrit, non exécuté | `reglages::in_the_empty_try_field_select_all_cut_and_copy_change_nothing_then_paste_writes` |
+| reglages.ouvrir-une-seule-fenetre.depuis-le-menu | ⏳ écrit, non exécuté | `reglages::choosing_settings_again_keeps_a_single_settings_window` |
+| reglages.ouvrir-une-seule-fenetre.ramenee-au-premier-plan | ⏳ écrit, non exécuté | `reglages::settings_hidden_behind_another_application_come_back_in_front` |
+| reglages.ouvrir-une-seule-fenetre.sans-focus-a-l-ouverture | ⏳ écrit, non exécuté | `reglages::no_control_has_the_focus_at_opening_space_does_nothing_and_tab_reaches_the_shortcut` |
+| reglages.ouvrir-une-seule-fenetre.cmd-w-ferme | ⏳ écrit, non exécuté | `reglages::command_w_closes_the_settings_which_reopen_alone_with_an_empty_try_field` |
+| raccourci.choisir.combinaison | ⏳ partie 4 écrite, non exécutée ; partie 1 : étape 2 | `reglages::control_shift_d_pressed_while_waiting_becomes_the_shortcut_and_starts_a_dictation_at_once` |
+| raccourci.choisir.pas-de-bascule-pendant-l-attente | ⏳ partie 4 écrite, non exécutée ; partie 2 : étape 5 | `reglages::right_command_tapped_while_waiting_starts_no_dictation` |
+| raccourci.choisir.au-clavier | ⏳ partie 4 écrite, non exécutée ; partie 2 : étape 5 | `reglages::tab_then_space_begin_the_wait_and_control_shift_d_becomes_the_shortcut` |
+| raccourci.choisir.cmd-w-pendant-l-attente | ⏳ partie 4 écrite, non exécutée ; parties 1, 2 et fenêtre : étapes 2, 5, 10 | `reglages::command_w_while_waiting_becomes_the_shortcut_and_the_settings_stay_open` |
+| raccourci.annuler-l-attente.second-clic | ⏳ partie 4 écrite, non exécutée ; partie 2 : étape 5 | `reglages::a_second_click_ends_the_wait_and_right_command_starts_a_dictation` |
+| raccourci.annuler-l-attente.fermeture | ⏳ partie 4 écrite, non exécutée ; partie 2 : étape 5 | `reglages::closing_the_settings_ends_the_wait_and_they_reopen_at_rest` |
+| raccourci.annuler-l-attente.perte-du-premier-plan | ⏳ partie 4 écrite, non exécutée ; partie 2 : étape 5 | `reglages::another_application_in_front_ends_the_wait_and_right_command_starts_a_dictation` |
+| reglages.lire-un-fichier-illisible.trop-gros | ⏳ icône en 2 s écrite, non exécutée ; partie fichier : étape 8 | `reglages::a_two_megabyte_file_is_set_aside_and_the_icon_appears_within_two_seconds` |
+| reglages.rouvrir-l-accueil.double-clic | ❌ attend la fonction Accueil | — |
+| dictee.ecrire.rien-garde | ⏳ inchangé dans son critère, surveille le dossier des réglages de l'application d'essai | `bout_en_bout::a_dictation_written_end_to_end_keeps_no_file_and_its_engine_opens_no_connection` |
 
 ## Rapport de cohérence
 - Écarts trouvés :
