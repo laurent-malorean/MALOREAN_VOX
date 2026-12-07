@@ -6,10 +6,12 @@
 Le raccourci de dictée démarre et arrête la dictée depuis n'importe quelle application ; l'utilisateur le choisit dans les Réglages.
 
 ## Concepts utilisés
-Raccourci de dictée, Touche seule, Tapotement, Application au premier plan, Réglages, Dictée.
+Raccourci de dictée, Touche seule, Tapotement, Application au premier plan, Réglages, Message, Dictée, Panneau d'écoute.
 
 ## Couverture
 Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 31 (aucun code).
+
+Sauf mention contraire, les messages de cette spécification sont des messages des Réglages : ils s'affichent sous le contrôle « Raccourci » et y restent jusqu'au geste suivant dans ce contrôle ou à la fermeture des Réglages. Textes attendus pour un Mac dont la langue préférée est `fr-FR`.
 
 ## Exigences
 
@@ -19,9 +21,10 @@ Le système doit reconnaître le raccourci de dictée quelle que soit l'applicat
 #### Critères d'acceptation
 
 ##### raccourci.partout.autre-application
-- Étant donné Firefox au premier plan
-- Quand l'utilisateur tapote le raccourci de dictée
-- Alors la dictée bascule
+- Étant donné l'application cible de test au premier plan, le raccourci de dictée « ⌘ droite » et aucune dictée en cours
+- Quand le tapotement de ⌘ droite est simulé
+- Alors une dictée démarre : la fenêtre « Panneau d'écoute » est visible, lue par l'accessibilité
+- Et l'application cible reste au premier plan
 - Niveau : 4 (bout en bout : application cible au premier plan, événements simulés)
 - Test : ❌ aucun
 
@@ -150,7 +153,7 @@ Quand l'utilisateur presse un geste dans le contrôle « Raccourci » des Régla
 ##### raccourci.choisir.touche-speciale-avec-ctrl
 - Étant donné le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse Ctrl+Retour
-- Alors le raccourci de dictée devient « ⌃Retour », sans message
+- Alors le raccourci de dictée devient « ⌃Retour », sans message sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
@@ -184,7 +187,7 @@ Si l'utilisateur choisit une touche qui tape du texte, seule ou avec seulement M
 - Étant donné le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse Maj+A
 - Alors le raccourci de dictée ne change pas
-- Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît
+- Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
@@ -192,7 +195,7 @@ Si l'utilisateur choisit une touche qui tape du texte, seule ou avec seulement M
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse A seule
 - Alors le raccourci de dictée reste « ⌘ droite »
-- Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît
+- Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
@@ -200,7 +203,7 @@ Si l'utilisateur choisit une touche qui tape du texte, seule ou avec seulement M
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse Option+E
 - Alors le raccourci de dictée reste « ⌘ droite »
-- Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît
+- Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
@@ -208,7 +211,7 @@ Si l'utilisateur choisit une touche qui tape du texte, seule ou avec seulement M
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse Échap seule
 - Alors le raccourci de dictée reste « ⌘ droite »
-- Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît
+- Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
@@ -216,7 +219,7 @@ Si l'utilisateur choisit une touche qui tape du texte, seule ou avec seulement M
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse Maj+Espace
 - Alors le raccourci de dictée reste « ⌘ droite »
-- Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît
+- Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
@@ -224,7 +227,7 @@ Si l'utilisateur choisit une touche qui tape du texte, seule ou avec seulement M
 - Étant donné le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur presse Option+flèche gauche
 - Alors le raccourci de dictée reste « ⌘ droite »
-- Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît
+- Et le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. » apparaît sous le contrôle « Raccourci »
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
@@ -232,6 +235,7 @@ Si l'utilisateur choisit une touche qui tape du texte, seule ou avec seulement M
 - Étant donné le raccourci de dictée « ⌘ droite » et Maj+A refusé dans le contrôle « Raccourci »
 - Quand l'utilisateur presse ensuite F5, sans cliquer de nouveau sur le contrôle
 - Alors le raccourci de dictée devient « F5 »
+- Et le message sous le contrôle « Raccourci » disparaît
 - Niveau : 2 (cas d'usage)
 - Test : ❌ aucun
 
@@ -253,21 +257,22 @@ Si l'utilisateur choisit un raccourci déjà pris par macOS, alors le système d
 - Étant donné le raccourci de Spotlight « ⌘Espace » actif dans macOS
 - Quand l'utilisateur presse ⌘Espace dans le contrôle « Raccourci »
 - Alors le raccourci de dictée ne change pas
-- Et le message « Ce raccourci est déjà pris par macOS. » apparaît
+- Et le message « Ce raccourci est déjà pris par macOS. » apparaît sous le contrôle « Raccourci »
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS) et 3 (adaptateur : lecture du vrai catalogue)
 - Test : ❌ aucun
 
 ##### raccourci.refuser-un-raccourci-de-macos.autre-application
-- Étant donné un raccourci pris par une autre application, mais pas par macOS
-- Quand l'utilisateur le choisit dans le contrôle « Raccourci »
-- Alors il devient le raccourci de dictée, sans message
-- Niveau : 2 (cas d'usage)
+- Étant donné « ⌃⇧D » pris par une autre application, et absent du faux catalogue des raccourcis de macOS
+- Quand l'utilisateur presse Ctrl+Maj+D dans le contrôle « Raccourci »
+- Alors le raccourci de dictée devient « ⌃⇧D », sans message sous le contrôle « Raccourci »
+- Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS)
 - Test : ❌ aucun
 
 ##### raccourci.refuser-un-raccourci-de-macos.reste-en-attente
 - Étant donné le raccourci de dictée « ⌘ droite » et ⌘Espace refusé dans le contrôle « Raccourci » car pris par macOS
 - Quand l'utilisateur presse ensuite F5, sans cliquer de nouveau sur le contrôle
 - Alors le raccourci de dictée devient « F5 »
+- Et le message sous le contrôle « Raccourci » disparaît
 - Niveau : 2 (cas d'usage, faux catalogue des raccourcis de macOS)
 - Test : ❌ aucun
 
@@ -290,7 +295,7 @@ Quand l'utilisateur choisit « Rétablir le raccourci par défaut », le systèm
 Choix par défaut retenus le 07/12/2026 (détails délégués par l'utilisateur) :
 - Un geste pressé pendant que le contrôle « Raccourci » attend un geste ne bascule pas la dictée.
 - Une combinaison ne déclenche que sur ses modificateurs exacts : ⌃⇧⌘D ne déclenche pas « ⌃⇧D ».
-- Espace, Échap, Retour, Tab et les flèches sont acceptés dans une combinaison avec ⌘ ou ⌃ ; seuls, ou avec seulement Maj ou Option, ils sont refusés avec le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. ».
+- Espace, Échap, Retour, Tab et les flèches sont acceptés dans une combinaison avec ⌘ ou ⌃ (liste des touches d'une combinaison : ontologie, « Raccourci de dictée ») ; seuls, ou avec seulement Maj ou Option, ils sont refusés avec le message « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. ».
 - Après un refus, le contrôle « Raccourci » reste en attente d'un geste.
 
 ## Hors périmètre

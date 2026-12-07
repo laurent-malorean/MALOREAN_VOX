@@ -6,10 +6,12 @@
 L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit d'un bloc dans le champ actif de l'application au premier plan.
 
 ## Concepts utilisés
-Dictée, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Message, Autorisation, Accueil, Micro, Bip.
+Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 72 (aucun code).
+Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 76 (aucun code).
+
+Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X suivi d'une espace (`dictee.ecrire.espace-finale`).
 
 ## Exigences
 
@@ -44,8 +46,8 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Démarrer la di
 ##### dictee.demarrer.deux-tapotements-rapides
 - Étant donné aucune dictée en cours et la langue de dictée déjà préparée
 - Quand l'utilisateur tapote le raccourci de dictée deux fois, à 300 ms d'intervalle
-- Alors une dictée démarre puis s'arrête : le premier tapotement n'est pas perdu
-- Et rien n'est écrit (texte reconnu vide) et il n'y a plus de dictée en cours
+- Alors une dictée passe en démarrage puis s'arrête avant tout événement du moteur de dictée : le premier tapotement n'est pas perdu
+- Et rien n'est écrit (texte reconnu vide) et la dictée revient au repos
 - Niveau : 2 (cas d'usage, horloge de test)
 - Test : ❌ aucun
 
@@ -96,10 +98,32 @@ Tant qu'une dictée est en écoute, le système doit montrer le panneau d'écout
 
 ##### dictee.montrer-l-ecoute.niveau
 - Étant donné une dictée en écoute
-- Quand le moteur de dictée envoie un niveau du micro
-- Alors le panneau d'écoute montre ce niveau
-- Et il ne montre aucun texte
-- Niveau : 2 (cas d'usage) et 4 (bout en bout)
+- Quand le moteur de dictée envoie le niveau du micro 0,4
+- Alors le faux panneau d'écoute reçoit le niveau du micro 0,4
+- Et il ne reçoit aucun texte provisoire ni fixé
+- Niveau : 2 (cas d'usage, faux moteur, faux panneau d'écoute)
+- Test : ❌ aucun
+
+##### dictee.montrer-l-ecoute.niveau-reel
+- Étant donné une dictée alimentée par un fichier audio produit par `say` qui parle pendant 3 s
+- Quand l'écoute a commencé depuis 1 s
+- Alors l'élément « Niveau du micro » du panneau d'écoute a une valeur d'accessibilité supérieure à 0
+- Et aucun élément du panneau d'écoute ne contient le texte reconnu
+- Niveau : 4 (bout en bout, panneau d'écoute lu par l'accessibilité)
+- Test : ❌ aucun
+
+##### dictee.montrer-l-ecoute.voyant
+- Étant donné une dictée en préparation de la langue
+- Quand le moteur de dictée annonce le début de l'écoute
+- Alors le faux panneau d'écoute montre le voyant, qu'il ne montrait pas pendant la préparation de la langue
+- Niveau : 2 (cas d'usage, faux moteur, faux panneau d'écoute)
+- Test : ❌ aucun
+
+##### dictee.montrer-l-ecoute.voyant-reel
+- Étant donné aucune dictée en cours
+- Quand une dictée démarre par le tapotement simulé du raccourci de dictée et que l'écoute commence
+- Alors la fenêtre « Panneau d'écoute » contient l'élément « Voyant d'écoute »
+- Niveau : 4 (bout en bout, panneau d'écoute lu par l'accessibilité)
 - Test : ❌ aucun
 
 ##### dictee.montrer-l-ecoute.focus-garde
@@ -112,8 +136,8 @@ Tant qu'une dictée est en écoute, le système doit montrer le panneau d'écout
 ##### dictee.montrer-l-ecoute.position
 - Étant donné l'application cible au premier plan, en plein écran, sur l'écran principal
 - Quand une dictée démarre
-- Alors le panneau d'écoute est visible au-dessus de l'application cible, centré horizontalement sur cet écran (à 1 point près) et dans sa moitié basse
-- Niveau : 4 (bout en bout, position lue par l'accessibilité)
+- Alors la fenêtre « Panneau d'écoute » a un niveau de fenêtre flottant, supérieur à celui de la fenêtre de l'application cible, et son cadre est centré horizontalement sur cet écran (à 1 point près) et dans sa moitié basse
+- Niveau : 4 (bout en bout, cadre et niveau de fenêtre lus par l'accessibilité et le serveur de fenêtres)
 - Test : ❌ aucun
 
 ### dictee.montrer-la-preparation
@@ -200,7 +224,7 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 ##### dictee.arreter.plusieurs-textes-fixes
 - Étant donné une dictée en écoute qui a reçu le texte fixé « Bonjour. », puis le texte fixé « Comment ça va ? », puis le texte provisoire « à tous »
 - Quand l'utilisateur arrête la dictée
-- Alors le texte reconnu contient « Bonjour. », « Comment ça va ? » et « à tous », dans cet ordre, chacun une seule fois
+- Alors le texte reconnu est « Bonjour. Comment ça va ? à tous »
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
@@ -334,7 +358,7 @@ Quand le silence dure trente secondes pendant l'écoute, le système doit arrêt
 ### dictee.arret-du-moteur
 Règle appliquée : ontologie › dictee.tout-arret-ecrit
 
-Si le moteur de dictée s'arrête de lui-même pendant l'écoute, alors le système doit écrire le texte reconnu puis montrer le message « La dictée s'est arrêtée. ».
+Si le moteur de dictée s'arrête de lui-même pendant le démarrage, la préparation de la langue ou l'écoute, alors le système doit écrire le texte reconnu (vide avant l'écoute, donc rien n'est écrit) puis montrer le message « La dictée s'est arrêtée. ».
 
 #### Critères d'acceptation
 
@@ -387,9 +411,17 @@ Si le moteur de dictée s'arrête de lui-même pendant l'écoute, alors le syst�
 ##### dictee.arret-du-moteur.muet-au-demarrage
 - Étant donné une dictée démarrée à 0 s dont le moteur de dictée n'envoie aucun événement
 - Quand l'horloge atteint 9,9 s, puis 10 s
-- Alors la dictée est toujours en cours à 9,9 s
-- Et à 10 s elle s'arrête, rien n'est écrit et le message « La dictée s'est arrêtée. » apparaît
+- Alors la dictée est toujours en démarrage à 9,9 s
+- Et à 10 s elle revient au repos, rien n'est écrit et le message « La dictée s'est arrêtée. » apparaît
 - Niveau : 2 (cas d'usage, faux moteur muet, horloge de test)
+- Test : ❌ aucun
+
+##### dictee.arret-du-moteur.pendant-la-preparation
+- Étant donné une dictée en préparation de la langue
+- Quand le programme du moteur de dictée se termine sans envoyer d'événement de fin
+- Alors la dictée revient au repos et rien n'est écrit, pas même une espace
+- Et le message « La dictée s'est arrêtée. » apparaît
+- Niveau : 2 (cas d'usage, faux moteur qui annonce la préparation puis ferme sa sortie)
 - Test : ❌ aucun
 
 ##### dictee.arret-du-moteur.preparation-annoncee
@@ -416,7 +448,7 @@ Si aucun micro n'est disponible au démarrage, alors le système doit montrer le
 - Étant donné aucun micro disponible
 - Quand une dictée démarre
 - Alors le message « Aucun micro disponible. » apparaît
-- Et la dictée revient au repos
+- Et la dictée revient au repos depuis le démarrage, sans écoute et sans rien écrire
 - Niveau : 2 (cas d'usage, faux moteur)
 - Test : ❌ aucun
 
@@ -438,7 +470,7 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 ##### dictee.ecrire.caracteres
 - Étant donné le texte reconnu « Déjà là : « œuvre » — ok 😀 »
 - Quand la dictée s'arrête
-- Alors exactement ce texte est écrit, accents, guillemets et émoji compris
+- Alors l'application cible reçoit exactement « Déjà là : « œuvre » — ok 😀 » suivi d'une espace, accents, guillemets et émoji compris
 - Niveau : 3 (adaptateur : frappe vers l'application cible)
 - Test : ❌ aucun
 
@@ -449,11 +481,12 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Niveau : 3 (adaptateur)
 - Test : ❌ aucun
 
-##### dictee.ecrire.sans-champ-detecte
-- Étant donné macOS ne signalant aucun champ actif
-- Quand une dictée s'arrête avec un texte reconnu non vide
-- Alors le texte reconnu est envoyé quand même
-- Niveau : 2 (cas d'usage)
+##### dictee.ecrire.sans-champ-qui-a-le-focus
+- Étant donné l'application cible au premier plan sans aucun champ de texte qui a le focus, et qui relève les frappes reçues par sa fenêtre
+- Quand une dictée s'arrête avec le texte reconnu « Bonjour. »
+- Alors la frappe de « Bonjour. » suivi d'une espace est quand même envoyée : l'application cible la relève
+- Et aucun message n'apparaît
+- Niveau : 3 (adaptateur : frappe vers l'application cible)
 - Test : ❌ aucun
 
 ##### dictee.ecrire.autre-application
@@ -487,23 +520,23 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Test : ❌ aucun
 
 ##### dictee.ecrire.long
-- Étant donné un texte reconnu de 2 000 caractères avec accents, guillemets et émoji
+- Étant donné un texte reconnu de 2 000 caractères avec accents, guillemets et émoji, comptés en caractères Unicode (le texte de l'essai du 07/12/2026 fait 2 067 unités UTF-16), et aucune frappe de l'utilisateur
 - Quand la dictée s'arrête
-- Alors exactement ces 2 000 caractères sont écrits, dans l'ordre
+- Alors l'application cible reçoit exactement ces 2 000 caractères, dans l'ordre, suivis d'une espace : 2 001 caractères
 - Niveau : 3 (adaptateur : application cible)
 - Test : ❌ aucun
 
 ##### dictee.ecrire.frappe-pendant-l-ecriture
 - Étant donné l'écriture en cours d'un texte reconnu de 2 000 caractères
 - Quand l'utilisateur tape « x »
-- Alors l'application cible reçoit aussi « x » : la frappe n'est pas bloquée
+- Alors l'application cible reçoit les 2 000 caractères dans l'ordre, suivis d'une espace, et un seul « x » en plus, à une position quelconque : la frappe n'est pas bloquée
 - Niveau : 3 (adaptateur : application cible, événements simulés)
 - Test : ❌ aucun
 
 ##### dictee.ecrire.rien-garde
 - Étant donné une dictée alimentée par un fichier audio produit par `say`
 - Quand la dictée démarre, s'arrête et que son texte est écrit
-- Alors aucun fichier n'a été créé ni modifié dans le dossier de l'application ni dans le dossier temporaire de l'utilisateur
+- Alors aucun fichier n'a été créé ni modifié dans le dossier où l'application garde ses réglages, ni dans le dossier de l'application installée, ni dans le dossier temporaire de l'utilisateur
 - Et le programme du moteur de dictée n'a ouvert aucune connexion réseau
 - Niveau : 3 (adaptateur : relevé des fichiers et des connexions du programme du moteur de dictée)
 - Test : ❌ aucun
@@ -599,34 +632,34 @@ Là où les bips sont activés, le système doit jouer un bip au début de l'éc
 - Test : ❌ aucun
 
 ### dictee.montrer-l-etat-dans-l-icone
-Tant qu'une dictée est en cours, le système doit montrer l'icône de la barre des menus dans son aspect « dictée en cours » et proposer « Arrêter la dictée » dans le menu de l'icône.
+Tant qu'une dictée est en cours, le système doit montrer l'icône de la barre des menus dans son aspect « dictée en cours », avec la description d'accessibilité « MALOREAN_VOX — dictée en cours », et proposer « Arrêter la dictée » dans le menu de l'icône.
 
 #### Critères d'acceptation
 
 ##### dictee.montrer-l-etat-dans-l-icone.en-cours
-- Étant donné une dictée en cours
+- Étant donné une dictée en écoute
 - Quand l'utilisateur ouvre le menu de l'icône
-- Alors l'icône a l'aspect « dictée en cours » et le menu propose « Arrêter la dictée »
-- Niveau : 4 (bout en bout, lecture du menu par l'accessibilité)
+- Alors la description d'accessibilité de l'icône est « MALOREAN_VOX — dictée en cours » et le menu propose « Arrêter la dictée »
+- Niveau : 4 (bout en bout, icône et menu lus par l'accessibilité)
 - Test : ❌ aucun
 
 ##### dictee.montrer-l-etat-dans-l-icone.preparation
 - Étant donné une dictée en préparation de la langue
 - Quand l'utilisateur ouvre le menu de l'icône
-- Alors l'icône a l'aspect « dictée en cours » et le menu propose « Arrêter la dictée »
-- Niveau : 2 (cas d'usage)
+- Alors la fausse icône a reçu l'état « dictée en cours » et le faux menu propose « Arrêter la dictée »
+- Niveau : 2 (cas d'usage, faux d'interface)
 - Test : ❌ aucun
 
 ##### dictee.montrer-l-etat-dans-l-icone.retour-au-repos
 - Étant donné une dictée qui vient de s'arrêter et dont le texte est écrit
 - Quand l'utilisateur ouvre le menu de l'icône
-- Alors l'icône n'a plus l'aspect « dictée en cours » et le menu propose « Démarrer la dictée »
-- Niveau : 2 (cas d'usage) et 4 (bout en bout)
+- Alors la description d'accessibilité de l'icône est « MALOREAN_VOX » et le menu propose « Démarrer la dictée »
+- Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, icône et menu lus par l'accessibilité)
 - Test : ❌ aucun
 
 ## Critères de succès
-- Au calme, l'écoute commence moins de 500 ms après le tapotement (mesuré dans MALOREAN_NOTES : 376 à 443 ms).
-- L'écriture fonctionne dans Safari, Chrome, Firefox, Notes, Mail, VS Code, Terminal, Slack et Word.
+- Au calme, l'écoute commence moins de 500 ms après le tapotement (mesuré dans MALOREAN_NOTES : 376 à 443 ms). Mesure : niveau 4, temps entre le tapotement simulé et l'apparition de l'élément « Voyant d'écoute ».
+- L'écriture fonctionne dans Safari, Chrome, Firefox, Notes, Mail, VS Code, Terminal, Slack et Word. Mesure : constaté à l'essai du 07/12/2026 ; les tests automatiques ne pilotent que l'application cible de test.
 
 ## Hypothèses
 Choix par défaut faits par l'agent le 07/12/2026, à corriger à l'usage :
@@ -651,9 +684,11 @@ Choix par défaut retenus le 07/12/2026 (détails délégués par l'utilisateur)
 - Les textes fixés puis le texte provisoire sont joints tels que le moteur de dictée les donne, avec une seule espace ajoutée entre deux morceaux quand aucun des deux n'en a déjà une à la jonction.
 - La dictée écrit dans le champ actif quel qu'il soit, y compris un champ des Réglages de MALOREAN_VOX.
 
+Décidé le 07/12/2026 :
+- « Quitter » pendant une dictée : l'application quitte sans écrire, le texte reconnu est perdu (critère `menu.proposer.quitter-pendant-la-dictee`).
+
 ## Hors périmètre
 - Retouche du texte par une IA, vocabulaire personnalisé, plusieurs langues dans une même dictée.
 - Historique des dictées ; texte montré pendant l'écoute.
 - Mode « maintenir pour parler ».
 - Commandes vocales.
-- « Quitter » pendant une dictée : l'application quitte sans écrire, le texte reconnu est perdu (décidé le 07/12/2026).

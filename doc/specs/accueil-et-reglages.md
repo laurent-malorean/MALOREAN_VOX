@@ -6,10 +6,12 @@
 Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dictée, et donner accès à tout par l'icône de la barre des menus.
 
 ## Concepts utilisés
-Accueil, Autorisation, Réglages, Langue de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
+Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 45 (aucun code).
+Stratégie : `doc/tests/strategie.md`. 0 critère testé sur 55 (aucun code).
+
+Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
 ## Exigences
 
@@ -39,6 +41,48 @@ Quand l'application se lance alors qu'une autorisation n'est pas accordée, le s
 - Niveau : 2 (cas d'usage)
 - Test : ❌ aucun
 
+### accueil.nouvelle-version
+Décision : `doc/decisions/2026-12-07-cadrage-v1.md`, « Nouvelle version et autorisation accessibilité ».
+
+Si l'application se lance alors qu'elle a déjà été autorisée pour l'accessibilité et que l'autorisation accessibilité est non accordée, alors le système doit ouvrir l'accueil avec le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. ».
+
+#### Critères d'acceptation
+
+##### accueil.nouvelle-version.message
+- Étant donné un fichier des réglages qui garde « déjà autorisé », et l'autorisation accessibilité non accordée
+- Quand l'application se lance
+- Alors l'accueil s'ouvre et montre « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. »
+- Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface)
+- Test : ❌ aucun
+
+##### accueil.nouvelle-version.bouton
+- Étant donné l'accueil ouvert avec le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. »
+- Quand l'utilisateur clique sur le bouton de l'autorisation accessibilité
+- Alors la page « Confidentialité et sécurité › Accessibilité » des Réglages système est demandée au faux ouvreur des Réglages système
+- Niveau : 2 (cas d'usage, faux ouvreur des Réglages système)
+- Test : ❌ aucun
+
+##### accueil.nouvelle-version.premiere-installation
+- Étant donné aucun fichier des réglages et l'autorisation accessibilité non accordée
+- Quand l'application se lance
+- Alors l'accueil s'ouvre sans le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. »
+- Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface)
+- Test : ❌ aucun
+
+##### accueil.nouvelle-version.retenir
+- Étant donné un fichier des réglages sans « déjà autorisé » et l'autorisation accessibilité non accordée
+- Quand l'autorisation accessibilité devient accordée, puis que l'application est relancée
+- Alors le fichier des réglages garde « déjà autorisé »
+- Niveau : 2 (cas d'usage, faux état des autorisations) et 3 (adaptateur : fichier des réglages)
+- Test : ❌ aucun
+
+##### accueil.nouvelle-version.reautorisee
+- Étant donné l'accueil ouvert avec le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. »
+- Quand l'autorisation accessibilité devient accordée
+- Alors l'accueil ne montre plus ce message et montre l'autorisation accessibilité accordée en 2 s au plus
+- Niveau : 2 (cas d'usage, faux état des autorisations qui change, horloge de test)
+- Test : ❌ aucun
+
 ### accueil.guider
 Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à quoi elle sert, et un bouton qui la demande ou ouvre la page des Réglages système où l'accorder.
 
@@ -54,34 +98,36 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 ##### accueil.guider.micro
 - Étant donné l'autorisation micro jamais demandée
 - Quand l'utilisateur clique sur son bouton dans l'accueil
-- Alors macOS demande l'accès au micro
-- Niveau : 2 (cas d'usage)
+- Alors la demande d'accès au micro est faite une fois au faux service des autorisations
+- Et aucune page des Réglages système n'est demandée au faux ouvreur des Réglages système
+- Niveau : 2 (cas d'usage, faux service des autorisations, faux ouvreur des Réglages système)
 - Test : ❌ aucun
 
 ##### accueil.guider.etats
 - Étant donné l'autorisation micro accordée et l'autorisation accessibilité non accordée
 - Quand l'accueil s'ouvre
-- Alors il montre l'autorisation micro « accordée » et l'autorisation accessibilité « non accordée », chacune avec ce à quoi elle sert
+- Alors il montre exactement « Micro : accordée. Pour entendre votre voix. » et « Accessibilité : non accordée. Pour écrire le texte et reconnaître le raccourci de dictée dans les autres applications. »
 - Niveau : 2 (cas d'usage) et 4 (bout en bout, accueil lu par l'accessibilité)
 - Test : ❌ aucun
 
 ##### accueil.guider.micro-refuse
-- Étant donné l'autorisation micro déjà refusée une fois par l'utilisateur
+- Étant donné l'autorisation micro refusée
 - Quand l'utilisateur clique sur son bouton dans l'accueil
 - Alors la page du micro dans « Confidentialité et sécurité » des Réglages système s'ouvre
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système)
 - Test : ❌ aucun
 
 ### accueil.suivre
-Quand une autorisation devient accordée, le système doit mettre à jour l'accueil sans relancer l'application.
+Quand une autorisation devient accordée, le système doit le voir en interrogeant macOS régulièrement, mettre à jour l'accueil en 2 s au plus et mettre en route ce qui en dépend (écoute du clavier pour l'accessibilité), sans relancer l'application.
 
 #### Critères d'acceptation
 
 ##### accueil.suivre.accorde-dans-macos
 - Étant donné l'accueil ouvert et l'autorisation accessibilité non accordée
 - Quand l'utilisateur l'accorde dans les Réglages système
-- Alors l'accueil la montre accordée en 2 s au plus, et le raccourci de dictée fonctionne sans relancer
-- Niveau : 2 (cas d'usage, faux état des autorisations qui change)
+- Alors l'accueil la montre accordée en 2 s au plus
+- Et l'écoute du clavier est mise en route dans ces 2 s, sans relancer l'application : un tapotement du raccourci de dictée démarre ensuite une dictée
+- Niveau : 2 (cas d'usage, faux état des autorisations qui change, fausse écoute du clavier, horloge de test)
 - Test : ❌ aucun
 
 ### accueil.conclure
@@ -144,7 +190,7 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Test : ❌ aucun
 
 ##### reglages.appliquer.valeurs-par-defaut
-- Étant donné une première installation sur un Mac en français, sans fichier des réglages
+- Étant donné une première installation sur un Mac dont la langue préférée est `fr-FR`, sans fichier des réglages
 - Quand l'utilisateur ouvre les Réglages
 - Alors le raccourci de dictée est « ⌘ droite », la langue de dictée « Français (France) », le micro « Micro de macOS », les bips désactivés et « Lancer à l'ouverture de session » décoché
 - Et aucun fichier n'est mis de côté
@@ -167,10 +213,31 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 #### Critères d'acceptation
 
 ##### reglages.choisir-la-langue-de-dictee.defaut
-- Étant donné un Mac en français et aucun choix de l'utilisateur
+- Étant donné la langue préférée du Mac `fr-FR` et aucun choix de l'utilisateur
 - Quand l'utilisateur ouvre les Réglages
 - Alors la langue de dictée est « Français (France) »
 - Niveau : 2 (cas d'usage)
+- Test : ❌ aucun
+
+##### reglages.choisir-la-langue-de-dictee.liste
+- Étant donné les langues que macOS sait transcrire sur ce Mac, lues directement auprès de macOS par le test
+- Quand l'utilisateur ouvre la liste des langues de dictée dans les Réglages
+- Alors la liste proposée contient exactement ces langues, ni plus ni moins
+- Niveau : 3 (adaptateur : vrai catalogue des langues de dictée de macOS)
+- Test : ❌ aucun
+
+##### reglages.choisir-la-langue-de-dictee.transmise-au-moteur
+- Étant donné la langue de dictée `en-US` choisie dans les Réglages
+- Quand une dictée démarre
+- Alors le faux moteur de dictée reçoit la langue de dictée `en-US`
+- Niveau : 2 (cas d'usage, faux moteur)
+- Test : ❌ aucun
+
+##### reglages.choisir-la-langue-de-dictee.variante
+- Étant donné macOS qui sait transcrire `fr-FR`, `de-DE` et `en-US`, la seule langue préférée du Mac `fr-BE`, et aucun choix de l'utilisateur
+- Quand l'utilisateur ouvre les Réglages
+- Alors la langue de dictée est `fr-FR`
+- Niveau : 2 (cas d'usage, faux catalogue des langues de dictée)
 - Test : ❌ aucun
 
 ##### reglages.choisir-la-langue-de-dictee.pendant-la-dictee
@@ -181,7 +248,7 @@ Le système doit proposer comme langue de dictée les langues que macOS sait tra
 - Test : ❌ aucun
 
 ##### reglages.choisir-la-langue-de-dictee.choix-garde
-- Étant donné la langue de dictée « English (United States) » choisie par l'utilisateur sur un Mac en français
+- Étant donné la langue de dictée « English (United States) » choisie par l'utilisateur sur un Mac dont la langue préférée est `fr-FR`
 - Quand la langue du Mac passe à l'allemand et que l'application se relance
 - Alors la langue de dictée est toujours « English (United States) »
 - Niveau : 2 (cas d'usage)
@@ -221,6 +288,13 @@ Le système doit proposer les micros branchés, celui de macOS par défaut.
 - Niveau : 2 (cas d'usage, faux catalogue des micros)
 - Test : ❌ aucun
 
+##### reglages.choisir-le-micro.choisi-branche
+- Étant donné le micro « Micro USB » choisi dans les Réglages et branché
+- Quand une dictée démarre
+- Alors le programme du moteur de dictée écoute « Micro USB » : c'est le micro d'entrée qu'il a ouvert, relevé auprès de macOS
+- Niveau : 3 (adaptateur : programme Swift et micro d'entrée ouvert)
+- Test : ❌ aucun
+
 ### reglages.lancer-a-l-ouverture-de-session
 Là où le lancement à l'ouverture de session est activé, le système doit démarrer l'application à l'ouverture de la session macOS.
 
@@ -251,7 +325,7 @@ Là où le lancement à l'ouverture de session est activé, le système doit dé
 - Étant donné « Lancer à l'ouverture de session » décoché et macOS qui refuse l'inscription
 - Quand l'utilisateur le coche
 - Alors la case revient décochée
-- Et le message « Impossible d'activer le lancement à l'ouverture de session. » s'affiche dans les Réglages
+- Et le message « Impossible d'activer le lancement à l'ouverture de session. » s'affiche sous la case « Lancer à l'ouverture de session »
 - Niveau : 2 (cas d'usage, faux service de lancement qui refuse)
 - Test : ❌ aucun
 
@@ -358,58 +432,70 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 #### Critères d'acceptation
 
 ##### interface.parler-la-langue-du-mac.italien
-- Étant donné un Mac en italien
-- Quand l'application se lance
-- Alors le menu de l'icône est en italien
+- Étant donné un Mac dont la langue préférée est `it-IT`
+- Quand la langue de l'interface est choisie au lancement
+- Alors la langue de l'interface retenue est `it`
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
 ##### interface.parler-la-langue-du-mac.japonais
-- Étant donné un Mac en japonais
-- Quand l'application se lance
-- Alors le menu de l'icône est en anglais
+- Étant donné un Mac dont la langue préférée est `ja-JP`
+- Quand la langue de l'interface est choisie au lancement
+- Alors la langue de l'interface retenue est `en`
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
 ##### interface.parler-la-langue-du-mac.portugais-du-bresil
-- Étant donné un Mac en portugais du Brésil
-- Quand l'application se lance
-- Alors le menu de l'icône est en portugais du Brésil
+- Étant donné un Mac dont la langue préférée est `pt-BR`
+- Quand la langue de l'interface est choisie au lancement
+- Alors la langue de l'interface retenue est `pt-BR`
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
 ##### interface.parler-la-langue-du-mac.portugais-du-portugal
-- Étant donné un Mac en portugais du Portugal
-- Quand l'application se lance
-- Alors le menu de l'icône est en portugais du Brésil
+- Étant donné un Mac dont la langue préférée est `pt-PT`
+- Quand la langue de l'interface est choisie au lancement
+- Alors la langue de l'interface retenue est `pt-BR`
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
 ##### interface.parler-la-langue-du-mac.variante
-- Étant donné un Mac en français (Canada)
-- Quand l'application se lance
-- Alors le menu de l'icône est en français
+- Étant donné un Mac dont la langue préférée est `fr-CA`
+- Quand la langue de l'interface est choisie au lancement
+- Alors la langue de l'interface retenue est `fr`
 - Niveau : 1 (domaine)
 - Test : ❌ aucun
 
 ##### interface.parler-la-langue-du-mac.premiere-des-six
-- Étant donné les langues préférées du Mac « japonais » puis « italien » puis « allemand »
-- Quand l'application se lance
-- Alors le menu de l'icône est en italien
+- Étant donné les langues préférées du Mac `ja-JP`, puis `it-IT`, puis `de-DE`
+- Quand la langue de l'interface est choisie au lancement
+- Alors la langue de l'interface retenue est `it`
 - Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### interface.parler-la-langue-du-mac.menu-en-italien
+- Étant donné l'application construite lancée avec la langue préférée `it-IT` et aucune dictée en cours
+- Quand l'utilisateur ouvre le menu de l'icône
+- Alors le premier élément du menu, lu par l'accessibilité, est « Avvia dettatura »
+- Niveau : 4 (bout en bout, menu lu par l'accessibilité)
 - Test : ❌ aucun
 
 ## Critères de succès
 - Un nouvel utilisateur dicte son premier texte en suivant l'accueil, sans autre aide.
 
 ## Hypothèses
+Établi par l'essai du 07/12/2026 :
+- Un programme qui interroge macOS régulièrement voit l'autorisation accessibilité passer à accordée sans être relancé. Les critères de niveau 2 prouvent ce que l'application en fait.
+- À prouver par l'essai (décision « Nouvelle version et autorisation accessibilité ») : désactiver puis réactiver MALOREAN_VOX dans Accessibilité suffit à réautoriser une nouvelle version.
+
 Choix par défaut retenus le 07/12/2026 (détails délégués par l'utilisateur) :
 - Dans un fichier des réglages lisible, une valeur invalide prend seule sa valeur par défaut ; le fichier n'est pas mis de côté.
 - Les réglages s'enregistrent d'un coup : après un arrêt brutal, le fichier des réglages est entier, ancien ou nouveau.
 - Si macOS refuse le lancement à l'ouverture de session, la case revient décochée et le message « Impossible d'activer le lancement à l'ouverture de session. » s'affiche dans les Réglages.
-- Langue de dictée par défaut : la première langue préférée du Mac que macOS sait transcrire ; à défaut, l'anglais (États-Unis).
+- Langue de dictée par défaut : la première langue préférée du Mac que macOS sait transcrire ; pour une variante que macOS ne sait pas transcrire (par exemple `fr-BE`), la plus proche que macOS sait transcrire dans la même langue ; à défaut, l'anglais (États-Unis).
 - Langue de l'interface : la première langue préférée du Mac parmi les six ; toute variante du portugais donne le portugais du Brésil, toute variante des cinq autres donne cette langue ; à défaut, l'anglais.
 - L'accueil conclu dit « Tout est prêt : tapotez <touche> pour dicter. » pour une touche seule, et « Tout est prêt : pressez <combinaison> pour dicter. » pour une combinaison.
+- Un message des Réglages s'affiche sous le contrôle concerné et y reste jusqu'au geste suivant dans ce contrôle ou à la fermeture des Réglages.
 - Un micro choisi débranché reste affiché dans les Réglages avec la mention « (débranché) », et la dictée utilise le micro de macOS.
 
 ## Hors périmètre

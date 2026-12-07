@@ -9,22 +9,23 @@
 | Mot | Code | Définition |
 |---|---|---|
 | Dictée | `Dictation` | La fonction de l'application, et une session de cette fonction : du démarrage à l'écriture du texte reconnu. L'utilisateur parle, le texte s'écrit dans le champ actif. Ce n'est pas l'écoute seule (voir « Écoute »). Règles : `dictee.une-seule-a-la-fois`, `dictee.tout-arret-ecrit`, `dictee.pas-d-annulation`. |
-| Écoute | `Listening` | La période où le micro est ouvert pour une dictée, du démarrage du moteur de dictée à sa fin. Une dictée a au plus une écoute. |
+| Démarrage | `starting` | L'état d'une dictée entre la demande de démarrage (tapotement du raccourci de dictée ou menu de l'icône) et le premier événement du moteur de dictée : le moteur de dictée est lancé, la dictée attend qu'il annonce la préparation de la langue ou le début de l'écoute. Sans événement en 10 s, c'est un arrêt du moteur de dictée. |
+| Écoute | `Listening` | La période où le micro est ouvert pour une dictée, du début de l'écoute annoncé par le moteur de dictée à l'arrêt. Une dictée a au plus une écoute. |
 | Moteur de dictée | `Transcriber` (port), `vox-moteur` (programme Swift) | Ce qui transforme la voix en texte : le moteur de reconnaissance vocale de macOS, sur le Mac, sans connexion, lancé par l'application comme un programme séparé. Il envoie des événements : texte provisoire, texte fixé, niveau du micro, échec, fin. Règle : `dictee.son-reste-sur-le-mac`. |
 | Texte provisoire | `provisionalText` | Le texte que le moteur de dictée peut encore corriger. Jamais montré à l'utilisateur. À l'arrêt, il est fixé tel quel. |
 | Texte fixé | `fixedText` | Le texte que le moteur de dictée ne corrigera plus. |
 | Texte reconnu | `RecognizedText` | Tout le texte d'une dictée au moment de l'arrêt : les textes fixés, dans l'ordre, suivis du texte provisoire fixé tel quel. C'est lui qui est écrit. Ponctuation et majuscules viennent du moteur de dictée. |
 | Silence | `Silence`, `SILENCE_TIMEOUT` | Trente secondes sans parole pendant l'écoute : seul un texte provisoire ou fixé non vide compte comme parole, le niveau du micro ne compte pas. Règle : `dictee.silence-arrete`. |
-| Niveau du micro | `MicLevel` | L'intensité du son capté, environ dix fois par seconde, montrée par le panneau d'écoute. Ne compte jamais comme parole. |
-| Langue de dictée | `DictationLanguage`, `dictation_language` | La langue que le moteur de dictée reconnaît : une langue que macOS sait transcrire (identifiant comme `fr-FR`). Par défaut, la langue du Mac. Ce n'est pas la langue de l'interface. Règle : `langue-de-dictee.fixe-pendant-la-dictee`. |
+| Niveau du micro | `MicLevel` | L'intensité du son capté, de 0 (aucun son) à 1, environ dix fois par seconde, montrée par le panneau d'écoute (élément d'accessibilité « Niveau du micro », dont la valeur est ce nombre). Ne compte jamais comme parole. |
+| Langue de dictée | `DictationLanguage`, `dictation_language` | La langue que le moteur de dictée reconnaît : une langue que macOS sait transcrire (identifiant comme `fr-FR`). Par défaut, la première langue préférée du Mac que macOS sait transcrire ; pour une variante que macOS ne sait pas transcrire (par exemple `fr-BE`), la plus proche que macOS sait transcrire dans la même langue (`fr-FR`) ; à défaut, `en-US`. Ce n'est pas la langue de l'interface. Règle : `langue-de-dictee.fixe-pendant-la-dictee`. |
 | Préparation de la langue | `preparing` | Le téléchargement par macOS du modèle d'une langue de dictée à son premier usage. Ensuite tout fonctionne hors connexion. |
 
 ### Écriture
 
 | Mot | Code | Définition |
 |---|---|---|
-| Écriture | `TextWriter` (port), `write` | L'envoi du texte reconnu, d'un bloc, à la fin de la dictée, vers le champ actif, par une frappe simulée. Ce n'est pas un collage : le presse-papiers n'est jamais touché. Règles : `ecriture.sans-presse-papiers`, `ecriture.toujours-envoyee`, `ecriture.vers-le-champ-actif-a-l-arret`, `ecriture.refusee-en-saisie-securisee`, `ecriture.rien-si-texte-vide`. |
-| Champ actif | — | Le champ de texte qui a le focus dans l'application au premier plan. L'application ne le détecte pas : macOS ne sait pas le dire dans tous les logiciels (essai du 07/12/2026). |
+| Écriture | `TextWriter` (port), `write` | L'envoi du texte reconnu, d'un bloc, à la fin de la dictée, vers le champ actif, par une frappe simulée, suivi d'une espace. Ce n'est pas un collage : le presse-papiers n'est jamais touché. Règles : `ecriture.sans-presse-papiers`, `ecriture.toujours-envoyee`, `ecriture.vers-le-champ-actif-a-l-arret`, `ecriture.refusee-en-saisie-securisee`, `ecriture.rien-si-texte-vide`. |
+| Champ actif | — | Le champ de texte qui a le focus dans l'application au premier plan. L'application ne le détecte pas : macOS ne sait pas le dire dans tous les logiciels (essai du 07/12/2026). L'écriture envoie la frappe à l'application au premier plan ; ce qu'elle en fait n'est pas observable par l'application. |
 | Application au premier plan | `frontmostApplication` | L'application qui reçoit le clavier. Le panneau d'écoute ne prend pas le focus : pendant une dictée, l'application au premier plan reste celle où l'utilisateur travaille, y compris MALOREAN_VOX quand un champ de ses Réglages a le focus. |
 | Saisie sécurisée | `SecureInput` | L'état de macOS pendant la frappe dans un champ de mot de passe : il bloque toute frappe simulée. |
 
@@ -32,7 +33,7 @@
 
 | Mot | Code | Définition |
 |---|---|---|
-| Raccourci de dictée | `DictationShortcut`, `dictation_shortcut`, `DEFAULT_SHORTCUT` | Le geste du clavier qui démarre et arrête la dictée (un seul pour les deux), dans n'importe quelle application. Par défaut « ⌘ droite » tapoté. Trois formes, comme dans MALOREAN_NOTES : une combinaison (des modificateurs dont Ctrl ou Cmd, plus une lettre, un chiffre ou F1 à F12), une touche de fonction seule (F1 à F12), ou une touche seule. Règles : `raccourci.bascule`, `raccourci.une-pression-une-bascule`. |
+| Raccourci de dictée | `DictationShortcut`, `dictation_shortcut`, `DEFAULT_SHORTCUT` | Le geste du clavier qui démarre et arrête la dictée (un seul pour les deux), dans n'importe quelle application. Par défaut « ⌘ droite » tapoté. Trois formes, comme dans MALOREAN_NOTES : une combinaison (des modificateurs dont Ctrl ou Cmd, plus une seule de ces touches : une lettre, un chiffre, F1 à F12, Espace, Échap, Retour, Tab ou une flèche), une touche de fonction seule (F1 à F12), ou une touche seule. Règles : `raccourci.bascule`, `raccourci.une-pression-une-bascule`. |
 | Touche seule | `Tap` | Une touche de modificateur (Cmd, Option, Ctrl, Maj), côté gauche ou droit, prise seule comme raccourci de dictée et déclenchée par un tapotement. Écrite `Cmd droite`, montrée « ⌘ droite ». |
 | Tapotement | `TapDetector`, `TAP_LIMIT_MS` | Presser puis relâcher une touche seule en 500 ms au plus, sans aucune autre touche entre les deux. Sinon, c'est le début d'une combinaison ordinaire (Cmd+C…) ou un maintien : rien ne se déclenche. Règle : `tapotement.limite`. |
 
@@ -40,13 +41,15 @@
 
 | Mot | Code | Définition |
 |---|---|---|
-| Icône de la barre des menus | `StatusIcon` | La présence de l'application à l'écran : l'application n'a pas de fenêtre principale. Son aspect montre si une dictée est en cours. |
+| Icône de la barre des menus | `StatusIcon` | La présence de l'application à l'écran : l'application n'a pas de fenêtre principale. Son aspect montre si une dictée est en cours ; sa description d'accessibilité le dit : « MALOREAN_VOX » au repos, « MALOREAN_VOX — dictée en cours » du démarrage à la fin de l'écriture (Mac en `fr-FR`). |
 | Menu de l'icône | `StatusMenu` | Le menu ouvert par l'icône de la barre des menus : « Démarrer la dictée » (« Arrêter la dictée » pendant une dictée), « Réglages… », « Quitter ». |
-| Panneau d'écoute | `ListeningPanel` | La petite fenêtre flottante montrée pendant une dictée : un voyant et le niveau du micro, jamais le texte. Elle montre aussi la préparation de la langue et les messages. Règle : `panneau-d-ecoute.sans-focus`. |
-| Message | `Notice` | Un texte court montré quelques secondes dans le panneau d'écoute, pour une erreur ou un refus. |
-| Réglages | `Settings`, `settings.json` | La fenêtre des choix de l'utilisateur : raccourci de dictée, langue de dictée, micro, bips, lancement à l'ouverture de session. Chaque changement s'applique tout de suite, sans bouton « Enregistrer ». |
-| Accueil | `Welcome` | La fenêtre qui guide l'utilisateur pour accorder les autorisations, montrée au lancement tant qu'une autorisation manque, et ouvrable depuis les Réglages. |
-| Autorisation | `Permission` | Un accord que macOS demande à l'utilisateur : « micro » (pour entendre) et « accessibilité » (pour l'écriture et le raccourci de dictée dans les autres applications). Accordée ou non. Règle : `autorisation.requise-pour-dicter`. |
+| Panneau d'écoute | `ListeningPanel` | La petite fenêtre flottante montrée pendant une dictée, de niveau flottant (au-dessus des fenêtres ordinaires et des applications en plein écran) : un voyant et le niveau du micro, jamais le texte. Elle montre aussi la préparation de la langue et les messages. Lue par l'accessibilité : fenêtre « Panneau d'écoute », élément « Voyant d'écoute » présent pendant l'écoute, élément « Niveau du micro », élément « Message » dont la valeur est le texte du message (Mac en `fr-FR`). Règle : `panneau-d-ecoute.sans-focus`. |
+| Voyant | `ListeningIndicator` | La marque du panneau d'écoute qui dit que le micro est ouvert : présente pendant l'écoute seulement. |
+| Message | `Notice` | Un texte court pour une erreur ou un refus. Deux endroits : dans le panneau d'écoute, il reste 3 s ; dans les Réglages, il s'affiche sous le contrôle concerné et y reste jusqu'au geste suivant dans ce contrôle ou à la fermeture des Réglages. |
+| Réglages | `Settings`, `settings.json` | La fenêtre des choix de l'utilisateur : raccourci de dictée, langue de dictée, micro, bips, lancement à l'ouverture de session. Chaque changement s'applique tout de suite, sans bouton « Enregistrer ». Le fichier des réglages garde aussi, sans que l'utilisateur le règle, que l'autorisation accessibilité a déjà été accordée une fois (« déjà autorisé »). |
+| Accueil | `Welcome` | La fenêtre qui guide l'utilisateur pour accorder les autorisations, montrée au lancement tant qu'une autorisation manque, et ouvrable depuis les Réglages. Elle suit l'état des autorisations en interrogeant macOS régulièrement : un accord est montré en 2 s au plus, sans relancer l'application. |
+| Autorisation | `Permission` | Un accord que macOS demande à l'utilisateur : « micro » (pour entendre) et « accessibilité » (pour l'écriture et le raccourci de dictée dans les autres applications). Trois états : jamais demandée, refusée, accordée ; « non accordée » veut dire jamais demandée ou refusée. Pour l'accessibilité, macOS ne distingue pas jamais demandée et refusée : l'application dit seulement « non accordée ». Règle : `autorisation.requise-pour-dicter`. |
+| Nouvelle version | — | Une version de l'application installée à la place d'une autre. Sans signature, elle perd l'autorisation accessibilité alors que son interrupteur reste activé dans les Réglages système : l'application le reconnaît quand elle est « déjà autorisé » et que l'autorisation accessibilité est non accordée au lancement. |
 | Micro | `Microphone` | L'appareil qui capte la voix : par défaut celui de macOS, ou celui choisi dans les Réglages. |
 | Bip | `Beeps`, `beeps` | Un court son au début de l'écoute et à la fin de la dictée. Désactivés par défaut. |
 | Lancement à l'ouverture de session | `LaunchAtLogin` | L'application démarre seule quand l'utilisateur ouvre sa session macOS. |
@@ -80,9 +83,10 @@ Sans objet : l'application ne range aucun objet de l'utilisateur.
 | `dictee.tout-arret-ecrit` | Tout arrêt d'une dictée (raccourci, menu, silence, arrêt du moteur de dictée) écrit le texte reconnu. Seul « Quitter » arrête sans écrire. | Oui | — |
 | `dictee.pas-d-annulation` | Une dictée ne s'annule pas : il n'existe aucun geste qui arrête sans écrire. | Oui | — |
 | `dictee.silence-arrete` | Après trente secondes de silence, la dictée s'arrête. | Oui | — |
-| `dictee.son-reste-sur-le-mac` | Le son est traité sur le Mac, jamais envoyé ni enregistré sur le disque ; rien n'est gardé après l'écriture. | Non (relecture : aucune écriture de fichier ni connexion dans le moteur de dictée) | — |
+| `dictee.son-reste-sur-le-mac` | Le son est traité sur le Mac, jamais envoyé ni enregistré sur le disque ; rien n'est gardé après l'écriture. | Oui (niveau 3 : relevé des fichiers et des connexions du programme du moteur de dictée) | — |
 | `ecriture.sans-presse-papiers` | L'écriture ne lit ni ne modifie le presse-papiers. | Oui | — |
-| `ecriture.toujours-envoyee` | Le texte reconnu est envoyé même si aucun champ actif n'est détecté. | Oui | — |
+| `ecriture.toujours-envoyee` | Le texte reconnu non vide est toujours envoyé à l'application au premier plan, hors saisie sécurisée : l'application ne cherche pas s'il y a un champ actif. | Oui | — |
+| `ecriture.espace-finale` | Tout texte écrit est suivi d'une espace. | Oui | — |
 | `ecriture.vers-le-champ-actif-a-l-arret` | Le texte reconnu va au champ actif au moment de l'arrêt, pas à celui du démarrage. | Oui (niveau 4 : bout en bout) | — |
 | `ecriture.refusee-en-saisie-securisee` | En saisie sécurisée, rien n'est écrit. | Oui | — |
 | `ecriture.rien-si-texte-vide` | Un texte reconnu vide n'est pas écrit. | Oui | — |
@@ -99,8 +103,8 @@ Sans objet : l'application ne range aucun objet de l'utilisateur.
 
 | Concept | États | Transitions autorisées |
 |---|---|---|
-| Dictée | repos, préparation de la langue, écoute, écriture | repos → préparation de la langue → écoute ; repos → écoute (langue déjà prête) ; écoute → écriture → repos ; préparation de la langue → repos (échec du téléchargement) ; préparation de la langue → écriture (arrêt demandé : texte reconnu vide, donc rien n'est écrit) |
-| Autorisation | non accordée, accordée | Dans les deux sens, par l'utilisateur dans les Réglages système de macOS |
+| Dictée | repos, démarrage, préparation de la langue, écoute, écriture | repos → démarrage (demande de démarrage, autorisations accordées) ; démarrage → préparation de la langue (le moteur de dictée l'annonce) ; démarrage → écoute (langue déjà prête) ; démarrage → repos (aucun micro disponible, ou arrêt du moteur de dictée, y compris 10 s sans événement : message, rien n'est écrit) ; démarrage → écriture (arrêt demandé : texte reconnu vide, donc rien n'est écrit) ; préparation de la langue → écoute ; préparation de la langue → repos (échec du téléchargement, ou arrêt du moteur de dictée : message, rien n'est écrit) ; préparation de la langue → écriture (arrêt demandé : texte reconnu vide, donc rien n'est écrit) ; écoute → écriture (arrêt demandé, silence, ou arrêt du moteur de dictée) ; écriture → repos |
+| Autorisation | jamais demandée, refusée, accordée | jamais demandée → accordée ou refusée (réponse à la demande de macOS) ; refusée → accordée, par l'utilisateur dans les Réglages système, vue sans relancer l'application ; accordée → refusée (retrait dans les Réglages système, ou nouvelle version pour l'accessibilité) : hors périmètre pendant que l'application tourne, vu seulement au lancement |
 
 ## Comportements par concept
 
@@ -122,6 +126,8 @@ Sans objet : l'application ne range aucun objet de l'utilisateur.
 | Langue | Langue de dictée (ce que le moteur reconnaît) | Langue de l'interface (ce que l'application affiche) | Toujours écrire le mot complet. |
 | Accessibilité | L'autorisation de macOS dont VOX a besoin | La page « Accessibilité » des Réglages système (vision, audition…), qui ne la donne pas | L'autorisation se trouve dans « Confidentialité et sécurité » ; dire « autorisation accessibilité ». |
 | Micro | L'appareil | L'autorisation micro | Dire « autorisation micro » pour l'accord de macOS. |
+| Message | Message du panneau d'écoute (3 s) | Message des Réglages (sous le contrôle concerné) | Toujours dire où il s'affiche. |
+| Démarrage | L'état de la dictée avant le premier événement du moteur de dictée | « Une dictée démarre » (la demande de démarrage acceptée) | Écrire « en démarrage » pour l'état. |
 | Dictée | La fonction et la session | L'écoute | L'écoute est seulement la période où le micro est ouvert. |
 
 ## Mots refusés
