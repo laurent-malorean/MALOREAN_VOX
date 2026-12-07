@@ -321,7 +321,7 @@ Faite par le développeur le 07/12/2026. Tests et code dans un seul commit (la b
 | accueil.guider.accessibilite-sans-autre-demande | ✅ fait | guider.rs | `left: [], right: [Accessibility]` |
 | accueil.guider.clic-sur-un-bouton-retire | ✅ fait (partie 2 : clic posé après la mise à jour, aucune page, « Tout est prêt ») | guider.rs | aucune vue montrée |
 | accueil.guider.reponse-micro-accueil-ferme | ✅ fait (aucune ouverture avant « Ouvrir l'accueil » ; rouvert, micro accordé sans bouton) | guider.rs | réponse attendue absente : `une demande d'accès au micro attend` |
-| accueil.suivre.accorde-dans-macos | ✅ fait (accord montré, mise en route à 1 s par `WatchShortcut` réel, tapotement qui démarre une dictée ; fil de l'accueil réel dans `boucle.rs`) | suivre.rs, boucle.rs | `left: 0, right: 1` (suivre) ; `lectures des autorisations : toujours pas après 5 s` (boucle) |
+| accueil.suivre.accorde-dans-macos | ✅ fait (accord montré, mise en route à 1 s par `WatchShortcut` réel, tapotement qui démarre une dictée ; fil de l'accueil réel dans `boucle.rs`) | suivre.rs, boucle.rs | `left: Err(Timeout), right: Ok(GaveUp { restarts: 3 })` (suivre : aucune mise en route demandée) ; `lectures des autorisations : toujours pas après 5 s` (boucle) |
 | accueil.suivre.micro-accorde-dans-macos | ✅ fait | suivre.rs | `left: 0, right: 1` |
 | accueil.suivre.micro-accorde-a-la-demande | ✅ fait (partie 2) | suivre.rs | `left: 0, right: 1` |
 | accueil.suivre.limite-de-deux-secondes | ✅ fait (partie 2 : accord 1 ms après l'interrogation de 10 s, montré à 12,001 s au plus tard) | suivre.rs | `left: 0, right: 1` |
