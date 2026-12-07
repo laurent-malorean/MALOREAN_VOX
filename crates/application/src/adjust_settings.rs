@@ -3,10 +3,11 @@
 //! réglages, accès au fichier, port du fichier et affichage sont sous un seul verrou : un changement « lit l'état, le
 //! change, écrit le fichier entier, montre le résultat » sans interruption.
 
+use crate::launch_at_login::LaunchAtLoginRequests;
 use crate::ports::{
-    Clock, DictationLanguageCatalog, MicrophoneCatalog, SettingsControl, SettingsDisplay,
-    SettingsStore, SettingsView, ShortcutControlState, ShortcutControlView, ShortcutNotice,
-    SystemShortcutCatalog,
+    Clock, DictationLanguageCatalog, LaunchAtLoginView, MicrophoneCatalog, SettingsControl,
+    SettingsDisplay, SettingsStore, SettingsView, ShortcutControlState, ShortcutControlView,
+    ShortcutNotice, SystemShortcutCatalog,
 };
 use domain::settings::{
     Beeps, DictationLanguage, LoadedSettings, Microphone, MicrophoneChoice, MicrophoneOptions,
@@ -31,6 +32,8 @@ pub struct SettingsPorts {
     pub system_shortcuts: Box<dyn SystemShortcutCatalog + Send>,
     /// Affichage des Réglages.
     pub display: Box<dyn SettingsDisplay + Send>,
+    /// Demandes au lancement à l'ouverture de session (relire l'état que dit macOS à chaque ouverture).
+    pub launch_at_login: LaunchAtLoginRequests,
 }
 
 impl fmt::Debug for SettingsPorts {
@@ -86,6 +89,7 @@ pub struct AdjustSettings {
     microphone_catalog: Box<dyn MicrophoneCatalog + Send + Sync>,
     preferred_languages: Vec<String>,
     taken: Vec<SystemShortcut>,
+    launch_at_login: LaunchAtLoginRequests,
 }
 
 impl fmt::Debug for AdjustSettings {
@@ -112,6 +116,7 @@ impl AdjustSettings {
             microphones,
             system_shortcuts,
             display,
+            launch_at_login,
         } = ports;
         let LoadedSettings { settings, file } = LoadedSettings::from_read(store.read());
         let set_aside = match file {
@@ -138,6 +143,7 @@ impl AdjustSettings {
             microphone_catalog: microphones,
             preferred_languages,
             taken: system_shortcuts.read().unwrap_or_default(),
+            launch_at_login,
         };
         let report = LoadReport {
             file,
@@ -223,7 +229,8 @@ impl AdjustSettings {
     }
 
     /// Les Réglages viennent de s'ouvrir : relit les langues de dictée et les micros, puis montre tout le contenu,
-    /// sans aucun message. Les catalogues sont lus hors du verrou : la dictée n'attend pas leur réponse.
+    /// sans aucun message, et demande ensuite l'état du lancement à l'ouverture de session que dit macOS (montré
+    /// après ce contenu). Les catalogues sont lus hors du verrou : la dictée n'attend pas leur réponse.
     pub fn opened(&self) {
         let languages = self.language_catalog.transcribable();
         let microphones = self.microphone_catalog.connected();
@@ -232,6 +239,7 @@ impl AdjustSettings {
         state.microphones = microphones;
         let view = self.view_of(&state);
         state.display.show_settings(view);
+        self.launch_at_login.refresh();
     }
 
     /// Le contenu des Réglages, d'après les réglages en mémoire et les dernières listes lues.
@@ -265,6 +273,10 @@ impl AdjustSettings {
             language,
             microphones: microphone_options(&settings.microphone, &state.microphones),
             beeps: settings.beeps,
+            launch_at_login: LaunchAtLoginView {
+                state: self.launch_at_login.last_state(),
+                notice: None,
+            },
         }
     }
 

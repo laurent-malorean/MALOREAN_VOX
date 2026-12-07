@@ -4,8 +4,8 @@ use domain::dictation::{Beep, EngineSignal, IconState, MicLevel, PanelView, Sess
 use domain::keyboard::KeyboardEvent;
 use domain::permission::Permissions;
 use domain::settings::{
-    Beeps, DictationLanguage, LocalDateTime, Microphone, MicrophoneId, MicrophoneOptions,
-    SetAsideName, Settings, SettingsRead, TranscribableLanguage,
+    Beeps, DictationLanguage, LaunchAtLogin, LocalDateTime, LoginItemStatus, Microphone,
+    MicrophoneId, MicrophoneOptions, SetAsideName, Settings, SettingsRead, TranscribableLanguage,
 };
 use domain::shortcut::{DictationShortcut, ShortcutRefusal, SystemShortcut};
 use domain::writing::{SecureInput, TextToWrite, WriteOutcome};
@@ -236,6 +236,24 @@ pub struct ShortcutControlView {
     pub notice: Option<ShortcutNotice>,
 }
 
+/// Message sous la case « Lancer à l'ouverture de session ».
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LaunchAtLoginNotice {
+    /// « Impossible d'activer le lancement à l'ouverture de session. »
+    EnableFailed,
+    /// « Impossible de désactiver le lancement à l'ouverture de session. »
+    DisableFailed,
+}
+
+/// Ce que montre la case « Lancer à l'ouverture de session ».
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LaunchAtLoginView {
+    /// Cochée si macOS dit l'application inscrite.
+    pub state: LaunchAtLogin,
+    /// Message dessous, s'il y en a un.
+    pub notice: Option<LaunchAtLoginNotice>,
+}
+
 /// Le contenu des Réglages, sans aucun message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SettingsView {
@@ -249,6 +267,8 @@ pub struct SettingsView {
     pub microphones: MicrophoneOptions,
     /// Les bips.
     pub beeps: Beeps,
+    /// La case « Lancer à l'ouverture de session », d'après le dernier état dit par macOS.
+    pub launch_at_login: LaunchAtLoginView,
 }
 
 /// Port de l'affichage des Réglages. Ne bloque jamais ; l'ordre des appels est gardé ; sans effet si la fenêtre est
@@ -262,4 +282,27 @@ pub trait SettingsDisplay {
     fn show_save_failed(&self, control: SettingsControl);
     /// Retire le message sous `control`, et sous lui seul, après un changement enregistré.
     fn show_saved(&self, control: SettingsControl);
+    /// Montre la case « Lancer à l'ouverture de session » et le message dessous (retiré s'il n'y en a pas).
+    fn show_launch_at_login(&self, view: LaunchAtLoginView);
+}
+
+/// macOS a refusé l'inscription ou son retrait.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LaunchAtLoginRefused;
+
+/// Port du service de lancement à l'ouverture de session de macOS. Ses appels peuvent durer : jamais sur le fil
+/// principal.
+pub trait LaunchAtLoginService {
+    /// L'état de l'inscription de l'application, tel que macOS le dit maintenant.
+    fn status(&self) -> LoginItemStatus;
+    /// Inscrit l'application pour qu'elle démarre à l'ouverture de session.
+    ///
+    /// # Errors
+    /// `LaunchAtLoginRefused` si macOS refuse l'inscription.
+    fn register(&self) -> Result<(), LaunchAtLoginRefused>;
+    /// Retire l'inscription de l'application.
+    ///
+    /// # Errors
+    /// `LaunchAtLoginRefused` si macOS refuse le retrait.
+    fn unregister(&self) -> Result<(), LaunchAtLoginRefused>;
 }

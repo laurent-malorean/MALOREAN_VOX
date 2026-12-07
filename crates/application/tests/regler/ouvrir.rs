@@ -29,6 +29,7 @@ fn opening_closing_and_reopening_the_settings_never_writes_the_file() {
         language: _,
         microphones: _,
         beeps,
+        launch_at_login: _,
     } = mac.display.last_settings();
     assert_eq!(beeps, Beeps::On);
 }

@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-148 critères, 73 testés, 75 sans test.
+148 critères, 84 testés, 64 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -615,21 +615,21 @@ Là où le lancement à l'ouverture de session est activé, le système doit dé
 - Alors la case « Lancer à l'ouverture de session » est décochée, sans message
 - Et le service de lancement ne reçoit aucune demande d'inscription ni de retrait
 - Niveau : 2 (cas d'usage, faux service de lancement)
-- Test : ✅ crates/domain/tests/reglages/lancement.rs
+- Test : ✅ crates/application/tests/lancer/etat.rs, crates/domain/tests/reglages/lancement.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.activer
 - Étant donné « Lancer à l'ouverture de session » décoché
 - Quand l'utilisateur le coche
 - Alors l'application est inscrite auprès de macOS pour démarrer à l'ouverture de session
 - Niveau : 2 (cas d'usage, faux service de lancement)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/basculer.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.desactiver
 - Étant donné « Lancer à l'ouverture de session » coché
 - Quand l'utilisateur le décoche
 - Alors l'application n'est plus inscrite auprès de macOS pour démarrer à l'ouverture de session
 - Niveau : 2 (cas d'usage, faux service de lancement)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/basculer.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.echec
 - Étant donné « Lancer à l'ouverture de session » décoché et macOS qui refuse l'inscription
@@ -637,7 +637,7 @@ Là où le lancement à l'ouverture de session est activé, le système doit dé
 - Alors la case revient décochée
 - Et le message « Impossible d'activer le lancement à l'ouverture de session. » s'affiche sous la case « Lancer à l'ouverture de session »
 - Niveau : 2 (cas d'usage, faux service de lancement qui refuse)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/basculer.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.approbation-requise
 - Étant donné « Lancer à l'ouverture de session » décoché et un faux service de lancement qui accepte l'inscription mais rend ensuite l'état « approbation demandée » (MALOREAN_VOX désactivé dans Réglages système › Général › Ouverture)
@@ -646,14 +646,14 @@ Là où le lancement à l'ouverture de session est activé, le système doit dé
 - Et le message « Impossible d'activer le lancement à l'ouverture de session. » s'affiche sous la case « Lancer à l'ouverture de session »
 - Et aucune autre fenêtre ne s'ouvre (pas d'ouverture des Réglages système)
 - Niveau : 2 (cas d'usage, faux service de lancement)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/basculer.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.approbation-demandee-a-l-ouverture
 - Étant donné un faux service de lancement qui rend l'état « approbation demandée »
 - Quand l'utilisateur ouvre les Réglages
 - Alors la case « Lancer à l'ouverture de session » est décochée, sans message
 - Niveau : 2 (cas d'usage, faux service de lancement)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/etat.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.echec-de-la-desactivation
 - Étant donné « Lancer à l'ouverture de session » coché et macOS qui refuse de retirer l'inscription
@@ -661,21 +661,21 @@ Là où le lancement à l'ouverture de session est activé, le système doit dé
 - Alors la case revient cochée
 - Et le message « Impossible de désactiver le lancement à l'ouverture de session. » s'affiche sous la case « Lancer à l'ouverture de session »
 - Niveau : 2 (cas d'usage, faux service de lancement qui refuse)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/basculer.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.message-efface
 - Étant donné le message « Impossible d'activer le lancement à l'ouverture de session. » sous la case décochée, et macOS qui accepte désormais l'inscription
 - Quand l'utilisateur coche la case
 - Alors la case est cochée, l'application est inscrite, et le message disparaît
 - Niveau : 2 (cas d'usage, faux service de lancement)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/basculer.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.etat-reel
 - Étant donné le lancement à l'ouverture de session activé dans les Réglages, puis l'application retirée par l'utilisateur dans les Réglages système (le faux service de lancement la dit non inscrite)
 - Quand l'utilisateur ouvre les Réglages
 - Alors la case « Lancer à l'ouverture de session » est décochée : elle montre l'état réel de l'inscription auprès de macOS
 - Niveau : 2 (cas d'usage, faux service de lancement)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/etat.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.fichier-sans-effet
 - Étant donné un fichier des réglages lisible qui contient, en plus des bips activés, un champ de lancement à l'ouverture de session activé, et un faux service de lancement qui dit l'application non inscrite
@@ -684,21 +684,21 @@ Là où le lancement à l'ouverture de session est activé, le système doit dé
 - Et le faux service de lancement n'a reçu aucune demande d'inscription
 - Et le fichier réécrit garde ce champ tel quel, comme tout champ inconnu
 - Niveau : 2 (cas d'usage, faux service de lancement) et 3 (adaptateur : fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/etat.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.reponse-tardive
 - Étant donné « Lancer à l'ouverture de session » décoché et un faux service de lancement qui accepte l'inscription mais ne répond qu'après 5 s
 - Quand l'utilisateur coche la case, ferme les Réglages avant la réponse, puis les rouvre après la réponse
 - Alors la case est cochée et aucun message n'est affiché
 - Niveau : 2 (cas d'usage, faux service de lancement en retard, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/basculer.rs
 
 ##### reglages.lancer-a-l-ouverture-de-session.deux-clics-rapides
 - Étant donné « Lancer à l'ouverture de session » décoché
 - Quand l'utilisateur coche puis décoche la case à 100 ms d'intervalle
 - Alors la case est décochée, l'application n'est pas inscrite, et le faux service de lancement a reçu l'inscription puis le retrait, dans cet ordre
 - Niveau : 2 (cas d'usage, faux service de lancement)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/lancer/basculer.rs
 
 ### reglages.lire-un-fichier-illisible
 Règle appliquée : ontologie › reglages.illisibles-mis-de-cote

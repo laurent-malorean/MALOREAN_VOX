@@ -2,9 +2,10 @@
 //! Un « lancement » du test construit un `AdjustSettings` neuf sur le même faux fichier : c'est une relance.
 
 use application::adjust_settings::{AdjustSettings, LoadReport, SettingsPorts};
+use application::launch_at_login::LaunchAtLoginRequests;
 use application::ports::{
-    CatalogUnavailable, Clock, DictationLanguageCatalog, MicrophoneCatalog, Moment,
-    SettingsControl, SettingsDisplay, SettingsFileError, SettingsStore, SettingsView,
+    CatalogUnavailable, Clock, DictationLanguageCatalog, LaunchAtLoginView, MicrophoneCatalog,
+    Moment, SettingsControl, SettingsDisplay, SettingsFileError, SettingsStore, SettingsView,
     ShortcutControlView, SystemShortcutCatalog,
 };
 use domain::settings::{
@@ -232,6 +233,7 @@ pub(crate) enum Shown {
     ShortcutControl(ShortcutControlView),
     SaveFailed(SettingsControl),
     Saved(SettingsControl),
+    LaunchAtLogin(LaunchAtLoginView),
 }
 
 /// Faux affichage des Réglages : relève chaque appel, dans l'ordre.
@@ -280,10 +282,16 @@ impl SettingsDisplay for FakeSettingsDisplay {
     fn show_saved(&self, control: SettingsControl) {
         self.shown.with(|shown| shown.push(Shown::Saved(control)));
     }
+
+    fn show_launch_at_login(&self, view: LaunchAtLoginView) {
+        self.shown
+            .with(|shown| shown.push(Shown::LaunchAtLogin(view)));
+    }
 }
 
-/// Le Mac du test : le faux fichier, les faux catalogues, le faux affichage, les langues préférées et l'heure locale.
-/// Chaque `launch` est un lancement de l'application sur ce même Mac.
+/// Le Mac du test : le faux fichier, les faux catalogues, le faux affichage, les langues préférées, l'heure locale et
+/// les demandes au lancement à l'ouverture de session (par défaut, une file que personne ne lit : les tests des
+/// réglages n'en attendent rien). Chaque `launch` est un lancement de l'application sur ce même Mac.
 #[derive(Debug, Clone)]
 pub(crate) struct Mac {
     pub(crate) store: FakeSettingsStore,
@@ -293,6 +301,7 @@ pub(crate) struct Mac {
     pub(crate) display: FakeSettingsDisplay,
     pub(crate) preferred: Vec<String>,
     pub(crate) local: Option<LocalDateTime>,
+    pub(crate) launch_at_login: LaunchAtLoginRequests,
 }
 
 impl Mac {
@@ -306,6 +315,7 @@ impl Mac {
             display: FakeSettingsDisplay::default(),
             preferred: vec!["fr-FR".to_owned()],
             local: Some(LAUNCH_TIME),
+            launch_at_login: LaunchAtLoginRequests::channel().0,
         }
     }
 
@@ -326,6 +336,7 @@ impl Mac {
             microphones: Box::new(self.microphones.clone()),
             system_shortcuts: Box::new(self.system_shortcuts.clone()),
             display: Box::new(self.display.clone()),
+            launch_at_login: self.launch_at_login.clone(),
         }
     }
 
