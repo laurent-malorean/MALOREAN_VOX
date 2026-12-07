@@ -62,6 +62,8 @@ pub const fn notice_text(notice: Notice) -> TextKey {
         Notice::PreparationFailed => TextKey::PreparationFailed,
         Notice::DictationStopped => TextKey::DictationStopped,
         Notice::NoMicrophone => TextKey::NoMicrophone,
+        Notice::SecureInputRefused => TextKey::SecureInputRefused,
+        Notice::WriteFailed => TextKey::WriteFailed,
     }
 }
 

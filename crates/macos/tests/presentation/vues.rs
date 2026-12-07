@@ -45,6 +45,8 @@ fn a_notice_shows_the_warning_and_its_message() {
         (Notice::PreparationFailed, TextKey::PreparationFailed),
         (Notice::DictationStopped, TextKey::DictationStopped),
         (Notice::NoMicrophone, TextKey::NoMicrophone),
+        (Notice::SecureInputRefused, TextKey::SecureInputRefused),
+        (Notice::WriteFailed, TextKey::WriteFailed),
     ] {
         assert_eq!(notice_text(notice), text);
         assert_eq!(

@@ -232,6 +232,10 @@ pub enum Notice {
     DictationStopped,
     /// « Aucun micro disponible. »
     NoMicrophone,
+    /// « Champ de mot de passe : rien n'a été écrit. »
+    SecureInputRefused,
+    /// « Le texte n'a pas pu être écrit. »
+    WriteFailed,
 }
 
 /// Ce que montre le panneau d'écoute. Le voyant n'existe que dans `Listening`.

@@ -108,6 +108,10 @@ pub enum TextKey {
     DictationStopped,
     /// « Aucun micro disponible. »
     NoMicrophone,
+    /// « Champ de mot de passe : rien n'a été écrit. »
+    SecureInputRefused,
+    /// « Le texte n'a pas pu être écrit. »
+    WriteFailed,
     /// Description de l'icône au repos.
     IconIdle,
     /// Description de l'icône pendant une dictée.
@@ -120,7 +124,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Tous les textes.
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 14] = [
         Self::ListeningPanel,
         Self::ListeningIndicator,
         Self::MicLevel,
@@ -129,6 +133,8 @@ impl TextKey {
         Self::PreparationFailed,
         Self::DictationStopped,
         Self::NoMicrophone,
+        Self::SecureInputRefused,
+        Self::WriteFailed,
         Self::IconIdle,
         Self::IconDictating,
         Self::MenuStart,
@@ -147,6 +153,8 @@ impl TextKey {
             Self::PreparationFailed => "message-preparation-impossible",
             Self::DictationStopped => "message-dictee-arretee",
             Self::NoMicrophone => "message-aucun-micro",
+            Self::SecureInputRefused => "message-saisie-securisee",
+            Self::WriteFailed => "message-ecriture-impossible",
             Self::IconIdle => "icone-repos",
             Self::IconDictating => "icone-dictee-en-cours",
             Self::MenuStart => "menu-demarrer-la-dictee",
@@ -160,7 +168,12 @@ impl TextKey {
     pub const fn is_panel_text(self) -> bool {
         matches!(
             self,
-            Self::Preparing | Self::PreparationFailed | Self::DictationStopped | Self::NoMicrophone
+            Self::Preparing
+                | Self::PreparationFailed
+                | Self::DictationStopped
+                | Self::NoMicrophone
+                | Self::SecureInputRefused
+                | Self::WriteFailed
         )
     }
 

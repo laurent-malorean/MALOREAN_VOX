@@ -74,6 +74,20 @@ fn the_french_texts_are_those_of_the_specification() {
 }
 
 #[test]
+fn the_french_writing_messages_are_those_of_the_specification() {
+    let fr = texts(InterfaceLanguage::French);
+
+    assert_eq!(
+        fr.get(TextKey::SecureInputRefused),
+        "Champ de mot de passe : rien n'a été écrit."
+    );
+    assert_eq!(
+        fr.get(TextKey::WriteFailed),
+        "Le texte n'a pas pu être écrit."
+    );
+}
+
+#[test]
 fn the_italian_menu_says_avvia_dettatura() {
     assert_eq!(
         texts(InterfaceLanguage::Italian).get(TextKey::MenuStart),
@@ -134,7 +148,7 @@ fn the_menu_labels_differ_in_every_language() {
 }
 
 #[test]
-fn panel_texts_are_the_preparation_and_the_three_notices() {
+fn panel_texts_are_the_preparation_and_the_five_notices() {
     let panel: Vec<TextKey> = TextKey::ALL
         .into_iter()
         .filter(|key| key.is_panel_text())
@@ -145,7 +159,9 @@ fn panel_texts_are_the_preparation_and_the_three_notices() {
             TextKey::Preparing,
             TextKey::PreparationFailed,
             TextKey::DictationStopped,
-            TextKey::NoMicrophone
+            TextKey::NoMicrophone,
+            TextKey::SecureInputRefused,
+            TextKey::WriteFailed
         ]
     );
 }
