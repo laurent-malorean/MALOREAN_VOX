@@ -28,7 +28,9 @@ fn written_in(forme: &str, recognized: &str) -> crate::support::Report {
 /// Texte de 2 000 caractères avec accents précomposés, guillemets et émoji d'un seul point de code, sans « x ».
 fn long_text() -> String {
     let pattern = "Déjà là, « œuvre » été ça 😀 — à bientôt ! ";
-    let text: String = pattern.chars().cycle().take(2_000).collect();
+    // Le motif répété finit sur une espace au 2 000e caractère : le dernier est remplacé par « ! ».
+    let mut text: String = pattern.chars().cycle().take(1_999).collect();
+    text.push('!');
     assert!(
         !text.ends_with(char::is_whitespace),
         "le texte finit par un caractère"
