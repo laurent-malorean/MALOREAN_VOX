@@ -57,7 +57,7 @@ Principe : un **noyau pur** (domaine) décide de tout ce que disent les critère
   - `src/main_thread.rs` : passage au fil principal (`dispatch2`, file principale).
   - `src/display.rs` : `AppKitDisplay` (port `DictationDisplay`) : chaque appel est posté sur le fil principal, jamais attendu.
   - `src/listening_panel.rs` : `ListeningPanel` : `NSPanel` sans bordure, style `nonactivatingPanel`, `becomesKeyOnlyIfNeeded`, niveau flottant, `collectionBehavior` `canJoinAllSpaces | fullScreenAuxiliary | stationary`, fond `NSVisualEffectView` (matériau HUD). Un panneau sans bordure ne devient jamais fenêtre clé : aucune sous-classe à écrire pour `panneau-d-ecoute.sans-focus`. Voyant et barres du niveau : des `NSView` à calque, sans sous-classe ; accessibilité par les modificateurs de `NSAccessibility` (`setAccessibilityLabel`, `setAccessibilityRole` « indicateur de niveau », `setAccessibilityValue`). Le voyant est retiré de la hiérarchie hors écoute (l'élément « Voyant d'écoute » n'existe alors pas). Message : `NSTextField` en deux lignes au plus, largeur du panneau bornée à 520 pt.
-  - `src/panel_layout.rs` : fonctions pures, sans AppKit : `panel_frame(screens: &[ScreenFrame], front_window: Option<Rect>, size: Size) -> Rect` (écran qui contient le plus de la fenêtre de l'application au premier plan, sinon l'écran principal ; centré, bas à 56 pt au-dessus du bas de la zone visible) et `panel_size(view, message_width)` (168 pt ; texte + 56 pt ; 520 pt au plus, puis deux lignes). Raison : règles de mise en page, propres à la présentation, prouvées sans Mac.
+  - `src/panel_layout.rs` : fonctions pures, sans AppKit : `panel_frame(screens: &[ScreenFrame], kept: Option<ScreenId>, front_window: Option<Rect>, size: Size) -> Rect` (écran gardé depuis l'apparition s'il est encore branché ; sinon écran qui contient le plus de la fenêtre de l'application au premier plan, sinon l'écran principal ; centré, bas à 56 pt au-dessus du bas de la zone visible), `bar_heights(level)` et `accessibility_ids.rs` (identifiants fixes, voir le contrôle de cohérence) et `panel_size(view, message_width)` (168 pt ; texte + 56 pt ; 520 pt au plus, puis deux lignes). Raison : règles de mise en page, propres à la présentation, prouvées sans Mac.
   - `src/front_window.rs` : cadre de la première fenêtre (couche 0) de l'application au premier plan, par `CGWindowListCopyWindowInfo` (`objc2-core-graphics`) et `NSWorkspace.frontmostApplication`.
   - `src/status_item.rs` : `StatusIcon` (`NSStatusItem`, image modèle) et `StatusMenu` réduit à son premier élément (« Démarrer la dictée » / « Arrêter la dictée ») ; l'action appelle `DictationRequests::start` ou `stop` selon le libellé affiché. Cible des actions : une classe Objective-C déclarée par `define_class!`. « Réglages… » et « Quitter » viennent avec la fonction « Icône et menu ».
   - `src/beep_player.rs` : `SystemBeepPlayer` (port `BeepPlayer`) : `NSSound` des sons système (« Tink » au début, « Pop » à la fin, choix de l'agent, remplaçables sans changer le contrat).
@@ -89,7 +89,7 @@ Ordre TDD : chaque étape commence par les tests rouges des critères cités. «
 5. **Contrat du moteur et lecture des lignes (barrière, sans Mac).** `contract.rs`, `reader.rs`. Critères : `dictee.arret-du-moteur.ligne-illisible`, `.lignes-inattendues` : lignes écrites d'avance lues par `read_engine`, puis passées à `Dictate` avec les faux de l'étape 4 (même choix que `raccourci.tapoter.message-illisible` : le test vit dans `infrastructure`, seule crate qui voit à la fois le lecteur et le cas d'usage).
 6. **Adaptateurs `SwiftTranscriber` et `SwiftMicrophoneCatalog` sans Mac (barrière).** Faux programmes `/bin/sh` : événements dans l'ordre, `Closed` une fois en fin de flux, `stop` écrit `stop` et ferme l'entrée, `kill` met fin à un programme qui ignore `stop`, programme absent → `EngineUnavailable`. Tient la couverture de l'infrastructure (≥ 80 %) dans la barrière.
 7. **Programme `vox-moteur` (niveau 3, par le lanceur de tests).** Critères : `dictee.arreter.moteur-arrete` (partie 3 : alimenté par un fichier `say`, terminé au plus 2 s après l'ordre d'arrêt), `dictee.arret-du-moteur.programme-termine` (partie 3 : programme tué, `Closed` reçu), `dictee.arret-du-moteur.lancement-impossible` (partie 3 : chemin absent). Aller-retour du contrat : chaque type de message produit par le vrai programme (fichier audio de 3 s avec accents) est lu par `parse_line`. Règle `dictee.son-reste-sur-le-mac` (niveau 3, testable selon l'ontologie) : pendant une dictée alimentée par un fichier, `lsof -p` du programme ne montre aucune connexion réseau ni fichier ouvert en écriture.
-8. **Interface AppKit (barrière pour le pur, niveau 3 pour le reste).** `panel_layout` : `dictee.montrer-l-ecoute.autre-ecran` (niveau 1, fonction pure). `examples/panneau-d-essai.rs` + pilote : `dictee.echec-de-preparation.message-allonge` (niveau 3). Textes : chaque clé existe dans les six catalogues, test pur.
+8. **Interface AppKit (barrière pour le pur, niveau 3 pour le reste).** `panel_layout` : `dictee.montrer-l-ecoute.autre-ecran` (niveau 1, fonction pure), écran gardé pendant la dictée et repli sur l'écran principal, hauteurs des barres. `examples/panneau-d-essai.rs` + pilote : `dictee.echec-de-preparation.message-allonge` (niveau 3). Textes : chaque clé existe dans les six catalogues, test pur. Test des traductions (niveau 3, panneau d'essai, dessin réel) : pour chaque message du catalogue et chacune des six langues, le texte allongé de 30 % tient en deux lignes de 464 pt au plus (détail dans « Contrôle de cohérence avec le plan d'interface »). Symboles de l'icône : `mic` et `mic.and.signal.meter.fill` existent sous macOS 26 (niveau 3).
 9. **Application construite et bout en bout (niveau 4, `scripts/ci.sh --fonction`).** `scripts/construire-app.sh`, `vox-pilote`, assemblage dans `app`. Critères : `dictee.demarrer.raccourci`, `.menu` (parties 4 : panneau visible) ; `dictee.montrer-l-ecoute.niveau-reel`, `.voyant-reel`, `.focus-garde`, `.position`, `.clic-sans-focus` ; `dictee.echec-de-preparation.message-entier` (moteur d'essai : faux `vox-moteur` en `/bin/sh` placé dans le paquet d'essai, qui envoie `preparing` puis `preparation-failed`) ; `dictee.montrer-l-etat-dans-l-icone.en-cours`, `.retour-au-repos` (partie 4) ; `dictee.arreter.raccourci` (partie 4 : panneau disparu) ; `dictee.arreter.echap-n-annule-pas` (partie 3 : Échap simulé par `vox-simulateur`) ; `raccourci.partout.autre-application`, `.arret-depuis-une-autre-application`. Mesure du critère de succès (début de l'écoute < 500 ms après le tapotement), relevée, non bloquante.
 
 Restent à la fonction « Écriture dans le champ actif », d'après le découpage de `proposal.md` :
@@ -197,8 +197,62 @@ Aucune donnée gardée : rien n'est écrit sur le disque par l'application.
 
 ## Contrôle de cohérence avec le plan d'interface
 
-Aucun `ui-plan.md` propre à ce changement ; contrôle fait avec le plan d'interface de la V1, `doc/design/ecrans.md` (validé). Compatible, avec trois points à reprendre par le designer ou le développeur :
-- Données : toutes disponibles (`PanelView`, `MicLevel` dix fois par seconde, `Notice`, `IconState`) ; la largeur du panneau dépend de la largeur mesurée du texte, calculée dans `panel_size` après mesure par AppKit.
-- Menu de l'icône : `ecrans.md` décrit trois éléments ; ce changement ne livre que le premier. « Réglages… » et « Quitter » viennent avec « Icône et menu ». Entre-temps, l'application ne se quitte pas depuis le menu (les tests l'arrêtent par son processus).
-- Dessin de l'icône (micro au contour, micro plein avec ondes) : à fournir en images modèles ; à défaut, les symboles système `mic` et `mic.and.signal.meter.fill` servent de remplaçants jusqu'au dessin, sans changer `IconState`.
-- Coût d'affichage : dix mises à jour par seconde de douze barres ; négligeable. Aucun état de `ecrans.md` non géré ; l'état « message de saisie sécurisée » arrive avec la fonction suivante.
+Contrôle fait avec `doc/changes/dictee/ui-plan.md` (designer, 07/12/2026), qui précise `doc/design/ecrans.md`. **Compatible.** Aucune donnée manquante : tout ce que l'interface montre vient de `PanelView`, `MicLevel`, `Notice` et `IconState`, décidés par le domaine ; aucune règle ne passe dans la présentation. Les précisions du plan d'interface se rangent ainsi dans `crates/macos`, sans nouvelle couche ni interface.
+
+### Mise en page (fonctions pures de `panel_layout`, barrière)
+
+- `panel_size(view, text_width)` suit les chiffres du plan d'interface :
+  - 168 pt fixe en démarrage et en écoute ;
+  - texte arrondi au point supérieur + 56 pt en préparation et pour un message, borné à 168 pt au moins et 520 pt au plus ;
+  - au-delà, deux lignes de 464 pt ; hauteur 40 pt pour une ligne, 58 pt pour deux.
+- `bar_heights(level: MicLevel) -> [f32; 12]` (nouvelle fonction pure) : hauteur = 4 + 16 × min(1, niveau × k[i] × 1,6), arrondie au demi-point, avec le profil fixe du plan d'interface. Seule implémentation ; `ListeningPanel` ne fait que l'appliquer. Elle aide aussi la couverture de `crates/macos`.
+- Disposition de l'écoute et du démarrage : place du voyant réservée en démarrage (barres immobiles), calculée par la même fonction pure que l'écoute.
+- **Écran gardé pendant la dictée** : écart avec la signature prévue. `panel_frame` reçoit en plus `kept: Option<ScreenId>`, l'écran choisi à l'apparition du panneau. Il est gardé par `ListeningPanel` jusqu'à `Hidden`. Si cet écran n'est plus dans `screens`, l'écran principal est pris. L'écran de l'application au premier plan n'est lu qu'à l'apparition, plus à chaque changement de largeur. Un test pur de plus : panneau recentré sur le même écran quand la largeur change après un changement d'application.
+
+### Panneau d'écoute (`ListeningPanel`)
+
+- Ajouts au style prévu : `isMovable = false` (aucun glisser), `animationBehavior` sans animation, changements de cadre sans animation.
+- Niveau reçu hors écoute : ignoré par `ListeningPanel` (aucun redessin d'un panneau caché). Le domaine n'émet déjà `Level` qu'en écoute ; cette garde ne décide rien, elle évite seulement un redessin.
+- Éléments décoratifs (indicateur de chargement, pictogramme, barres une à une) : `setAccessibilityElement(false)`.
+- Annonce VoiceOver d'un message : notification d'accessibilité « annonce demandée », priorité haute, à l'affichage d'un `PanelView::Notice` seulement. Aucune annonce dans les autres vues.
+- Couleurs : `labelColor`, `systemRed`, `systemOrange` seulement, aucune couleur brute.
+
+### Icône et menu (`StatusIcon`, `StatusMenu`)
+
+- `NSStatusItem` de longueur carrée. Symbole configuré à 15 pt, graisse normale, échelle moyenne, dans une image modèle de 18 × 18 pt.
+- Description accessible prise au catalogue : « MALOREAN_VOX » et « MALOREAN_VOX — dictée en cours ». Ce sont deux phrases complètes, sans concaténation.
+- Libellé du menu changé à chaque `show_icon`, menu ouvert compris. Le libellé se déduit de `IconState` seulement. L'action envoie `start` ou `stop` d'après le libellé affiché (déjà prévu).
+- Aucun équivalent clavier sur l'élément du menu.
+
+### Noms d'accessibilité et tests du niveau 4 (point ouvert du designer, tranché)
+
+Choix : **identifiants d'accessibilité fixes, non traduits, en plus des noms traduits.** Raison : le pilote ne dépend pas de la langue du Mac, et les noms traduits restent ce que VoiceOver lit.
+- Chaque élément exposé reçoit `setAccessibilityIdentifier` avec une valeur fixe, jamais traduite, définie une seule fois dans `crates/macos/src/accessibility_ids.rs` (nouveau) :
+  - `vox.panneau-d-ecoute` : la fenêtre ;
+  - `vox.voyant-d-ecoute` : le voyant ;
+  - `vox.niveau-du-micro` : le niveau ;
+  - `vox.message` : le message ;
+  - `vox.icone` : l'icône ;
+  - `vox.menu.dicter` : l'élément du menu.
+- Les noms traduits (`setAccessibilityLabel`) restent au catalogue Fluent, inchangés.
+- `vox-pilote` cherche les éléments par identifiant seulement, jamais par nom ni par texte. L'identifiant lui est donné en argument par le test.
+- Les tests du niveau 4 gardent ces valeurs dans un seul module de test. Une divergence avec `accessibility_ids.rs` ne passe pas sous silence : l'élément est introuvable et le test échoue.
+- Quand un test compare un texte (valeur du message, libellé du menu), l'application d'essai est lancée avec l'argument standard `-AppleLanguages (fr)`. `pick_language` le voit par les langues préférées, sans code de test dans l'application.
+- Un test pur de plus : chaque nom d'accessibilité a sa clé dans les six catalogues (inclus dans le test des clés).
+
+### Test des traductions des messages (proposé par le designer, intégré)
+
+- Niveau 3, par le lanceur de tests, sur le dessin réel. `examples/panneau-d-essai.rs` accepte une langue et une clé de message, et un facteur d'allongement.
+- Pour chacune des six langues et chacun des messages (« Préparation de la langue… » et les trois messages d'arrêt) :
+  - le texte du catalogue est allongé de 30 % (caractères ajoutés jusqu'à l'arrondi supérieur de 1,3 × la longueur, en mots séparés par des espaces pour que la coupure aux espaces s'applique) ;
+  - le pilote lit le cadre de la fenêtre `vox.panneau-d-ecoute` et de l'élément `vox.message` ;
+  - attendu : largeur de la fenêtre ≤ 520 pt, hauteur ≤ 58 pt (deux lignes au plus), valeur de l'élément égale au texte entier (aucune troncature).
+- Un test pur de la barrière en premier filet : chaque message, dans chaque langue, fait au plus 104 caractères une fois allongé de 30 %. Il échoue vite sans Mac ; le test du niveau 3 reste la preuve.
+- Le même test couvre les messages de la fonction suivante (saisie sécurisée) dès qu'ils entrent au catalogue : il parcourt les clés de messages, pas une liste écrite à la main.
+
+### Points à reprendre
+
+- Symboles de l'icône : `mic.and.signal.meter.fill` reste un remplaçant du dessin validé (micro plein avec ondes), à fournir en image modèle ; `IconState` ne change pas.
+- Menu de l'icône : un seul élément dans ce changement ; « Réglages… » et « Quitter » viennent avec « Icône et menu ». Entre-temps, les tests arrêtent l'application par son processus.
+- Hypothèse du designer, gardée : toute zone visible fait plus de 520 pt de large ; aucun repli prévu en dessous.
+- Coût d'affichage : dix mises à jour par seconde de douze barres, sans animation ; négligeable. Aucun état du plan d'interface non géré ; le message de la saisie sécurisée arrive avec la fonction suivante.
