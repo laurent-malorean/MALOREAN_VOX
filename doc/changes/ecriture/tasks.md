@@ -46,6 +46,14 @@ Une tâche par critère de `spec-extract.md`, rangée par étape du découpage d
 
 ### Étape 4 — contrat et adaptateurs sans Mac
 - (appuis des critères de l'étape 6 ; aucun critère propre)
+- [x] Contrat : `KeyCommand::Type`, `KeyMessage::Typed`, `TypedOutcome`, `SecureInputMessage`
+- [x] `KeyboardLink` : générations, envoi sur un fil dédié, réponses, échecs (sans programme, programme fini, tuyau fermé, ligne de plus de 1 Mio)
+- [x] `read_signals` : réponses `typed` rendues à l'écrivain, jamais au raccourci ; écritures en attente échouées à la fin du flux
+- [x] `SwiftKeyboard` : entrée du programme confiée au lien ; `text_writer()`
+- [x] `SwiftTextWriter` (méthode propre ; branchement au port à l'étape 3)
+- [x] `SwiftSecureInput` (méthode propre ; branchement au port à l'étape 3)
+- [x] Garde statique de `ecriture.sans-presse-papiers` sur `vox-clavier.swift`
+- [ ] Commande `type` et argument `secure-input` dans `vox-clavier.swift` : reportés à l'étape 6 (voir le bilan)
 
 ### Étape 5 — mesure préalable (niveau 3)
 - [ ] dictee.refuser-en-saisie-securisee.etat-lu : rouge → vert → nettoyage
@@ -136,6 +144,45 @@ Choix du développeur :
 - `is_speech` reste la règle du silence, inchangée (plan) : « \0\x1b » compte toujours comme parole pour le délai de silence, mais n'est plus écrit.
 
 **Écart signalé — reste de l'étape 2 non fait :** `Notice::{SecureInputRefused, WriteFailed}` ne peuvent pas être ajoutés sans toucher la crate `macos` : `presentation::notice_text` fait une correspondance exhaustive sur `Notice` (la compilation de l'espace de travail casserait), et chaque `Notice` y demande une clé `TextKey` et ses six catalogues. Consigne reçue : ne pas toucher `macos` pendant que `dictee` y code. Sans ces deux messages, `written(_, outcome, _)`, l'échéance `WRITE_TIMEOUT` (même effet qu'un échec) et `Writing { since }` ne peuvent pas être codés sans montrer un échec en silence ; rien n'en est donc écrit. À décider par la session principale : (a) ajouter maintenant dans `macos` les deux bras de `notice_text`, deux `TextKey` et leurs textes dans les six catalogues (petit changement, conflit possible avec `dictee`) ; ou (b) faire ce reste juste avant l'étape 3, une fois `dictee` stable dans `macos`.
+
+### Étape 4 — contrat et adaptateurs sans Mac, 07/12/2026
+
+Commit `feat(infrastructure): send typing commands to vox-clavier and read secure input` (tests et code ensemble : rouges vus avant le code, non commités seuls, accord de la session principale). Tests dans `crates/infrastructure/tests/clavier/` : `contrat_frappe.rs`, `lien.rs`, `ecrivain.rs` (faux `vox-clavier` en `/bin/sh`), `saisie_securisee.rs`, `presse_papiers.rs`, ajouts à `lignes.rs` ; appuis communs dans `support.rs`. Aucun critère propre (appuis des critères de l'étape 6).
+
+| Exigence / critère / règle | État | Prouvé par |
+|---|---|---|
+| Commande `type` reçue telle quelle (accents, guillemets, émoji, 2 000 caractères) ; numéros à partir de 1 | ✅ | `lien::the_type_command_is_sent_with_the_text_as_is_and_numbers_from_one`, `ecrivain::the_text_reaches_the_program_as_is_and_its_reply_ends_the_writing` ; rouge vu : `une ligne envoyée: Disconnected` (rien n'était envoyé) |
+| Réponse `typed` → fin de l'écriture une fois, avec son résultat (`written`, `secure-input`) ; réponse inconnue ou répétée sans effet | ✅ | `lien::the_reply_of_the_program_gives_the_outcome_once`, `lien::a_reply_to_an_unknown_number_changes_nothing`, `ecrivain::the_secure_input_reply_of_the_program_is_given_back`, `lignes::a_typed_reply_completes_its_writing_and_never_reaches_the_shortcut` ; rouge vu : `un résultat: Disconnected` (fin d'écriture jetée sans être appelée) |
+| Programme terminé avec une écriture en attente → `Failed`, et les suivantes aussi | ✅ | `lien::the_end_of_the_program_fails_its_pending_writes_and_the_next_ones`, `ecrivain::a_program_that_ends_with_a_pending_writing_fails_it_and_the_next_ones`, `lignes::the_end_of_the_lines_fails_the_pending_writings_before_stopping` ; rouge vu : `left: Err(Disconnected)`, `right: Ok(Failed)` |
+| Programme relancé : fin ou réponse de l'ancien lancement sans effet sur le nouveau | ✅ | `lien::the_end_or_a_reply_of_a_previous_program_does_not_touch_the_new_one` ; rouge vu : `left: Generation(0)`, `right: Generation(0)` (une seule génération) |
+| Écriture sans programme, ou après détachement → `Failed` aussitôt, rien d'envoyé | ✅ | `lien::writing_without_a_program_fails_at_once`, `lien::writing_after_detach_fails_and_sends_nothing`, `ecrivain::writing_before_the_program_is_started_fails` ; rouge vu : `left: Err(Disconnected)`, `right: Ok(Failed)` |
+| Commande de plus de 1 Mio → `Failed` sans envoi ; à 1 Mio exactement, envoyée | ✅ | `lien::a_command_of_the_limit_is_sent_and_one_byte_more_fails_without_sending` ; rouge vu : `left: Err(Disconnected)`, `right: Ok(Failed)` |
+| Tuyau qui refuse la commande → `Failed` | ✅ | `lien::a_command_the_pipe_refuses_fails` ; rouge vu : `un résultat: Disconnected` |
+| `write` rend la main avant toute réponse, et avant que le programme lise la ligne | ✅ | `lien::writing_returns_before_the_program_accepts_the_line` (rouge vu : `l'envoi attend: SendError`), `ecrivain::writing_returns_before_a_program_that_reads_nothing_and_stopping_fails_it` (512 Kio vers un programme qui ne lit rien) |
+| Les lignes `typed` n'atteignent jamais le raccourci | ✅ | `ecrivain::typed_replies_never_reach_the_shortcut`, `lignes::a_typed_reply_completes_its_writing_and_never_reaches_the_shortcut` |
+| `secure-input` actif, inactif, première ligne seule, illisible, programme absent | ✅ | `saisie_securisee::*` ; rouge vu : `left: Inactive`, `right: Unreadable` (premier état qui rendait toujours `Inactive`) ; `an_inactive_secure_input_is_read_as_inactive` vert dès son écriture pour la même raison |
+| Programme muet tué à 1 s → `Unreadable` | ✅ | `saisie_securisee::a_silent_program_is_killed_after_one_second_and_unreadable` (horloge réelle bornée : entre 1 s et 3 s ; processus vérifié tué) ; rouge vu : `left: Inactive`, `right: Unreadable` |
+| Contrat : `typed`, `secure-input`, commande `type` (mots du contrat, champs au mauvais type illisibles) | ✅ | `contrat_frappe::*` ; **verts dès leur écriture** : les types du contrat (données seules) ont été écrits avant leurs tests |
+| ecriture.sans-presse-papiers (garde statique) | ✅ garde ; preuves de niveau 3 à l'étape 6 | `presse_papiers::the_typing_program_never_names_the_clipboard` ; **vert dès son écriture** (`vox-clavier.swift` ne touche pas le presse-papiers) |
+
+Mesures (07/12/2026) :
+- Barrière `scripts/ci.sh` verte avant le commit.
+- Couverture : `link.rs` lignes 90,6 %, branches 90,0 % ; `reader.rs` 100 % / 100 % ; `contract.rs` 100 % / 100 % ; `swift_secure_input.rs` 93,2 % / 100 % ; `swift_text_writer.rs` 100 % ; `swift_keyboard.rs` 93,3 % / 85,7 % ; infrastructure entière lignes 95,1 % (523/550), branches 92,0 % (81/88).
+- Six passages de suite de `tests/clavier` (60 tests, 61 avec celui de la vue de débogage) : aucun échec intermittent ; durée 1,3 à 1,6 s (le test du programme muet fait 1 s).
+- Mutation des six fichiers touchés de `crates/infrastructure/src/keyboard/` (`cargo mutants --file …`, 66 mutants) : premier passage 21 détectés, 1 survivant, 44 non compilables (lints) ; rejoués avec `--cap-lints true` : 39 détectés, 1 par délai dépassé (boucle sans fin, compté détecté), 24 non viables (valeurs par défaut de types qui n'en ont pas), 2 survivants :
+  - `LinkState` : vue de débogage vide → traité : `lien::the_debug_view_counts_the_pending_writings_and_never_shows_the_text` (vue qui compte les attentes et ne montre jamais le texte) ; mutant rejoué à la main, détecté ;
+  - `SwiftKeyboard::stop`, `waited < EXIT_TIMEOUT` → `<=` (code d'avant ce changement) : équivalent à 10 ms près (une vérification de plus avant la fin forcée), non traité ; noté pour la suite.
+
+Choix du développeur (détails tranchés) :
+- **Ports pas encore branchés** (dépendance à l'étape 3, consigne : ne toucher ni la machine d'états ni `macos`, ni le port `TextWriter` encore utilisé par `Dictate`) : `SwiftTextWriter::write(&self, TextToWrite, TypingDone)` et `SwiftSecureInput::read(&self) -> SecureInput` sont des méthodes propres. `TypingDone` (`Box<dyn FnOnce(WriteOutcome) + Send>`, dans `keyboard::link`) a exactement la forme prévue pour le nouveau `WriteDone` du port. À l'étape 3 : `WriteDone` prend cette forme, `SecureInputState` est ajouté aux ports, puis `impl TextWriter for SwiftTextWriter` et `impl SecureInputState for SwiftSecureInput` délèguent à ces méthodes, et `TypingDone` est remplacé par `WriteDone`.
+- `KeyboardLink::attach` reçoit toute entrée qui s'écrit (`impl Write + Send`), pas seulement `ChildStdin` : les tests du lien emploient des entrées en mémoire (lente, fermée, qui transmet). Un fil d'envoi par lancement possède l'entrée ; détacher ferme l'entrée une fois les commandes déjà confiées envoyées. `SwiftKeyboard::stop` détache au lieu de fermer l'entrée lui-même (fermeture un peu différée, toujours bornée par `EXIT_TIMEOUT` puis la fin forcée).
+- Une réponse n'est prise que si elle vient du lancement qui a reçu la commande (numéro et génération) ; numéros uniques pour toute la vie du lien. Une commande refusée (trop longue, sans programme) ne consomme pas de numéro.
+- Fin d'un lancement (`fail_generation`) : détache aussi ce lancement s'il est le lancement en cours, pour que les écritures suivantes échouent aussitôt au lieu d'aller dans un tuyau fermé.
+- `read_signals` arrêté parce que personne n'écoute plus les signaux du clavier : les écritures en attente de ce lancement échouent aussi (plus rien ne lira leur réponse). Cas de l'arrêt de l'application seulement.
+- Programme qui finit avant « prêt », ou « prêt » trop tardif : les écritures confiées pendant l'attente échouent (`fail_generation` dans le fil de lecture, détachement dans `start`).
+- `SwiftSecureInput` : programme toujours tué et attendu après la réponse (il n'a plus rien à dire) ; seule la première ligne compte ; ligne bornée à 1 024 octets ; code de sortie ignoré, seule la ligne fait foi.
+
+**Écart signalé — `vox-clavier.swift` non modifié à cette étape** : la commande `type`, la frappe par morceaux, la garde de la saisie sécurisée et l'argument `secure-input` ne se prouvent qu'au niveau 3 (événements réels, saisie sécurisée réelle) ; les écrire ici ferait du code sans test rouge. Ils sont faits à l'étape 6, avec leurs tests. D'ici là, le vrai `vox-clavier` ignore les commandes `type` (il lit son entrée jusqu'à la fin sans l'interpréter) : une écriture réelle resterait sans réponse jusqu'au délai de 30 s ; rien n'est branché dans `app` avant l'étape 7. `SwiftSecureInput::vox_clavier()` n'est pas testé à la barrière (le vrai programme installe l'écoute du clavier) : prouvé au niveau 3 (`etat-lu`).
 
 ## Rapport de cohérence
 - Écarts trouvés : aucun.

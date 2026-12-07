@@ -2,6 +2,7 @@
 
 use crate::bounded_lines::{self, Line};
 use crate::keyboard::contract::KeyMessage;
+use crate::keyboard::link::{Generation, KeyboardLink};
 use crate::keyboard::translate::event_of;
 use application::ports::KeyboardSignal;
 use std::io::BufRead;
@@ -20,15 +21,33 @@ pub fn wait_ready(input: &mut impl BufRead) -> bool {
     false
 }
 
-/// Transmet chaque événement lu, dans l'ordre, puis `Stopped` à la fin du flux. S'arrête aussi si personne n'écoute.
-pub fn read_signals(mut input: impl BufRead, signals: &Sender<KeyboardSignal>) {
+/// Transmet chaque événement lu, dans l'ordre, puis `Stopped` à la fin du flux. Une réponse `typed` finit
+/// l'écriture qu'elle désigne, dans le lancement `generation`, et n'est jamais un événement. À la fin du flux, les
+/// écritures en attente du lancement échouent avant `Stopped`. S'arrête aussi si personne n'écoute : ses écritures en
+/// attente échouent alors aussi, car plus rien ne lira leur réponse.
+pub fn read_signals(
+    mut input: impl BufRead,
+    signals: &Sender<KeyboardSignal>,
+    link: &KeyboardLink,
+    generation: Generation,
+) {
     while let Some(line) = next_line(&mut input) {
-        if let Some(event) = line.as_ref().and_then(event_of)
-            && signals.send(KeyboardSignal::Event(event)).is_err()
-        {
-            return;
+        match line {
+            Some(KeyMessage::Typed { id, outcome }) => {
+                link.complete(generation, id, outcome.into())
+            }
+            Some(message) => {
+                if let Some(event) = event_of(&message)
+                    && signals.send(KeyboardSignal::Event(event)).is_err()
+                {
+                    link.fail_generation(generation);
+                    return;
+                }
+            }
+            None => {}
         }
     }
+    link.fail_generation(generation);
     // Personne n'écoute plus : l'arrêt n'a plus de destinataire, rien à faire.
     signals.send(KeyboardSignal::Stopped).ok();
 }

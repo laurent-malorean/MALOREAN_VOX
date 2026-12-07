@@ -1,6 +1,8 @@
-//! Messages de `vox-clavier` (sortie standard, une ligne JSON par message) : source unique du contrat, que le
-//! programme Swift suit. Les champs inconnus sont tolérés ; tout le reste doit avoir le bon type.
+//! Contrat de `vox-clavier`, source unique que le programme Swift suit : messages de sa sortie standard (une ligne
+//! JSON par message), commandes de son entrée standard (une ligne JSON par commande, UTF-8), réponse de
+//! `vox-clavier secure-input`. Les champs inconnus sont tolérés ; tout le reste doit avoir le bon type.
 
+use domain::writing::{SecureInput, WriteOutcome};
 use serde::{Deserialize, Serialize};
 
 /// Un message de `vox-clavier`.
@@ -11,6 +13,66 @@ pub enum KeyMessage {
     Ready,
     /// Un événement d'une touche.
     Key(KeyFields),
+    /// Réponse à une commande `type`, une par commande, dans l'ordre des commandes.
+    Typed {
+        /// Le numéro de la commande.
+        id: u64,
+        /// Le résultat de la frappe.
+        outcome: TypedOutcome,
+    },
+}
+
+/// Le résultat d'une frappe, tel que l'écrit `vox-clavier`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum TypedOutcome {
+    /// Le texte a été tapé en entier.
+    Written,
+    /// La saisie sécurisée a arrêté la frappe.
+    SecureInput,
+    /// Un événement n'a pas pu être créé.
+    Failed,
+}
+
+impl From<TypedOutcome> for WriteOutcome {
+    fn from(outcome: TypedOutcome) -> Self {
+        match outcome {
+            TypedOutcome::Written => Self::Written,
+            TypedOutcome::SecureInput => Self::SecureInput,
+            TypedOutcome::Failed => Self::Failed,
+        }
+    }
+}
+
+/// Une commande à `vox-clavier`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "lowercase")]
+pub enum KeyCommand {
+    /// Taper `text` tel quel.
+    Type {
+        /// Numéro de la commande, de 1 en montant ; repris par la réponse `typed`.
+        id: u64,
+        /// Le texte à taper.
+        text: String,
+    },
+}
+
+/// La réponse de `vox-clavier secure-input` : une ligne, puis fin du programme.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "kebab-case")]
+pub enum SecureInputMessage {
+    /// L'état de la saisie sécurisée.
+    SecureInput {
+        /// Vrai si la saisie sécurisée est active.
+        active: bool,
+    },
+}
+
+impl From<SecureInputMessage> for SecureInput {
+    fn from(message: SecureInputMessage) -> Self {
+        let SecureInputMessage::SecureInput { active } = message;
+        if active { Self::Active } else { Self::Inactive }
+    }
 }
 
 /// Les champs d'un événement d'une touche.

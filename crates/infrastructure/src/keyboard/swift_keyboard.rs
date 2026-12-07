@@ -2,7 +2,9 @@
 //! prêt, puis lit sa sortie sur un fil dédié. La fin de son entrée standard le fait quitter : il ne survit jamais à
 //! l'application.
 
+use crate::keyboard::link::KeyboardLink;
 use crate::keyboard::reader::{read_signals, wait_ready};
+use crate::keyboard::swift_text_writer::SwiftTextWriter;
 use application::ports::{KeyboardEvents, KeyboardSignal, KeyboardUnavailable};
 use std::ffi::OsString;
 use std::io::BufReader;
@@ -26,6 +28,7 @@ pub struct SwiftKeyboard {
     args: Vec<OsString>,
     ready_timeout: Duration,
     child: Option<Child>,
+    link: KeyboardLink,
 }
 
 impl SwiftKeyboard {
@@ -40,6 +43,7 @@ impl SwiftKeyboard {
             args: args.into_iter().map(Into::into).collect(),
             ready_timeout: READY_TIMEOUT,
             child: None,
+            link: KeyboardLink::default(),
         }
     }
 
@@ -56,18 +60,26 @@ impl SwiftKeyboard {
         self
     }
 
+    /// L'écrivain qui passe par le programme de cette écoute (à prendre avant de donner l'écoute à son cas
+    /// d'usage).
+    #[must_use]
+    pub fn text_writer(&self) -> SwiftTextWriter {
+        SwiftTextWriter::with_link(self.link.clone())
+    }
+
     /// Identifiant du programme en cours, s'il y en a un.
     #[must_use]
     pub fn process_id(&self) -> Option<u32> {
         self.child.as_ref().map(Child::id)
     }
 
-    /// Ferme l'entrée du programme en cours, attend sa fin au plus `EXIT_TIMEOUT`, puis l'arrête de force.
+    /// Détache l'entrée du programme en cours (son fil d'envoi la ferme), attend sa fin au plus `EXIT_TIMEOUT`, puis
+    /// l'arrête de force.
     fn stop(&mut self) {
+        self.link.detach();
         let Some(mut child) = self.child.take() else {
             return;
         };
-        drop(child.stdin.take());
         let mut waited = Duration::ZERO;
         while waited < EXIT_TIMEOUT {
             if !matches!(child.try_wait(), Ok(None)) {
@@ -95,19 +107,24 @@ impl KeyboardEvents for SwiftKeyboard {
             .stdout(Stdio::piped())
             .spawn()
             .map_err(|_| KeyboardUnavailable)?;
-        let Some(stdout) = child.stdout.take() else {
+        let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
             kill(&mut child);
             return Err(KeyboardUnavailable);
         };
+        let link = self.link.clone();
+        let generation = self.link.attach(stdin);
         let (ready_sender, ready) = channel();
         let (sender, signals) = channel();
         thread::spawn(move || {
             let mut output = BufReader::new(stdout);
             if wait_ready(&mut output) && ready_sender.send(()).is_ok() {
-                read_signals(output, &sender);
+                read_signals(output, &sender, &link, generation);
+            } else {
+                link.fail_generation(generation);
             }
         });
         if ready.recv_timeout(self.ready_timeout).is_err() {
+            self.link.detach();
             kill(&mut child);
             return Err(KeyboardUnavailable);
         }

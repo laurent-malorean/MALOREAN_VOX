@@ -2,13 +2,21 @@
 
 use application::ports::KeyboardSignal;
 use domain::shortcut::{DEFAULT_SHORTCUT, Recognition, ShortcutDetector};
+use infrastructure::keyboard::link::KeyboardLink;
 use infrastructure::keyboard::reader::{read_signals, wait_ready};
-use std::io::Cursor;
-use std::sync::mpsc::channel;
+use std::io::{BufRead, Cursor};
+use std::sync::mpsc::{Sender, channel};
 
 const PRESS_CMD_RIGHT: &str = r#"{"type":"key","action":"down","code":54,"character":null,"flags":["cmd-right"],"time_ns":1000000000}"#;
 const RELEASE_CMD_RIGHT: &str =
     r#"{"type":"key","action":"up","code":54,"character":null,"flags":[],"time_ns":1100000000}"#;
+
+/// Lit les signaux d'un lancement relié à aucun écrivain.
+fn read_unlinked(input: impl BufRead, sender: &Sender<KeyboardSignal>) {
+    let link = KeyboardLink::default();
+    let generation = link.attach(std::io::sink());
+    read_signals(input, sender, &link, generation);
+}
 
 /// Chaque champ d'un message valide, remplacé tour à tour par une valeur du mauvais type.
 fn lines_with_a_wrong_field() -> Vec<String> {
@@ -58,7 +66,7 @@ fn illegible_lines() -> Vec<String> {
 
 fn signals_of(text: &str) -> Vec<KeyboardSignal> {
     let (sender, receiver) = channel();
-    read_signals(Cursor::new(text.as_bytes().to_vec()), &sender);
+    read_unlinked(Cursor::new(text.as_bytes().to_vec()), &sender);
     drop(sender);
     receiver.into_iter().collect()
 }
@@ -106,7 +114,7 @@ fn a_line_that_is_not_utf8_is_ignored() {
     let mut bytes = vec![0xff, 0xfe, b'\n'];
     bytes.extend_from_slice(PRESS_CMD_RIGHT.as_bytes());
     let (sender, receiver) = channel();
-    read_signals(Cursor::new(bytes), &sender);
+    read_unlinked(Cursor::new(bytes), &sender);
     drop(sender);
     let signals: Vec<_> = receiver.into_iter().collect();
     assert_eq!(signals.len(), 2, "{signals:?}");
@@ -118,7 +126,7 @@ fn ready_is_awaited_before_the_events() {
     let mut input = Cursor::new(text.into_bytes());
     assert!(wait_ready(&mut input));
     let (sender, receiver) = channel();
-    read_signals(input, &sender);
+    read_unlinked(input, &sender);
     drop(sender);
     assert_eq!(receiver.into_iter().count(), 2);
 }
@@ -147,7 +155,7 @@ fn reading_stops_when_nobody_listens() {
     let (sender, receiver) = channel();
     drop(receiver);
     let mut input = Cursor::new(text.into_bytes());
-    read_signals(&mut input, &sender);
+    read_unlinked(&mut input, &sender);
     assert_eq!(
         input.position(),
         PRESS_CMD_RIGHT.len() as u64 + 1,
@@ -182,5 +190,68 @@ fn a_line_of_exactly_the_limit_is_read_and_one_byte_more_is_not() {
         signals_of(&padded(1_025)),
         vec![KeyboardSignal::Stopped],
         "1 025 octets : ignorée"
+    );
+}
+
+#[test]
+fn a_typed_reply_completes_its_writing_and_never_reaches_the_shortcut() {
+    let link = KeyboardLink::default();
+    let (input, _received) = crate::support::channel_input();
+    let generation = link.attach(input);
+    let (writing, writing_outcome) = crate::support::done();
+    link.type_text("Bonjour. ", writing);
+    let text = format!(
+        "{PRESS_CMD_RIGHT}\n{{\"type\":\"typed\",\"id\":1,\"outcome\":\"secure-input\"}}\n{RELEASE_CMD_RIGHT}\n"
+    );
+    let (sender, receiver) = channel();
+    read_signals(Cursor::new(text.into_bytes()), &sender, &link, generation);
+    drop(sender);
+    let signals: Vec<_> = receiver.into_iter().collect();
+    assert_eq!(
+        signals.len(),
+        3,
+        "deux événements puis l'arrêt : {signals:?}"
+    );
+    assert_eq!(
+        crate::support::outcome(&writing_outcome),
+        domain::writing::WriteOutcome::SecureInput
+    );
+}
+
+#[test]
+fn the_end_of_the_lines_fails_the_pending_writings_before_stopping() {
+    let link = KeyboardLink::default();
+    let (input, _received) = crate::support::channel_input();
+    let generation = link.attach(input);
+    let (writing, writing_outcome) = crate::support::done();
+    link.type_text("Bonjour. ", writing);
+    let (sender, receiver) = channel();
+    read_signals(Cursor::new(Vec::new()), &sender, &link, generation);
+    assert_eq!(
+        writing_outcome.try_recv(),
+        Ok(domain::writing::WriteOutcome::Failed),
+        "l'échec est rendu avant que `read_signals` ne rende la main"
+    );
+    assert_eq!(receiver.try_recv(), Ok(KeyboardSignal::Stopped));
+}
+
+#[test]
+fn reading_stopped_because_nobody_listens_fails_the_pending_writings() {
+    let link = KeyboardLink::default();
+    let (input, _received) = crate::support::channel_input();
+    let generation = link.attach(input);
+    let (writing, writing_outcome) = crate::support::done();
+    link.type_text("Bonjour. ", writing);
+    let (sender, receiver) = channel();
+    drop(receiver);
+    read_signals(
+        Cursor::new(format!("{PRESS_CMD_RIGHT}\n").into_bytes()),
+        &sender,
+        &link,
+        generation,
+    );
+    assert_eq!(
+        writing_outcome.try_recv(),
+        Ok(domain::writing::WriteOutcome::Failed)
     );
 }
