@@ -221,7 +221,7 @@
 
 Étape 1 (domaine : réglages), faite par le développeur le 07/12/2026. Tests : `crates/domain/tests/reglages/` (`lecture.rs`, `langue.rs`, `micros.rs`, `lancement.rs`, `mise_de_cote.rs`, `proprietes.rs`). Code : `crates/domain/src/settings.rs`.
 
-Rouge vu : la barrière de commit refuse un test rouge ; test et code sont donc commités ensemble (commit `feat(domain): ...` de l'étape 1). Le rouge a été vu avant le code en deux temps : d'abord la compilation (types absents : `unresolved imports domain::settings::LoadedSettings, SettingsRead, StoredFields…`, `no associated function or constant named FALLBACK`), puis, sur une ébauche aux corps vides, 41 tests sur 45 en échec d'assertion, par exemple :
+Rouge vu : la barrière de commit refuse un test rouge ; test et code sont donc commités ensemble (commit `7a3d92d`, « feat(domain): decide the settings read from the settings file… »). Le rouge a été vu avant le code en deux temps : d'abord la compilation (types absents : `unresolved imports domain::settings::LoadedSettings, SettingsRead, StoredFields…`, `no associated function or constant named FALLBACK`), puis, sur une ébauche aux corps vides, 41 tests sur 45 en échec d'assertion, par exemple :
 - `reglages.appliquer.valeurs-par-defaut` : `left: Kept, right: Missing` ;
 - `reglages.appliquer.champ-inconnu-garde` : `left: Off, right: On` ;
 - `reglages.lire-un-fichier-illisible.abime` : `left: Kept, right: SetAside` (décision) et `left: "", right: "reglages.illisible-20261207-140305"` (nom) ;
@@ -232,6 +232,8 @@ Rouge vu : la barrière de commit refuse un test rouge ; test et code sont donc 
 - `reglages.choisir-la-langue-de-dictee.identifiant-casse-differente` : `left: Off, right: On` ;
 - `reglages.lancer-a-l-ouverture-de-session.defaut` : rouge à la compilation seulement (`unresolved imports LaunchAtLogin, LoginItemStatus`) ; sur l'ébauche, qui rendait déjà « non inscrit », il passait ; le test voisin `only_a_registered_application_launches_at_login` échouait (`left: Off, right: On`).
 Un test de langue avait une donnée fausse (`pt-AO` : `pt-PT` est bien la région de la langue) ; corrigé en `es-MX` → `es-CL`, conforme à l'ontologie.
+
+Les graines `proptest` nées de l'ébauche rouge (fichier `crates/domain/tests/proptest-regressions/proprietes.txt`) n'ont pas été gardées : elles ne décrivaient que l'ébauche, et ce nom de fichier est aussi ajouté par la branche `icone-et-menu` (conflit d'ajout à la fusion).
 
 Mutation des lignes changées (`cargo mutants --package domain --in-diff`, diff de `crates/domain/src/settings.rs`) : 39 mutants, 32 détectés, 7 non compilables, aucun survivant.
 
