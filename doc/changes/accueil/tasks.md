@@ -90,7 +90,10 @@
   - [x] Textes : douze clés de l'accueil et titres de fenêtre des six langues, phrases à paramètres (interface.parler-la-langue-du-mac.accueil-dans-les-six-langues) : rouge → vert → nettoyage
   - [x] Présentation sans fenêtre : `welcome_texts`, conclusion avec `shortcut_label` (interface.parler-la-langue-du-mac.conclusion-avec-le-raccourci, .conclusion-comme-les-reglages), `welcome_announcements`, `focus_after_show`, frappes de la dictée, ⌘W, huit identifiants : rouge → vert → nettoyage
   - [x] Fenêtre et affichage AppKit (partie 3) : accueil.guider.sans-bouton-par-defaut, .sans-bouton-si-tout-accorde, .micro-refuse-a-la-demande, .frappe-de-la-dictee, .cmd-w-ferme, .focus-apres-mise-a-jour, .lu-par-l-accessibilite, .premier-plan-a-l-ouverture, accueil.suivre.ferme-pendant-le-suivi, .mise-a-jour-sans-premier-plan, accueil.conclure.ferme-par-l-utilisateur, reglages.rouvrir-l-accueil.double-clic, .deja-ouvert : rouge → vert → nettoyage
-- [ ] Étape 8 — Assemblage et bout en bout
+- [ ] Étape 8 — Assemblage et bout en bout (code et tests écrits ; tests du niveau 4 à jouer par le lanceur autorisé)
+  - [x] Fusion de `origin/reglages` (45298ce) et mise en commun de ⌘W et du filtre des frappes de la dictée
+  - [x] `AppKitDisplay::open_welcome` → `WelcomeRequests::open`, fil de l'accueil dans `app::main` : rouge → vert → nettoyage
+  - [ ] Tests du niveau 4 de l'accueil joués verts par le lanceur de tests (autorisations accessibilité et micro)
 
 ### Critères restants (un par critère, étape prévue)
 
@@ -104,11 +107,11 @@
 - [x] accueil.nouvelle-version.retenir-arret-brutal (étape 5 ou 7) : rouge → vert → nettoyage
 - [x] accueil.nouvelle-version.valeur-mal-formee-remplacee (étape 5 ou 7) : rouge → vert → nettoyage
 - [x] accueil.nouvelle-version.champ-casse-differente (étape 5 ou 7) : rouge → vert → nettoyage
-- [ ] accueil.guider.sans-bouton-si-tout-accorde (étape 8) : rouge → vert → nettoyage
-- [ ] accueil.guider.titre (étape 8) : rouge → vert → nettoyage
-- [ ] accueil.guider.lu-par-l-accessibilite (étape 8) : rouge → vert → nettoyage
+- [ ] accueil.guider.sans-bouton-si-tout-accorde (étape 8) : test écrit, rouge vu (autorisations), vert à voir par le lanceur
+- [ ] accueil.guider.titre (étape 8) : test écrit, rouge vu (autorisations), vert à voir par le lanceur
+- [ ] accueil.guider.lu-par-l-accessibilite (étape 8) : test écrit, rouge vu (autorisations), vert à voir par le lanceur
 - [x] accueil.guider.ouverture-des-reglages-systeme-en-echec (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] accueil.guider.cmd-w-ferme (étape 8) : rouge → vert → nettoyage
+- [ ] accueil.guider.cmd-w-ferme (étape 8) : test écrit, rouge vu (autorisations), vert à voir par le lanceur
 - [x] accueil.guider.accessibilite-sans-autre-demande (étape 2 à 4) : rouge → vert → nettoyage
 - [x] accueil.guider.reponse-micro-accueil-ferme (étape 2 à 4) : rouge → vert → nettoyage
 - [x] accueil.guider.frappe-de-la-dictee (étape 5 ou 7) : rouge → vert → nettoyage
@@ -119,22 +122,22 @@
 - [x] accueil.suivre.rouvert-a-jour (étape 2 à 4) : rouge → vert → nettoyage
 - [x] accueil.suivre.mise-a-jour-sans-premier-plan (étape 2 à 4 / 5 ou 7) : rouge → vert → nettoyage
 - [x] accueil.conclure.reste-ouvert (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] accueil.conclure.deja-pret-bout-en-bout (étape 8) : rouge → vert → nettoyage
+- [ ] accueil.conclure.deja-pret-bout-en-bout (étape 8) : test écrit, rouge vu (autorisations), vert à voir par le lanceur
 - [x] accueil.conclure.raccourci-change-accueil-ouvert (étape 2 à 4) : rouge → vert → nettoyage
 - [x] accueil.conclure.raccourci-du-fichier-refuse (étape 2 à 4) : rouge → vert → nettoyage
 - [x] accueil.conclure.raccourci-en-attente (étape 2 à 4) : rouge → vert → nettoyage
 - [x] accueil.conclure.ferme-par-l-utilisateur (étape 2 à 4) : rouge → vert → nettoyage
 - [x] reglages.rouvrir-l-accueil.bouton (étape 2 à 4) : rouge → vert → nettoyage
 - [x] reglages.rouvrir-l-accueil.pendant-la-dictee (étape 2 à 4) : rouge → vert → nettoyage
-- [ ] reglages.rouvrir-l-accueil.double-clic (étape 8) : rouge → vert → nettoyage
-- [ ] reglages.rouvrir-l-accueil.deja-ouvert (étape 8) : rouge → vert → nettoyage
-- [ ] reglages.rouvrir-l-accueil.au-clavier (étape 8) : rouge → vert → nettoyage
+- [ ] reglages.rouvrir-l-accueil.double-clic (étape 8) : test écrit, rouge vu (autorisations), vert à voir par le lanceur
+- [ ] reglages.rouvrir-l-accueil.deja-ouvert (étape 8) : test écrit, rouge vu (autorisations), vert à voir par le lanceur
+- [ ] reglages.rouvrir-l-accueil.au-clavier (étape 8) : test écrit, rouge vu (autorisations), vert à voir par le lanceur
 - [x] reglages.rouvrir-l-accueil.pendant-l-attente-d-un-geste (étape 2 à 4) : rouge → vert → nettoyage
 - [x] reglages.rouvrir-l-accueil.sans-autorisation (étape 2 à 4) : rouge → vert → nettoyage
 - [x] reglages.rouvrir-l-accueil.nouvelle-version-rouverte (étape 2 à 4) : rouge → vert → nettoyage
 - [x] interface.parler-la-langue-du-mac.accueil-dans-les-six-langues (étape 7) : rouge → vert → nettoyage
 - [x] interface.parler-la-langue-du-mac.conclusion-avec-le-raccourci (étape 7) : rouge → vert → nettoyage
-- [ ] interface.parler-la-langue-du-mac.accueil-en-italien (étape 8) : rouge → vert → nettoyage
+- [ ] interface.parler-la-langue-du-mac.accueil-en-italien (étape 8) : test écrit, rouge vu (autorisations), vert à voir par le lanceur
 - [x] interface.parler-la-langue-du-mac.conclusion-comme-les-reglages (étape 7) : rouge → vert → nettoyage
 - [ ] Suite complète, couverture, mutation au-dessus des seuils (fin de fonction)
 
@@ -444,6 +447,42 @@ Commits : textes `6d1668c` (`feat(macos): add the twelve welcome texts and param
 - `.config/nextest.toml` : les deux tests de premier plan rejoignent le groupe `mac` (un seul à la fois), comme les tests de bout en bout.
 - Le test « mise à jour d'un accueil jamais ouvert » attend 5 s qu'aucune fenêtre n'apparaisse (attente bornée).
 - Noms à reporter dans l'ontologie (« Accueil ») : `WelcomeTexts`, `welcome_texts`, `button_text`, `conclusion_text`, `ButtonRow`, `FocusChange`, `focus_after_show`, `Announcement`, `welcome_announcements`, `is_dictation_keystroke`, `is_close_key`, `Phrase::{ConclusionTap, ConclusionPress}`, `WelcomeWindow::element`, `AppKitWelcomeDisplay::window`.
+
+### Étape 8 — Assemblage et bout en bout
+
+Faite le 07/12/2026 par le développeur, en trois commits.
+
+Fusion de `origin/reglages` (45298ce : étapes 10 à 12 des Réglages, assemblage de `app::main`, tests du niveau 4 des Réglages, commandes de `vox-pilote`), commit `f0bb18b`. Conflits résolus en gardant les deux côtés : textes et catalogues (douze clés de l'accueil et vingt-deux des Réglages, `ALL` à 57), identifiants d'accessibilité (`ALL` à 30), `settings_presentation.rs` pris de `reglages` (le `shortcut_label` y est identique), `display.rs` (`AppKitSettingsDisplay` et `AppKitWelcomeDisplay`), ontologie (codes de `reglages` pour « Raccourci de dictée » et « Réglages », le reste de l'accueil), spécification régénérée. Complété sans changer de comportement : `SettingsPorts::welcome` dans l'assemblage et le banc des Réglages ; les tests AppKit des Réglages comparent `ShortcutInput` par motif (il n'a plus `PartialEq` depuis `StartListening`).
+
+Mise en commun, commit `00513ec` (remaniement, tests existants verts) : nouveau module `macos::key_events` (`is_dictation_keystroke`, `is_from_dictation`, `key_flags`) employé par les deux fenêtres ; ⌘W de l'accueil par `standard_key_action(…) == Some(StandardKeyAction::Close)` ; `welcome_presentation::is_close_key` retiré, son test garde les mêmes cas, joués sur `standard_key_action`.
+
+Assemblage et bout en bout, commit `35868d7` (tests et code ensemble, la barrière refusant un test rouge) :
+- `AppKitDisplay::new` reçoit la file de l'accueil ; `open_welcome` y pose une ouverture. Rouge vu avant le code (corps vide) : `left: Err(Timeout)`, `right: Ok(Open)` (`crates/macos/tests/appkit/affichage.rs`, test qui remplace « l'ouverture ne change rien », comportement retiré).
+- `app::main` : file de l'accueil, `AppKitWelcomeDisplay`, `SettingsPorts::welcome` relié, `Welcome::launch` puis `Welcome::run` sur son fil, avant le fil du raccourci ; la mise en route provisoire de l'écoute du clavier est retirée (l'accueil seul la demande).
+- `vox-pilote` : commande `elements` (rôle, identifiant, nom de chaque élément, dans l'ordre de lecture) et `cliquer <x> <y> <fois> <intervalle-ms>`.
+- Tests du niveau 4 : `crates/infrastructure/tests/mac/accueil.rs`, marqués `#[ignore = "mac: …"]`, dossier des réglages temporaire par `MALOREAN_VOX_DOSSIER_REGLAGES`, lancement à l'ouverture de session en mémoire (application d'essai). Aides des Réglages (`open_settings`, `click_on`, `windows`…) rendues `pub(crate)` dans `reglages.rs`.
+
+| Critère | État | Prouvé par | Rouge vu |
+|---|---|---|---|
+| accueil.guider.titre | test écrit, vert à voir par le lanceur | mac/accueil.rs | contrôle des autorisations : `left: {"accessibilite": false, "micro": "accordee"}` |
+| accueil.guider.sans-bouton-si-tout-accorde | partie 4 écrite, vert à voir | mac/accueil.rs | idem |
+| accueil.guider.lu-par-l-accessibilite | partie 4 écrite (ordre de lecture, aucun nom vide), vert à voir | mac/accueil.rs | idem |
+| accueil.conclure.deja-pret-bout-en-bout | test écrit, vert à voir | mac/accueil.rs | idem |
+| accueil.guider.cmd-w-ferme | partie 4 écrite, vert à voir | mac/accueil.rs | idem |
+| reglages.rouvrir-l-accueil.double-clic | partie 4 écrite (deux clics à 100 ms), vert à voir | mac/accueil.rs | idem |
+| reglages.rouvrir-l-accueil.deja-ouvert | partie 4 écrite, vert à voir | mac/accueil.rs | idem |
+| reglages.rouvrir-l-accueil.au-clavier | test écrit, vert à voir | mac/accueil.rs | idem |
+| interface.parler-la-langue-du-mac.accueil-en-italien | test écrit, vert à voir | mac/accueil.rs | idem |
+
+Lancement unique des neuf tests du niveau 4 : par le lanceur, refusé (« autorisation accessibilité non accordée ; l'autoriser une fois : scripts/lanceur-de-tests.sh --installer ») ; hors du lanceur, 9 échecs sur 9 au contrôle des autorisations de `App::launch`, comme attendu. Le rouge « métier » de ces tests (accueil absent avant l'assemblage) n'a donc pas été vu : à voir au premier passage du lanceur autorisé (`scripts/ci.sh --fonction`).
+
+Couverture (barrière) : code métier, lignes 99,4 %, branches 96,8 % ; reste du code, lignes 97,1 %, branches 85,6 %. Mutation : aucun code métier changé (`crates/domain` et `crates/application` inchangés hors fusion), pas de passage.
+
+Écarts et points ouverts :
+- Tests du niveau 4 non joués verts : le lanceur n'a ni l'autorisation accessibilité ni l'autorisation micro. Les critères restent non cochés.
+- `reglages.rouvrir-l-accueil.double-clic` : si l'accueil apparaît en moins de 100 ms devant le bouton, le second clic tombe dans l'accueil (sans bouton, tout étant accordé) ; le test reste juste (une seule fenêtre), mais ne prouve alors pas le second clic sur le bouton, déjà prouvé au niveau 3.
+- La lecture « aucun nom vide » compte les boutons de la barre de titre (fermer, réduire, agrandir), nommés par macOS ; à revoir si macOS en laisse un sans description.
+- Noms à reporter dans l'ontologie (« Accueil ») : `key_events` (`is_dictation_keystroke`, `is_from_dictation`, `key_flags`), `AppKitDisplay::new` (file de l'accueil) ; à retirer : `welcome_presentation::is_dictation_keystroke`, `is_close_key`. Outil de test : commandes `elements` et `cliquer … <fois> <intervalle-ms>` de `vox-pilote`, `AxElement`.
 
 ## Rapport de cohérence
 - Écarts trouvés :
