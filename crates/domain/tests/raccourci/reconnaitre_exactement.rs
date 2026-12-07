@@ -192,6 +192,17 @@ fn a_modifier_set_contains_only_what_was_added() {
             .unsided(),
         set.with(Modifier::Command)
     );
+    assert!(set.with(Modifier::Option).contains(Modifier::Option));
+}
+
+#[test]
+fn both_sides_of_a_modifier_count_once_in_a_combination() {
+    let mut keyboard = Keyboard::new(control_shift_d());
+    keyboard.press_modifier(CONTROL_LEFT, 900);
+    keyboard.press_modifier(CONTROL_RIGHT, 920);
+    keyboard.press_modifier(SHIFT_LEFT, 950);
+    keyboard.press_modifier(SHIFT_LEFT, 960);
+    assert_eq!(keyboard.press(letter('d'), 1_000), Recognition::Toggle);
 }
 
 fn any_key() -> impl Strategy<Value = Key> {

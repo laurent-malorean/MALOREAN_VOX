@@ -118,8 +118,11 @@ fn release_of_a_key_pressed_before_the_tap_does_not_interrupt_it() {
     let mut keyboard = default_keyboard();
     keyboard.press(letter('a'), 980);
     keyboard.press_modifier(CMD_RIGHT, 1_000);
-    keyboard.release(letter('a'), 1_030);
-    keyboard.release_modifier(CMD_RIGHT, 1_100);
+    assert_eq!(keyboard.release(letter('a'), 1_030), Recognition::Nothing);
+    assert_eq!(
+        keyboard.release_modifier(CMD_RIGHT, 1_100),
+        Recognition::Toggle
+    );
     assert_eq!(keyboard.toggles(), 1);
 }
 

@@ -128,48 +128,51 @@ impl TapDetector {
 /// modificateurs, jamais à une répétition (règle `raccourci.une-pression-une-bascule`).
 #[derive(Debug)]
 pub struct ShortcutDetector {
-    shortcut: DictationShortcut,
-    tap: Option<TapDetector>,
+    detector: Detector,
+}
+
+#[derive(Debug)]
+enum Detector {
+    Tap(TapDetector),
+    Press { key: Key, modifiers: Modifiers },
 }
 
 impl ShortcutDetector {
     /// Un détecteur du raccourci `shortcut`.
     #[must_use]
     pub const fn new(shortcut: DictationShortcut) -> Self {
-        let tap = match shortcut {
-            DictationShortcut::Tap(tap) => Some(TapDetector::new(tap)),
-            _ => None,
+        let detector = match shortcut {
+            DictationShortcut::Tap(tap) => Detector::Tap(TapDetector::new(tap)),
+            DictationShortcut::FunctionKey { key, modifiers } => Detector::Press {
+                key: Key::Function(key),
+                modifiers,
+            },
+            DictationShortcut::Combination { key, modifiers } => Detector::Press {
+                key: key.key(),
+                modifiers,
+            },
         };
-        Self { shortcut, tap }
+        Self { detector }
     }
 
     /// Ce que donne `event`.
     pub fn on_event(&mut self, event: &KeyboardEvent) -> Recognition {
-        if let Some(tap) = &mut self.tap {
-            return tap.on_event(event);
-        }
-        let key = match self.shortcut {
-            DictationShortcut::FunctionKey { key, modifiers } => {
-                Some((Key::Function(key), modifiers))
-            }
-            DictationShortcut::Combination { key, modifiers } => Some((key.key(), modifiers)),
-            DictationShortcut::Tap(_) => None,
-        };
-        match key {
-            Some((key, modifiers))
+        match &mut self.detector {
+            Detector::Tap(tap) => tap.on_event(event),
+            Detector::Press { key, modifiers }
                 if event.action == KeyAction::Press
-                    && event.key == key
-                    && event.modifiers.unsided() == modifiers =>
+                    && event.key == *key
+                    && event.modifiers.unsided() == *modifiers =>
             {
                 Recognition::Toggle
             }
-            _ => Recognition::Nothing,
+            Detector::Press { .. } => Recognition::Nothing,
         }
     }
 
     /// Oublie une pression vue avant un arrêt de l'écoute du clavier.
     pub const fn reset(&mut self) {
-        if let Some(tap) = &mut self.tap {
+        if let Detector::Tap(tap) = &mut self.detector {
             tap.reset();
         }
     }

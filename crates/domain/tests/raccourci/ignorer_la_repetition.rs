@@ -104,3 +104,10 @@ fn f5_toggles_on_press_without_waiting_for_release() {
     assert_eq!(keyboard.press(f(5), 1_000), Recognition::Toggle);
     assert_eq!(keyboard.toggles(), 1);
 }
+
+#[test]
+fn reset_of_a_function_key_detector_keeps_it_recognizing_presses() {
+    let mut keyboard = Keyboard::new(f5_shortcut());
+    keyboard.reset();
+    assert_eq!(keyboard.press(f(5), 1_000), Recognition::Toggle);
+}
