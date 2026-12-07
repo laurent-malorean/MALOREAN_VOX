@@ -1,7 +1,7 @@
 //! Le cadre de la première fenêtre ordinaire (couche 0) de l'application au premier plan, lu dans la liste des
 //! fenêtres de macOS. Seuls le numéro du processus, la couche et le cadre sont lus : aucune autorisation n'est
 //! demandée (le nom des fenêtres, seul protégé, n'est pas lu).
-// exception: unsafe_code — liste des fenêtres de Core Graphics vue comme un tableau de Foundation (passerelle sans copie d'Apple) â revoir: 2027-03-01
+// exception: unsafe_code — liste des fenêtres de Core Graphics vue comme un tableau de Foundation (passerelle sans copie d'Apple) — revoir: 2027-03-01
 #![expect(unsafe_code, reason = "passerelle entre Core Foundation et Foundation")]
 
 use crate::panel_layout::{Rect, ScreenFrame, from_top_left};
