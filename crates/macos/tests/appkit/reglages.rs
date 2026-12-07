@@ -4,7 +4,7 @@
 //! et technical-plan.md, étape 10.
 
 use crate::reglages_faux::{Rig, microphone, read};
-use crate::support::{find, french, pump_until};
+use crate::support::{find, french, pump_turns, pump_until};
 use crate::{Case, test};
 use application::dictation_requests::{DictationInput, DictationRequests};
 use application::ports::{
@@ -705,7 +705,7 @@ fn a_closed_window_shows_nothing(mtm: MainThreadMarker) {
     window.close();
 
     rig.display.show_save_failed(SettingsControl::Language);
-    assert!(pump_until(|| true));
+    pump_turns(20);
 
     assert_eq!(zone(&window, MessageZone::Language), "");
     assert!(!window.isVisible());
@@ -929,7 +929,7 @@ fn before_being_attached_the_settings_open_nothing(mtm: MainThreadMarker) {
     display.open(mtm);
     display.show_save_failed(SettingsControl::Beeps);
 
-    assert!(pump_until(|| true));
+    pump_turns(20);
     assert!(
         display.window(mtm).is_none(),
         "aucune fenêtre sans ce qu'il faut pour la créer"
