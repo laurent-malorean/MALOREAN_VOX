@@ -659,8 +659,8 @@ fn a_two_megabyte_file_is_set_aside_and_the_icon_appears_within_two_seconds() {
         })
         .collect();
     // L'application écrit ensuite d'elle-même, dans un nouveau `settings.json`, « déjà autorisé » (l'autorisation
-    // accessibilité du lanceur de tests est accordée) et rien d'autre : les valeurs par défaut s'appliquent. Le fichier
-    // mis de côté, lui, n'est jamais réécrit.
+    // accessibilité du lanceur de tests est accordée) avec tous les réglages, aux valeurs par défaut. Le fichier mis de
+    // côté, lui, n'est jamais réécrit.
     let (aside, rest): (Vec<_>, Vec<_>) = entries
         .iter()
         .partition(|name| name.starts_with("reglages.illisible-"));
@@ -675,8 +675,8 @@ fn a_two_megabyte_file_is_set_aside_and_the_icon_appears_within_two_seconds() {
                 &std::fs::read(dir.join(SETTINGS_FILE_NAME)).expect("nouveau fichier lisible")
             )
             .expect("nouveau fichier en JSON"),
-            serde_json::json!({"accessibility_granted_before": true}),
-            "seul « déjà autorisé » y est écrit, aucun réglage"
+            serde_json::json!({"accessibility_granted_before": true, "beeps": false}),
+            "« déjà autorisé » et les valeurs par défaut (bips désactivés), non ceux du fichier mis de côté"
         );
     }
     let entries = aside;

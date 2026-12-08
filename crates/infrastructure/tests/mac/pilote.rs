@@ -207,11 +207,46 @@ impl MenuEntry {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub(crate) struct AxElement {
     pub(crate) role: Option<String>,
+    /// Le sous-rôle (`AXCloseButton`, `AXMinimizeButton`… pour les boutons de la barre de titre) ; aucun s'il n'en a pas.
+    #[serde(rename = "sous_role")]
+    pub(crate) subrole: Option<String>,
+    /// La profondeur sous l'élément lu (0 : ses enfants directs).
+    #[serde(rename = "profondeur")]
+    pub(crate) depth: usize,
     #[serde(rename = "identifiant")]
     pub(crate) id: Option<String>,
     /// Titre, sinon description, sinon valeur texte ; vide s'il n'en a aucun.
     #[serde(rename = "nom")]
     pub(crate) name: String,
+}
+
+impl AxElement {
+    /// Vrai si le sous-rôle est celui d'un bouton de la barre de titre que macOS dessine (fermer, réduire, agrandir).
+    fn is_title_bar_button(&self) -> bool {
+        matches!(
+            self.subrole.as_deref(),
+            Some("AXCloseButton" | "AXMinimizeButton" | "AXZoomButton" | "AXFullScreenButton")
+        )
+    }
+}
+
+/// Les éléments qui appartiennent à la fenêtre de l'application : sans les boutons de la barre de titre que macOS
+/// dessine ni ce qu'ils contiennent (macOS 26 : un groupe sans nom dans le bouton d'agrandissement), que
+/// l'accessibilité ne nomme pas et que l'application ne maîtrise pas.
+pub(crate) fn own_elements(elements: &[AxElement]) -> Vec<&AxElement> {
+    let mut own = Vec::new();
+    // Profondeur du dernier bouton de barre de titre : ce qui le suit, plus profond, est à lui.
+    let mut chrome_depth: Option<usize> = None;
+    for element in elements {
+        if chrome_depth.is_some_and(|depth| element.depth > depth) {
+            continue;
+        }
+        chrome_depth = element.is_title_bar_button().then_some(element.depth);
+        if chrome_depth.is_none() {
+            own.push(element);
+        }
+    }
+    own
 }
 
 /// Vrai si le processus `pid` tourne encore.

@@ -182,6 +182,8 @@ func named(_ element: AXUIElement, depth: Int = 0) -> [[String: Any]] {
         let name = candidates.compactMap { $0 }.first { !$0.isEmpty } ?? ""
         let entry: [String: Any] = [
             "role": text(child, kAXRoleAttribute) ?? NSNull(),
+            "sous_role": text(child, kAXSubroleAttribute) ?? NSNull(),
+            "profondeur": depth,
             "identifiant": text(child, "AXIdentifier") ?? NSNull(),
             "nom": name,
         ]
