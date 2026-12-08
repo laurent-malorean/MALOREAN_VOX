@@ -16,8 +16,8 @@ use crate::key_events::{is_from_dictation, key_flags};
 use crate::listening_panel::announce;
 use crate::main_thread::post;
 use crate::permission_presentation::{
-    BadgeTint, ButtonRow, FocusChange, badge_look, focus_after_show, section_announcements,
-    sentence_text,
+    BadgeTint, ButtonRow, FocusChange, badge_look, focus_after_show, sentence_text,
+    settings_announcements,
 };
 use crate::settings_presentation::{
     MessageZone, StandardKeyAction, launch_at_login_notice_text, message_zone, microphone_label,
@@ -447,15 +447,14 @@ impl SettingsWindow {
                 notify(button, unsafe { NSAccessibilityTitleChangedNotification });
             }
         }
-        if previous.is_some() && !self.welcome_is_visible() {
-            for row in section_announcements(previous.as_ref(), section) {
-                let sentence = &self.permission_row(row).sentence;
-                notify(sentence, unsafe { NSAccessibilityValueChangedNotification });
-                announce(
-                    self.mtm(),
-                    &NSString::from_str(ivars.texts.get(sentence_text(row, row.state(section)))),
-                );
-            }
+        let welcome_visible = self.welcome_is_visible();
+        for row in settings_announcements(visible, welcome_visible, previous.as_ref(), section) {
+            let sentence = &self.permission_row(row).sentence;
+            notify(sentence, unsafe { NSAccessibilityValueChangedNotification });
+            announce(
+                self.mtm(),
+                &NSString::from_str(ivars.texts.get(sentence_text(row, row.state(section)))),
+            );
         }
     }
 

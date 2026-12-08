@@ -1,5 +1,5 @@
-//! Niveau 4 : l'accueil de l'application d'essai construite, ouvert par le bouton « Ouvrir l'accueil » des Réglages,
-//! lu et piloté par l'accessibilité (`vox-pilote`), avec des événements simulés (`vox-simulateur`, dont les frappes
+//! Niveau 4 : l'accueil de l'application d'essai construite, ouvert par l'entrée « Accueil » du menu de l'icône, lu et
+//! piloté par l'accessibilité (`vox-pilote`), avec des événements simulés (`vox-simulateur`, dont les frappes
 //! ne partent que si l'application attendue est au premier plan) et des clics simulés.
 //!
 //! L'application d'essai hérite des autorisations du lanceur de tests (accessibilité et micro accordées) : l'accueil
@@ -11,14 +11,14 @@
 //! exécutés hors de lui, jamais réussis en silence.
 
 use crate::pilote::{
-    App, AxElement, Frame, MENU_SETTINGS, SCREEN_TIMEOUT_MS, SETTINGS, SETTINGS_OPEN_WELCOME,
-    SETTINGS_SHORTCUT, Seams, WELCOME, WELCOME_ACCESSIBILITY, WELCOME_ACCESSIBILITY_BUTTON,
-    WELCOME_CONCLUSION, WELCOME_MICROPHONE, WELCOME_MICROPHONE_BUTTON, WELCOME_TITLE,
-    fresh_settings_dir, frontmost, pilot, within,
+    App, AxElement, MENU_SETTINGS, MENU_WELCOME, SCREEN_TIMEOUT_MS, SETTINGS, SETTINGS_SHORTCUT,
+    Seams, WELCOME, WELCOME_ACCESSIBILITY, WELCOME_ACCESSIBILITY_BUTTON, WELCOME_CONCLUSION,
+    WELCOME_MICROPHONE, WELCOME_MICROPHONE_BUTTON, WELCOME_TITLE, fresh_settings_dir, frontmost,
+    pilot, within,
 };
 use crate::reglages::{
-    KNOWN_FILE, NOTHING_COMES, SPACE, TAB, app, click_on, command, focused, key, keys_to,
-    open_settings, setting_values, settings_file, text_of, windows,
+    KNOWN_FILE, NOTHING_COMES, app, command, keys_to, open_settings, setting_values, settings_file,
+    text_of, windows,
 };
 use crate::support::Simulator;
 use std::time::Duration;
@@ -39,8 +39,6 @@ const BUTTONS: [&str; 3] = [
     "Ouvrir les réglages du micro",
     "Ouvrir les réglages d'accessibilité",
 ];
-/// Nombre maximal de tabulations pour atteindre « Ouvrir l'accueil », dernier des huit contrôles des Réglages.
-const TABS_TO_OPEN_WELCOME: usize = 8;
 
 fn screen_timeout() -> Duration {
     Duration::from_millis(SCREEN_TIMEOUT_MS)
@@ -66,20 +64,20 @@ fn window_title(app: &App, id: &str) -> Option<String> {
         .and_then(|window| window["titre"].as_str().map(str::to_owned))
 }
 
-/// Ouvre l'accueil par un clic sur « Ouvrir l'accueil » des Réglages déjà ouverts, et attend sa fenêtre.
-fn open_welcome_by_click(app: &App) {
-    click_on(app, SETTINGS_OPEN_WELCOME);
+/// Ouvre l'accueil par « Accueil » du menu de l'icône, et attend sa fenêtre.
+fn open_welcome_from_menu(app: &App) {
+    assert_eq!(app.choose(MENU_WELCOME), "Accueil");
     assert!(
         app.wait_for(WELCOME, true, SCREEN_TIMEOUT_MS),
         "fenêtre « Accueil »"
     );
 }
 
-/// L'application d'essai (fichier des réglages connu), ses Réglages ouverts par le menu, puis l'accueil par le bouton.
+/// L'application d'essai (fichier des réglages connu), ses Réglages ouverts par le menu, puis l'accueil par le menu.
 fn welcome_from_settings(name: &str) -> App {
     let app = app(name, false);
     open_settings(&app);
-    open_welcome_by_click(&app);
+    open_welcome_from_menu(&app);
     app
 }
 
@@ -96,7 +94,7 @@ fn welcome_elements(app: &App, conclusion: &str) -> Vec<AxElement> {
 // @spec accueil.guider.titre
 #[test]
 #[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
-fn the_welcome_opened_from_the_settings_has_its_title_and_its_window_title() {
+fn the_welcome_opened_from_the_menu_has_its_title_and_its_window_title() {
     let app = welcome_from_settings("accueil-titre");
 
     assert_eq!(window_title(&app, WELCOME).as_deref(), Some(WINDOW_TITLE));
@@ -204,23 +202,15 @@ fn command_w_closes_the_welcome_and_keeps_the_settings_open_unchanged() {
     simulator.finish();
 }
 
+// @spec menu.proposer.accueil-double-clic
 #[test]
 #[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
-fn two_clicks_100_ms_apart_on_open_welcome_open_a_single_welcome() {
+fn choosing_welcome_twice_100_ms_apart_opens_a_single_welcome() {
     let app = app("accueil-double-clic", false);
-    open_settings(&app);
-    let element = app.element(SETTINGS_OPEN_WELCOME);
-    assert_eq!(element["trouve"], true, "bouton « Ouvrir l'accueil »");
-    let frame = Frame::of(&element["cadre"]);
 
-    pilot(&[
-        "cliquer",
-        &frame.center_x().to_string(),
-        &frame.center_y().to_string(),
-        "2",
-        "100",
-    ]);
+    let pressed = app.choose_times(MENU_WELCOME, 2, 100);
 
+    assert!(pressed >= 1, "au moins une pression acceptée : {pressed}");
     assert!(
         app.wait_for(WELCOME, true, SCREEN_TIMEOUT_MS),
         "fenêtre « Accueil »"
@@ -232,9 +222,10 @@ fn two_clicks_100_ms_apart_on_open_welcome_open_a_single_welcome() {
     );
 }
 
+// @spec menu.proposer.accueil-deja-ouvert
 #[test]
 #[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
-fn reopening_a_hidden_welcome_brings_it_in_front_without_a_second_window() {
+fn choosing_welcome_again_brings_a_hidden_welcome_in_front_without_a_second_window() {
     let app = welcome_from_settings("accueil-deja-ouvert");
     let mut simulator = Simulator::start();
     simulator.activate_target(0);
@@ -243,8 +234,7 @@ fn reopening_a_hidden_welcome_brings_it_in_front_without_a_second_window() {
         "l'application cible est devant"
     );
 
-    open_settings(&app);
-    click_on(&app, SETTINGS_OPEN_WELCOME);
+    open_welcome_from_menu(&app);
 
     assert!(
         within(screen_timeout(), || frontmost().0 == app.pid()),
@@ -269,44 +259,25 @@ fn reopening_a_hidden_welcome_brings_it_in_front_without_a_second_window() {
     simulator.finish();
 }
 
+// @spec menu.proposer.accueil-avec-les-reglages-ouverts
 #[test]
 #[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
-fn tab_to_open_welcome_then_space_opens_the_welcome_in_front_of_the_settings() {
-    let app = app("accueil-au-clavier", false);
-    let mut simulator = Simulator::start();
+fn choosing_welcome_with_the_settings_open_opens_the_welcome_and_changes_no_setting() {
+    let app = app("accueil-avec-reglages", false);
     open_settings(&app);
     let before = setting_values(&app);
-    keys_to(&app, &mut simulator);
-    let mut tabs = 0;
-    while focused(&app).as_deref() != Some(SETTINGS_OPEN_WELCOME) {
-        assert!(
-            tabs < TABS_TO_OPEN_WELCOME,
-            "« Ouvrir l'accueil » atteint par Tab : focus sur {:?}",
-            focused(&app)
-        );
-        simulator.play(&key(TAB));
-        tabs += 1;
-        // Le focus suit la frappe : attendre qu'il ait quitté le contrôle précédent, borné.
-        let _moved = within(Duration::from_millis(500), || {
-            focused(&app).as_deref() == Some(SETTINGS_OPEN_WELCOME)
-        });
-    }
 
-    simulator.play(&key(SPACE));
+    open_welcome_from_menu(&app);
 
+    let elements = welcome_elements(&app, ALL_SET);
     assert!(
-        app.wait_for(WELCOME, true, SCREEN_TIMEOUT_MS),
-        "fenêtre « Accueil »"
-    );
-    assert!(
-        within(screen_timeout(), || windows(&app).1.as_deref()
-            == Some(WELCOME)),
-        "accueil devant les Réglages : {:?}",
-        windows(&app)
+        elements.iter().any(|element| element.name == ALL_SET),
+        "conclusion lue : {elements:?}"
     );
     assert!(
         windows(&app).0.contains(&Some(SETTINGS.to_owned())),
-        "Réglages ouverts"
+        "Réglages ouverts : {:?}",
+        windows(&app)
     );
     assert_eq!(setting_values(&app), before, "aucun réglage ne change");
     assert_eq!(
@@ -314,7 +285,27 @@ fn tab_to_open_welcome_then_space_opens_the_welcome_in_front_of_the_settings() {
         Some(KNOWN_FILE),
         "fichier des réglages inchangé"
     );
-    simulator.finish();
+}
+
+// @spec menu.proposer.accueil-au-clavier
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn the_menu_walked_with_the_down_arrow_then_return_opens_the_welcome_and_starts_no_dictation() {
+    let app = app("accueil-au-clavier", false);
+    let before = setting_values(&app);
+
+    app.choose_by_keyboard(MENU_WELCOME);
+
+    assert!(
+        app.wait_for(WELCOME, true, SCREEN_TIMEOUT_MS),
+        "fenêtre « Accueil »"
+    );
+    assert!(
+        app.wait_for(crate::pilote::LISTENING_PANEL, false, 1_000),
+        "aucune dictée ne démarre"
+    );
+    assert_eq!(windows(&app).0.iter().filter(|id| id.is_some()).count(), 1);
+    assert_eq!(setting_values(&app), before, "aucun réglage ne change");
 }
 
 // @spec interface.parler-la-langue-du-mac.accueil-en-italien
@@ -335,7 +326,11 @@ fn in_italian_the_welcome_says_all_set_with_the_shortcut_label_of_the_settings()
     );
     let shortcut_label = text_of(&app, SETTINGS_SHORTCUT);
 
-    open_welcome_by_click(&app);
+    app.choose(MENU_WELCOME);
+    assert!(
+        app.wait_for(WELCOME, true, SCREEN_TIMEOUT_MS),
+        "fenêtre « Benvenuto »"
+    );
 
     assert_eq!(window_title(&app, WELCOME).as_deref(), Some("Benvenuto"));
     assert_eq!(text_of(&app, WELCOME_TITLE), "Benvenuto in MALOREAN_VOX");

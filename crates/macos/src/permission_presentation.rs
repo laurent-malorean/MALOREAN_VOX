@@ -137,3 +137,20 @@ pub fn section_announcements(
         .filter(|row| row.state(previous) != row.state(next))
         .collect()
 }
+
+/// Les lignes que la fenêtre des Réglages annonce à une mise à jour : celles dont l'état change, seulement si les
+/// Réglages sont visibles et si l'accueil ne l'est pas (visible, il annonce déjà : une annonce par changement, jamais
+/// une par fenêtre). Aucune à l'ouverture (`previous` absent) ni fenêtre fermée.
+#[must_use]
+pub fn settings_announcements(
+    settings_visible: bool,
+    welcome_visible: bool,
+    previous: Option<&PermissionsSection>,
+    next: &PermissionsSection,
+) -> Vec<ButtonRow> {
+    if settings_visible && !welcome_visible {
+        section_announcements(previous, next)
+    } else {
+        Vec::new()
+    }
+}

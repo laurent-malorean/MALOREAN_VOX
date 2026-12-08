@@ -125,28 +125,28 @@ Origine de « Accueil » : changement `reglages-autorisations` (décision de nav
 - Quand l'utilisateur choisit deux fois « Accueil » dans le menu de l'icône, à 100 ms d'intervalle
 - Alors une seule fenêtre d'accueil est ouverte
 - Niveau : 3 (adaptateur : fenêtre AppKit, deux demandes d'ouverture rapprochées) et 4 (bout en bout, fenêtres lues par l'accessibilité)
-- Test : ✅ crates/macos/tests/appkit/accueil.rs
+- Test : ✅ crates/infrastructure/tests/mac/accueil.rs, crates/macos/tests/appkit/accueil.rs
 
 ##### menu.proposer.accueil-deja-ouvert
 - Étant donné l'application construite lancée avec les deux autorisations accordées, les Réglages ouverts, l'accueil ouvert puis caché derrière la fenêtre d'une autre application au premier plan
 - Quand l'utilisateur choisit de nouveau « Accueil » dans le menu de l'icône
 - Alors MALOREAN_VOX est au premier plan avec la fenêtre « Accueil » devant, une seule fenêtre d'accueil est ouverte, et la fenêtre « Réglages » reste ouverte
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité) et 3 (adaptateur : fenêtre AppKit, application d'essai)
-- Test : ✅ crates/macos/tests/appkit/accueil.rs
+- Test : ✅ crates/infrastructure/tests/mac/accueil.rs, crates/macos/tests/appkit/accueil.rs
 
 ##### menu.proposer.accueil-avec-les-reglages-ouverts
 - Étant donné l'application construite lancée avec les deux autorisations accordées, les Réglages ouverts au premier plan et l'accueil fermé
 - Quand l'utilisateur choisit « Accueil » dans le menu de l'icône
 - Alors une fenêtre « Accueil » s'ouvre, qui montre « Tout est prêt : tapotez ⌘ droite pour dicter. », la fenêtre « Réglages » reste ouverte, et aucun réglage ne change
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/accueil.rs
 
 ##### menu.proposer.accueil-au-clavier
 - Étant donné l'application construite lancée avec les deux autorisations accordées et l'accueil fermé
 - Quand l'utilisateur ouvre le menu de l'icône, presse la flèche bas jusqu'à « Accueil », puis Retour
 - Alors une fenêtre « Accueil » s'ouvre, aucune dictée ne démarre et aucun autre élément du menu n'est choisi
 - Niveau : 4 (bout en bout, menu lu par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/accueil.rs
 
 ##### menu.proposer.accueil-pendant-l-attente-d-un-geste
 - Étant donné les Réglages ouverts, le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
@@ -557,7 +557,7 @@ Le système doit montrer, dans la section « Autorisations » des Réglages, l'�
 - Quand l'utilisateur ouvre les Réglages
 - Alors la fenêtre « Réglages », lue par l'accessibilité, ne contient aucun bouton « Ouvrir l'accueil » ni aucun texte « Autorisations micro et accessibilité », et un seul groupe est consacré aux autorisations
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/autorisations.rs
 
 ### reglages.agir-sur-une-autorisation
 Quand l'utilisateur choisit le bouton d'une ligne de la section « Autorisations », le système doit demander l'autorisation ou ouvrir la page des Réglages système où l'accorder, sans ouvrir aucune fenêtre de l'application.
@@ -700,7 +700,7 @@ Le système doit rendre la section « Autorisations » utilisable avec VoiceOver
 - Et le nom visible de la ligne (« Accès au micro », « Accessibilité ») et l'état visible (« Accordée ») ne sont pas des éléments lus en plus
 - Et un seul élément de la fenêtre est nommé « Micro » : le menu local de choix du micro
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/autorisations.rs
 
 ##### reglages.autorisations-accessibles.phrases-non-accordees
 - Étant donné la fenêtre AppKit des Réglages avec une vue où le micro et l'accessibilité sont non accordés
@@ -722,7 +722,7 @@ Le système doit rendre la section « Autorisations » utilisable avec VoiceOver
 - Alors l'ordre est celui des contrôles des Réglages, puis (à la place de l'ancien bouton « Ouvrir l'accueil ») le bouton de la ligne micro, puis le bouton de la ligne accessibilité, chacun seulement s'il est visible
 - Et avec une vue sans bouton, Tab après « Lancer à l'ouverture de session » ne s'arrête sur aucun élément de la section
 - Niveau : 3 (adaptateur : fenêtre AppKit, événements simulés) et 4 (bout en bout : aucun arrêt de tabulation dans la section quand tout est accordé)
-- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
+- Test : ✅ crates/infrastructure/tests/mac/autorisations.rs, crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.autorisations-accessibles.bouton-masque-hors-de-l-arbre
 - Étant donné la fenêtre AppKit des Réglages qui montre le bouton « Réglages d'accessibilité… », puis une mise à jour de la vue qui le retire
@@ -803,7 +803,7 @@ Le système doit écrire la section « Autorisations » dans la langue de l'inte
 - Quand l'utilisateur ouvre les Réglages
 - Alors la fenêtre « Réglages », lue par l'accessibilité, montre les deux phrases d'état de l'accueil en italien (« Microfono: consentito. Per sentire la tua voce. » et celle de l'accessibilité) et aucun texte en français ni en anglais dans la section
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/autorisations.rs
 
 ### reglages.mettre-en-page
 Le système doit disposer la fenêtre des Réglages sans espace réservé inutile, avec un écart plus grand entre les groupes qu'à l'intérieur d'un groupe, et sans que l'apparition d'un message ne déplace rien.

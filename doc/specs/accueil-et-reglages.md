@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-211 critères, 209 testés, 2 sans test.
+211 critères, 211 testés, 0 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -1361,28 +1361,28 @@ Origine de « Accueil » : changement `reglages-autorisations` (décision de nav
 - Quand l'utilisateur choisit deux fois « Accueil » dans le menu de l'icône, à 100 ms d'intervalle
 - Alors une seule fenêtre d'accueil est ouverte
 - Niveau : 3 (adaptateur : fenêtre AppKit, deux demandes d'ouverture rapprochées) et 4 (bout en bout, fenêtres lues par l'accessibilité)
-- Test : ✅ crates/macos/tests/appkit/accueil.rs
+- Test : ✅ crates/infrastructure/tests/mac/accueil.rs, crates/macos/tests/appkit/accueil.rs
 
 ##### menu.proposer.accueil-deja-ouvert
 - Étant donné l'application construite lancée avec les deux autorisations accordées, les Réglages ouverts, l'accueil ouvert puis caché derrière la fenêtre d'une autre application au premier plan
 - Quand l'utilisateur choisit de nouveau « Accueil » dans le menu de l'icône
 - Alors MALOREAN_VOX est au premier plan avec la fenêtre « Accueil » devant, une seule fenêtre d'accueil est ouverte, et la fenêtre « Réglages » reste ouverte
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité) et 3 (adaptateur : fenêtre AppKit, application d'essai)
-- Test : ✅ crates/macos/tests/appkit/accueil.rs
+- Test : ✅ crates/infrastructure/tests/mac/accueil.rs, crates/macos/tests/appkit/accueil.rs
 
 ##### menu.proposer.accueil-avec-les-reglages-ouverts
 - Étant donné l'application construite lancée avec les deux autorisations accordées, les Réglages ouverts au premier plan et l'accueil fermé
 - Quand l'utilisateur choisit « Accueil » dans le menu de l'icône
 - Alors une fenêtre « Accueil » s'ouvre, qui montre « Tout est prêt : tapotez ⌘ droite pour dicter. », la fenêtre « Réglages » reste ouverte, et aucun réglage ne change
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/accueil.rs
 
 ##### menu.proposer.accueil-au-clavier
 - Étant donné l'application construite lancée avec les deux autorisations accordées et l'accueil fermé
 - Quand l'utilisateur ouvre le menu de l'icône, presse la flèche bas jusqu'à « Accueil », puis Retour
 - Alors une fenêtre « Accueil » s'ouvre, aucune dictée ne démarre et aucun autre élément du menu n'est choisi
 - Niveau : 4 (bout en bout, menu lu par l'accessibilité, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/accueil.rs
 
 ##### menu.proposer.accueil-pendant-l-attente-d-un-geste
 - Étant donné les Réglages ouverts, le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste

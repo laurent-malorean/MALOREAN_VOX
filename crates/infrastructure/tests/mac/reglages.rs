@@ -19,9 +19,8 @@ use crate::moteur::voice_file_saying;
 use crate::pilote::{
     App, Frame, LISTENING_INDICATOR, LISTENING_PANEL, LISTENING_TIMEOUT_MS, MENU_SETTINGS,
     SCREEN_TIMEOUT_MS, SETTINGS, SETTINGS_BEEPS, SETTINGS_LANGUAGE, SETTINGS_LAUNCH_AT_LOGIN,
-    SETTINGS_MICROPHONE, SETTINGS_OPEN_WELCOME, SETTINGS_RESTORE_SHORTCUT, SETTINGS_SHORTCUT,
-    SETTINGS_SHORTCUT_MESSAGE, SETTINGS_TRY_DICTATION, STATUS_ICON, Seams, fresh_settings_dir,
-    frontmost, pilot, within,
+    SETTINGS_MICROPHONE, SETTINGS_RESTORE_SHORTCUT, SETTINGS_SHORTCUT, SETTINGS_SHORTCUT_MESSAGE,
+    SETTINGS_TRY_DICTATION, STATUS_ICON, Seams, fresh_settings_dir, frontmost, pilot, within,
 };
 use crate::support::{Line, Simulator, line};
 use infrastructure::settings_file::SETTINGS_FILE_NAME;
@@ -57,8 +56,8 @@ const SETTING_CONTROLS: [&str; 5] = [
     SETTINGS_LAUNCH_AT_LOGIN,
 ];
 
-/// Les huit contrôles de la fenêtre et leur nom, dans l'ordre des tabulations.
-const NAMED_CONTROLS: [(&str, &str); 8] = [
+/// Les sept contrôles de la fenêtre et leur nom, dans l'ordre des tabulations.
+const NAMED_CONTROLS: [(&str, &str); 7] = [
     (SETTINGS_SHORTCUT, "Raccourci"),
     (
         SETTINGS_RESTORE_SHORTCUT,
@@ -69,7 +68,6 @@ const NAMED_CONTROLS: [(&str, &str); 8] = [
     (SETTINGS_TRY_DICTATION, "Essai de la dictée"),
     (SETTINGS_BEEPS, "Bips au début et à la fin de la dictée"),
     (SETTINGS_LAUNCH_AT_LOGIN, "Lancer à l'ouverture de session"),
-    (SETTINGS_OPEN_WELCOME, "Ouvrir l'accueil"),
 ];
 
 /// L'application d'essai, son dossier des réglages contenant `KNOWN_FILE` ; sur le fichier audio « Bonjour. » si
@@ -131,7 +129,7 @@ pub(crate) fn focused(app: &App) -> Option<String> {
 }
 
 /// Donne le focus à l'élément `id`, comme un clic dans un champ, et attend qu'il l'ait.
-fn focus_on(app: &App, id: &str) {
+pub(crate) fn focus_on(app: &App, id: &str) {
     let reply = pilot(&["focaliser", &app.pid().to_string(), id]);
     assert_eq!(reply["fait"], true, "focus donné à {id} : {reply}");
     assert!(
@@ -290,7 +288,7 @@ fn wait_stopped_by_silence(app: &App) {
 // @spec reglages.appliquer.libelles
 #[test]
 #[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
-fn the_settings_window_names_its_eight_controls() {
+fn the_settings_window_names_its_seven_controls() {
     let app = app("libelles", false);
 
     open_settings(&app);
@@ -702,7 +700,6 @@ fn a_dictation_typed_on_a_control_that_is_no_text_field_changes_no_setting() {
         SETTINGS_RESTORE_SHORTCUT,
         SETTINGS_LANGUAGE,
         SETTINGS_MICROPHONE,
-        SETTINGS_OPEN_WELCOME,
     ] {
         let app = app("aucun-reglage-change", true);
         let mut simulator = Simulator::start();

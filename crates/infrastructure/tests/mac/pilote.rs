@@ -36,7 +36,15 @@ pub(crate) const SETTINGS_MICROPHONE: &str = "vox.reglages.micro";
 pub(crate) const SETTINGS_TRY_DICTATION: &str = "vox.reglages.essai-de-la-dictee";
 pub(crate) const SETTINGS_BEEPS: &str = "vox.reglages.bips";
 pub(crate) const SETTINGS_LAUNCH_AT_LOGIN: &str = "vox.reglages.lancer-a-l-ouverture-de-session";
-pub(crate) const SETTINGS_OPEN_WELCOME: &str = "vox.reglages.ouvrir-l-accueil";
+pub(crate) const SETTINGS_PERMISSION_MICROPHONE: &str = "vox.reglages.autorisation-micro";
+pub(crate) const SETTINGS_PERMISSION_MICROPHONE_BUTTON: &str =
+    "vox.reglages.autorisation-micro.bouton";
+pub(crate) const SETTINGS_PERMISSION_ACCESSIBILITY: &str =
+    "vox.reglages.autorisation-accessibilite";
+pub(crate) const SETTINGS_PERMISSION_ACCESSIBILITY_BUTTON: &str =
+    "vox.reglages.autorisation-accessibilite.bouton";
+pub(crate) const SETTINGS_PERMISSION_ACCESSIBILITY_MESSAGE: &str =
+    "vox.reglages.autorisation-accessibilite.message";
 pub(crate) const WELCOME: &str = "vox.accueil";
 pub(crate) const WELCOME_TITLE: &str = "vox.accueil.titre";
 pub(crate) const WELCOME_MICROPHONE: &str = "vox.accueil.micro";
@@ -437,6 +445,34 @@ impl App {
     /// Ouvre le menu de l'icône, choisit l'élément `id` et rend son libellé.
     pub(crate) fn choose(&self, id: &str) -> String {
         self.menu_item(id, true).1
+    }
+
+    /// Ouvre le menu de l'icône et presse l'élément `id` `times` fois, à `interval_ms` d'intervalle ; rend le nombre de
+    /// pressions que l'accessibilité a acceptées.
+    pub(crate) fn choose_times(&self, id: &str, times: u32, interval_ms: u64) -> u64 {
+        let reply = pilot(&[
+            "menu",
+            &self.pid().to_string(),
+            STATUS_ICON,
+            id,
+            "choisir",
+            &times.to_string(),
+            &interval_ms.to_string(),
+        ]);
+        assert_eq!(
+            reply["trouve"], true,
+            "icône de la barre des menus : {reply}"
+        );
+        reply["pressions"].as_u64().unwrap_or_default()
+    }
+
+    /// Ouvre le menu de l'icône, le parcourt par la flèche bas jusqu'à l'élément `id`, puis presse Retour.
+    pub(crate) fn choose_by_keyboard(&self, id: &str) {
+        let reply = pilot(&["menu-clavier", &self.pid().to_string(), STATUS_ICON, id]);
+        assert_eq!(
+            reply["atteint"], id,
+            "élément atteint par le clavier : {reply}"
+        );
     }
 
     /// Ouvre le menu de l'icône, lit tous ses éléments dans l'ordre, puis le referme.

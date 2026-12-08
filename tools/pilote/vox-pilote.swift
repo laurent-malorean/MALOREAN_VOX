@@ -20,6 +20,13 @@
 //   menu <pid> <identifiant-icone> <identifiant-element> [choisir]
 //                                               ouvre le menu de l'icône, lit sa description et le libellé de
 //                                               l'élément, puis le choisit ou referme le menu
+//   menu <pid> <identifiant-icone> <identifiant-element> choisir <fois> <intervalle-ms>
+//                                               comme ci-dessus, mais presse l'élément <fois> fois à <intervalle-ms>
+//                                               d'intervalle (rythme du scénario) et rend le nombre de pressions
+//                                               acceptées (« pressions »)
+//   menu-clavier <pid> <identifiant-icone> <identifiant-element>
+//                                               ouvre le menu de l'icône, presse la flèche bas jusqu'à l'élément,
+//                                               puis Retour (événements Quartz) ; rend l'élément atteint
 //   menu-elements <pid> <identifiant-icone>     ouvre le menu de l'icône, lit chacun de ses éléments dans l'ordre
 //                                               (rôle, ou « separateur » ; titre ; identifiant ; équivalent
 //                                               clavier), puis referme le menu
@@ -241,7 +248,10 @@ func fullScreen(_ process: pid_t) -> Bool {
     return windows.contains { (attribute($0, "AXFullScreen") as? Bool) == true }
 }
 
-func menu(_ process: pid_t, icon identifier: String, item itemIdentifier: String, choose: Bool) {
+func menu(
+    _ process: pid_t, icon identifier: String, item itemIdentifier: String, choose: Bool, times: Int = 1,
+    intervalMs: Double = 0
+) {
     guard let icon = element(process, identifier) else { emit(["trouve": false]); return }
     let description = text(icon, kAXDescriptionAttribute) ?? text(icon, kAXTitleAttribute)
     // Le menu s'ouvre dans une boucle de suivi de l'application : l'action ne répond qu'à sa fermeture. Une attente
@@ -256,12 +266,57 @@ func menu(_ process: pid_t, icon identifier: String, item itemIdentifier: String
     }
     guard let item else { emit(["trouve": true, "description": description ?? NSNull(), "libelle": NSNull()]); return }
     let label = text(item, kAXTitleAttribute)
+    var pressed = 0
     if choose {
-        _ = AXUIElementPerformAction(item, kAXPressAction as CFString)
+        for index in 0..<times {
+            if index > 0 { usleep(useconds_t(intervalMs * 1000)) }
+            if AXUIElementPerformAction(item, kAXPressAction as CFString) == .success { pressed += 1 }
+        }
     } else if let opened = children(icon).first(where: { text($0, kAXRoleAttribute) == kAXMenuRole }) {
         _ = AXUIElementPerformAction(opened, kAXCancelAction as CFString)
     }
-    emit(["trouve": true, "description": description ?? NSNull(), "libelle": label ?? NSNull()])
+    emit([
+        "trouve": true, "description": description ?? NSNull(), "libelle": label ?? NSNull(),
+        "pressions": pressed,
+    ])
+}
+
+/// Presse une touche (code de touche virtuel) : appui puis relâchement, comme au clavier.
+func pressKey(_ code: CGKeyCode) {
+    for down in [true, false] {
+        guard let event = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: down)
+        else { fail("frappe impossible") }
+        event.post(tap: .cghidEventTap)
+    }
+}
+
+/// Ouvre le menu de l'icône et le parcourt au clavier jusqu'à l'élément, puis valide par Retour. Les séparateurs
+/// ne comptent pas : la flèche bas passe d'un élément à l'autre.
+func menuByKeyboard(_ process: pid_t, icon identifier: String, item itemIdentifier: String) {
+    guard let icon = element(process, identifier) else { emit(["trouve": false]); return }
+    AXUIElementSetMessagingTimeout(icon, 0.5)
+    _ = AXUIElementPerformAction(icon, kAXPressAction as CFString)
+    AXUIElementSetMessagingTimeout(icon, 2)
+    var opened: AXUIElement?
+    _ = poll(2000) {
+        opened = children(icon).first { text($0, kAXRoleAttribute) == kAXMenuRole }
+        return opened.map { !children($0).isEmpty } ?? false
+    }
+    guard let opened else { emit(["trouve": true, "atteint": NSNull()]); return }
+    let items = children(opened).filter { entry in
+        !(text(entry, kAXTitleAttribute) ?? "").isEmpty
+    }
+    guard let index = items.firstIndex(where: { text($0, "AXIdentifier") == itemIdentifier }) else {
+        _ = AXUIElementPerformAction(opened, kAXCancelAction as CFString)
+        emit(["trouve": true, "atteint": NSNull()])
+        return
+    }
+    for _ in 0...index {
+        pressKey(125)
+        usleep(80_000)
+    }
+    pressKey(36)
+    emit(["trouve": true, "atteint": itemIdentifier])
 }
 
 /// Un élément du menu tel que le lit l'accessibilité. Un séparateur est un élément de menu sans titre ni identifiant.
@@ -425,6 +480,10 @@ case ("attendre-ecoute-clavier", 3):
 case ("menu", 4), ("menu", 5):
     guard args.count == 4 || args[4] == "choisir" else { fail("choisir attendu : \(args[4])") }
     menu(pid(args[1]), icon: args[2], item: args[3], choose: args.count == 5)
+case ("menu", 7):
+    guard args[4] == "choisir", let times = Int(args[5]), times >= 1 else { fail("choisir <fois> attendu") }
+    menu(pid(args[1]), icon: args[2], item: args[3], choose: true, times: times, intervalMs: number(args[6], "intervalle"))
+case ("menu-clavier", 4): menuByKeyboard(pid(args[1]), icon: args[2], item: args[3])
 case ("menu-elements", 3): menuEntries(pid(args[1]), icon: args[2])
 case ("ecouter-annonce", 3): announcement(pid(args[1]), number(args[2], "durée"))
 case ("cliquer", 3): click(number(args[1], "x"), number(args[2], "y"))

@@ -11,7 +11,7 @@ use domain::welcome::{
 use macos::accessibility_ids;
 use macos::permission_presentation::{
     BadgeTint, ButtonRow, FocusChange, badge_look, focus_after_show, section_announcements,
-    sentence_text,
+    sentence_text, settings_announcements,
 };
 use macos::settings_presentation::{row_name_text, settings_button_text, state_text};
 use macos::texts::{TextKey, Texts};
@@ -224,6 +224,31 @@ fn only_a_row_whose_state_changes_is_announced_and_nothing_at_opening() {
         [],
         "un bouton qui change seul n'est pas annoncé"
     );
+}
+
+// @spec reglages.autorisations-accessibles.annonces
+#[test]
+fn the_settings_announce_a_change_only_when_visible_and_alone_to_do_it() {
+    let before = section(NOTHING_GRANTED);
+    let after = section(MICROPHONE_ONLY);
+
+    // Réglages visibles, accueil caché : l'annonce de la ligne du micro, une seule.
+    assert_eq!(
+        settings_announcements(true, false, Some(&before), &after),
+        [ButtonRow::Microphone]
+    );
+    // Réglages fermés : jamais.
+    assert_eq!(
+        settings_announcements(false, false, Some(&after), &section(ALL_GRANTED)),
+        []
+    );
+    // L'accueil, visible, annonce déjà : une seule annonce, pas une par fenêtre.
+    assert_eq!(
+        settings_announcements(true, true, Some(&before), &after),
+        []
+    );
+    // À l'ouverture (aucune section avant) : jamais.
+    assert_eq!(settings_announcements(true, false, None, &after), []);
 }
 
 // @spec reglages.autorisations-accessibles.noms-des-boutons

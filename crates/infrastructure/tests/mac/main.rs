@@ -9,6 +9,7 @@
 
 mod accueil;
 mod assemblee;
+mod autorisations;
 mod bout_en_bout;
 mod echap;
 mod ecriture;

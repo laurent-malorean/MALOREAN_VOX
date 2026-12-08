@@ -11,7 +11,7 @@ Cette fiche est séparée de `accueil-et-reglages.md` (qui dépasse la quinzaine
 Réglages, Autorisation, Accueil, Suivi des autorisations, Nouvelle version, Message, Menu de l'icône, Langue de l'interface, Raccourci de dictée, Dictée.
 
 ## Couverture
-57 critères, 54 testés, 3 sans test.
+57 critères, 57 testés, 0 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. Les Réglages se lisent au niveau 4 par l'accessibilité (autorisations accordées, héritées du lanceur de tests : seul l'état « tout accordé » s'y observe), au niveau 3 par la fenêtre AppKit réelle avec une vue donnée par le test (tous les états, mesures de cadres), au niveau 2 par un faux d'interface. Les mesures en points (pt) sont celles du design validé (`doc/design/evaluation-reglages-autorisations.md`, calculées d'après le code) : elles se vérifient à 1 pt près sur le dessin réel au niveau 3, et le développeur les corrige dans ce document, avec l'accord du designer, si la mesure réelle les contredit. « Pseudo-traduction +30 % » : chaque texte de la langue testée allongé de 30 %, arrondi à l'entier supérieur.
 
@@ -142,7 +142,7 @@ Le système doit montrer, dans la section « Autorisations » des Réglages, l'�
 - Quand l'utilisateur ouvre les Réglages
 - Alors la fenêtre « Réglages », lue par l'accessibilité, ne contient aucun bouton « Ouvrir l'accueil » ni aucun texte « Autorisations micro et accessibilité », et un seul groupe est consacré aux autorisations
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/autorisations.rs
 
 ### reglages.agir-sur-une-autorisation
 Quand l'utilisateur choisit le bouton d'une ligne de la section « Autorisations », le système doit demander l'autorisation ou ouvrir la page des Réglages système où l'accorder, sans ouvrir aucune fenêtre de l'application.
@@ -285,7 +285,7 @@ Le système doit rendre la section « Autorisations » utilisable avec VoiceOver
 - Et le nom visible de la ligne (« Accès au micro », « Accessibilité ») et l'état visible (« Accordée ») ne sont pas des éléments lus en plus
 - Et un seul élément de la fenêtre est nommé « Micro » : le menu local de choix du micro
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/autorisations.rs
 
 ##### reglages.autorisations-accessibles.phrases-non-accordees
 - Étant donné la fenêtre AppKit des Réglages avec une vue où le micro et l'accessibilité sont non accordés
@@ -307,7 +307,7 @@ Le système doit rendre la section « Autorisations » utilisable avec VoiceOver
 - Alors l'ordre est celui des contrôles des Réglages, puis (à la place de l'ancien bouton « Ouvrir l'accueil ») le bouton de la ligne micro, puis le bouton de la ligne accessibilité, chacun seulement s'il est visible
 - Et avec une vue sans bouton, Tab après « Lancer à l'ouverture de session » ne s'arrête sur aucun élément de la section
 - Niveau : 3 (adaptateur : fenêtre AppKit, événements simulés) et 4 (bout en bout : aucun arrêt de tabulation dans la section quand tout est accordé)
-- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
+- Test : ✅ crates/infrastructure/tests/mac/autorisations.rs, crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.autorisations-accessibles.bouton-masque-hors-de-l-arbre
 - Étant donné la fenêtre AppKit des Réglages qui montre le bouton « Réglages d'accessibilité… », puis une mise à jour de la vue qui le retire
@@ -388,7 +388,7 @@ Le système doit écrire la section « Autorisations » dans la langue de l'inte
 - Quand l'utilisateur ouvre les Réglages
 - Alors la fenêtre « Réglages », lue par l'accessibilité, montre les deux phrases d'état de l'accueil en italien (« Microfono: consentito. Per sentire la tua voce. » et celle de l'accessibilité) et aucun texte en français ni en anglais dans la section
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/autorisations.rs
 
 ### reglages.mettre-en-page
 Le système doit disposer la fenêtre des Réglages sans espace réservé inutile, avec un écart plus grand entre les groupes qu'à l'intérieur d'un groupe, et sans que l'apparition d'un message ne déplace rien.
