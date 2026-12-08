@@ -14,7 +14,7 @@ use infrastructure::settings_file::{
     FileSteps, JsonSettingsFile, SETTINGS_FILE_NAME, SystemFileSteps,
 };
 use std::fs::{self, File};
-use std::io::{self, BufRead, BufReader};
+use std::io::{self, BufRead, BufReader, Read, Write};
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::sync::mpsc::{self, Sender};
@@ -168,6 +168,9 @@ fn interrupted_set_aside(dir: &Path) {
 }
 
 // @spec reglages.appliquer.ecriture-pendant-la-mise-de-cote
+// Passe aussi sans verrou : la seconde instance rend la main avant son renommage et la première retire `settings.json`
+// d'abord. Il prouve le bon résultat avec le verrou (les deux réussissent) ; le défaut est prouvé par la variante sans
+// attente, `a_save_that_cannot_wait_for_the_end_of_a_set_aside_fails_and_changes_nothing`.
 #[test]
 fn a_save_by_another_instance_during_a_set_aside_is_never_removed() {
     let test = TestDir::new("concurrence-mise-de-cote");
@@ -225,6 +228,8 @@ fn a_save_that_cannot_wait_for_the_end_of_a_set_aside_fails_and_changes_nothing(
 }
 
 // @spec reglages.appliquer.ecriture-pendant-la-reprise
+// Passe aussi sans verrou, pour la même raison que pendant la mise de côté ; le défaut est prouvé par la variante sans
+// attente, `a_save_that_cannot_wait_for_the_end_of_the_resumed_set_aside_fails_and_changes_nothing`.
 #[test]
 fn a_save_by_another_instance_during_the_resumed_set_aside_is_never_removed() {
     let test = TestDir::new("concurrence-reprise");
@@ -340,6 +345,8 @@ fn a_file_made_readable_between_the_read_and_the_set_aside_is_not_set_aside() {
 }
 
 // @spec reglages.appliquer.nettoyages-simultanes
+// Passe aussi sans verrou : deux nettoyages simultanés ne perdaient rien (un retrait déjà fait échoue sans effet). Il
+// garde le comportement avec le verrou : la seconde lecture attend la première au lieu d'échouer, et lit les réglages.
 #[test]
 fn two_instances_cleaning_the_same_old_temporaries_both_read_the_settings() {
     let test = TestDir::new("concurrence-nettoyage");
@@ -381,41 +388,63 @@ fn two_instances_cleaning_the_same_old_temporaries_both_read_the_settings() {
     assert_eq!(settings_bytes(&dir), written);
 }
 
-/// Un processus fils qui tient le verrou du dossier `dir` jusqu'à sa fin (`flock`, comme l'application).
-const HOLD_THE_LOCK: &str = "import fcntl, os, sys\n\
-fd = os.open(sys.argv[1], os.O_RDONLY)\n\
-fcntl.flock(fd, fcntl.LOCK_EX)\n\
-print('verrouille', flush=True)\n\
-sys.stdin.read()\n";
+/// Dans le processus fils, le dossier dont il tient le verrou ; absente dans le processus du test.
+const CHILD_LOCKS: &str = "VOX_TEST_FILS_TIENT_LE_VERROU";
+/// Le test relancé dans le processus fils, par son nom complet.
+const KILLED_PROCESS_TEST: &str = "concurrence::the_lock_of_a_killed_process_is_given_back";
+/// Ce que le fils écrit une fois le verrou pris.
+const LOCK_TAKEN: &str = "verrou-pris";
 
-/// Lance le processus fils qui tient le verrou de `dir`, et attend qu'il le tienne.
+/// Le rôle du processus fils : prend le verrou de `dir` avec `File::lock` (comme l'application), le dit, puis attend
+/// d'être tué (son entrée n'est jamais fermée par le test).
+fn hold_the_lock_until_killed(dir: &Path) {
+    let lock = File::open(dir).expect("dossier ouvert");
+    lock.lock().expect("verrou pris");
+    writeln!(io::stdout(), "{LOCK_TAKEN}").expect("sortie du fils");
+    io::stdout().flush().expect("sortie du fils");
+    let mut never = Vec::new();
+    io::stdin().read_to_end(&mut never).expect("entrée du fils");
+    panic!("le fils devait être tué avant la fin de son entrée");
+}
+
+/// Relance le binaire de ce test dans un processus fils qui tient le verrou de `dir`, et attend qu'il le tienne.
 fn child_holding_the_lock(dir: &Path) -> std::process::Child {
-    let mut child = Command::new("python3")
-        .arg("-c")
-        .arg(HOLD_THE_LOCK)
-        .arg(dir)
+    let mut child = Command::new(std::env::current_exe().expect("binaire du test"))
+        .args([
+            KILLED_PROCESS_TEST,
+            "--exact",
+            "--nocapture",
+            "--test-threads=1",
+        ])
+        .env(CHILD_LOCKS, dir)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
-        .expect("python3 lancé");
+        .expect("processus fils lancé");
     let stdout = child.stdout.take().expect("sortie du fils");
     let (said, heard) = mpsc::channel();
     thread::spawn(move || {
-        let mut line = String::new();
-        let read = BufReader::new(stdout).read_line(&mut line).map(|_| line);
-        drop(said.send(read));
+        // Le fils écrit aussi les lignes de l'outil de test, sur la même ligne que la sienne : seule compte la fin du
+        // verrou pris.
+        let taken = BufReader::new(stdout)
+            .lines()
+            .map_while(Result::ok)
+            .any(|line| line.trim_end().ends_with(LOCK_TAKEN));
+        said.send(taken).expect("le test attend la réponse du fils");
     });
-    let line = heard
+    let taken = heard
         .recv_timeout(RENDEZVOUS_LIMIT)
-        .expect("le fils a répondu à temps")
-        .expect("sortie du fils lisible");
-    assert_eq!(line.trim(), "verrouille");
+        .expect("le fils a répondu à temps");
+    assert!(taken, "le fils s'est arrêté sans prendre le verrou");
     child
 }
 
 // @spec reglages.appliquer.verrou-libere-apres-arret
 #[test]
 fn the_lock_of_a_killed_process_is_given_back() {
+    if let Some(dir) = std::env::var_os(CHILD_LOCKS) {
+        hold_the_lock_until_killed(Path::new(&dir));
+    }
     let test = TestDir::new("concurrence-fils-tue");
     let dir = test.created_settings_dir();
     write_settings(&dir, b"{\"beeps\": false}\n");

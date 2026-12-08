@@ -33,7 +33,7 @@
 //! unique, s'écrit avant le verrou (deux enregistrements peuvent écrire leur temporaire en même temps, puis se mettent
 //! en place l'un après l'autre) ; la synchronisation du dossier se fait après. Le verrou n'est tenu que le temps d'une
 //! opération, jamais pendant l'attente de l'utilisateur ; s'il n'est pas obtenu en `LOCK_ATTEMPTS` essais espacés de
-//! `LOCK_PAUSE` (1 s), l'opération échoue avec l'erreur existante sans rien modifier. Le dossier plutôt qu'un fichier
+//! `LOCK_PAUSE` (1 s au total), l'opération échoue avec l'erreur existante sans rien modifier. Le dossier plutôt qu'un fichier
 //! de verrou dédié : aucun fichier de plus à créer, ce qui reste possible dans un dossier en lecture seule, où les
 //! réglages se lisent toujours. Un autre programme qui écrit `settings.json` sans ce verrou n'est pas couvert ; une
 //! seule instance de l'application n'est pas imposée (hors périmètre).
