@@ -1,0 +1,302 @@
+{
+  "outcomes": [
+    {
+      "scenario": "Baseline",
+      "summary": "Success",
+      "log_path": "log/baseline.log",
+      "diff_path": null,
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.97571975,
+          "process_status": "Success",
+          "argv": [
+            "/home/dev/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo",
+            "nextest",
+            "run",
+            "--no-run",
+            "--verbose",
+            "--package=application@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.37300875,
+          "process_status": "Success",
+          "argv": [
+            "/home/dev/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo",
+            "nextest",
+            "run",
+            "--verbose",
+            "--package=application@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/application/src/adjust_settings.rs:291:5: replace offered_languages -> Vec<TranscribableLanguage> with vec![]",
+          "package": "application",
+          "file": "crates/application/src/adjust_settings.rs",
+          "function": {
+            "function_name": "offered_languages",
+            "return_type": "-> Vec<TranscribableLanguage>",
+            "span": {
+              "start": {
+                "line": 285,
+                "column": 1
+              },
+              "end": {
+                "line": 301,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 291,
+              "column": 5
+            },
+            "end": {
+              "line": 300,
+              "column": 12
+            }
+          },
+          "replacement": "vec![]",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__application__src__adjust_settings.rs_line_291_col_5.log",
+      "diff_path": "diff/crates__application__src__adjust_settings.rs_line_291_col_5.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.377816292,
+          "process_status": "Success",
+          "argv": [
+            "/home/dev/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo",
+            "nextest",
+            "run",
+            "--no-run",
+            "--verbose",
+            "--package=application@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.384817916,
+          "process_status": {
+            "Failure": 100
+          },
+          "argv": [
+            "/home/dev/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo",
+            "nextest",
+            "run",
+            "--verbose",
+            "--package=application@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/application/src/adjust_settings.rs:291:5: replace offered_languages -> Vec<TranscribableLanguage> with vec![Default::default()]",
+          "package": "application",
+          "file": "crates/application/src/adjust_settings.rs",
+          "function": {
+            "function_name": "offered_languages",
+            "return_type": "-> Vec<TranscribableLanguage>",
+            "span": {
+              "start": {
+                "line": 285,
+                "column": 1
+              },
+              "end": {
+                "line": 301,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 291,
+              "column": 5
+            },
+            "end": {
+              "line": 300,
+              "column": 12
+            }
+          },
+          "replacement": "vec![Default::default()]",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "Unviable",
+      "log_path": "log/crates__application__src__adjust_settings.rs_line_291_col_5_001.log",
+      "diff_path": "diff/crates__application__src__adjust_settings.rs_line_291_col_5_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 0.259583958,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/dev/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo",
+            "nextest",
+            "run",
+            "--no-run",
+            "--verbose",
+            "--package=application@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/application/src/adjust_settings.rs:328:5: replace alphabetical_key -> String with String::new()",
+          "package": "application",
+          "file": "crates/application/src/adjust_settings.rs",
+          "function": {
+            "function_name": "alphabetical_key",
+            "return_type": "-> String",
+            "span": {
+              "start": {
+                "line": 326,
+                "column": 1
+              },
+              "end": {
+                "line": 337,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 328,
+              "column": 5
+            },
+            "end": {
+              "line": 336,
+              "column": 19
+            }
+          },
+          "replacement": "String::new()",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__application__src__adjust_settings.rs_line_328_col_5.log",
+      "diff_path": "diff/crates__application__src__adjust_settings.rs_line_328_col_5.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.8914603749999999,
+          "process_status": "Success",
+          "argv": [
+            "/home/dev/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo",
+            "nextest",
+            "run",
+            "--no-run",
+            "--verbose",
+            "--package=application@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.315633,
+          "process_status": {
+            "Failure": 100
+          },
+          "argv": [
+            "/home/dev/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo",
+            "nextest",
+            "run",
+            "--verbose",
+            "--package=application@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/application/src/adjust_settings.rs:328:5: replace alphabetical_key -> String with \"xyzzy\".into()",
+          "package": "application",
+          "file": "crates/application/src/adjust_settings.rs",
+          "function": {
+            "function_name": "alphabetical_key",
+            "return_type": "-> String",
+            "span": {
+              "start": {
+                "line": 326,
+                "column": 1
+              },
+              "end": {
+                "line": 337,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 328,
+              "column": 5
+            },
+            "end": {
+              "line": 336,
+              "column": 19
+            }
+          },
+          "replacement": "\"xyzzy\".into()",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__application__src__adjust_settings.rs_line_328_col_5_001.log",
+      "diff_path": "diff/crates__application__src__adjust_settings.rs_line_328_col_5_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.722038375,
+          "process_status": "Success",
+          "argv": [
+            "/home/dev/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo",
+            "nextest",
+            "run",
+            "--no-run",
+            "--verbose",
+            "--package=application@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.500957792,
+          "process_status": {
+            "Failure": 100
+          },
+          "argv": [
+            "/home/dev/.rustup/toolchains/stable-aarch64-apple-darwin/bin/cargo",
+            "nextest",
+            "run",
+            "--verbose",
+            "--package=application@0.1.0"
+          ]
+        }
+      ]
+    }
+  ],
+  "total_mutants": 4,
+  "missed": 0,
+  "caught": 3,
+  "timeout": 0,
+  "unviable": 1,
+  "success": 0,
+  "start_time": "2026-12-07T18:36:17.582615Z",
+  "end_time": "2026-12-07T18:36:32.609553Z",
+  "cargo_mutants_version": "27.1.0"
+}
