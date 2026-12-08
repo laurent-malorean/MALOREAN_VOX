@@ -333,7 +333,8 @@ Le système doit rendre la section « Autorisations » utilisable avec VoiceOver
 ##### reglages.autorisations-accessibles.annonces
 - Étant donné les Réglages visibles, l'autorisation micro non accordée
 - Quand l'autorisation micro devient accordée, puis les Réglages sont fermés et l'autorisation accessibilité devient accordée
-- Alors une seule annonce VoiceOver est demandée : « Micro : accordée. Pour entendre votre voix. » ; aucune annonce n'est faite à l'ouverture des Réglages, ni Réglages fermés
+- Alors une seule annonce VoiceOver est demandée : « Micro : accordée. Pour entendre votre voix. » ; l'ouverture des Réglages n'annonce rien en elle-même, et rien n'est annoncé Réglages fermés
+- Et hypothèse acceptée (inoffensive) : un état qui a changé pendant que les Réglages étaient fermés peut être annoncé au premier relevé après l'ouverture, quand il diffère de la dernière section montrée ; une seule annonce, jamais une par fenêtre
 - Et quand l'accueil et les Réglages sont tous deux visibles, chaque changement d'état est annoncé une seule fois, pas une fois par fenêtre
 - Niveau : 3 (adaptateur : fenêtres des Réglages et de l'accueil, visibilité des fenêtres, annonces VoiceOver notées) pour « une seule annonce, pas une par fenêtre » ; 2 (cas d'usage, faux d'interface) pour « aucune annonce à l'ouverture des Réglages »
 - Test : ✅ crates/macos/tests/presentation/autorisations_vue.rs
@@ -398,8 +399,8 @@ Le système doit disposer la fenêtre des Réglages sans espace réservé inutil
 ##### reglages.mettre-en-page.taille-de-la-fenetre
 - Étant donné la fenêtre AppKit des Réglages, un cas par état : tout accordé ; micro jamais demandé et accessibilité non accordée avec le message de nouvelle version ; micro refusé seul ; et chacune des six langues, en texte réel puis en pseudo-traduction +30 %
 - Quand la fenêtre est ouverte
-- Alors le contenu de la fenêtre mesure 560 × 580 pt dans tous les cas (608 pt de haut avec la barre de titre), et sa taille ne change pas d'un état à l'autre
-- Et la fenêtre entière tient dans 616 pt de haut (zone utile du plus petit écran visé) et dans la largeur de l'écran
+- Alors le contenu de la fenêtre mesure 560 × 580 pt dans tous les cas, et sa taille ne change pas d'un état à l'autre
+- Et la fenêtre entière, barre de titre comprise, tient dans 616 pt de haut (zone utile du plus petit écran visé ; 612 pt mesurés sur le macOS de développement, la hauteur de la barre de titre dépendant du système) et dans la largeur de l'écran
 - Niveau : 3 (adaptateur : fenêtre AppKit, cadres mesurés)
 - Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
 
@@ -497,6 +498,8 @@ Choix du QA du changement `reglages-autorisations`, retenus le 08/12/2026 (déta
 - La pastille « jamais demandée » reste orange comme dans l'accueil (point déjà relevé dans l'évaluation de l'accueil) ; l'état est porté par la forme et le texte, jamais par la couleur seule (`reglages.montrer-les-autorisations.etat-sans-la-couleur`).
 - Sous la case des bips, la zone de message garde 16 pt (une ligne) : « Impossible d'enregistrer les réglages. » y tient sur une ligne dans les six langues à +30 % (`reglages.mettre-en-page.message-sur-une-ligne`).
 - Les mesures en points sont celles calculées par le designer : le développeur les confronte au dessin réel au niveau 3 et signale tout écart au designer avant de modifier un critère.
+- Un état d'autorisation qui a changé pendant que les Réglages étaient fermés peut être annoncé à VoiceOver au premier relevé qui suit l'ouverture (la section se corrige alors sur place) : hypothèse acceptée, inoffensive (un état que VoiceOver n'a pas lu vaut mieux annoncé que passé sous silence ; une seule annonce, jamais une par fenêtre ; aucune règle critique touchée) (`reglages.autorisations-accessibles.annonces`).
+- Hauteur de la fenêtre : contenu de 560 × 580 pt, fenêtre entière dans 616 pt ; la barre de titre dépend du système (612 pt mesurés), aucun critère ne fige 608 pt (`reglages.mettre-en-page.taille-de-la-fenetre`).
 - Deux écrans de lecture seule : l'accueil et les Réglages montrent le même état au même moment (`reglages.montrer-les-autorisations.accord-vu-par-les-deux-fenetres`).
 
 ## Hors périmètre

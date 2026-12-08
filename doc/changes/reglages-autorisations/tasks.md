@@ -444,6 +444,11 @@ Développeur, dernière barrière `scripts/ci.sh` verte sur la révision livrée
 | interface.parler-la-langue-du-mac.accueil-en-italien | ✅ écrit et compilé, non exécuté ici (niveau 4, lanceur de tests) | `crates/infrastructure/tests/mac/accueil.rs` |
 | interface.parler-la-langue-du-mac.conclusion-comme-les-reglages | ✅ fait | `crates/macos/tests/presentation/accueil_vue.rs` |
 
+### Passe finale du QA (08/12/2026)
+- Vérifications manuelles du plan de test (rendu mesuré, contraste, accord réel pendant l'ouverture, VoiceOver, navigation par le menu) : 0 jouée sur 5, aucune ne peut l'être sans les autorisations du lanceur et un accord réel de macOS ; elles restent non cochées et à jouer au test final. Aucun échec constaté.
+- Spécification alignée sur le code (sans changement de comportement) : hauteur (contenu 560 × 580 pt, fenêtre entière dans 616 pt, 612 pt mesurés) ; annonce possible au premier relevé après l'ouverture (hypothèse acceptée, inoffensive).
+- Point ouvert : l'envoi réel de l'annonce à VoiceOver n'est observé par aucun test automatique.
+
 ## Rapport de cohérence
 - Écarts trouvés :
   - Évolution voulue : le bouton « Ouvrir l'accueil » est retiré à l'étape 2 (et non à l'étape 7) : la fenêtre appelait la méthode retirée du cœur, les deux ne pouvaient pas être retirés séparément sans casser la compilation.

@@ -56,7 +56,7 @@ Quatre groupes arrondis, de haut en bas, sans titre de groupe : « Raccourci »,
 
 ### États de la fenêtre
 
-- Ouverture : la fenêtre se montre aussitôt avec la dernière section d'autorisations connue (jamais de ligne vide ni de flash sans contenu), puis l'état est relu une fois auprès de macOS ; si l'état a changé depuis, la section se corrige sur place, sans annonce VoiceOver et sans bouger quoi que ce soit d'autre.
+- Ouverture : la fenêtre se montre aussitôt avec la dernière section d'autorisations connue (jamais de ligne vide ni de flash sans contenu), puis l'état est relu une fois auprès de macOS ; si l'état a changé depuis, la section se corrige sur place sans bouger quoi que ce soit d'autre ; un état changé pendant que les Réglages étaient fermés peut être annoncé à VoiceOver à ce premier relevé (hypothèse acceptée, une seule annonce).
 - Réouverture : champ d'essai vidé, attente d'un geste annulée, messages transitoires retirés, comme aujourd'hui. Le message de nouvelle version n'est pas un message transitoire : il suit l'état des autorisations, il n'est pas retiré par la remise à zéro.
 - Aucun focus à l'ouverture ; aucun bouton par défaut (Retour n'actionne rien dans la section).
 - Chargement : aucun indicateur ; la section montre un état connu dès l'ouverture. Désactivé : aucun contrôle n'est désactivé, ni pendant une dictée. Erreur : voir « Section Autorisations ».
