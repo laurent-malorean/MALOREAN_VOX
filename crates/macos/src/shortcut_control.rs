@@ -7,6 +7,7 @@
 #![expect(unsafe_code, reason = "appels d'AppKit par objc2")]
 
 use crate::accessibility_ids;
+use crate::hidden::hide_from_accessibility;
 use crate::settings_presentation::shortcut_label;
 use crate::texts::{TextKey, Texts};
 use application::ports::{ShortcutControlState, ShortcutControlView};
@@ -145,7 +146,7 @@ impl ShortcutControl {
         label.setTextColor(Some(&NSColor::labelColor()));
         label.setAlignment(NSTextAlignment::Center);
         label.setLineBreakMode(NSLineBreakMode::ByTruncatingTail);
-        label.setAccessibilityElement(false);
+        hide_from_accessibility(&label);
         label.setFrame(NSRect::new(
             NSPoint::new(TEXT_MARGIN, (HEIGHT - TEXT_HEIGHT) / 2.0),
             NSSize::new(WIDTH - 2.0 * TEXT_MARGIN, TEXT_HEIGHT),

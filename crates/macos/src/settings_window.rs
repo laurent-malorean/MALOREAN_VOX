@@ -12,6 +12,7 @@
 #![expect(unsafe_code, reason = "appels d'AppKit par objc2")]
 
 use crate::accessibility_ids;
+use crate::hidden::hide_from_accessibility;
 use crate::key_events::{is_from_dictation, key_flags};
 use crate::listening_panel::announce;
 use crate::main_thread::post;
@@ -24,6 +25,7 @@ use crate::settings_presentation::{
     row_name_text, settings_button_text, shortcut_notice_text, standard_key_action, state_text,
 };
 use crate::shortcut_control::{self, ShortcutControl};
+use crate::tabbable::{TabbableButton, TabbablePopUpButton};
 use crate::texts::{TextKey, Texts};
 use crate::welcome_window::notify;
 use application::adjust_settings::AdjustSettings;
@@ -45,9 +47,10 @@ use objc2_app_kit::{
     NSAccessibility, NSAccessibilityTitleChangedNotification,
     NSAccessibilityValueChangedNotification, NSApplication,
     NSApplicationDidResignActiveNotification, NSBackingStoreType, NSBezelStyle, NSBox, NSBoxType,
-    NSButton, NSColor, NSControlStateValueOff, NSControlStateValueOn, NSEvent, NSEventType, NSFont,
-    NSImage, NSImageView, NSLineBreakMode, NSMenu, NSMenuDelegate, NSMenuItem, NSPopUpButton,
-    NSResponder, NSTextField, NSTextView, NSTitlePosition, NSView, NSWindow, NSWindowStyleMask,
+    NSButton, NSButtonType, NSColor, NSControlStateValueOff, NSControlStateValueOn, NSEvent,
+    NSEventType, NSFont, NSImage, NSImageView, NSLineBreakMode, NSMenu, NSMenuDelegate, NSMenuItem,
+    NSPopUpButton, NSResponder, NSTextField, NSTextView, NSTitlePosition, NSView, NSWindow,
+    NSWindowStyleMask,
 };
 use objc2_foundation::{NSNotification, NSNotificationCenter, NSPoint, NSRect, NSSize, NSString};
 use std::cell::{Cell, RefCell};
@@ -1117,7 +1120,7 @@ fn permission_row(
     button_id: &str,
 ) -> PermissionRowViews {
     let badge = NSImageView::new(mtm);
-    badge.setAccessibilityElement(false);
+    hide_from_accessibility(&badge);
     let label = |text: &str, size: f64| {
         let label = NSTextField::labelWithString(&NSString::from_str(text), mtm);
         label.setFont(Some(&NSFont::systemFontOfSize(size)));
@@ -1126,14 +1129,14 @@ fn permission_row(
         label
     };
     let name = label(texts.get(row_name_text(row)), 13.0);
-    name.setAccessibilityElement(false);
+    hide_from_accessibility(&name);
     let sentence = label("", 11.0);
     sentence.setTextColor(Some(&NSColor::clearColor()));
     sentence.setSelectable(false);
     sentence.setLineBreakMode(NSLineBreakMode::ByWordWrapping);
     sentence.setAccessibilityIdentifier(Some(&NSString::from_str(id)));
     let state = label("", 11.0);
-    state.setAccessibilityElement(false);
+    hide_from_accessibility(&state);
     let button = push_button(mtm, &NSString::new(), button_id);
     button.setBezelStyle(NSBezelStyle::Push);
     button.setRefusesFirstResponder(false);
@@ -1167,20 +1170,20 @@ fn row_label(mtm: MainThreadMarker, text: &str, top: f64) -> Retained<NSTextFiel
     label.setFont(Some(&NSFont::systemFontOfSize(13.0)));
     label.setTextColor(Some(&NSColor::labelColor()));
     label.setFrame(frame(INNER_X, top, LABEL_WIDTH, LINE_13));
-    label.setAccessibilityElement(false);
+    hide_from_accessibility(&label);
     label
 }
 
 /// Un menu local de la colonne des contrôles, nommé `name`.
 fn popup(mtm: MainThreadMarker, name: &NSString, id: &str) -> Retained<NSPopUpButton> {
-    let popup = NSPopUpButton::initWithFrame_pullsDown(
-        NSPopUpButton::alloc(mtm),
+    let popup = TabbablePopUpButton::new(
+        mtm,
         NSRect::new(
             NSPoint::new(0.0, 0.0),
             NSSize::new(CONTROL_WIDTH, CONTROL_HEIGHT),
         ),
-        false,
-    );
+    )
+    .into_super();
     popup.setAccessibilityLabel(Some(name));
     popup.setAccessibilityIdentifier(Some(&NSString::from_str(id)));
     popup
@@ -1197,7 +1200,11 @@ fn content_view(mtm: MainThreadMarker) -> Retained<NSView> {
 
 /// Un bouton poussoir standard, à la largeur de son libellé, jamais bouton par défaut.
 fn push_button(mtm: MainThreadMarker, title: &NSString, id: &str) -> Retained<NSButton> {
-    let button = unsafe { NSButton::buttonWithTitle_target_action(title, None, None, mtm) };
+    let button = TabbableButton::new(mtm).into_super();
+    button.setTitle(title);
+    button.setBezelStyle(NSBezelStyle::Push);
+    button.setButtonType(NSButtonType::MomentaryPushIn);
+    button.sizeToFit();
     button.setAccessibilityIdentifier(Some(&NSString::from_str(id)));
     button
 }
@@ -1225,7 +1232,10 @@ fn try_field(mtm: MainThreadMarker, name: &NSString) -> Retained<NSTextField> {
 
 /// Une case à cocher, son libellé cliquable en entier.
 fn checkbox(mtm: MainThreadMarker, title: &NSString, id: &str) -> Retained<NSButton> {
-    let checkbox = unsafe { NSButton::checkboxWithTitle_target_action(title, None, None, mtm) };
+    let checkbox = TabbableButton::new(mtm).into_super();
+    checkbox.setTitle(title);
+    checkbox.setButtonType(NSButtonType::Switch);
+    checkbox.sizeToFit();
     checkbox.setAccessibilityIdentifier(Some(&NSString::from_str(id)));
     checkbox
 }
@@ -1240,7 +1250,7 @@ fn new_zone(mtm: MainThreadMarker, zone: MessageZone) -> Zone {
         icon.setImage(Some(&image));
     }
     icon.setContentTintColor(Some(&NSColor::systemOrangeColor()));
-    icon.setAccessibilityElement(false);
+    hide_from_accessibility(&icon);
     icon.setHidden(true);
     let text = NSTextField::wrappingLabelWithString(&NSString::new(), mtm);
     text.setFont(Some(&NSFont::systemFontOfSize(11.0)));

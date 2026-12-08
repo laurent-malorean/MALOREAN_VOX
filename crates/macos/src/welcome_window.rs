@@ -6,8 +6,10 @@
 #![expect(unsafe_code, reason = "appels d'AppKit par objc2")]
 
 use crate::accessibility_ids;
+use crate::hidden::hide_from_accessibility;
 use crate::key_events::{is_from_dictation, key_flags};
 use crate::settings_presentation::{StandardKeyAction, standard_key_action};
+use crate::tabbable::TabbableButton;
 use crate::texts::{TextKey, Texts};
 use crate::welcome_presentation::{
     Announcement, ButtonRow, FocusChange, WelcomeTexts, focus_after_show, welcome_announcements,
@@ -594,8 +596,8 @@ fn new_title(mtm: MainThreadMarker, texts: &Texts) -> Retained<NSTextField> {
 
 fn new_row(mtm: MainThreadMarker, sentence_id: &str, button_id: &str) -> Row {
     let badge = NSImageView::new(mtm);
-    badge.setAccessibilityElement(false);
-    let button = NSButton::new(mtm);
+    hide_from_accessibility(&badge);
+    let button = TabbableButton::new(mtm).into_super();
     button.setBezelStyle(objc2_app_kit::NSBezelStyle::Push);
     button.setFont(Some(&NSFont::systemFontOfSize(TEXT_SIZE)));
     button.setKeyEquivalent(&NSString::from_str(""));
@@ -621,7 +623,7 @@ fn new_notice(mtm: MainThreadMarker) -> Notice {
         .as_deref(),
     );
     icon.setContentTintColor(Some(&NSColor::systemOrangeColor()));
-    icon.setAccessibilityElement(false);
+    hide_from_accessibility(&icon);
     Notice {
         frame,
         icon,
@@ -636,6 +638,6 @@ fn new_app_icon(mtm: MainThreadMarker) -> Retained<NSImageView> {
             .applicationIconImage()
             .as_deref(),
     );
-    icon.setAccessibilityElement(false);
+    hide_from_accessibility(&icon);
     icon
 }
