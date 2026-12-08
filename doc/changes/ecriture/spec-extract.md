@@ -6,7 +6,7 @@
 ## Exigences
 
 ### dictee.ecrire
-Règle appliquée : ontologie › ecriture.sans-presse-papiers, ecriture.toujours-envoyee, ecriture.vers-le-champ-actif-a-l-arret, dictee.son-reste-sur-le-mac
+Règle appliquée : ontologie › ecriture.sans-presse-papiers, ecriture.toujours-envoyee, ecriture.vers-le-champ-actif-a-l-arret, ecriture.jamais-hors-de-la-destination, dictee.son-reste-sur-le-mac
 
 Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc, à la position du curseur du champ actif.
 

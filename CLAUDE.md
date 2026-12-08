@@ -45,6 +45,8 @@
 - `dictee.son-reste-sur-le-mac`
 - `dictee.tout-arret-ecrit`
 - `ecriture.refusee-en-saisie-securisee`
+- `ecriture.jamais-hors-de-la-destination`
+- `ecriture.jamais-apres-expiration`
 - `ecriture.sans-presse-papiers`
 - `panneau-d-ecoute.sans-focus`
 

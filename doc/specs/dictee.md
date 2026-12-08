@@ -6,10 +6,10 @@
 L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit d'un bloc dans le champ actif de l'application au premier plan.
 
 ## Concepts utilisés
-Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
+Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Destination, Écriture interrompue, Arrêt d'une écriture expirée, Numéro d'écriture, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-167 critères, 167 testés, 0 sans test.
+184 critères, 167 testés, 17 sans test.
 
 Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
@@ -853,7 +853,7 @@ Si le moteur de dictée envoie l'événement « aucun micro » au démarrage, al
 - Test : ✅ crates/application/tests/dicter/moteur.rs
 
 ### dictee.ecrire
-Règle appliquée : ontologie › ecriture.sans-presse-papiers, ecriture.toujours-envoyee, ecriture.vers-le-champ-actif-a-l-arret, dictee.son-reste-sur-le-mac
+Règle appliquée : ontologie › ecriture.sans-presse-papiers, ecriture.toujours-envoyee, ecriture.vers-le-champ-actif-a-l-arret, ecriture.jamais-hors-de-la-destination, dictee.son-reste-sur-le-mac
 
 Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc, à la position du curseur du champ actif.
 
@@ -1065,6 +1065,152 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Alors le faux écrivain reçoit exactement deux écritures, dans l'ordre, une par dictée, et chacune d'un bloc
 - Niveau : 2 (cas d'usage, faux écrivain)
 - Test : ✅ crates/application/tests/dicter/ecrire.rs
+
+### dictee.ecrire-vers-la-destination
+Règle appliquée : ontologie › ecriture.jamais-hors-de-la-destination, ecriture.vers-le-champ-actif-a-l-arret, ecriture.toujours-envoyee
+
+Pendant l'écriture, si l'application au premier plan, relue avant un morceau, n'est plus la destination ou ne peut pas être lue, alors le système doit arrêter la frappe sans frapper le reste du texte, ni ailleurs ni plus tard, et montrer le message « Écriture interrompue : l'application a changé. ». Si la destination ne peut pas être lue au début de l'écriture, alors le système ne doit rien frapper et doit montrer le message « Le texte n'a pas pu être écrit. ».
+
+#### Critères d'acceptation
+
+##### dictee.ecrire-vers-la-destination.sans-changement
+- Étant donné l'application cible au premier plan, avec le curseur dans son champ, un texte reconnu de 2 000 caractères, et aucune autre application qui passe au premier plan pendant l'écriture
+- Quand la dictée s'arrête
+- Alors l'application cible reçoit les 2 000 caractères dans l'ordre, suivis d'une espace, et aucun message n'apparaît : relire la destination avant chaque morceau n'arrête pas une écriture normale
+- Niveau : 3 (adaptateur : programme qui frappe réel, application cible)
+- Test : ❌ aucun
+
+##### dictee.ecrire-vers-la-destination.changement-d-application
+- Étant donné l'application cible A au premier plan, avec le curseur dans son champ, l'application cible B ouverte avec le curseur dans son champ, et un texte reconnu de 2 000 caractères
+- Quand la dictée s'arrête, puis que B passe au premier plan pendant l'écriture, après que A a reçu son premier morceau et avant la fin
+- Alors A a reçu un début du texte, dans l'ordre, plus court que le texte entier
+- Et ce que A puis B ont reçu, mis bout à bout, est un début du texte, plus court que le texte entier : aucun caractère sauté, aucun en double, rien d'après le point d'arrêt
+- Et la quantité reçue par B (zéro ou plus) est relevée par le test et notée dans le plan de test, sans seuil : c'est la limite de macOS (voir « Limites de macOS »)
+- Et le message « Écriture interrompue : l'application a changé. » apparaît
+- Niveau : 4 (bout en bout : deux applications cibles, changement d'application piloté par le test)
+- Test : ❌ aucun
+
+##### dictee.ecrire-vers-la-destination.pas-de-reprise
+- Étant donné une écriture interrompue parce que l'application cible B est passée au premier plan pendant l'écriture vers l'application cible A, et les caractères reçus par A et par B relevés 1 s après le message
+- Quand A revient au premier plan, puis 2 s passent
+- Alors ni A ni B n'a reçu un caractère de plus : la frappe ne reprend pas, ni dans A ni dans B
+- Niveau : 4 (bout en bout : deux applications cibles)
+- Test : ❌ aucun
+
+##### dictee.ecrire-vers-la-destination.illisible-au-debut
+- Étant donné le programme qui frappe, dont la lecture de l'application au premier plan est rendue illisible par le test dès le début de l'écriture, et l'application cible au premier plan avec le curseur dans son champ
+- Quand une dictée s'arrête avec le texte reconnu « Bonjour. »
+- Alors l'application cible ne reçoit rien
+- Et le message « Le texte n'a pas pu être écrit. » apparaît
+- Niveau : 3 (adaptateur : programme qui frappe réel, lecture de l'application au premier plan remplacée par le test)
+- Test : ❌ aucun
+
+##### dictee.ecrire-vers-la-destination.illisible-pendant-l-ecriture
+- Étant donné le programme qui frappe, dont la lecture de l'application au premier plan devient illisible à partir du troisième morceau, et l'application cible au premier plan avec le curseur dans son champ
+- Quand une dictée s'arrête avec un texte reconnu de 100 caractères du plan de base (100 unités UTF-16)
+- Alors l'application cible reçoit exactement les 40 premiers caractères (les deux premiers morceaux), et rien d'autre
+- Et le message « Écriture interrompue : l'application a changé. » apparaît
+- Niveau : 3 (adaptateur : programme qui frappe réel, lecture de l'application au premier plan remplacée par le test)
+- Test : ❌ aucun
+
+##### dictee.ecrire-vers-la-destination.changement-de-champ
+- Étant donné l'application cible au premier plan avec deux champs, le curseur dans le premier, et un texte reconnu de 2 000 caractères
+- Quand le focus passe dans le second champ de la même application pendant l'écriture
+- Alors l'écriture continue : les deux champs, lus bout à bout, contiennent les 2 000 caractères dans l'ordre, suivis d'une espace, et aucun message n'apparaît (le champ actif n'est pas observable : seule l'application compte)
+- Niveau : 3 (adaptateur : programme qui frappe réel, application cible à deux champs)
+- Test : ❌ aucun
+
+##### dictee.ecrire-vers-la-destination.message
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. », un faux écrivain qui rend « écriture interrompue », et l'horloge de test
+- Quand l'utilisateur arrête la dictée
+- Alors l'écriture est tentée une seule fois, jamais rejouée, et la dictée est au repos dès l'apparition du message
+- Et le message « Écriture interrompue : l'application a changé. » est visible à 2,9 s et a disparu à 3 s
+- Et une nouvelle dictée peut démarrer ensuite, et son écriture ne contient que son propre texte reconnu
+- Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain, horloge de test)
+- Test : ❌ aucun
+
+##### dictee.ecrire-vers-la-destination.apres-arret-du-moteur
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. », et un faux écrivain qui rend « écriture interrompue »
+- Quand le moteur de dictée s'arrête de lui-même (événement « échec »)
+- Alors seul le message « Écriture interrompue : l'application a changé. » apparaît, à la place de « La dictée s'est arrêtée. »
+- Niveau : 1 (domaine) et 2 (cas d'usage, faux moteur, faux écrivain)
+- Test : ❌ aucun
+
+##### dictee.ecrire-vers-la-destination.six-langues
+- Étant donné la langue de l'interface réglée tour à tour sur allemand, anglais, espagnol, français, italien et portugais du Brésil
+- Quand le message de l'écriture interrompue est montré
+- Alors il vaut, dans cet ordre : « Schreiben unterbrochen: Die App wurde gewechselt. », « Writing interrupted: the app changed. », « Escritura interrumpida: la app ha cambiado. », « Écriture interrompue : l'application a changé. », « Scrittura interrotta: l'app è cambiata. », « Escrita interrompida: o app mudou. »
+- Niveau : 2 (présentation : textes de l'interface)
+- Test : ❌ aucun
+
+### dictee.arreter-une-ecriture-expiree
+Règle appliquée : ontologie › ecriture.jamais-apres-expiration, dictee.une-seule-a-la-fois
+
+Si une écriture n'a pas répondu 30 s après son début, alors le système doit l'arrêter : elle ne doit jamais commencer si elle n'a pas commencé, sa frappe doit s'arrêter avant le morceau suivant si elle est en cours, et aucune nouvelle écriture ne doit partir avant que son arrêt soit confirmé ou que le programme qui frappe ait été terminé.
+
+#### Critères d'acceptation
+
+##### dictee.arreter-une-ecriture-expiree.ordre-d-arret
+- Étant donné un faux écrivain qui ne répond pas, sur l'horloge de test
+- Quand une dictée s'arrête avec le texte reconnu « Bonjour. », puis que l'horloge atteint 30 s
+- Alors le faux écrivain reçoit l'ordre d'arrêt de cette écriture, une seule fois, à 30 s et pas à 29,9 s
+- Et la dictée revient au repos avec le message « Le texte n'a pas pu être écrit. » (critère `dictee.ecrire.frappe-sans-reponse`) ; la confirmation de l'arrêt, quand elle arrive, ne montre aucun message et ne change pas l'état
+- Niveau : 2 (cas d'usage, faux écrivain muet, horloge de test)
+- Test : ❌ aucun
+
+##### dictee.arreter-une-ecriture-expiree.pas-commencee
+- Étant donné le programme qui frappe en train de frapper un texte de 2 000 caractères vers l'application cible, et une deuxième écriture « Merci. » reçue derrière lui, pas encore commencée
+- Quand il reçoit l'ordre d'arrêt de la deuxième écriture, puis finit la première
+- Alors l'application cible ne reçoit jamais « Merci. »
+- Et le programme qui frappe confirme l'arrêt de la deuxième écriture, et rend la fin de la première
+- Niveau : 3 (adaptateur : programme qui frappe réel, application cible)
+- Test : ❌ aucun
+
+##### dictee.arreter-une-ecriture-expiree.en-cours
+- Étant donné le programme qui frappe en train de frapper un texte de 2 000 caractères vers l'application cible, qui a déjà reçu son premier morceau
+- Quand il reçoit l'ordre d'arrêt de cette écriture
+- Alors il confirme l'arrêt, et l'application cible a reçu un début du texte, dans l'ordre, plus court que le texte entier
+- Et le nombre de caractères reçus par l'application cible ne change plus entre 1 s et 3 s après la confirmation
+- Niveau : 3 (adaptateur : programme qui frappe réel, application cible)
+- Test : ❌ aucun
+
+##### dictee.arreter-une-ecriture-expiree.deja-finie
+- Étant donné le programme qui frappe qui a fini l'écriture « Bonjour. » et rendu sa fin
+- Quand il reçoit l'ordre d'arrêt de cette écriture
+- Alors il ne frappe rien et ne rend aucune autre réponse pour elle
+- Et côté application, la fin reçue avant ou après l'ordre d'arrêt vaut confirmation : l'écriture suivante peut partir
+- Niveau : 3 (adaptateur : programme qui frappe réel) et 2 (lien du clavier, faux programme qui frappe)
+- Test : ❌ aucun
+
+##### dictee.arreter-une-ecriture-expiree.numero-deja-recu
+- Étant donné le programme qui frappe qui a frappé l'écriture n° 3 « Bonjour. » vers l'application cible
+- Quand il reçoit de nouveau une écriture n° 3 « Bonjour. », puis une écriture n° 3 « Merci. », puis une écriture n° 2 « Salut. »
+- Alors l'application cible a reçu « Bonjour. » une seule fois, et jamais « Merci. » ni « Salut. » : un numéro inférieur ou égal au plus grand déjà reçu n'est jamais exécuté
+- Niveau : 3 (adaptateur : programme qui frappe réel, application cible)
+- Test : ❌ aucun
+
+##### dictee.arreter-une-ecriture-expiree.nouvelle-ecriture-attend
+- Étant donné une écriture « Bonjour. » expirée, son ordre d'arrêt envoyé au faux programme qui frappe, sans confirmation
+- Quand l'écrivain reçoit l'écriture « Merci. » d'une dictée suivante
+- Alors « Merci. » n'est pas envoyé au faux programme qui frappe tant que l'arrêt n'est pas confirmé
+- Et dès la confirmation de l'arrêt de « Bonjour. », « Merci. » est envoyé, une seule fois, avec un numéro plus grand
+- Niveau : 2 (lien du clavier, faux programme qui frappe)
+- Test : ❌ aucun
+
+##### dictee.arreter-une-ecriture-expiree.programme-muet
+- Étant donné une écriture « Bonjour. » expirée, son ordre d'arrêt envoyé au faux programme qui frappe, qui ne répond plus, sur l'horloge de test, et l'écriture « Merci. » qui attend
+- Quand l'horloge atteint 2 s après l'ordre d'arrêt
+- Alors le faux programme qui frappe est terminé de force, à 2 s et pas à 1,9 s, puis un nouveau lancement est demandé par le chemin de relance de l'écoute du clavier
+- Et « Merci. » est envoyé au nouveau lancement seulement, une seule fois, et « Bonjour. » ne lui est jamais envoyé
+- Niveau : 2 (lien du clavier, faux programme qui frappe, horloge de test)
+- Test : ❌ aucun
+
+##### dictee.arreter-une-ecriture-expiree.reponse-ancienne-ignoree
+- Étant donné une écriture « Bonjour. » expirée et arrêtée, puis l'écriture « Merci. » d'une dictée suivante en cours
+- Quand une réponse portant le numéro de l'écriture « Bonjour. » arrive (fin, confirmation ou échec)
+- Alors l'écriture « Merci. » continue : la dictée reste en écriture, aucun message n'apparaît
+- Niveau : 2 (lien du clavier et cas d'usage, faux programme qui frappe)
+- Test : ❌ aucun
 
 ### dictee.rien-si-vide
 Règle appliquée : ontologie › ecriture.rien-si-texte-vide
@@ -1407,6 +1553,27 @@ Choix par défaut ajoutés par le QA de l'écriture le 07/12/2026 (détails dél
 - La saisie sécurisée est lue au moment de l'écriture, après la fin de l'écoute, juste avant la frappe (`dictee.refuser-en-saisie-securisee.activee-pendant-la-fin-de-l-ecoute`) ; elle compte quelle que soit l'application qui la tient ; un état illisible compte comme active (`dictee.refuser-en-saisie-securisee.activee-pendant-l-ecoute`, `dictee.refuser-en-saisie-securisee.tenue-par-une-autre-application`, `dictee.refuser-en-saisie-securisee.etat-illisible`).
 - Le message de la saisie sécurisée remplace « La dictée s'est arrêtée. » après un arrêt du moteur de dictée (`dictee.refuser-en-saisie-securisee.apres-arret-du-moteur`).
 
+Choix par défaut ajoutés par le changement `frappe-sure` le 08/12/2026 (détails délégués par l'utilisateur), chacun prouvé par son critère :
+- La destination est l'application au premier plan au début de l'écriture, lue par le programme qui frappe juste après la saisie sécurisée, identifiée par son processus ; seule l'application est surveillée, jamais le champ, qui n'est pas observable partout (`dictee.ecrire-vers-la-destination.changement-de-champ`).
+- Avant chaque morceau, la saisie sécurisée est relue d'abord, puis l'application au premier plan ; la première qui empêche la frappe donne le message (`dictee.ecrire-vers-la-destination.changement-d-application`).
+- Une application au premier plan illisible pendant l'écriture compte comme un changement d'application : même arrêt, même message (`dictee.ecrire-vers-la-destination.illisible-pendant-l-ecriture`).
+- Une destination illisible au début de l'écriture est un échec : rien n'est frappé, message « Le texte n'a pas pu être écrit. » (`dictee.ecrire-vers-la-destination.illisible-au-debut`).
+- Le reste d'une écriture interrompue est perdu : jamais redirigé, jamais réécrit, même quand la destination revient au premier plan (`dictee.ecrire-vers-la-destination.pas-de-reprise`).
+- Nouveau texte, dans le patron existant des messages du panneau d'écoute (3 s, à la place de « La dictée s'est arrêtée. ») : « Écriture interrompue : l'application a changé. » ; allemand « Schreiben unterbrochen: Die App wurde gewechselt. », anglais « Writing interrupted: the app changed. », espagnol « Escritura interrumpida: la app ha cambiado. », italien « Scrittura interrotta: l'app è cambiata. », portugais du Brésil « Escrita interrompida: o app mudou. » (« app » comme dans les textes existants de ces cinq langues) (`dictee.ecrire-vers-la-destination.message`, `dictee.ecrire-vers-la-destination.six-langues`).
+- À 30 s sans réponse, l'application envoie l'ordre d'arrêt de l'écriture, désignée par son numéro ; elle attend la confirmation 2 s, puis termine de force et relance le programme qui frappe (`dictee.arreter-une-ecriture-expiree.ordre-d-arret`, `dictee.arreter-une-ecriture-expiree.programme-muet`). Les 2 s reprennent le délai déjà utilisé pour terminer le programme du moteur de dictée.
+- La relance du programme qui frappe passe par le chemin de relance existant de l'écoute du clavier (1 s après, au plus 3 relances par minute) : le raccourci de dictée ne répond pas pendant ce temps (`dictee.arreter-une-ecriture-expiree.programme-muet`).
+- Une écriture qui attend l'arrêt d'une écriture expirée attend dans son propre délai de 30 s, sans délai supplémentaire (`dictee.arreter-une-ecriture-expiree.nouvelle-ecriture-attend`).
+- La fin d'une écriture, reçue avant ou après son ordre d'arrêt, vaut confirmation (`dictee.arreter-une-ecriture-expiree.deja-finie`).
+- Un numéro d'écriture inférieur ou égal au plus grand déjà reçu par le programme qui frappe n'est jamais exécuté (`dictee.arreter-une-ecriture-expiree.numero-deja-recu`).
+- Le message à 30 s reste « Le texte n'a pas pu être écrit. », même si un début du texte a été frappé : à ce moment l'application ne le sait pas ; la confirmation de l'arrêt ne montre rien (`dictee.arreter-une-ecriture-expiree.ordre-d-arret`).
+- Les commandes et réponses entre l'application et son programme qui frappe changent : contrat interne, livré dans la même application, jamais enregistré ; aucune donnée de l'utilisateur ne change de format.
+
+Limites de macOS relevées par le changement `frappe-sure` le 08/12/2026 (ce que l'application ne garantit pas) :
+- Relire l'application au premier plan puis poster un morceau n'est pas atomique : un changement d'application entre les deux n'est pas vu, et ce morceau (20 unités UTF-16 au plus) peut arriver dans la nouvelle application.
+- Une frappe simulée postée entre dans la file d'événements de macOS et va à l'application qui reçoit le clavier au moment de sa livraison, pas de son envoi ; une frappe déjà postée n'est jamais reprise, ni par l'arrêt, ni par la fin forcée du programme qui frappe.
+- L'application au premier plan vue par le programme qui frappe suit l'activation annoncée par macOS, qui peut suivre le clic de l'utilisateur d'un instant. La quantité de texte reçue malgré tout par la nouvelle application n'est pas connue : elle est mesurée par `dictee.ecrire-vers-la-destination.changement-d-application` et notée dans le plan de test.
+- Un changement de champ, de fenêtre ou d'onglet dans la même application n'est pas vu (`dictee.ecrire-vers-la-destination.changement-de-champ`).
+
 Décidé le 07/12/2026 :
 - Pendant le démarrage (avant le premier événement du moteur de dictée), le panneau d'écoute montre le niveau du micro à 0, sans voyant (design validé, `doc/design/ecrans.md`).
 - Absence de micro : c'est le moteur de dictée qui la constate, par l'événement « aucun micro » ; l'application montre alors « Aucun micro disponible. ».
@@ -1418,3 +1585,5 @@ Décidé le 07/12/2026 :
 - Historique des dictées ; texte montré pendant l'écoute.
 - Mode « maintenir pour parler ».
 - Commandes vocales.
+- Saisie sécurisée apparue pendant la frappe : comportement inchangé (frappe arrêtée, message « Champ de mot de passe : rien n'a été écrit. »), même si un début du texte a pu partir avant.
+- Toute reprise ou correction du texte déjà frappé dans une autre application.
