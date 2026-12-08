@@ -37,6 +37,8 @@
 
 Elles ne peuvent que restreindre la frappe : « un autre processus » n'est jamais la destination, « illisible » arrête ou refuse l'écriture, et la saisie sécurisée forcée s'ajoute à la lecture réelle (active si l'une des deux l'est). Aucune lecture forcée ne permet une frappe que la lecture réelle refuserait. Une valeur mal formée fait quitter le programme (code 2) avant toute écoute (`crates/infrastructure/tests/clavier/coutures.rs`). Quelqu'un qui peut lancer `vox-clavier` avec ses propres arguments peut déjà lancer un programme qui frappe sans aucune garde : ces arguments n'ouvrent aucun droit.
 
+Le paquet d'essai des tests du niveau 4 (`scripts/construire-app.sh --essais`, identifiant à part) contient deux moteurs d'essai absents du paquet livré (preuve : `scripts/tests/test-construire-app.sh`) : `vox-moteur-echec` et `vox-moteur-fixe`. Ce dernier fixe le texte de la variable `MALOREAN_VOX_ESSAI_MESSAGE_FIXE`, donnée par le test ; il n'ouvre ni micro ni fichier.
+
 ## Secrets
 
 - Jeton GitHub du projet : `_SECRET/` (ignoré par Git), jamais affiché ni copié.

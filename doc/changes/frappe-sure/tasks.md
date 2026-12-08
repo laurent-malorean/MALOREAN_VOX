@@ -1,6 +1,6 @@
 # Tâches — frappe-sure
 
-Découpage du plan technique, en sept étapes. Premier passage du développeur : étapes 1 à 3 (domaine, cas d'usage, texte du message) et report des écarts d'ontologie. Deuxième passage : étapes 4 et 5 (contrat, lecture des réponses, lien du clavier). Troisième passage : étape 6 (`vox-clavier`). L'étape 7 est confiée à un passage suivant.
+Découpage du plan technique, en sept étapes. Premier passage du développeur : étapes 1 à 3 (domaine, cas d'usage, texte du message) et report des écarts d'ontologie. Deuxième passage : étapes 4 et 5 (contrat, lecture des réponses, lien du clavier). Troisième passage : étape 6 (`vox-clavier`). Quatrième passage : étape 7 (bout en bout, mesures, documentation, fin de fonction).
 
 ## Tâches
 - [x] Ontologie mise à jour (écarts listés en fin de plan technique : colonne « Code », « Appliquée où », comportements de l'Écriture, états de l'arrêt d'une écriture expirée)
@@ -61,19 +61,19 @@ Découpage du plan technique, en sept étapes. Premier passage du développeur :
 - [x] dictee.ecrire.programme-du-clavier-termine-pendant-la-frappe (niveau 3)
 - [x] Non-régression : critères de niveau 3 de dictee.ecrire (frappe par morceaux, presse-papiers, émoji à cheval, disposition du clavier)
 
-### Étape 7 — Bout en bout et mesures (passage suivant)
-- [ ] dictee.ecrire-vers-la-destination.changement-d-application (niveau 4)
-- [ ] dictee.ecrire-vers-la-destination.pas-de-reprise (niveau 4)
-- [ ] dictee.ecrire-vers-la-destination.panneau-sans-fausse-interruption (niveau 4)
-- [ ] Non-régression : dictee.ecrire.autre-application (niveau 4)
-- [ ] Quantités reçues par B et A2 copiées dans `test-plan.md`
-- [ ] `doc/architecture.md` et `doc/security.md` mis à jour
+### Étape 7 — Bout en bout et mesures (quatrième passage)
+- [x] dictee.ecrire-vers-la-destination.changement-d-application (niveau 4)
+- [x] dictee.ecrire-vers-la-destination.pas-de-reprise (niveau 4)
+- [x] dictee.ecrire-vers-la-destination.panneau-sans-fausse-interruption (niveau 4)
+- [x] Non-régression : dictee.ecrire.autre-application (niveau 4)
+- [x] Quantités reçues par B et A2 copiées dans `test-plan.md`
+- [x] `doc/architecture.md` et `doc/security.md` mis à jour
 
-- [ ] Suite complète, couverture, mutation au-dessus des seuils
+- [x] Suite complète, couverture, mutation au-dessus des seuils
 
 ## Bilan
 
-Passage du développeur sur les étapes 1 à 3 (commit `7f97d02`), puis sur les étapes 4 et 5 (commit `ab88edb`), puis sur l'étape 6 (tests `686f880`, code `664af92`). L'étape 7 reste à faire.
+Passage du développeur sur les étapes 1 à 3 (commit `7f97d02`), puis sur les étapes 4 et 5 (commit `ab88edb`), puis sur l'étape 6 (tests `686f880`, code `664af92`), puis sur l'étape 7 (tests `149bd83` ; aucun code de production : le comportement est celui de l'étape 6).
 
 | Exigence / critère / règle | État | Prouvé par |
 |---|---|---|
@@ -120,7 +120,12 @@ Passage du développeur sur les étapes 1 à 3 (commit `7f97d02`), puis sur les 
 | dictee.ecrire.programme-du-clavier-termine-pendant-la-frappe | ✅ fait | `ecriture_arretee.rs` (`a_typing_program_killed_while_typing_never_types_the_rest` : dictée assemblée, `kill -9` après le premier morceau, message d'échec avant 30 s, relance, texte inchangé 2 s après, nouvelle dictée qui démarre) |
 | Coutures de test de `vox-clavier` (contrat du plan) | ✅ fait | `crates/infrastructure/tests/clavier/coutures.rs` (niveau 2 : valeurs bien formées lues, mal formées : code 2 sans rien écrire) ; `doc/security.md`, « Coutures de test du programme livré » |
 | Non-régression : critères de niveau 3 de `dictee.ecrire` | ✅ fait | `crates/infrastructure/tests/mac/ecriture.rs` vert par le lanceur (`disposition-du-clavier` vert au second passage, voir les écarts) |
-| Critères de niveau 4 de `dictee.ecrire-vers-la-destination` (`.changement-d-application`, `.pas-de-reprise`, `.panneau-sans-fausse-interruption`) | ❌ non fait | étape 7, passage suivant |
+| dictee.ecrire-vers-la-destination.changement-d-application | ✅ fait | `crates/infrastructure/tests/mac/bout_en_bout.rs` (`another_application_in_front_during_the_writing_stops_it_with_the_interrupted_writing_message` : application d'essai, moteur d'essai `vox-moteur-fixe` qui fixe le texte de 2 000 caractères, arrêt par le raccourci simulé, B mise au premier plan dès la première touche tapée ; message « Écriture interrompue : l'application a changé. », A puis B : un début strict du texte ; quantité reçue par B relevée : 0 et 0 caractère) |
+| dictee.ecrire-vers-la-destination.pas-de-reprise | ✅ fait | `bout_en_bout.rs` (`an_interrupted_writing_never_resumes_when_its_destination_comes_back_in_front` : B relevée 1 s après le message, A remise au premier plan, aucune touche tapée vue par un observateur du clavier pendant 2 s, A et B inchangées) |
+| dictee.ecrire-vers-la-destination.panneau-sans-fausse-interruption | ✅ fait | `bout_en_bout.rs` (`the_listening_panel_never_takes_the_destination_nor_interrupts_the_writing` : panneau visible, A au premier plan pendant l'écoute, pendant et après l'écriture ; A reçoit les 2 000 caractères et l'espace ; aucun message) |
+| règle ecriture.jamais-hors-de-la-destination, panneau-d-ecoute.sans-focus (niveau 4) | ✅ fait | les trois tests ci-dessus |
+| dictee.ecrire.autre-application (non-régression) | ✅ vert au passage de fin de fonction ; instable, hors de ce changement | `bout_en_bout.rs` inchangé. Rejoué : rouge 2 fois sur 3 sur `main` et 3 fois sur 4 sur cette branche, même lanceur, même test (voir les écarts) |
+| Coutures de test du niveau 4 | ✅ fait | moteur d'essai `tools/pilote/vox-moteur-fixe.sh`, dans le paquet d'essai seulement (`scripts/construire-app.sh --essais`) ; `scripts/tests/test-construire-app.sh` : présent dans le paquet d'essai, absent du paquet livré et après reconstruction |
 
 ## Preuve du rouge (par critère)
 
@@ -149,8 +154,13 @@ Le contrôle de commit (`scripts/ci.sh`, hook git) joue les tests : un test roug
 - Verts dès l'écriture, l'ancien programme tenant déjà ces comportements : `deja-finie` (l'ordre inconnu était ignoré), `ordre-d-arret-illisible` (tout ordre était ignoré), `numero-apres-relance`, `fermeture-de-l-application` (fin immédiate déjà en place), `nouvelle-destination-a-chaque-ecriture` (aucune destination gardée), `programme-du-clavier-termine-pendant-la-frappe` (chemin d'échec existant). Ils protègent maintenant le registre et la destination.
 - `sans-changement` et `changement-de-champ` ont échoué au premier passage rouge pour une autre raison (perte du premier plan, voir les écarts), pas comme preuve du rouge : ils n'avaient rien à prouver en rouge (une écriture normale passait déjà).
 
+Étape 7 (tests commités seuls : `149bd83` ; aucun code de production ensuite, le comportement venant de l'étape 6). Rouge vu par le lanceur de tests, avec un `vox-clavier` altéré hors commit puis remis (journaux `tmp/rouge-etape7a.log`, `tmp/rouge-etape7b.log`) :
+- Relecture de la destination neutralisée (garde toujours vraie) : `changement-d-application` : `message montré` (aucun message : A puis B avaient reçu tout le texte) ; `pas-de-reprise` : `écriture interrompue` (aucune interruption, donc aucun message).
+- Fausse interruption forcée à partir du troisième morceau : `panneau-sans-fausse-interruption` : `A reçoit le texte entier  left: "Déjà là, « œuvre » été ça 😀 — à bientôt"` (40 caractères au lieu de 2 000). Un premier essai avait échoué pour une mauvaise raison (`une touche vue: Timeout` : l'observateur du clavier, lancé après le tapotement, ratait une frappe courte) : l'observateur est maintenant lancé avant le tapotement et ignore les touches du test (modificateurs, F19 du relevé).
+- Vert ensuite avec le vrai programme (`tmp/vert-etape7.log`), puis dans le passage complet de fin de fonction.
+
 ## Couverture et mutation
-- Barrière `scripts/ci.sh` verte : code métier lignes 99,6 % (1878/1886), branches 98,4 % (246/250) ; reste lignes 96,5 % (3437/3563), branches 84,9 % (248/292) (seuils 90 % et 80 %).
+- Étape 7, passage de fin de fonction `scripts/ci.sh --fonction` (08/12/2026, code de sortie 0) : niveaux 1 et 2 : 1 242 tests verts ; code métier lignes 99,6 % (1878/1886), branches 98,8 % (247/250) ; reste lignes 96,6 % (3597/3722), branches 85,5 % (277/324), sans recul ; niveaux 3 et 4 par le lanceur : 137 tests, 137 verts, en un seul passage, dont `dictee.ecrire.autre-application` et le test des Réglages restés rouges au passage précédent. Mutation : aucun fichier du code métier touché par l'étape 7 (tests, script de construction, moteur d'essai), rien à muter.- Barrière `scripts/ci.sh` verte : code métier lignes 99,6 % (1878/1886), branches 98,4 % (246/250) ; reste lignes 96,5 % (3437/3563), branches 84,9 % (248/292) (seuils 90 % et 80 %).
 - Mutation du diff du code métier (`cargo mutants --in-diff`, domaine et cas d'usage, mêmes options que `scripts/ci.sh --livraison`) : 4 mutants, 3 détectés, 1 non viable, 0 survivant (100 %).
 - Étape 6 : barrière verte (commit `664af92`) ; code métier lignes 99,6 % (1878/1886), branches 98,4 % (246/250) ; reste lignes 96,6 % (3597/3722), branches 85,5 % (277/324), sans recul. Le code Swift n'est pas mesuré par la couverture Rust ni par la mutation : aucun fichier du code métier touché, rien à muter.
 - Étapes 4 et 5 : barrière verte ; code métier lignes 99,6 % (1878/1886), branches 98,8 % (247/250) ; reste lignes 96,6 % (3597/3722), branches 85,5 % (277/324), sans recul. Deux branches impossibles retirées du lien au nettoyage (écriture retenue introuvable, ligne `stop` trop longue). Mutation : rien à muter, aucun fichier du code métier touché (seul l'adaptateur `crates/infrastructure` change ; la mutation du projet ne porte que sur le domaine et les cas d'usage).
@@ -170,4 +180,9 @@ Le contrôle de commit (`scripts/ci.sh`, hook git) joue les tests : un test roug
   - [écart au plan, mineur] Les tests de l'étape 6 sont dans deux nouveaux fichiers, `tests/mac/destination.rs` et `tests/mac/ecriture_arretee.rs`, et non dans `tests/mac/ecriture.rs` (déjà long de 500 lignes). Appuis de test ajoutés : `RawTypist` (commandes brutes), `Assembled::start_with` (coutures), `engine_fixing_in_turn`, forme « deux-textes » de la cible, ligne « terminer-cible » du simulateur, `record_measure` (mesures dans `tmp/mesures/`, comme le niveau 4 ; l'impression est refusée par les lints).
   - [écart au plan, mineur] Les quantités reçues par B et A2 sont écrites dans `tmp/mesures/frappe-sure-quantites.txt`, pas dans la sortie du lanceur. Leur copie dans `test-plan.md` reste à l'étape 7.
   - [doute] `numero-deja-recu` prouve l'absence de réponse par un témoin (écriture n° 4 « Fin. » envoyée après) : seule sa réponse arrive, donc les trois autres n'en ont eu aucune.
+  - [hors de ce changement, instable] `dictee.ecrire.autre-application` (`the_text_is_written_in_the_target_in_front_at_the_stop_and_never_in_the_first_one`) : le moteur de dictée de macOS reconnaît parfois « Oui » en plus de « Bonjour » (« Bonjour Oui », une fois « Oui Bonjour ») sur un fichier `say` qui ne dit que « Bonjour », suivi de silence numérique : aucun micro n'est ouvert en mode fichier, ce n'est donc pas une voix captée. La destination est toujours juste (B reçoit, A rien). Rejoué seul par le même lanceur : sur `main` (`c832553`, dossier de travail détaché `worktrees/main-verif`, application d'essai reconstruite), rouge 2 fois sur 3 par le mot ajouté (un passage de plus, perdu par le premier plan, non compté) ; sur cette branche, rouge 3 fois sur 4 par le mot ajouté ; vert dans le passage complet de fin de fonction. Le moteur n'est pas touché par ce changement : défaut d'un critère du moteur (texte exact attendu d'un moteur qui ajoute parfois un mot sur le silence), à traiter par un changement à part.
+  - [environnement, résolu] `reglages.recevoir-la-dictee.controle-raccourci-en-attente` (« parole entendue, puis silence (entendue : false) ») : vert 2 fois sur 2 seul sur `main` et sur cette branche, et dans le passage complet. Un passage seul sur `main` avait échoué une fois autrement (« contrôle « Raccourci » en attente d'un geste »), Mac en usage.
+  - [écart au plan, mineur] Le texte de 2 000 caractères ne peut pas être dit par `say` puis reconnu exactement : le niveau 4 l'obtient d'un moteur d'essai, `vox-moteur-fixe`, ajouté au paquet d'essai seulement, comme `vox-moteur-echec` (aucun changement de l'application : la couture `MALOREAN_VOX_MOTEUR` existait). `assert_strict_beginning` de `destination.rs` est partagé avec le niveau 4.
+  - [doute] `pas-de-reprise` lit A seulement après son retour au premier plan (le relevé d'une cible passe par une touche reçue par l'application au premier plan). L'absence de reprise entre le relevé de B et le relevé de A est prouvée par l'observateur du clavier, qui ne voit aucune touche tapée de ce moment jusqu'à 2 s après le retour de A.
+  - [à suivre] La branche n'a pas encore les derniers commits de `main` (réglages, mutation) : la fusion reste à faire avant la livraison.
 - Décisions à valider : aucune nouvelle. Point ouvert du plan (relances épuisées) tranché par la session principale : on garde le critère, sans prévenance de l'écoute du clavier.

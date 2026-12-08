@@ -12,9 +12,11 @@ Aucune vérification manuelle : ce projet n'en admet pas (`CLAUDE.md`, `doc/test
 
 ## Mesures à rapporter (niveau 3, sans seuil inventé)
 Le test de niveau 3 qui change d'application pendant la frappe mesure et rapporte, à chaque lancement, la quantité de texte arrivée dans la nouvelle application (nombre de caractères reçus par B, zéro ou plus), avec la quantité reçue par A et le point de changement. Il l'écrit dans la sortie du lanceur de tests ; la valeur est copiée ici au passage final. Aucun seuil : c'est la limite de macOS (voir « Limites de macOS » dans `doc/specs/dictee.md`). Critères concernés : `dictee.ecrire-vers-la-destination.changement-d-application`, `.meme-nom-autre-processus`, `.destination-fermee`.
-- Quantité reçue par B (changement d'application) : à relever au premier passage du lanceur.
-- Quantité reçue par A2 (même nom, autre processus) : à relever au premier passage.
-- Quantité reçue par B (destination fermée) : à relever au premier passage.
+Valeurs relevées par le lanceur de tests sur le Mac de développement, le 08/12/2026 (fichier `tmp/mesures/frappe-sure-quantites.txt` du dossier de travail, passages verts seulement ; les deux passages rouges de l'étape 6, avec l'ancien programme qui frappe, en sont exclus) :
+- Quantité reçue par B (changement d'application, niveau 4) : 0 caractère sur 2 passages ; A avait reçu 59 puis 78 caractères.
+- Quantité reçue par A2 (même nom, autre processus, niveau 3) : 0 caractère sur 3 passages ; A1 avait reçu 78, 39 et 39 caractères.
+- Quantité reçue par B (destination fermée, niveau 3) : 3, 20, 0 et 0 caractères sur 4 passages ; jamais la suite du texte.
+- Durée d'une écriture de 2 000 caractères sans changement (niveau 3, `sans-changement`), de l'arrêt au repos : 1 095, 1 315, 1 350, 1 351 et 1 383 ms sur 5 passages.
 
 ## Fonctions transversales
 Concepts touchés : Écriture, Destination, Écriture interrompue, Arrêt d'une écriture expirée, Numéro d'écriture. Aucun n'est un objet de données de l'utilisateur : rien n'est créé, gardé, supprimé ni exporté.
