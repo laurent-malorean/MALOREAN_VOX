@@ -19,7 +19,7 @@ Le son ne quitte jamais le Mac : la reconnaissance vocale est celle de macOS, ex
 ## Prérequis
 
 - macOS 26 ou plus récent (la reconnaissance utilise SpeechAnalyzer).
-- Architecture du Mac (Apple silicon ou Intel) : le projet ne l'impose nulle part dans ses documents ; le script de construction compile pour l'architecture de la machine qui construit.
+- Mac Apple silicon pour l'application publiée dans les « Releases » (elle est construite sur un Mac Apple silicon). Sur un Mac Intel, construisez l'application depuis les sources (voir plus bas) : le script compile pour l'architecture de la machine qui construit.
 
 ## Installation
 
@@ -95,7 +95,7 @@ AGPL-3.0-or-later, voir le fichier [LICENSE](LICENSE). Le moteur de dictée est 
 
 MALOREAN_VOX is voice dictation for macOS. Tap a shortcut (right ⌘ by default), speak, tap again: the recognised text is written into the active field of the frontmost app. Speech recognition is done by macOS, on the Mac: the audio never leaves it.
 
-- **Requirements**: macOS 26 or later (SpeechAnalyzer). The project does not state a required Mac architecture (Apple silicon or Intel); the build script compiles for the architecture of the building machine.
+- **Requirements**: macOS 26 or later (SpeechAnalyzer). The app published in Releases is built for Apple silicon Macs; on an Intel Mac, build from source (the build script compiles for the building machine's architecture).
 - **Install**: download `MALOREAN_VOX-<version>.zip` from [Releases](https://github.com/laurent-malorean/MALOREAN_VOX/releases), unzip, drag `MALOREAN_VOX.app` into Applications.
 - **First open (the app is not signed, by project choice)**: macOS 26 blocks it. Open it once (a blocking message appears), then go to System Settings › Privacy & Security › Security section › "Open Anyway" for MALOREAN_VOX, and confirm. Terminal alternative: `xattr -dr com.apple.quarantine /Applications/MALOREAN_VOX.app`.
 - **Permissions**: microphone and accessibility, guided by the Welcome window. After a new version, the accessibility permission must be granted again: if it was granted before and is missing at launch, the Welcome window says so; turn MALOREAN_VOX off and on again in Accessibility.
