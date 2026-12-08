@@ -7,6 +7,7 @@ Constat de l'humain sur l'application réelle (08/12/2026) : à l'arrêt d'une d
 - `dictee.finir-la-transcription`
 - `dictee.arreter`
 - `dictee.arreter-au-silence`
+- `dictee.refuser-en-saisie-securisee`
 
 ## Confrontation
 - Concepts et règles touchés : Dictée, Écoute, Moteur de dictée, Texte reconnu, Écriture ; `dictee.tout-arret-ecrit`, `dictee.une-seule-a-la-fois`.

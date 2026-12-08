@@ -297,6 +297,14 @@ Si la saisie sécurisée est active à l'arrêt, alors le système ne doit rien 
 - Niveau : 2 (cas d'usage, faux état de la saisie sécurisée)
 - Test : ✅ crates/application/tests/dicter/saisie_securisee.rs
 
+##### dictee.refuser-en-saisie-securisee.activee-pendant-la-fin-de-l-ecoute
+- Étant donné la saisie sécurisée inactive à l'arrêt de la dictée, une dictée en fin de l'écoute dont le texte fixé est « Bonjour. »
+- Quand la saisie sécurisée devient active, puis le moteur de dictée envoie « fin »
+- Alors le faux écrivain n'est jamais appelé
+- Et le message « Champ de mot de passe : rien n'a été écrit. » apparaît : la saisie sécurisée est lue au moment de l'écriture, juste avant la frappe, pas à l'ordre d'arrêt
+- Niveau : 2 (cas d'usage, faux moteur, faux état de la saisie sécurisée)
+- Test : ❌ aucun
+
 ##### dictee.refuser-en-saisie-securisee.activee-pendant-l-ecoute
 - Étant donné la saisie sécurisée inactive au démarrage de la dictée, puis activée pendant l'écoute
 - Quand la dictée s'arrête avec le texte reconnu « Bonjour. »

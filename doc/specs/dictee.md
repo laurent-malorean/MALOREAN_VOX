@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-150 critères, 143 testés, 7 sans test.
+167 critères, 143 testés, 24 sans test.
 
 Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
@@ -284,19 +284,21 @@ Règle appliquée : ontologie › raccourci.bascule, dictee.tout-arret-ecrit, di
 
 Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dictée » pendant une dictée, le système doit arrêter la dictée et écrire le texte reconnu.
 
+Lecture (changement `fin-de-dictee`) : l'arrêt demandé commence la fin de l'écoute (`dictee.finir-la-transcription`). « Le texte reconnu est écrit » veut dire écrit quand la fin de l'écoute se termine, avec les textes reçus jusque-là. Sauf mention contraire, les critères ci-dessous supposent que le moteur de dictée envoie « fin » juste après l'ordre d'arrêt, sans autre texte.
+
 #### Critères d'acceptation
 
 ##### dictee.arreter.raccourci
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
-- Quand l'utilisateur tapote le raccourci de dictée
-- Alors « Bonjour. » est écrit et le panneau d'écoute disparaît
+- Quand l'utilisateur tapote le raccourci de dictée, puis le moteur de dictée envoie « fin »
+- Alors le panneau d'écoute disparaît dès le tapotement, puis « Bonjour. » est écrit après « fin »
 - Niveau : 2 (cas d'usage) et 4 (bout en bout)
 - Test : ✅ crates/application/tests/dicter/arreter.rs, crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.arreter.menu
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
-- Quand l'utilisateur choisit « Arrêter la dictée » dans le menu de l'icône
-- Alors « Bonjour. » est écrit
+- Quand l'utilisateur choisit « Arrêter la dictée » dans le menu de l'icône, puis le moteur de dictée envoie « fin »
+- Alors « Bonjour. » est écrit après « fin »
 - Niveau : 2 (cas d'usage)
 - Test : ✅ crates/application/tests/dicter/arreter.rs
 
@@ -366,8 +368,8 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 
 ##### dictee.arreter.arret-simultane
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
-- Quand l'utilisateur tapote le raccourci de dictée et choisit « Arrêter la dictée » à 10 ms d'intervalle
-- Alors « Bonjour. » est écrit une seule fois
+- Quand l'utilisateur tapote le raccourci de dictée et choisit « Arrêter la dictée » à 10 ms d'intervalle, puis le moteur de dictée envoie « fin »
+- Alors « Bonjour. » est écrit une seule fois, et le moteur de dictée reçoit un seul ordre d'arrêt
 - Niveau : 2 (cas d'usage)
 - Test : ✅ crates/application/tests/dicter/arreter.rs
 
@@ -408,8 +410,8 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 
 ##### dictee.arreter.evenement-tardif
 - Étant donné les bips activés et une dictée en écoute dont le texte fixé est « Bonjour. »
-- Quand l'utilisateur tapote le raccourci de dictée, puis le moteur de dictée envoie le texte fixé « Merci. », puis « fin »
-- Alors le faux écrivain reçoit « Bonjour. » une seule fois et jamais « Merci. »
+- Quand l'utilisateur tapote le raccourci de dictée, puis le moteur de dictée envoie « fin », puis le texte fixé « Merci. »
+- Alors le faux écrivain reçoit « Bonjour. » une seule fois et jamais « Merci. » : un texte arrivé après « fin » est ignoré
 - Et aucun message n'apparaît et un seul bip de fin est joué
 - Niveau : 2 (cas d'usage, faux moteur, faux écrivain, faux lecteur de sons)
 - Test : ✅ crates/application/tests/dicter/arreter.rs
@@ -443,12 +445,14 @@ Règle appliquée : ontologie › dictee.silence-arrete, dictee.tout-arret-ecrit
 
 Quand le silence dure trente secondes pendant l'écoute, le système doit arrêter la dictée et écrire le texte reconnu.
 
+Lecture (changement `fin-de-dictee`) : même lecture que `dictee.arreter` : le texte reconnu est écrit à la fin de l'écoute qui suit l'arrêt (`dictee.finir-la-transcription.silence`).
+
 #### Critères d'acceptation
 
 ##### dictee.arreter-au-silence.trente-secondes
 - Étant donné une dictée en écoute dont le dernier texte est arrivé il y a 30 s
 - Quand le délai expire
-- Alors la dictée s'arrête et le texte reconnu est écrit
+- Alors la dictée s'arrête : l'ordre d'arrêt part au moteur de dictée et la fin de l'écoute commence (le texte reconnu s'écrit ensuite, voir `dictee.finir-la-transcription.silence`)
 - Niveau : 1 (domaine, horloge de test)
 - Test : ✅ crates/domain/tests/dictee/silence.rs
 
@@ -496,8 +500,8 @@ Quand le silence dure trente secondes pendant l'écoute, le système doit arrêt
 
 ##### dictee.arreter-au-silence.arret-simultane
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. » et dont le délai de silence expire
-- Quand l'utilisateur tapote le raccourci de dictée au même instant
-- Alors « Bonjour. » est écrit une seule fois
+- Quand l'utilisateur tapote le raccourci de dictée au même instant, puis le moteur de dictée envoie « fin »
+- Alors « Bonjour. » est écrit une seule fois, et le moteur de dictée reçoit un seul ordre d'arrêt
 - Niveau : 2 (cas d'usage, horloge de test)
 - Test : ✅ crates/application/tests/dicter/arreter.rs
 
@@ -519,6 +523,7 @@ Quand l'utilisateur arrête la dictée (raccourci de dictée, menu de l'icône) 
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
 - Quand l'utilisateur tapote le raccourci de dictée, puis le moteur de dictée envoie le texte fixé « À tous. », puis l'événement « fin »
 - Alors l'ordre d'arrêt part au moteur de dictée, le panneau d'écoute disparaît et le bip de fin sonne dès le tapotement, rien n'est écrit avant l'événement « fin », puis « Bonjour. À tous. » est écrit
+- Et aucun autre bip ne sonne à l'écriture
 - Niveau : 1 (domaine) et 2 (cas d'usage)
 - Test : ❌ aucun
 
@@ -526,7 +531,8 @@ Quand l'utilisateur arrête la dictée (raccourci de dictée, menu de l'icône) 
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
 - Quand l'utilisateur arrête la dictée, puis le moteur de dictée envoie le texte provisoire « à tous », puis sa sortie se ferme
 - Alors « Bonjour. à tous » est écrit
-- Niveau : 1 (domaine)
+- Et aucun message n'apparaît : l'arrêt avait été demandé, ce n'est pas un arrêt du moteur de dictée
+- Niveau : 1 (domaine) et 2 (cas d'usage, faux moteur qui ferme sa sortie)
 - Test : ❌ aucun
 
 ##### dictee.finir-la-transcription.delai
@@ -562,6 +568,120 @@ Quand l'utilisateur arrête la dictée (raccourci de dictée, menu de l'icône) 
 - Quand un texte fixé ou l'événement « fin » arrive d'une autre dictée
 - Alors il est ignoré : la dictée reste en fin de l'écoute et rien n'est écrit
 - Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.pas-d-attente-avant-l-ecoute
+- Étant donné une dictée en démarrage, puis une autre en préparation de la langue
+- Quand l'utilisateur arrête la dictée, dans chacun des deux cas
+- Alors il n'y a pas de fin de l'écoute : la dictée revient au repos tout de suite, rien n'est écrit, aucun message n'apparaît, le bip de fin sonne si les bips sont activés
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.echec-du-moteur
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. », arrêtée par l'utilisateur
+- Quand le moteur de dictée envoie l'événement « échec » avant « fin »
+- Alors « Bonjour. » est écrit tout de suite, sans attendre les 2 s
+- Et aucun message n'apparaît : le message « La dictée s'est arrêtée. » est réservé à l'arrêt du moteur de dictée sans arrêt demandé
+- Niveau : 1 (domaine) et 2 (cas d'usage, faux moteur)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.delai-limite
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. », arrêtée par l'utilisateur à 10 s
+- Quand le moteur de dictée envoie le texte provisoire « à tous » à 11,9 s, puis l'horloge atteint 12 s
+- Alors rien n'est écrit à 11,9 s, et « Bonjour. à tous » est écrit à 12 s : un texte arrivé juste avant le délai compte
+- Niveau : 1 (domaine, horloge de test)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.apres-le-delai-ignore
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. », arrêtée par l'utilisateur à 10 s, le moteur de dictée muet
+- Quand l'horloge atteint 12 s (« Bonjour. » est écrit), puis le moteur de dictée envoie à 12,5 s le texte fixé « Merci. » puis « fin »
+- Alors « Bonjour. » a été écrit une seule fois, « Merci. » n'est jamais écrit, aucun message n'apparaît et aucun second bip ne sonne
+- Niveau : 2 (cas d'usage, faux moteur tardif, horloge de test)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.fin-et-delai-simultanes
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. », arrêtée par l'utilisateur à 10 s
+- Quand le moteur de dictée envoie « fin » à 12 s, à l'instant où le délai de 2 s expire
+- Alors « Bonjour. » est écrit une seule fois
+- Niveau : 1 (domaine, horloge de test) et 2 (cas d'usage, horloge de test)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.evenements-sans-effet
+- Étant donné une dictée en fin de l'écoute dont le texte fixé est « Bonjour. »
+- Quand le moteur de dictée envoie un niveau du micro, « préparation de la langue », « aucun micro », « échec de la préparation » et une ligne illisible
+- Alors la dictée reste en fin de l'écoute, rien n'est écrit et aucun message n'apparaît ; elle se termine à « fin », à « échec », à la fermeture du programme ou à 2 s
+- Niveau : 1 (domaine) et 2 (cas d'usage, faux moteur)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.provisoire-remplace-pendant-la-fin
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. », arrêtée par l'utilisateur
+- Quand le moteur de dictée envoie le texte provisoire « à tout », puis le texte fixé « À tous. », puis « fin »
+- Alors « Bonjour. À tous. » est écrit : les textes reçus pendant la fin de l'écoute suivent les mêmes règles que pendant l'écoute
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.jonction-et-unicode
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. », arrêtée par l'utilisateur
+- Quand le moteur de dictée envoie le texte fixé « café 😀 » écrit avec un « e » suivi de l'accent aigu combinant (U+0065 U+0301), sans espace au début, puis « fin »
+- Alors le texte reconnu est « Bonjour. » suivi d'une seule espace puis « café 😀 », point de code pour point de code : rien n'est normalisé ni perdu
+- Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.raccourci-et-menu-ignores
+- Étant donné une dictée en fin de l'écoute dont le texte fixé est « Bonjour. »
+- Quand l'utilisateur tapote le raccourci de dictée, puis choisit « Arrêter la dictée » dans le menu de l'icône, puis le moteur de dictée envoie « fin »
+- Alors le moteur de dictée a reçu un seul ordre d'arrêt, « Bonjour. » est écrit une seule fois, et une fois l'écriture finie il n'y a pas de dictée en cours : aucune écoute n'a démarré
+- Niveau : 2 (cas d'usage, faux moteur, faux écrivain)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.reglages-honores
+- Étant donné une dictée en fin de l'écoute dont le texte fixé est « Bonjour. »
+- Quand l'utilisateur choisit « Réglages… » dans le menu de l'icône, puis le moteur de dictée envoie « fin »
+- Alors la fenêtre des Réglages s'ouvre, et « Bonjour. » est écrit une seule fois : la fin de l'écoute n'est ni arrêtée ni retardée
+- Niveau : 2 (cas d'usage, faux moteur, faux écrivain)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.quitter-moteur-muet
+- Étant donné une dictée en fin de l'écoute dont le texte fixé est « Bonjour. », arrêtée à 10 s, le moteur de dictée muet
+- Quand l'utilisateur choisit « Quitter » à 10,5 s
+- Alors rien ne se passe avant 12 s ; à 12 s « Bonjour. » est écrit, puis l'application se termine après l'écriture, une seule fois, sans message
+- Niveau : 1 (domaine, horloge de test) et 2 (cas d'usage, horloge de test)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.quitter-texte-vide
+- Étant donné une dictée en fin de l'écoute sans aucun texte reçu
+- Quand l'utilisateur choisit « Quitter », puis le moteur de dictée envoie « fin »
+- Alors rien n'est écrit, aucun message n'apparaît et l'application se termine
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.icone
+- Étant donné une dictée en fin de l'écoute
+- Quand l'utilisateur regarde l'icône de la barre des menus
+- Alors elle est dans l'état « dictée en cours », et revient à l'état « repos » à la fin de l'écriture
+- Niveau : 2 (cas d'usage, fausse icône)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.nouvelle-dictee-apres-la-fin
+- Étant donné une dictée revenue au repos après la fin de l'écoute et l'écriture de « Bonjour. »
+- Quand l'utilisateur tapote le raccourci de dictée, puis le moteur de dictée de la dictée précédente envoie « fin » ou un texte fixé tardif
+- Alors une nouvelle dictée démarre normalement et l'événement tardif est ignoré : il n'a aucun effet sur la nouvelle dictée
+- Niveau : 2 (cas d'usage, faux moteur tardif)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.moteur-finit-apres-l-ordre
+- Règle mise à l'épreuve : ontologie › dictee.arret-attend-la-transcription
+- Étant donné le programme du moteur de dictée seul, alimenté par un fichier audio de 6 s produit par `say` (« un deux trois quatre cinq six sept huit neuf dix onze douze »), la langue de dictée prête
+- Quand l'ordre d'arrêt est envoyé alors que le fichier n'est pas fini d'être lu
+- Alors le programme envoie encore au moins un texte avant l'événement « fin », puis l'événement « fin », au plus 2 s après l'ordre d'arrêt
+- Niveau : 3 (programme Swift alimenté par un fichier audio)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.dernier-mot-ecrit
+- Étant donné l'application construite, dont le moteur de dictée est alimenté par un fichier audio produit par `say` à la place du micro (« un deux trois quatre cinq six sept huit neuf dix onze douze »), l'application cible au premier plan
+- Quand le raccourci de dictée est tapoté à la fin du fichier audio
+- Alors le texte écrit dans l'application cible contient « douze » (le dernier mot dit), et il est écrit 2 s au plus après le tapotement
+- Niveau : 4 (bout en bout)
 - Test : ❌ aucun
 
 ### dictee.arret-du-moteur
@@ -1024,6 +1144,14 @@ Si la saisie sécurisée est active à l'arrêt, alors le système ne doit rien 
 - Niveau : 2 (cas d'usage, faux état de la saisie sécurisée)
 - Test : ✅ crates/application/tests/dicter/saisie_securisee.rs
 
+##### dictee.refuser-en-saisie-securisee.activee-pendant-la-fin-de-l-ecoute
+- Étant donné la saisie sécurisée inactive à l'arrêt de la dictée, une dictée en fin de l'écoute dont le texte fixé est « Bonjour. »
+- Quand la saisie sécurisée devient active, puis le moteur de dictée envoie « fin »
+- Alors le faux écrivain n'est jamais appelé
+- Et le message « Champ de mot de passe : rien n'a été écrit. » apparaît : la saisie sécurisée est lue au moment de l'écriture, juste avant la frappe, pas à l'ordre d'arrêt
+- Niveau : 2 (cas d'usage, faux moteur, faux état de la saisie sécurisée)
+- Test : ❌ aucun
+
 ##### dictee.refuser-en-saisie-securisee.activee-pendant-l-ecoute
 - Étant donné la saisie sécurisée inactive au démarrage de la dictée, puis activée pendant l'écoute
 - Quand la dictée s'arrête avec le texte reconnu « Bonjour. »
@@ -1263,13 +1391,20 @@ Choix par défaut ajoutés par le QA le 07/12/2026 (détails délégués par l'u
 - Le panneau d'écoute apparaît sur l'écran où se trouve la fenêtre de l'application au premier plan.
 - L'icône de la barre des menus reste dans l'état « dictée en cours » jusqu'à la fin de l'écriture.
 
+Choix par défaut ajoutés par le QA du changement `fin-de-dictee` le 08/12/2026 (détails délégués par l'utilisateur), chacun prouvé par son critère :
+- Après un arrêt demandé, la fin de l'écoute ne montre aucun message : « La dictée s'est arrêtée. » est réservé à l'arrêt du moteur de dictée sans arrêt demandé (`dictee.finir-la-transcription.echec-du-moteur`, `dictee.finir-la-transcription.provisoire-puis-programme-termine`).
+- Pendant la fin de l'écoute, « aucun micro », « échec de la préparation », « préparation de la langue », les niveaux du micro et les lignes illisibles sont ignorés ; seuls « fin », « échec », la fermeture du programme et le délai de 2 s la terminent (`dictee.finir-la-transcription.evenements-sans-effet`).
+- Pendant la fin de l'écoute, l'icône reste dans l'état « dictée en cours » (`dictee.finir-la-transcription.icone`).
+- Un arrêt demandé pendant le démarrage ou la préparation de la langue ne passe pas par la fin de l'écoute : aucune parole n'a encore été entendue (`dictee.finir-la-transcription.pas-d-attente-avant-l-ecoute`).
+- Le texte s'écrit dans le champ actif au moment de l'écriture, donc à la fin de l'écoute (au plus 2 s après l'arrêt) : la règle de l'ontologie `ecriture.vers-le-champ-actif-a-l-arret` est lue ainsi ; sa formulation « au moment de l'arrêt » est à ajuster (voir `doc/changes/fin-de-dictee/test-plan.md`).
+
 Choix par défaut ajoutés par le QA de l'écriture le 07/12/2026 (détails délégués par l'utilisateur), chacun prouvé par son critère :
 - Un retour à la ligne est écrit comme une espace, pour ne jamais envoyer un message sans le vouloir : toute suite de retours à la ligne (LF, CR, CR LF, U+2028, U+2029), de tabulations et des espaces qui les entourent devient une seule espace ; les autres espaces restent telles quelles (`dictee.ecrire.retour-a-la-ligne`, `dictee.ecrire.retours-a-la-ligne-groupes`, `dictee.ecrire.retour-a-la-ligne-aux-bords`, `dictee.ecrire.retour-a-la-ligne-a-la-jonction`).
 - Les autres caractères de contrôle sont retirés du texte écrit (`dictee.ecrire.caracteres-de-controle`).
 - Un texte reconnu fait seulement de blancs (espaces, espaces insécables, retours à la ligne, tabulations) ou de caractères de contrôle est vide (`dictee.rien-si-vide.seulement-des-retours-a-la-ligne`, `dictee.rien-si-vide.espaces-insecables`, `dictee.rien-si-vide.seulement-des-caracteres-de-controle`). Une espace insécable au milieu du texte est écrite telle quelle (`dictee.ecrire.graphemes-composes`).
 - La frappe ne dépend ni de la disposition du clavier ni d'une touche de modification tenue (`dictee.ecrire.disposition-du-clavier`, `dictee.ecrire.touche-de-modification-tenue`).
 - Une écriture qui échoue, ou sans réponse au bout de 30 s, n'est jamais rejouée (pour ne jamais écrire deux fois) : la dictée revient au repos et le message « Le texte n'a pas pu être écrit. » apparaît, à la place de « La dictée s'est arrêtée. » ; une réponse tardive est ignorée (`dictee.ecrire.echec-de-la-frappe`, `dictee.ecrire.echec-de-la-frappe-apres-arret-du-moteur`, `dictee.ecrire.frappe-sans-reponse`, `dictee.ecrire.programme-du-clavier-absent`).
-- La saisie sécurisée est lue au moment de l'arrêt, juste avant la frappe ; elle compte quelle que soit l'application qui la tient ; un état illisible compte comme active (`dictee.refuser-en-saisie-securisee.activee-pendant-l-ecoute`, `dictee.refuser-en-saisie-securisee.tenue-par-une-autre-application`, `dictee.refuser-en-saisie-securisee.etat-illisible`).
+- La saisie sécurisée est lue au moment de l'écriture, après la fin de l'écoute, juste avant la frappe (`dictee.refuser-en-saisie-securisee.activee-pendant-la-fin-de-l-ecoute`) ; elle compte quelle que soit l'application qui la tient ; un état illisible compte comme active (`dictee.refuser-en-saisie-securisee.activee-pendant-l-ecoute`, `dictee.refuser-en-saisie-securisee.tenue-par-une-autre-application`, `dictee.refuser-en-saisie-securisee.etat-illisible`).
 - Le message de la saisie sécurisée remplace « La dictée s'est arrêtée. » après un arrêt du moteur de dictée (`dictee.refuser-en-saisie-securisee.apres-arret-du-moteur`).
 
 Décidé le 07/12/2026 :

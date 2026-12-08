@@ -274,19 +274,21 @@ Règle appliquée : ontologie › raccourci.bascule, dictee.tout-arret-ecrit, di
 
 Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dictée » pendant une dictée, le système doit arrêter la dictée et écrire le texte reconnu.
 
+Lecture (changement `fin-de-dictee`) : l'arrêt demandé commence la fin de l'écoute (`dictee.finir-la-transcription`). « Le texte reconnu est écrit » veut dire écrit quand la fin de l'écoute se termine, avec les textes reçus jusque-là. Sauf mention contraire, les critères ci-dessous supposent que le moteur de dictée envoie « fin » juste après l'ordre d'arrêt, sans autre texte.
+
 #### Critères d'acceptation
 
 ##### dictee.arreter.raccourci
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
-- Quand l'utilisateur tapote le raccourci de dictée
-- Alors « Bonjour. » est écrit et le panneau d'écoute disparaît
+- Quand l'utilisateur tapote le raccourci de dictée, puis le moteur de dictée envoie « fin »
+- Alors le panneau d'écoute disparaît dès le tapotement, puis « Bonjour. » est écrit après « fin »
 - Niveau : 2 (cas d'usage) et 4 (bout en bout)
 - Test : ✅ crates/application/tests/dicter/arreter.rs, crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.arreter.menu
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
-- Quand l'utilisateur choisit « Arrêter la dictée » dans le menu de l'icône
-- Alors « Bonjour. » est écrit
+- Quand l'utilisateur choisit « Arrêter la dictée » dans le menu de l'icône, puis le moteur de dictée envoie « fin »
+- Alors « Bonjour. » est écrit après « fin »
 - Niveau : 2 (cas d'usage)
 - Test : ✅ crates/application/tests/dicter/arreter.rs
 
@@ -356,8 +358,8 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 
 ##### dictee.arreter.arret-simultane
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
-- Quand l'utilisateur tapote le raccourci de dictée et choisit « Arrêter la dictée » à 10 ms d'intervalle
-- Alors « Bonjour. » est écrit une seule fois
+- Quand l'utilisateur tapote le raccourci de dictée et choisit « Arrêter la dictée » à 10 ms d'intervalle, puis le moteur de dictée envoie « fin »
+- Alors « Bonjour. » est écrit une seule fois, et le moteur de dictée reçoit un seul ordre d'arrêt
 - Niveau : 2 (cas d'usage)
 - Test : ✅ crates/application/tests/dicter/arreter.rs
 
@@ -398,8 +400,8 @@ Quand l'utilisateur tapote le raccourci de dictée ou choisit « Arrêter la dic
 
 ##### dictee.arreter.evenement-tardif
 - Étant donné les bips activés et une dictée en écoute dont le texte fixé est « Bonjour. »
-- Quand l'utilisateur tapote le raccourci de dictée, puis le moteur de dictée envoie le texte fixé « Merci. », puis « fin »
-- Alors le faux écrivain reçoit « Bonjour. » une seule fois et jamais « Merci. »
+- Quand l'utilisateur tapote le raccourci de dictée, puis le moteur de dictée envoie « fin », puis le texte fixé « Merci. »
+- Alors le faux écrivain reçoit « Bonjour. » une seule fois et jamais « Merci. » : un texte arrivé après « fin » est ignoré
 - Et aucun message n'apparaît et un seul bip de fin est joué
 - Niveau : 2 (cas d'usage, faux moteur, faux écrivain, faux lecteur de sons)
 - Test : ✅ crates/application/tests/dicter/arreter.rs
@@ -433,12 +435,14 @@ Règle appliquée : ontologie › dictee.silence-arrete, dictee.tout-arret-ecrit
 
 Quand le silence dure trente secondes pendant l'écoute, le système doit arrêter la dictée et écrire le texte reconnu.
 
+Lecture (changement `fin-de-dictee`) : même lecture que `dictee.arreter` : le texte reconnu est écrit à la fin de l'écoute qui suit l'arrêt (`dictee.finir-la-transcription.silence`).
+
 #### Critères d'acceptation
 
 ##### dictee.arreter-au-silence.trente-secondes
 - Étant donné une dictée en écoute dont le dernier texte est arrivé il y a 30 s
 - Quand le délai expire
-- Alors la dictée s'arrête et le texte reconnu est écrit
+- Alors la dictée s'arrête : l'ordre d'arrêt part au moteur de dictée et la fin de l'écoute commence (le texte reconnu s'écrit ensuite, voir `dictee.finir-la-transcription.silence`)
 - Niveau : 1 (domaine, horloge de test)
 - Test : ✅ crates/domain/tests/dictee/silence.rs
 
@@ -486,8 +490,8 @@ Quand le silence dure trente secondes pendant l'écoute, le système doit arrêt
 
 ##### dictee.arreter-au-silence.arret-simultane
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. » et dont le délai de silence expire
-- Quand l'utilisateur tapote le raccourci de dictée au même instant
-- Alors « Bonjour. » est écrit une seule fois
+- Quand l'utilisateur tapote le raccourci de dictée au même instant, puis le moteur de dictée envoie « fin »
+- Alors « Bonjour. » est écrit une seule fois, et le moteur de dictée reçoit un seul ordre d'arrêt
 - Niveau : 2 (cas d'usage, horloge de test)
 - Test : ✅ crates/application/tests/dicter/arreter.rs
 
