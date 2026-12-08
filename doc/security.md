@@ -29,9 +29,9 @@
 ## Secrets
 
 - Jeton GitHub du projet : `_SECRET/` (ignoré par Git), jamais affiché ni copié.
-- Contrôle : `scripts/ci.sh` refuse un dossier privé suivi par Git (`_SECRET`, `CLAUDE.local.md`) et lance le détecteur de secrets `gitleaks` (`scripts/secrets.sh`), toujours avec `--redact`.
+- Contrôle : `scripts/ci.sh` refuse un dossier privé suivi par Git (`_SECRET`, `CLAUDE.local.md`) et lance le détecteur de secrets `gitleaks` (`scripts/secrets.sh`), toujours avec `--redact` (la sortie montre fichier, règle et ligne, jamais le secret).
   - En local (hook de commit) : le contenu indexé, documentation comprise.
-  - Sur GitHub Actions, où rien n'est indexé : les commits poussés. Push : `avant..après` ; nouvelle branche ou ancien état inconnu : les commits absents de la branche par défaut, à défaut tout l'historique ; pull request : `base..tête`. Le workflow récupère tout l'historique et passe les SHA par des variables `VOX_GH_*`.
+  - Sur GitHub Actions, où rien n'est indexé : les commits poussés. Push : `avant..après` ; nouvelle branche ou ancien état inconnu : les commits absents de la branche par défaut, à défaut tout l'historique ; pull request : `base..tête`. Le workflow récupère tout l'historique (un dépôt superficiel est refusé) et passe les SHA par des variables `VOX_GH_*`, qui doivent être des SHA de 40 caractères hexadécimaux. Un push n'est jamais annulé par un push suivant (groupe de concurrence propre à son commit).
   - Trois issues : propre, fuite (code dédié 2 de gitleaks), analyse impossible (outil absent, dépôt ou plage invalide, événement inconnu), qui est un échec. Les contrôles de git précèdent gitleaks, car celui-ci sort en 0 sur une plage invalide ou un dossier hors dépôt.
   - Preuves : `scripts/tests/test-secrets.sh` joue la vraie fonction dans des dépôts jetables, avec un jeton fabriqué à l'exécution.
 

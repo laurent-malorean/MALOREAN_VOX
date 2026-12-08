@@ -10,8 +10,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Un push n'est jamais annulé : un push annulé par un suivant ne serait pas analysé pour les secrets. Son groupe est donc
+  # propre à son commit (dans un groupe commun, GitHub écarte aussi l'exécution en attente). Les pull requests, elles, se remplacent.
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: never
@@ -26,20 +28,22 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Historique complet : le détecteur de secrets analyse les commits poussés (scripts/secrets.sh).
           fetch-depth: 0
 
-      - name: Chaîne Rust (stable, avec mise en forme, lints et mesure de couverture)
+      - name: Chaîne Rust (version et composants de rust-toolchain.toml)
         run: |
-          rustup toolchain install stable --profile minimal --component rustfmt,clippy,llvm-tools-preview
-          rustup default stable
+          set -euo pipefail
+          channel=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$channel" --profile minimal --component rustfmt,clippy,llvm-tools-preview
+          rustup default "$channel"
           rustc --version
           cargo --version
 
       - name: Outils cargo (versions épinglées, identiques à celles du Mac de développement)
-        uses: taiki-e/install-action@v2.90.16
+        uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-nextest@0.9.152,cargo-llvm-cov@0.9.1,cargo-deny@0.20.2
 
@@ -55,7 +59,7 @@ jobs:
           echo "$dest" >> "$GITHUB_PATH"
 
       - name: Cache cargo
-        uses: Swatinem/rust-cache@v2.9.3
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
       - name: Versions des outils
         run: |

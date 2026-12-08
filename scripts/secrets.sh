@@ -21,12 +21,23 @@ secrets_require_tool() {
 # secrets_run <arguments de gitleaks git…> : --exit-code dédié, pour ne pas confondre fuite et erreur d'outil.
 secrets_run() {
   local status=0
-  gitleaks git --exit-code "$SECRETS_LEAK_CODE" --redact --no-banner --log-level warn "$@" || status=$?
+  gitleaks git --exit-code "$SECRETS_LEAK_CODE" --redact --verbose --no-banner --log-level warn "$@" || status=$?
   case $status in
     0) return 0 ;;
     "$SECRETS_LEAK_CODE") secrets_error "secret détecté"; return 1 ;;
     *) secrets_error "gitleaks a échoué (code $status) : analyse impossible"; return 2 ;;
   esac
+}
+
+# secrets_require_sha <nom> <valeur> : 40 caractères hexadécimaux, rien d'autre (jamais un nom de branche ni une option
+# de « git log » : la valeur finit dans la commande).
+secrets_require_sha() {
+  case $2 in
+    *[!0-9a-fA-F]* | "") ;;
+    *) [ "${#2}" -eq 40 ] && return 0 ;;
+  esac
+  secrets_error "$1 n'est pas un SHA de 40 caractères hexadécimaux : analyse impossible"
+  return 2
 }
 
 secrets_require_repo() {
@@ -59,8 +70,9 @@ secrets_remote_range() {
     push)
       before=${VOX_GH_BEFORE:-}
       after=${VOX_GH_AFTER:-}
-      [ -n "$after" ] || { secrets_error "VOX_GH_AFTER absent : analyse impossible"; return 2; }
-      if [ -n "$before" ] && [ "$before" != "$SECRETS_NULL_SHA" ] && git -C "$dir" cat-file -e "$before^{commit}" 2>/dev/null; then
+      secrets_require_sha VOX_GH_BEFORE "$before" || return 2
+      secrets_require_sha VOX_GH_AFTER "$after" || return 2
+      if [ "$before" != "$SECRETS_NULL_SHA" ] && git -C "$dir" cat-file -e "$before^{commit}" 2>/dev/null; then
         printf '%s..%s\n' "$before" "$after"
         return 0
       fi
@@ -76,10 +88,8 @@ secrets_remote_range() {
       fi
       ;;
     pull_request)
-      if [ -z "${VOX_GH_PR_BASE:-}" ] || [ -z "${VOX_GH_PR_HEAD:-}" ]; then
-        secrets_error "base ou tête de la pull request absente : analyse impossible"
-        return 2
-      fi
+      secrets_require_sha VOX_GH_PR_BASE "${VOX_GH_PR_BASE:-}" || return 2
+      secrets_require_sha VOX_GH_PR_HEAD "${VOX_GH_PR_HEAD:-}" || return 2
       printf '%s..%s\n' "$VOX_GH_PR_BASE" "$VOX_GH_PR_HEAD"
       ;;
     *) secrets_error "événement « ${VOX_GH_EVENT:-} » non pris en charge : analyse impossible"; return 2 ;;
@@ -96,6 +106,11 @@ secrets_scan() {
   fi
   secrets_require_tool || return 2
   secrets_require_repo "$dir" || return 2
+  # Un dépôt superficiel ne contient pas toute la plage : l'analyse en laisserait des commits de côté.
+  if [ "$(git -C "$dir" rev-parse --is-shallow-repository)" = true ]; then
+    secrets_error "dépôt superficiel (checkout sans fetch-depth: 0) : analyse impossible"
+    return 2
+  fi
   range_text=$(secrets_remote_range "$dir") || status=$?
   [ "$status" -eq 0 ] || return 2
   read -ra range <<<"$range_text"
