@@ -67,3 +67,13 @@ jobs:
 
       - name: Barrière de commit (scripts/ci.sh)
         run: scripts/ci.sh
+
+      - name: Diagnostic (échec seulement)
+        if: failure()
+        run: |
+          bin=$(find target -name vox-releve-macos -type f | head -1)
+          echo "releve: $bin"
+          "$bin" langues || echo "code $?"
+          echo "--- reste des tests, sans arrêt au premier échec"
+          cargo nextest run --workspace --no-fail-fast --no-tests=warn 2>&1 | grep -E "FAIL|Summary" | sort -u | head -30
+          sw_vers
