@@ -32,6 +32,10 @@ trait Hooks: Send {
     fn after_write(&mut self, _path: &Path) {}
     /// Juste avant qu'un fichier prenne le nom `target`.
     fn before_place(&mut self, _target: &Path) {}
+    /// Avant la synchronisation d'un dossier ; une erreur remplace la synchronisation.
+    fn before_sync_dir(&mut self) -> io::Result<()> {
+        Ok(())
+    }
 }
 
 /// Les opérations réelles, avec les points d'intercalage de `H`.
@@ -64,6 +68,7 @@ impl<H: Hooks> FileSteps for Hooked<H> {
     }
 
     fn sync_dir(&mut self, dir: &Path) -> io::Result<()> {
+        self.0.before_sync_dir()?;
         SystemFileSteps.sync_dir(dir)
     }
 }
@@ -127,7 +132,7 @@ pub(crate) fn make_stale_temporaries(dir: &Path) {
     }
 }
 
-// @spec reglages.appliquer.enregistrement-entier
+// @spec reglages.appliquer.enregistrements-simultanes
 #[test]
 fn two_saves_at_the_same_time_each_have_their_own_temporary_file() {
     let test = TestDir::new("temporaire-deux-ecritures");
@@ -151,7 +156,7 @@ fn two_saves_at_the_same_time_each_have_their_own_temporary_file() {
     assert!(written["beeps"].is_boolean(), "{written}");
 }
 
-// @spec reglages.appliquer.enregistrement-entier
+// @spec reglages.appliquer.enregistrements-simultanes
 #[test]
 fn many_saves_from_many_threads_always_leave_a_whole_file_and_no_temporary_file() {
     let test = TestDir::new("temporaire-rafale");
@@ -196,7 +201,7 @@ impl Hooks for NameTaken {
     }
 }
 
-// @spec reglages.appliquer.enregistrement-entier
+// @spec reglages.appliquer.enregistrements-simultanes
 #[test]
 fn a_taken_temporary_name_is_skipped_for_the_next_one() {
     let test = TestDir::new("temporaire-nom-pris");
@@ -212,7 +217,7 @@ fn a_taken_temporary_name_is_skipped_for_the_next_one() {
     assert_eq!(settings_json(&dir)["beeps"], serde_json::Value::Bool(true));
 }
 
-// @spec reglages.appliquer.enregistrement-entier
+// @spec reglages.appliquer.enregistrements-simultanes
 #[test]
 fn temporary_names_taken_every_time_end_in_a_failed_save_that_changes_nothing() {
     let test = TestDir::new("temporaire-tous-pris");
@@ -229,7 +234,7 @@ fn temporary_names_taken_every_time_end_in_a_failed_save_that_changes_nothing() 
     assert_eq!(names_in(&dir), vec![SETTINGS_FILE_NAME]);
 }
 
-// @spec reglages.appliquer.enregistrement-entier
+// @spec reglages.appliquer.restes-d-un-arret-retires
 #[test]
 fn a_crashed_save_leaves_a_temporary_file_named_for_its_own_write_only() {
     let test = TestDir::new("temporaire-noms-uniques");
@@ -251,7 +256,7 @@ fn a_crashed_save_leaves_a_temporary_file_named_for_its_own_write_only() {
     }
 }
 
-// @spec reglages.appliquer.enregistrement-entier
+// @spec reglages.appliquer.fichier-prive
 #[test]
 fn the_written_file_is_readable_and_writable_by_its_owner_only() {
     let test = TestDir::new("temporaire-droits");
@@ -267,7 +272,7 @@ fn the_written_file_is_readable_and_writable_by_its_owner_only() {
     assert_eq!(settings_json(&dir)["beeps"], serde_json::Value::Bool(true));
 }
 
-// @spec reglages.appliquer.enregistrement-entier
+// @spec reglages.appliquer.fichier-prive
 #[test]
 fn a_new_file_is_created_exclusively_and_never_replaces_an_existing_one() {
     let test = TestDir::new("temporaire-exclusif");
@@ -295,7 +300,7 @@ fn a_new_file_is_created_exclusively_and_never_replaces_an_existing_one() {
     assert!(fs::symlink_metadata(&link).expect("lien").is_symlink());
 }
 
-// @spec reglages.appliquer.enregistrement-entier
+// @spec reglages.appliquer.lien-symbolique-remplace
 #[test]
 fn a_symlink_at_the_old_temporary_name_is_never_written_through() {
     let test = TestDir::new("temporaire-lien-ancien-nom");
@@ -315,7 +320,7 @@ fn a_symlink_at_the_old_temporary_name_is_never_written_through() {
     assert_eq!(settings_json(&dir)["beeps"], serde_json::Value::Bool(true));
 }
 
-// @spec reglages.appliquer.enregistrement-entier
+// @spec reglages.appliquer.lien-symbolique-remplace
 #[test]
 fn a_symlink_in_place_of_the_settings_file_is_replaced_not_written_through() {
     let test = TestDir::new("temporaire-lien-reglages");
@@ -341,7 +346,7 @@ fn a_symlink_in_place_of_the_settings_file_is_replaced_not_written_through() {
     assert_eq!(settings_json(&dir)["beeps"], serde_json::Value::Bool(true));
 }
 
-// @spec reglages.appliquer.enregistrement-entier
+// @spec reglages.appliquer.restes-d-un-arret-retires
 #[test]
 fn old_temporary_files_are_removed_at_launch_and_nothing_else() {
     let test = TestDir::new("temporaire-nettoyage");
@@ -376,7 +381,7 @@ fn old_temporary_files_are_removed_at_launch_and_nothing_else() {
     assert_eq!(names_in(&dir), expected);
 }
 
-// @spec reglages.appliquer.enregistrement-entier
+// @spec reglages.appliquer.restes-d-un-arret-retires
 #[test]
 fn a_recent_temporary_file_is_left_to_the_instance_that_is_writing_it() {
     let test = TestDir::new("temporaire-recent");
@@ -461,7 +466,7 @@ fn a_crash_between_the_two_halves_of_the_set_aside_is_completed_at_the_next_laun
     assert_eq!(fs::read(&aside).expect("intact"), b"{pas du json");
 }
 
-// @spec reglages.lire-un-fichier-illisible.mis-de-cote-intact
+// @spec reglages.appliquer.lien-symbolique-remplace
 #[test]
 fn an_unreadable_file_reached_through_a_symlink_is_set_aside_and_never_written_through() {
     let test = TestDir::new("mise-de-cote-lien");
@@ -477,4 +482,30 @@ fn an_unreadable_file_reached_through_a_symlink_is_set_aside_and_never_written_t
     assert_eq!(fs::read(&outside).expect("lu"), b"{pas du json");
     assert_eq!(set_aside_names(&dir).len(), 1);
     assert_eq!(settings_json(&dir)["beeps"], serde_json::Value::Bool(true));
+}
+
+/// La synchronisation du dossier échoue toujours.
+struct SyncFails;
+
+impl Hooks for SyncFails {
+    fn before_sync_dir(&mut self) -> io::Result<()> {
+        Err(io::Error::other("synchronisation du dossier refusée"))
+    }
+}
+
+// @spec reglages.appliquer.dossier-non-synchronise
+#[test]
+fn a_failed_directory_sync_after_the_rename_is_still_a_successful_save() {
+    let test = TestDir::new("dossier-non-synchronise");
+    let dir = test.created_settings_dir();
+    write_settings(&dir, br#"{"beeps": false}"#);
+    let mac = Mac::new(&dir);
+    let (settings, _) =
+        mac.launch_with(JsonSettingsFile::in_dir(&dir).with_steps(Hooked(SyncFails)));
+
+    settings.set_beeps(Beeps::On);
+
+    assert!(mac.display.save_failed().is_empty());
+    assert_eq!(settings_json(&dir)["beeps"], serde_json::Value::Bool(true));
+    assert_eq!(names_in(&dir), vec![SETTINGS_FILE_NAME]);
 }

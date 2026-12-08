@@ -9,7 +9,7 @@ Guider l'utilisateur pour accorder les autorisations, lui laisser régler la dic
 Accueil, Autorisation, Nouvelle version, Message, Réglages, Langue de dictée, Moteur de dictée, Micro, Bip, Lancement à l'ouverture de session, Raccourci de dictée, Icône de la barre des menus, Menu de l'icône, Langue de l'interface.
 
 ## Couverture
-211 critères, 211 testés, 0 sans test.
+216 critères, 216 testés, 0 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. L'accueil, les Réglages et le menu de l'icône se lisent au niveau 4 par l'accessibilité, au niveau 2 par un faux d'interface.
 
@@ -650,7 +650,46 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Alors à chaque relance le fichier des réglages est lisible et entier, avec les bips soit désactivés (ancien fichier) soit activés (nouveau fichier)
 - Et aucun fichier n'est mis de côté
 - Niveau : 3 (adaptateur : fichier des réglages, arrêt brutal simulé)
-- Test : ✅ crates/infrastructure/tests/reglages/enregistrer.rs, crates/infrastructure/tests/reglages/fichier_temporaire.rs
+- Test : ✅ crates/infrastructure/tests/reglages/enregistrer.rs
+
+##### reglages.appliquer.enregistrements-simultanes
+- Étant donné deux instances de l'application sur le même dossier des réglages, une qui enregistre les bips activés et une qui les enregistre désactivés, leurs écritures se chevauchant (chacune a fini d'écrire avant que l'autre ait remplacé le fichier), puis, dans un second essai, huit instances qui enregistrent chacune vingt-cinq fois de suite
+- Quand les enregistrements se font
+- Alors chaque enregistrement réussit, le fichier des réglages est lisible et entier, avec les bips soit activés soit désactivés (celui du dernier remplacement), et aucun fichier temporaire ne reste dans le dossier
+- Et si le nom d'un fichier temporaire est déjà pris, l'enregistrement prend un autre nom et réussit ; si tous les noms essayés sont pris, il échoue et le fichier des réglages est inchangé, octet pour octet
+- Niveau : 3 (adaptateur : fichier des réglages, fils concurrents)
+- Test : ✅ crates/infrastructure/tests/reglages/fichier_temporaire.rs
+
+##### reglages.appliquer.fichier-prive
+- Étant donné un fichier des réglages dont les droits sont lisibles par d'autres utilisateurs (0644)
+- Quand l'utilisateur change un réglage
+- Alors le fichier des réglages réécrit n'est lisible et modifiable que par l'utilisateur (0600)
+- Et un fichier créé pour l'enregistrement n'en remplace jamais un qui existe déjà, même quand son nom est un lien symbolique : sa cible garde son contenu
+- Niveau : 3 (adaptateur : fichier des réglages)
+- Test : ✅ crates/infrastructure/tests/reglages/fichier_temporaire.rs
+
+##### reglages.appliquer.restes-d-un-arret-retires
+- Étant donné un dossier des réglages qui contient des fichiers temporaires d'enregistrement laissés par un arrêt brutal (`.settings.json.<unique>.tmp` et l'ancien nom `.settings.json.tmp`) vieux de plus de 60 s, des fichiers de noms voisins (`.settings.json.bak`, `autre.tmp`) et un fichier temporaire de moins de 60 s
+- Quand l'application se lance
+- Alors les fichiers temporaires vieux de plus de 60 s sont retirés, et seulement eux : les fichiers de noms voisins, le fichier temporaire récent (peut-être en cours d'écriture par une autre instance) et le fichier des réglages restent, et les réglages sont lus
+- Et chaque enregistrement arrêté brutalement laisse un fichier temporaire de nom propre à cet enregistrement
+- Niveau : 3 (adaptateur : fichier des réglages)
+- Test : ✅ crates/infrastructure/tests/reglages/fichier_temporaire.rs
+
+##### reglages.appliquer.lien-symbolique-remplace
+- Étant donné le fichier des réglages remplacé par un lien symbolique vers un autre fichier, un cas par essai : le fichier visé contient les bips désactivés (lisible) ; le fichier visé contient `{pas du json` ; et, dans un troisième essai, un lien symbolique au nom de l'ancien fichier temporaire `.settings.json.tmp`
+- Quand l'utilisateur active les bips
+- Alors le lien est remplacé par un vrai fichier des réglages avec les bips activés, et le fichier visé garde son contenu d'origine, octet pour octet : rien n'est jamais écrit à travers un lien
+- Et dans le deuxième essai le fichier illisible est d'abord mis de côté (`reglages.illisible-…`)
+- Niveau : 3 (adaptateur : fichier des réglages)
+- Test : ✅ crates/infrastructure/tests/reglages/fichier_temporaire.rs
+
+##### reglages.appliquer.dossier-non-synchronise
+- Étant donné un enregistrement dont le fichier temporaire a été écrit et renommé sur le fichier des réglages, et dont la synchronisation du dossier échoue ensuite
+- Quand l'enregistrement se termine
+- Alors il est réussi : le nouveau fichier des réglages est en place, aucun message « Impossible d'enregistrer les réglages. » n'est montré, et aucun fichier temporaire ne reste
+- Niveau : 3 (adaptateur : fichier des réglages, synchronisation en échec simulée)
+- Test : ✅ crates/infrastructure/tests/reglages/fichier_temporaire.rs
 
 ##### reglages.appliquer.premier-enregistrement
 - Étant donné aucun fichier des réglages et aucun dossier des réglages
@@ -1107,7 +1146,7 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Quand l'utilisateur active les bips dans les Réglages
 - Alors le fichier mis de côté garde exactement son contenu d'origine, octet pour octet
 - Niveau : 3 (adaptateur)
-- Test : ✅ crates/infrastructure/tests/reglages/fichier_temporaire.rs, crates/infrastructure/tests/reglages/mise_de_cote.rs
+- Test : ✅ crates/infrastructure/tests/reglages/mise_de_cote.rs
 
 ##### reglages.lire-un-fichier-illisible.deux-fois
 - Étant donné un premier fichier des réglages illisible déjà mis de côté sous le nom `reglages.illisible-20261207-140305`

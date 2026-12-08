@@ -13,6 +13,10 @@
 //! - Mise de côté : lien dur puis retrait vers `reglages.illisible-AAAAMMJJ-HHMMSS[-n]` : le lien échoue si le nom
 //!   existe (rien n'est écrasé, même si un autre programme le prend entre-temps) et le nom suivant est tenté. Un arrêt
 //!   entre le lien et le retrait est terminé à la lecture suivante.
+//!   La synchronisation du dossier est un effet accessoire : son échec après un renommage réussi n'est pas une erreur.
+//! - Volume sans liens durs : décision prise (08/12/2026), aucun code de reprise par copie. Les réglages vivent dans le
+//!   dossier Application Support de l'utilisateur, toujours sur APFS, qui les accepte ; sur un autre volume, le lien
+//!   échoue, la mise de côté rend une erreur explicite et aucune donnée n'est perdue.
 //! - Au lancement : les temporaires laissés par un arrêt brutal et vieux de plus de `STALE_TEMPORARY_AGE` sont
 //!   retirés ; un temporaire récent est peut-être en cours d'écriture par une autre instance.
 //!
@@ -330,7 +334,10 @@ impl JsonSettingsFile {
             self.discard(&temporary);
             return Err(error);
         }
-        self.steps.sync_dir(dir)
+        // Le nouveau fichier est en place : l'enregistrement est réussi. La synchronisation du dossier ne fait que
+        // hâter sa durabilité (effet accessoire) ; son échec ne se rend pas comme un échec de l'enregistrement.
+        drop(self.steps.sync_dir(dir));
+        Ok(())
     }
 }
 
