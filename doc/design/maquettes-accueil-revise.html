@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MALOREAN_VOX — Accueil : aujourd'hui et proposé</title>
+<style>
+/* Page de présentation (hors maquettes) — même base que maquettes.html */
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; background: #f4f4f6; color: #1d1d1f; }
+.page-head { position: sticky; top: 0; z-index: 50; background: rgba(250,250,252,.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: .5px solid rgba(0,0,0,.12); padding: 12px 28px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.page-head h1 { font-size: 15px; margin: 0; font-weight: 600; }
+.seg { display: inline-flex; background: rgba(0,0,0,.06); border-radius: 7px; padding: 2px; }
+.seg button { font: inherit; border: 0; background: transparent; padding: 3px 12px; border-radius: 5px; cursor: pointer; color: inherit; }
+.seg button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.page-head label { display: inline-flex; gap: 6px; align-items: center; }
+.legend { font-size: 11px; color: #555; }
+main { padding: 8px 28px 60px; max-width: 1500px; }
+.context { margin: 24px 0 8px; max-width: 960px; font-size: 14px; color: #333; }
+section > h2 { font-size: 22px; margin: 36px 0 4px; }
+section > p.intro { margin: 0 0 16px; color: #444; max-width: 900px; }
+figure.state { margin: 0 0 40px; }
+figure.state > h3 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+.pairs { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+.col2 { display: flex; flex-direction: column; gap: 8px; }
+.lab { font-size: 13px; font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
+.lab small { font-weight: 400; font-size: 11px; color: var(--secondary); }
+.fit { font: 10.5px/1.4 ui-monospace, "SF Mono", Menlo, monospace; color: var(--secondary); min-height: 15px; }
+.scheme { border-radius: 10px; padding: 26px 20px 20px; position: relative; margin-bottom: 14px; }
+.scheme::before { position: absolute; top: 4px; left: 10px; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; opacity: .55; }
+.scheme.light::before { content: "Clair"; }
+.scheme.dark::before { content: "Sombre"; color: #ddd; }
+body.only-light .scheme.dark, body.only-dark .scheme.light { display: none; }
+.why { margin: 6px 0 0; padding-left: 20px; max-width: 1180px; color: #222; }
+.why li { margin: 3px 0; }
+body.hide-prop .prop { text-decoration: none; background: none; }
+
+/* Couleurs système de macOS (approximations des couleurs dynamiques d'AppKit) */
+.scheme.light {
+  --win: #ececec; --group: rgba(116,116,128,.08); --ctrlbg: #ffffff;
+  --label: rgba(0,0,0,.85); --secondary: rgba(0,0,0,.6); --tertiary: rgba(0,0,0,.26); --sep: rgba(0,0,0,.1);
+  --accent: #007aff; --green: #34c759; --orange: #ff9500;
+  --button: #ffffff; --button-shadow: 0 .5px 1px rgba(0,0,0,.2), 0 0 0 .5px rgba(0,0,0,.12);
+  --desk: linear-gradient(160deg, #c9d6e8 0%, #e9dfd6 55%, #d4cbe0 100%);
+  background: #dcdde3;
+}
+.scheme.dark {
+  --win: #2a2a2a; --group: rgba(118,118,128,.18); --ctrlbg: #1e1e1e;
+  --label: rgba(255,255,255,.88); --secondary: rgba(255,255,255,.62); --tertiary: rgba(255,255,255,.25); --sep: rgba(255,255,255,.1);
+  --accent: #0a84ff; --green: #30d158; --orange: #ff9f0a;
+  --button: #5a5a5a; --button-shadow: 0 .5px 1px rgba(0,0,0,.4), 0 0 0 .5px rgba(255,255,255,.08);
+  --desk: linear-gradient(160deg, #1d2a3f 0%, #2c2433 55%, #1a1f2b 100%);
+  background: #18181b;
+}
+.scheme { color: var(--label); }
+.prop { text-decoration: underline dotted var(--accent); text-underline-offset: 3px; }
+
+/* Fenêtre native */
+.window { background: var(--win); border-radius: 12px; box-shadow: 0 22px 50px rgba(0,0,0,.3), 0 0 0 .5px rgba(0,0,0,.25); overflow: hidden; position: relative; width: 560px; }
+.scheme.dark .window { box-shadow: 0 22px 50px rgba(0,0,0,.6), 0 0 0 .5px rgba(255,255,255,.18); }
+.titlebar { height: 28px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 13px; font-weight: 600; color: var(--label); }
+.traffic { position: absolute; left: 10px; top: 8px; display: flex; gap: 8px; }
+.traffic span { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.15); }
+.traffic .c { background: #ff5f57; } .traffic .off { background: var(--tertiary); }
+.wbody { position: relative; overflow: hidden; height: 460px; }
+.content { position: absolute; left: 20px; right: 20px; top: 20px; bottom: 0; }
+
+/* Accueil : en-tête, groupe, lignes d'autorisation */
+.head { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.head h4 { margin: 0; font-size: 20px; font-weight: 700; line-height: 24px; }
+.appicon { width: 64px; height: 64px; border-radius: 15px; background: linear-gradient(160deg, #3b3f58, #15161f); display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.25), inset 0 0 0 .5px rgba(255,255,255,.15); }
+.appicon.generic { background: linear-gradient(160deg, #e4e6ea, #b9bec7); box-shadow: 0 2px 6px rgba(0,0,0,.2), inset 0 0 0 .5px rgba(0,0,0,.12); }
+.group { background: var(--group); border-radius: 10px; padding: 0 16px; margin-top: 16px; }
+.perm { display: flex; gap: 12px; padding: 12px 0; line-height: 16px; }
+.perm + .perm { border-top: .5px solid var(--sep); }
+.pastille { width: 16px; height: 16px; flex: none; }
+.perm .col { width: 460px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.stack { display: flex; flex-direction: column; gap: 4px; }
+.notice { background: var(--ctrlbg); box-shadow: inset 0 0 0 1px var(--sep); border-radius: 8px; padding: 8px; display: flex; gap: 4px; align-items: flex-start; line-height: 16px; width: 460px; }
+.notice svg { flex: none; margin-top: 2px; }
+.btn { display: inline-flex; align-items: center; height: 24px; padding: 0 12px; border-radius: 6px; background: var(--button); box-shadow: var(--button-shadow); font-size: 13px; white-space: nowrap; }
+.btn.accent { background: var(--accent); color: #fff; box-shadow: 0 .5px 1px rgba(0,0,0,.25); }
+.c-today { position: absolute; left: 0; top: 388px; width: 520px; height: 32px; font-weight: 600; line-height: 16px; }
+
+/* Conclusion proposée */
+.concl { margin-top: 16px; padding-left: 16px; line-height: 16px; }
+.concl .ttl { display: flex; gap: 12px; align-items: center; font-size: 15px; font-weight: 600; line-height: 20px; height: 20px; }
+.concl .body { margin-left: 28px; width: 460px; }
+.concl ol { margin: 4px 0 0; padding-left: 18px; }
+.concl li { margin-top: 4px; }
+.concl li:first-child { margin-top: 0; }
+.concl li::marker { font-variant-numeric: tabular-nums; }
+.concl p { margin: 8px 0 0; }
+.field { margin-top: 8px; width: 460px; height: 24px; border-radius: 6px; background: var(--ctrlbg); box-shadow: inset 0 0 0 .5px var(--sep), 0 0 0 3px rgba(0,122,255,.0); display: flex; align-items: center; padding: 0 8px; color: var(--label); }
+.field i { width: 1px; height: 14px; background: var(--accent); margin-left: 1px; }
+.field .ph { color: var(--secondary); }
+
+/* Croquis des pistes à valider */
+.desk { background: var(--desk); border-radius: 8px; position: relative; overflow: hidden; width: 400px; height: 190px; }
+.mini { position: absolute; background: var(--win); border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,.3), 0 0 0 .5px rgba(0,0,0,.25); overflow: hidden; font-size: 11px; line-height: 14px; }
+.scheme.dark .mini { box-shadow: 0 8px 20px rgba(0,0,0,.6), 0 0 0 .5px rgba(255,255,255,.18); }
+.mini .mt { height: 20px; line-height: 20px; text-align: center; font-weight: 600; font-size: 11px; position: relative; }
+.mini .mt::before { content: ""; position: absolute; left: 7px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: #ff5f57; box-shadow: 12px 0 0 var(--tertiary), 24px 0 0 var(--tertiary); }
+.mini .mb { padding: 8px 10px; }
+.mini .row { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.mini .row + .row { border-top: .5px solid var(--sep); }
+.mini .pastille { width: 12px; height: 12px; }
+.ln { height: 5px; border-radius: 3px; background: var(--tertiary); margin: 4px 0; }
+.tog { margin-left: auto; width: 26px; height: 15px; border-radius: 8px; background: var(--green); position: relative; flex: none; }
+.tog::after { content: ""; position: absolute; right: 2px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: #fff; }
+.cap { font-size: 12px; color: var(--secondary); margin-top: 4px; max-width: 400px; line-height: 16px; }
+.piste { background: #fff; border-radius: 10px; padding: 16px 20px 20px; margin: 18px 0; box-shadow: 0 0 0 .5px rgba(0,0,0,.1); max-width: 1500px; }
+.piste h3 { margin: 0 0 6px; font-size: 15px; }
+.piste p { margin: 4px 0; max-width: 920px; }
+.piste .choix { font-weight: 600; margin-top: 10px; }
+.sketches { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; margin: 12px 0 0; }
+.sketches .scheme { margin: 0; padding: 24px 14px 14px; }
+.zoomed { zoom: .75; }
+.icons { display: flex; gap: 28px; align-items: flex-end; flex-wrap: wrap; }
+.icons .it { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: var(--secondary); text-align: center; max-width: 180px; }
+.icons .sizes { display: flex; gap: 14px; align-items: flex-end; }
+</style>
+</head>
+<body class="only-light">
+<header class="page-head">
+  <h1>MALOREAN_VOX — Accueil : aujourd'hui et proposé</h1>
+  <div class="seg" role="group" aria-label="Apparence">
+    <button type="button" data-mode="only-light" aria-pressed="true">Clair</button>
+    <button type="button" data-mode="only-dark" aria-pressed="false">Sombre</button>
+    <button type="button" data-mode="both" aria-pressed="false">Les deux</button>
+  </div>
+  <label><input type="checkbox" id="showprop" checked> Souligner les textes nouveaux</label>
+  <span class="legend">Échelle 1 pt = 1 px. Fenêtres de 560 × 460 pt, taille inchangée.</span>
+</header>
+<main id="main"></main>
+
+<script>
+/* Les maquettes sont décrites ici puis dessinées en clair et en sombre. Aucune ressource externe, aucun réseau. */
+const P = s => `<span class="prop">${s}</span>`; // texte nouveau par rapport à l'interface actuelle
+
+/* ---------- Pictogrammes (SVG en ligne) ---------- */
+const ico = {
+  mic: (c = '#fff', s = 34) => `<svg width="${s}" height="${s}" viewBox="0 0 18 18" aria-hidden="true"><rect x="6.25" y="1.75" width="5.5" height="9" rx="2.75" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M3.75 8.5a5.25 5.25 0 0 0 10.5 0" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/><path d="M9 13.75v2.5" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+  generic: `<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="7" width="26" height="22" rx="4" fill="none" stroke="rgba(60,64,74,.55)" stroke-width="2"/><path d="M5 13h26" stroke="rgba(60,64,74,.55)" stroke-width="2"/><circle cx="9.5" cy="10" r="1.1" fill="rgba(60,64,74,.55)"/><circle cx="13.5" cy="10" r="1.1" fill="rgba(60,64,74,.55)"/></svg>`,
+  ok: `<svg class="pastille" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" style="fill:var(--green)"/><path d="m4.6 8.3 2.3 2.3 4.6-4.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  missing: `<svg class="pastille" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" style="fill:var(--orange)"/><path d="M8 4v5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="11.9" r="1.05" fill="#fff"/></svg>`,
+  warn: (size = 12) => `<svg width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6 15 14H1z" style="fill:var(--orange);stroke:var(--orange)" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 6v3.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".95" fill="#fff"/></svg>`,
+};
+
+/* ---------- Textes (catalogue actuel : crates/macos/locales/fr/vox.ftl) ---------- */
+const T_MIC = s => `Micro : ${s}. Pour entendre votre voix.`;
+const T_ACC = s => `Accessibilité : ${s}. Pour écrire le texte et reconnaître le raccourci de dictée dans les autres applications.`;
+const NV_TODAY = 'Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité.';
+const NV_PROP = "Nouvelle version : macOS ne reconnaît plus l'autorisation. Désactivez puis réactivez MALOREAN_VOX dans Accessibilité.";
+const PRIVACY = 'Le son ne quitte jamais ce Mac.';
+const GUIDE_ACC = "Dans la page qui s'ouvre, activez MALOREAN_VOX.";
+const GUIDE_MIC_REFUSE = "Vous avez refusé l'accès. Dans la page qui s'ouvre, activez MALOREAN_VOX.";
+
+/* ---------- Fenêtre ---------- */
+function win(title, body, fit) {
+  return `<div class="window" data-fit="${fit ? 1 : 0}"><div class="titlebar"><div class="traffic"><span class="c"></span><span class="off"></span><span class="off"></span></div>${title}</div>
+    <div class="wbody"><div class="content">${body}</div></div></div>`;
+}
+
+/* ---------- Conclusion proposée ---------- */
+function conclusion(key, opts = {}) {
+  const fn = key !== '⌘ droite'; // touche de fonction ou combinaison : « pressez »
+  const s1 = opts.essai ? 'Cliquez dans le champ ci-dessous.' : "Placez le curseur dans un champ de texte, dans n'importe quelle application.";
+  const s2 = fn ? `Pressez ${key}, puis parlez.` : `Tapotez une fois ${key}, puis parlez.`;
+  const s3 = fn ? `Pressez de nouveau ${key} : le texte s'écrit à l'endroit du curseur.` : `Tapotez de nouveau ${key} : le texte s'écrit à l'endroit du curseur.`;
+  const field = opts.essai ? `<div class="field"><span class="ph">Essayez ici</span></div>` : '';
+  return `<div class="concl" aria-live="polite">
+    <div class="ttl">${ico.ok}<span>${P('Tout est prêt.')}</span></div>
+    <div class="body"><ol>
+      <li>${P(s1)}</li><li>${P(s2)}</li><li>${P(s3)}</li>
+    </ol>${field}<p>${P('MALOREAN_VOX reste dans la barre des menus : vous pouvez fermer cette fenêtre.')}</p></div></div>`;
+}
+
+/* ---------- Accueil ---------- */
+function accueil(o) {
+  const pr = !!o.proposed;
+  const micOk = o.mic === 'accorde', accOk = o.acc === 'accorde';
+  const first = !micOk ? 'mic' : (!accOk ? 'acc' : null); // étape en cours
+  const btn = (label, key) => `<span class="btn${pr && first === key ? ' accent' : ''}">${label}</span>`;
+
+  const micLabel = o.mic === 'refuse' ? 'Ouvrir les réglages du micro' : 'Autoriser le micro';
+  let micCol;
+  if (!pr) {
+    micCol = `<span>${T_MIC(micOk ? 'accordée' : 'non accordée')}</span>${micOk ? '' : btn(micLabel, 'mic')}`;
+  } else {
+    const lines = [`<span>${T_MIC(micOk ? 'accordée' : 'non accordée')}</span>`, `<span>${P(PRIVACY)}</span>`];
+    if (o.mic === 'refuse') lines.push(`<span>${P(GUIDE_MIC_REFUSE)}</span>`);
+    micCol = `<div class="stack">${lines.join('')}</div>${micOk ? '' : btn(micLabel, 'mic')}`;
+  }
+
+  let accCol = '';
+  if (!pr) {
+    const notice = o.nv ? `<div class="notice">${ico.warn(12)}<span>${NV_TODAY}</span></div>` : '';
+    accCol = `<span>${T_ACC(accOk ? 'accordée' : 'non accordée')}</span>${notice}${accOk ? '' : btn("Ouvrir les réglages d'accessibilité", 'acc')}`;
+  } else {
+    const lines = [`<span>${T_ACC(accOk ? 'accordée' : 'non accordée')}</span>`];
+    if (!accOk && !o.nv) lines.push(`<span>${P(GUIDE_ACC)}</span>`);
+    const notice = o.nv ? `<div class="notice">${ico.warn(12)}<span>${P(NV_PROP)}</span></div>` : '';
+    accCol = `<div class="stack">${lines.join('')}</div>${notice}${accOk ? '' : btn("Ouvrir les réglages d'accessibilité", 'acc')}`;
+  }
+
+  const head = `<div class="head"><div class="appicon${pr ? '' : ' generic'}">${pr ? ico.mic() : ico.generic}</div><h4>Bienvenue dans MALOREAN_VOX</h4></div>`;
+  const group = `<div class="group">
+      <div class="perm">${micOk ? ico.ok : ico.missing}<div class="col">${micCol}</div></div>
+      <div class="perm">${accOk ? ico.ok : ico.missing}<div class="col">${accCol}</div></div>
+    </div>`;
+  let tail;
+  if (!pr) {
+    const key = o.key || '⌘ droite';
+    const verb = key === '⌘ droite' ? 'tapotez' : 'pressez';
+    tail = `<div class="c-today" aria-live="polite">${o.ready ? `Tout est prêt : ${verb} ${key} pour dicter.` : ''}</div>`;
+  } else {
+    tail = o.ready ? conclusion(o.key || '⌘ droite', { essai: o.essai }) : `<div class="concl"></div>`;
+  }
+  return win('Accueil', head + group + tail, pr && !o.noFit);
+}
+
+/* ---------- Catalogue des états ---------- */
+const STATES = [
+  { h: '1. Première installation (rien d\'accordé, micro jamais demandé)',
+    a: accueil({ mic: 'jamais', acc: 'non' }),
+    b: accueil({ proposed: true, mic: 'jamais', acc: 'non' }),
+    why: [
+      'Un seul bouton accentué, celui de l\'étape en cours : « Autoriser le micro ». Aujourd\'hui deux boutons de même poids ne disent pas par où commencer. L\'accent est visuel seulement : le bouton n\'est pas le bouton par défaut, Retour ne fait toujours rien.',
+      '« Le son ne quitte jamais ce Mac. » est lu juste avant la demande de macOS, au moment où l\'on décide d\'accorder le micro (la règle la plus importante du produit n\'était pas dans l\'accueil).',
+      '« Dans la page qui s\'ouvre, activez MALOREAN_VOX. » dit quoi faire dans les Réglages Système ; avant, seul l\'encadré « Nouvelle version » donnait une consigne.',
+      'Le bas de la fenêtre reste vide tant qu\'une autorisation manque : il est réservé à la conclusion (voir « Tout est prêt »).'
+    ] },
+  { h: '2. Micro refusé dans la fenêtre de macOS, accessibilité non accordée',
+    a: accueil({ mic: 'refuse', acc: 'non' }),
+    b: accueil({ proposed: true, mic: 'refuse', acc: 'non' }),
+    why: [
+      'Aujourd\'hui la phrase est la même qu\'avant la demande : seul le bouton change, sans raison donnée. La consigne « Vous avez refusé l\'accès… » explique pourquoi le bouton ouvre les réglages et ce qu\'il faut y faire.',
+      'Le bouton accentué reste celui du micro, première étape non faite.'
+    ] },
+  { h: '3. Micro accordé, accessibilité manquante',
+    a: accueil({ mic: 'accorde', acc: 'non' }),
+    b: accueil({ proposed: true, mic: 'accorde', acc: 'non' }),
+    why: [
+      'L\'accent suit l\'étape en cours : il passe au bouton d\'accessibilité dès que le micro est accordé. La ligne du micro n\'a plus de bouton, comme aujourd\'hui.',
+      'La promesse de vie privée reste affichée sur la ligne du micro, accordée ou non : elle ne disparaît pas quand on a décidé.',
+      'La consigne sous la phrase d\'accessibilité évite d\'ouvrir une page des Réglages Système sans savoir quoi y faire.'
+    ] },
+  { h: '4. Nouvelle version (micro accordé, accessibilité à réactiver)',
+    a: accueil({ mic: 'accorde', acc: 'non', nv: true }),
+    b: accueil({ proposed: true, mic: 'accorde', acc: 'non', nv: true }),
+    why: [
+      'Le message ajoute la raison en une demi-phrase : l\'utilisateur avait accordé l\'autorisation et la voit « non accordée », il n\'a plus l\'impression d\'être trompé.',
+      'La consigne générique « Dans la page qui s\'ouvre… » est retirée ici : l\'encadré donne déjà la consigne, la répéter ferait un doublon.',
+      'Le bouton d\'accessibilité est accentué : c\'est la seule étape à faire.',
+      'Limite : « désactiver puis réactiver suffit » reste une hypothèse non prouvée, à confirmer à l\'essai réel avant d\'écrire une phrase de secours.'
+    ] },
+  { h: '5. Tout est prêt (raccourci par défaut, touche seule)',
+    a: accueil({ mic: 'accorde', acc: 'accorde', ready: true }),
+    b: accueil({ proposed: true, mic: 'accorde', acc: 'accorde', ready: true }),
+    why: [
+      'La conclusion devient un mode d\'emploi en trois pas : curseur dans un champ de texte, premier tapotement pour parler, second tapotement pour écrire. Elle dit enfin que le texte ne s\'écrit qu\'au second tapotement.',
+      'Le titre « Tout est prêt. » passe en 15 pt demi-gras avec la coche verte des pastilles, aligné sur elles et sur le texte des lignes : fin du pied de page isolé à 175 pt du groupe.',
+      '« MALOREAN_VOX reste dans la barre des menus » dit qu\'on peut fermer sans quitter l\'application. Plus aucun bouton accentué : il ne reste rien à faire.',
+      'Avec une touche de fonction ou une combinaison, les pas 2 et 3 deviennent « Pressez F5, puis parlez. » et « Pressez de nouveau F5 : le texte s\'écrit à l\'endroit du curseur. » (mise en page identique).'
+    ] },
+];
+
+/* ---------- Croquis des pistes à valider ---------- */
+function miniDesk(content) { return `<div class="desk">${content}</div>`; }
+function mini(title, left, top, w, h, z, inner) {
+  return `<div class="mini" style="left:${left}px; top:${top}px; width:${w}px; height:${h}px; z-index:${z}"><div class="mt">${title}</div><div class="mb">${inner}</div></div>`;
+}
+const accueilBehind = `<div class="row">${ico.missing}<div style="flex:1"><div>Accessibilité : non accordée.</div><div class="ln" style="width:80%"></div></div></div>`;
+const accueilDone = `<div class="row">${ico.ok}<div style="flex:1"><div>Accessibilité : accordée.</div></div></div><div style="font-weight:600; font-size:12px; margin-top:6px; display:flex; gap:6px; align-items:center">${ico.ok.replace('class="pastille"', 'width="12" height="12"')}Tout est prêt.</div><div class="ln" style="width:85%"></div><div class="ln" style="width:70%"></div>`;
+const settings = `<div class="row"><span>Autres applications</span></div><div class="row"><span style="font-weight:600">MALOREAN_VOX</span><span class="tog"></span></div><div class="row"><span style="opacity:.6">Terminal</span><span class="tog" style="background:var(--tertiary)"></span></div>`;
+
+function sketchFront() {
+  const before = miniDesk(mini('Accueil', 14, 14, 230, 120, 1, accueilBehind) + mini('Réglages Système', 110, 44, 270, 130, 2, settings));
+  const after = miniDesk(mini('Réglages Système', 110, 44, 270, 130, 1, settings) + mini('Accueil', 14, 14, 230, 120, 3, accueilDone));
+  const groupB = `<div class="group" style="margin-top:0; width:520px; zoom:.75"><div class="perm">${ico.missing}<div class="col"><div class="stack"><span>${T_ACC('non accordée')}</span><span>${GUIDE_ACC}</span><span>${P('Cette fenêtre se met à jour toute seule. Pour la retrouver : icône de la barre des menus, Réglages…, Ouvrir l\'accueil.')}</span></div><span class="btn accent">Ouvrir les réglages d'accessibilité</span></div></div></div>`;
+  const sk = (cls, content, cap, title) => `<div class="scheme ${cls}"><div class="lab">${title}</div>${content}<div class="cap">${cap}</div></div>`;
+  return ['light', 'dark'].map(cls => `<div class="sketches" style="margin:0">
+    ${sk(cls, before, 'Aujourd\'hui : les Réglages Système passent devant. Quand l\'accord arrive, l\'accueil se met à jour derrière, sans aucun signe visible.', 'Aujourd\'hui')}
+    ${sk(cls, after, 'Option A : l\'accueil repasse devant une seule fois, sans prendre le focus d\'un champ de texte.', 'Option A : ramené devant')}
+    ${sk(cls, groupB, 'Option B : rien n\'est ramené ; la consigne de retour est écrite dans la ligne Accessibilité (trois étapes, long).', 'Option B : consigne écrite')}</div>`).join('');
+}
+
+function sketchField() {
+  const w = accueil({ proposed: true, mic: 'accorde', acc: 'accorde', ready: true, essai: true, noFit: true });
+  return `<div class="zoomed">${w}</div>`;
+}
+
+function sketchIcon() {
+  const gen = `<div class="appicon generic" style="width:64px;height:64px">${ico.generic}</div>`;
+  const micro = `<div class="appicon">${ico.mic()}</div>`;
+  const small = (c, g) => `<div class="appicon${g ? ' generic' : ''}" style="width:32px;height:32px;border-radius:8px">${g ? ico.generic.replace('36', '18').replace('36', '18') : ico.mic('#fff', 18)}</div>`;
+  return `<div class="icons">
+    <div class="it">${gen}<div class="sizes">${small('', true)}</div><span>Aujourd'hui (probable, à vérifier à l'écran) : image générique d'application de macOS, car le paquet ne contient aucun fichier d'icône.</span></div>
+    <div class="it">${micro}<div class="sizes">${small('', false)}</div><span>Maquettes validées : micro blanc sur fond arrondi sombre. Utilisé dans la colonne « Proposé » ci-dessus pour montrer l'effet.</span></div></div>`;
+}
+
+/* ---------- Rendu ---------- */
+function pairHtml(s, cls) {
+  return `<div class="scheme ${cls}"><div class="pairs">
+    <div class="col2"><div class="lab">Aujourd'hui <small>d'après le code et le catalogue français</small></div>${s.a}</div>
+    <div class="col2"><div class="lab">Proposé <small>textes nouveaux soulignés</small></div>${s.b}<div class="fit"></div></div>
+  </div></div>`;
+}
+
+function render() {
+  const main = document.getElementById('main');
+  const states = STATES.map(s => `<figure class="state"><h3>${s.h}</h3>${pairHtml(s, 'light')}${pairHtml(s, 'dark')}<ul class="why">${s.why.map(x => `<li>${x}</li>`).join('')}</ul></figure>`).join('');
+  const field = ['light', 'dark'].map(cls => `<div class="scheme ${cls}">${sketchField()}</div>`).join('');
+  const icons = ['light', 'dark'].map(cls => `<div class="scheme ${cls}">${sketchIcon()}</div>`).join('');
+  main.innerHTML = `
+    <p class="context">Proposition graphique issue de l'évaluation de l'Accueil (doc/design/evaluation-accueil.md) : même fenêtre de 560 × 460 pt, mêmes composants et mêmes couleurs système, avec un mode d'emploi écrit, une consigne sous chaque autorisation manquante, la promesse « Le son ne quitte jamais ce Mac. », une conclusion en trois pas et un seul bouton accentué. La colonne « Aujourd'hui » suit le code livré (groupe en fond translucide, conclusion de 13 pt demi-gras en bas à gauche), qui diffère légèrement des maquettes validées.</p>
+    <section>${states}</section>
+    <section>
+      <h2>⚠ À valider par l'humain</h2>
+      <p class="intro">Trois pistes qui changent un comportement validé, ajoutent un composant à un endroit nouveau ou touchent à la marque. Aucune n'est décidée par le designer : elles ne figurent pas dans la colonne « Proposé » ci-dessus, hors le pictogramme de l'application.</p>
+
+      <div class="piste">
+        <h3>⚠ Piste 1 : ramener l'accueil devant quand l'accessibilité vient d'être accordée</h3>
+        <p>Change la décision validée « une mise à jour ne fait jamais passer l'accueil au premier plan » : c'est un nouveau geste de navigation d'une fenêtre. Elle corrige le retour d'information manquant après le passage par les Réglages Système (l'accueil est vraisemblablement recouvert, à vérifier à l'écran).</p>
+        ${sketchFront()}
+        <p class="choix">Choix à faire : option A (ramener devant), option B (écrire la consigne de retour), ou ne rien changer. Risque de l'option A : voler le premier plan ; faible à ce moment précis, à confirmer.</p>
+      </div>
+
+      <div class="piste">
+        <h3>⚠ Piste 2 : un champ d'essai dans l'accueil</h3>
+        <p>Dans l'état « Tout est prêt », un champ d'une ligne « Essayez ici » reçoit le premier texte dicté ; le pas 1 devient « Cliquez dans le champ ci-dessous. ». Le premier texte s'écrit sans quitter la fenêtre. Réutilise le champ « Essai de la dictée » des Réglages dans un nouvel endroit.</p>
+        <p>Coûts : environ 32 pt de hauteur (la mise en page ne tient de justesse que si le pas 1 tient sur une ligne, voir la mesure sous le croquis), invariant à changer (l'accueil n'a aucun champ de texte et jette les frappes de l'écriture), critères à réécrire, vidage à la fermeture à reprendre des Réglages. Croquis à l'échelle 75 %.</p>
+        <div class="sketches">${field}</div>
+        <p class="choix">Choix à faire : à décider seulement après l'essai de la conclusion en trois pas ; si elle suffit à un premier usage réussi, ce champ est inutile.</p>
+      </div>
+
+      <div class="piste">
+        <h3>⚠ Piste 3 : icône de l'application</h3>
+        <p>Le premier écran porte probablement l'image générique de macOS au lieu de la marque. Fournir le fichier d'icône est une finition, mais le dessin relève de l'humain : le micro blanc sur fond arrondi des maquettes n'est qu'une base.</p>
+        <div class="sketches">${icons}</div>
+        <p class="choix">Choix à faire : valider ou redessiner l'icône, puis la fournir dans le paquet de l'application.</p>
+      </div>
+    </section>
+    <section>
+      <h2>À vérifier à l'écran (non fait : application non lancée)</h2>
+      <ul class="why">
+        <li>Contraste du libellé blanc sur le bouton accentué : calculé à 4,0:1 en clair et 3,7:1 en sombre (bleu système), sous 4,5:1. C'est la couleur standard d'un bouton accentué de macOS ; à mesurer, et à traiter par le contraste augmenté ou un libellé plus gras si la loi des 4,5:1 s'applique.</li>
+        <li>Le bouton accentué reste distinguable sans la couleur : forme de bouton, libellé, anneau de focus au clavier.</li>
+        <li>Hauteur de la conclusion en trois pas dans les six langues, au pire cas (+30 %) : la mesure sous chaque fenêtre « Proposé » est faite dans ce navigateur, avec les textes français seulement.</li>
+        <li>Finitions de l'évaluation non dessinées ici : nom de ligne en gras, pastille « à faire » distincte de « refusé », aide du bouton des Réglages.</li>
+      </ul>
+    </section>`;
+  fit();
+}
+
+/* Marge libre sous le dernier élément de chaque fenêtre « Proposé », mesurée dans ce navigateur */
+function fit() {
+  document.querySelectorAll('.window[data-fit="1"]').forEach(w => {
+    const out = w.parentElement.querySelector('.fit');
+    const wb = w.querySelector('.wbody');
+    if (!out || !wb.offsetHeight) return;
+    const c = w.querySelector('.content');
+    let last = null;
+    for (let i = c.children.length - 1; i >= 0; i--) { if (c.children[i].offsetHeight > 0) { last = c.children[i]; break; } }
+    if (!last) return;
+    const free = Math.round(wb.getBoundingClientRect().bottom - 20 - last.getBoundingClientRect().bottom);
+    out.textContent = free >= 0 ? `Marge libre sous le dernier élément : ${free} px (mesurée ici)` : `Dépasse de ${-free} px (mesuré ici)`;
+  });
+}
+
+render();
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  document.body.classList.remove('only-light', 'only-dark');
+  if (b.dataset.mode !== 'both') document.body.classList.add(b.dataset.mode);
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  fit();
+}));
+document.getElementById('showprop').addEventListener('change', e => document.body.classList.toggle('hide-prop', !e.target.checked));
+window.addEventListener('load', fit);
+</script>
+</body>
+</html>
