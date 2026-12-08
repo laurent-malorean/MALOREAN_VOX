@@ -132,6 +132,34 @@ fn the_bottom_of_the_panel_is_56_points_above_the_bottom_of_the_visible_area() {
     assert_eq!(on_second.frame, rect(2977.0, 126.0, 446.0, 40.0));
 }
 
+// @spec dictee.montrer-l-ecoute.position
+#[test]
+fn the_panel_is_centered_on_the_screen_not_on_the_visible_area_when_the_dock_is_on_a_side() {
+    // Écran de 1 512 × 982 pt, Dock de 60 pt sur son côté droit : la zone visible est décalée de 30 pt du centre.
+    let screen = ScreenFrame {
+        id: MAIN,
+        frame: rect(0.0, 0.0, 1512.0, 982.0),
+        visible: rect(0.0, 0.0, 1452.0, 957.0),
+    };
+
+    let placement = placed(&[screen], None, None, size(168.0, 40.0));
+
+    assert_eq!(placement.frame, rect(672.0, 56.0, 168.0, 40.0));
+}
+
+#[test]
+fn a_panel_wider_than_the_room_left_by_the_dock_is_pushed_inside_the_visible_area() {
+    let screen = ScreenFrame {
+        id: MAIN,
+        frame: rect(0.0, 0.0, 600.0, 400.0),
+        visible: rect(0.0, 0.0, 530.0, 400.0),
+    };
+
+    let placement = placed(&[screen], None, None, size(520.0, 40.0));
+
+    assert_eq!(placement.frame, rect(10.0, 56.0, 520.0, 40.0));
+}
+
 #[test]
 fn without_a_front_window_the_main_screen_is_taken() {
     let placement = placed(&two_screens(), None, None, size(168.0, 40.0));

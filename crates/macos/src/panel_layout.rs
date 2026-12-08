@@ -132,8 +132,9 @@ pub fn panel_size(shape: Shape) -> Size {
 
 /// La place du panneau de taille `size`. Écran : `kept` s'il est encore branché ; sinon, si rien n'est gardé, celui
 /// qui contient la plus grande part de `front_window` (fenêtre de l'application au premier plan) ; à défaut, l'écran
-/// principal (le premier de `screens`). Centré horizontalement, bas à `BOTTOM_MARGIN` du bas de la zone visible.
-/// `None` sans aucun écran.
+/// principal (le premier de `screens`). Centré horizontalement sur l'écran entier (un Dock sur un côté ne le décale
+/// pas : en plein écran il n'est pas là), puis ramené dans la zone visible si elle est trop étroite ; bas à
+/// `BOTTOM_MARGIN` du bas de la zone visible. `None` sans aucun écran.
 #[must_use]
 pub fn panel_frame(
     screens: &[ScreenFrame],
@@ -148,10 +149,12 @@ pub fn panel_frame(
     }
     .unwrap_or(main);
     let visible = screen.visible;
+    let centered = screen.frame.x + (screen.frame.width - size.width) / 2.0;
+    let rightmost = visible.x + visible.width - size.width;
     Some(Placement {
         screen: screen.id,
         frame: Rect {
-            x: visible.x + (visible.width - size.width) / 2.0,
+            x: centered.min(rightmost).max(visible.x),
             y: visible.y + BOTTOM_MARGIN,
             width: size.width,
             height: size.height,
