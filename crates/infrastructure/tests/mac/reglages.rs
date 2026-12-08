@@ -118,6 +118,14 @@ pub(crate) fn open_settings(app: &App) {
         app.wait_for(SETTINGS, true, SCREEN_TIMEOUT_MS),
         "fenêtre « Réglages »"
     );
+    assert!(
+        within(Duration::from_millis(SCREEN_TIMEOUT_MS), || windows(app)
+            .1
+            .as_deref()
+            == Some(SETTINGS)),
+        "la fenêtre « Réglages » a le focus avant les frappes et les clics : {:?}",
+        windows(app)
+    );
 }
 
 /// Les identifiants des fenêtres de l'application, et celui de la fenêtre qui a le focus.
@@ -394,7 +402,9 @@ fn no_control_has_the_focus_at_opening_space_does_nothing_and_tab_reaches_the_sh
         within(Duration::from_millis(SCREEN_TIMEOUT_MS), || focused(&app)
             .as_deref()
             == Some(SETTINGS_SHORTCUT)),
-        "Tab donne le focus au contrôle « Raccourci »"
+        "Tab donne le focus au contrôle « Raccourci » : focus {:?}, fenêtres {:?}",
+        focused(&app),
+        windows(&app)
     );
     simulator.finish();
 }
