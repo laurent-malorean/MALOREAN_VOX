@@ -92,6 +92,19 @@ fn tap(code: u8, flag: &str) -> Vec<Line> {
     ]
 }
 
+/// Les événements simulés sont communs à tout le Mac : aucune autre instance de MALOREAN_VOX (l'application installée,
+/// une application d'essai d'un autre dossier de travail) ne doit les entendre pendant les tests, sinon elle dicte sur
+/// le vrai micro et écrit ses mots dans l'application cible (`doc/changes/tests-mac-stables`).
+#[test]
+#[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
+fn no_other_instance_of_the_application_hears_the_simulated_events() {
+    assert_eq!(
+        support::foreign_instances(),
+        Vec::<(u32, String)>::new(),
+        "quitter les autres instances de MALOREAN_VOX avant les tests du Mac"
+    );
+}
+
 #[test]
 #[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
 fn vox_clavier_gets_ready() {

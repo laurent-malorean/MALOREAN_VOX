@@ -256,7 +256,7 @@ fn a_confirmed_stop_keeps_the_program_and_its_listening() {
     let typed_text = report
         .texte
         .strip_suffix("Merci. ")
-        .expect("« Merci. » en dernier");
+        .unwrap_or_else(|| panic!("« Merci. » en dernier : {:?}", report.texte));
     assert_strict_beginning(typed_text, &format!("{text} "));
 }
 

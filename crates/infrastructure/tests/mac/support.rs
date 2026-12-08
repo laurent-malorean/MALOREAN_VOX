@@ -82,6 +82,34 @@ pub(crate) fn line(verb: &str, code: u8, flags: &[&str]) -> Line {
     )
 }
 
+/// Les instances de MALOREAN_VOX en cours qui ne sont pas l'application d'essai de ce dossier de travail (pid et
+/// chemin), par exemple l'application installée dans `/Applications`. Une telle instance entend elle aussi le
+/// raccourci de dictée simulé (événements communs à tout le Mac) : elle démarre une dictée sur le vrai micro et écrit
+/// ce qu'elle reconnaît dans l'application cible, ce qui fausse les relevés des tests.
+pub(crate) fn foreign_instances() -> Vec<(u32, String)> {
+    let own = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target/app-essais/MALOREAN_VOX.app/Contents/MacOS/malorean-vox");
+    let own = fs::canonicalize(&own).unwrap_or(own);
+    let listed = Command::new("ps")
+        .args(["-axo", "pid=,comm="])
+        .output()
+        .expect("ps lancé");
+    assert!(listed.status.success(), "ps : {}", listed.status);
+    String::from_utf8_lossy(&listed.stdout)
+        .lines()
+        .filter_map(|row| {
+            let (pid, path) = row.trim_start().split_once(' ')?;
+            let path = path.trim();
+            if !path.ends_with("/Contents/MacOS/malorean-vox")
+                || fs::canonicalize(path).is_ok_and(|path| path == own)
+            {
+                return None;
+            }
+            Some((pid.parse().ok()?, path.to_owned()))
+        })
+        .collect()
+}
+
 /// `vox-simulateur`, l'application cible au premier plan.
 pub(crate) struct Simulator {
     child: Child,
