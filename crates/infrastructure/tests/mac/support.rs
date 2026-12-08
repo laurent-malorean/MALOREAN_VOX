@@ -40,6 +40,20 @@ impl Line {
 }
 
 impl Line {
+    /// Le relâchement, sans indicateur, de la touche qu'une ligne « presser » ou « repeter » presse.
+    pub(crate) fn released(&self) -> Self {
+        let mut words = self.0.split(' ');
+        let verb = words.next().unwrap_or_default();
+        assert!(
+            matches!(verb, "presser" | "repeter"),
+            "ligne de pression attendue : {}",
+            self.0
+        );
+        Self(format!("relacher {}", words.next().unwrap_or_default()))
+    }
+}
+
+impl Line {
     /// Les frappes suivantes ne partent que si le processus `pid` est au premier plan (aucun : l'application cible) ;
     /// le simulateur attend d'abord qu'il y soit.
     pub(crate) fn expect_front(pid: Option<u32>) -> Self {

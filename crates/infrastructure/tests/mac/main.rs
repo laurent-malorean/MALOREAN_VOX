@@ -256,6 +256,27 @@ fn command_key_events() -> Vec<Expected> {
     expected
 }
 
+/// Relâche, une fois le relevé fini, les touches (hors modificateurs, que le simulateur relâche seul) que le scénario a
+/// pressées sans les relâcher : le système les croit encore enfoncées, et la touche Tab des tests suivants n'agit plus
+/// dans la fenêtre ouverte ensuite. Faite après le relevé, elle n'ajoute aucun événement à ce que l'application reçoit.
+fn release_keys_left_down(expected: &[Expected]) {
+    let mut down: Vec<(&Line, Key)> = Vec::new();
+    for (line, key, action, _) in expected {
+        if matches!(key, Key::Modifier(_)) {
+            continue;
+        }
+        match action {
+            KeyAction::Press => down.push((line, *key)),
+            KeyAction::Release => down.retain(|(_, pressed)| pressed != key),
+            KeyAction::Repeat => {}
+        }
+    }
+    let releases: Vec<Line> = down.iter().map(|(line, _)| line.released()).collect();
+    let mut simulator = Simulator::start();
+    simulator.play(&releases);
+    simulator.finish();
+}
+
 // @spec raccourci.reconnaitre-exactement.evenements-transmis
 #[test]
 #[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
@@ -270,6 +291,7 @@ fn every_simulated_event_is_transmitted_once_in_order_with_its_time() {
         .flat_map(|(l, ..)| [Line::wait(GAP_MS), l.clone()])
         .collect();
     let received = events_of(&scenario);
+    release_keys_left_down(&expected);
     let got: Vec<_> = received
         .iter()
         .map(|e| (e.key, e.action, e.modifiers))
