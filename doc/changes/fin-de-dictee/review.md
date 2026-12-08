@@ -25,3 +25,17 @@ Révision : fd3f48ab24734e65e74e4e94c168954f799c9c3b
 - Mutation (`cargo mutants`, `crates/domain/src/dictation.rs`, nextest) : 94 mutants, 49 détectés, 45 non viables, 0 survivant (seuil 80 % ; aucun survivant sur règle critique). Le développeur annonçait 87 détectés / 7 non viables : écart de comptage dû à la viabilité, même verdict.
 - Barrière `scripts/ci.sh` : verte, code inchangé depuis la dernière CI verte.
 - Test d'abord : tests et code dans un même commit (`04e2811`), justifié au bilan (la barrière refuse un commit rouge) et rouge prouvé ci-dessus et au bilan : accepté.
+
+## Passage 2
+Verdict : Accepté
+Révision : 487f4d80c98ed19cab5da1643155902f2f6ed0a2
+
+### Points
+- [mineur] `crates/domain/src/dictation.rs`, `Dictation::finish` — retour de garde hors `Finishing` non couvert (inatteignable par les points d'entrée) ; couverture du fichier au-dessus du seuil — attendu : aucun, à garder en tête (inchangé depuis le passage 1).
+- [mineur] niveaux 3 et 4 (`moteur-finit-apres-l-ordre`, `dernier-mot-ecrit`) écrits, non joués ici ; décision déjà écrite : reportés au test final humain ; la livraison reste refusée tant que `scripts/ci.sh --fonction` n'a pas tourné (inchangé depuis le passage 1).
+
+### Vérifications faites
+- Point bloquant du passage 1 levé : `git merge-base --is-ancestor main HEAD` réussit (fusion `69fc82b`).
+- Point mineur du passage 1 levé : `tasks.md` renvoie aux tests de l'adaptateur qui écartent la ligne illisible (commit `487f4d8`).
+- Aucun fichier hors de `doc/` modifié depuis la révision jugée au passage 1 (`fd3f48a`) : le fond jugé au passage 1 (conformité, architecture, ontologie, erreurs, tests, rouge, mutation 0 survivant) reste valable.
+- Barrière `scripts/ci.sh` : verte (contrôles communs OK ; code inchangé depuis la dernière CI verte).
