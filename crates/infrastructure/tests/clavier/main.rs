@@ -4,6 +4,7 @@
 
 mod arret;
 mod contrat_frappe;
+mod coutures;
 mod ecrivain;
 mod heure;
 mod horloge;

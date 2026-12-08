@@ -22,9 +22,20 @@
 - Messages des programmes Swift : une ligne JSON par message, lue par l'adaptateur Rust. Une ligne illisible ou trop longue est ignorée sans arrêter l'écoute ; la lecture d'une ligne est bornée en mémoire.
 - Fichier des réglages : illisible, il est mis de côté sans être réécrit (`reglages.illisibles-mis-de-cote`).
 
+- Commandes reçues par `vox-clavier` : un numéro d'écriture n'est accepté que s'il est un entier d'au moins 1 (ni décimal, ni booléen, ni chaîne) et plus grand que tous ceux déjà reçus par ce lancement ; un numéro déjà reçu n'est jamais exécuté une seconde fois. Un ordre d'arrêt illisible ou d'un numéro inconnu est ignoré (`ecriture.jamais-apres-expiration`).
+
 ## Actions irréversibles
 
 - Écrire le texte dans l'application au premier plan : sans annulation (décision « Cadrage de la V1 »). Le texte n'est écrit que dans le champ actif, jamais en saisie sécurisée.
+- Avant chaque morceau, `vox-clavier` relit, dans l'ordre : l'ordre d'arrêt, la saisie sécurisée, puis l'application au premier plan, identifiée par son processus (`ecriture.jamais-hors-de-la-destination`). Limite de macOS : la relecture et la frappe ne sont pas atomiques ; un morceau déjà posté peut arriver dans l'application qui vient de passer au premier plan.
+
+## Coutures de test du programme livré
+
+`vox-clavier` accepte deux arguments réservés aux tests de niveau 3, présents dans le programme livré (l'application ne les passe jamais) :
+- `--test-frontmost-from <k>:other|unreadable` : à partir de la lecture `k` d'une écriture, l'application au premier plan lue est « un autre processus » ou « illisible » ;
+- `--test-secure-input-from <k>:active|unreadable` : à partir de la lecture `k`, la saisie sécurisée lue est active ou illisible.
+
+Elles ne peuvent que restreindre la frappe : « un autre processus » n'est jamais la destination, « illisible » arrête ou refuse l'écriture, et la saisie sécurisée forcée s'ajoute à la lecture réelle (active si l'une des deux l'est). Aucune lecture forcée ne permet une frappe que la lecture réelle refuserait. Une valeur mal formée fait quitter le programme (code 2) avant toute écoute (`crates/infrastructure/tests/clavier/coutures.rs`). Quelqu'un qui peut lancer `vox-clavier` avec ses propres arguments peut déjà lancer un programme qui frappe sans aucune garde : ces arguments n'ouvrent aucun droit.
 
 ## Secrets
 

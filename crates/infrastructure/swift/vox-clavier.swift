@@ -3,12 +3,23 @@
 // Écrit sur sa sortie standard une ligne JSON par message :
 //   {"type":"ready"} une fois, quand l'écoute est installée et active ;
 //   {"type":"key","action":"down"|"up"|"repeat","code":…,"character":…|null,"flags":[…],"time_ns":…} par événement ;
-//   {"type":"typed","id":…,"outcome":"written"|"secure-input"|"failed"} une fois par commande « type », dans l'ordre.
-// Lit sur son entrée standard une commande JSON par ligne : {"type":"type","id":…,"text":…} tape « text » tel quel.
+//   {"type":"typed","id":…,"outcome":"written"|"secure-input"|"failed"|"interrupted"} à la fin d'une commande « type » ;
+//   {"type":"stopped","id":…} quand une commande « type » est arrêtée par une commande « stop ».
+//   Une seule réponse finale par commande : « typed » ou « stopped », jamais les deux.
+// Lit sur son entrée standard une commande JSON par ligne :
+//   {"type":"type","id":N,"text":…} tape « text » tel quel. N est un entier ≥ 1 (ni décimal, ni booléen, ni chaîne) ;
+//   un N inférieur ou égal au plus grand numéro déjà reçu par ce lancement est ignoré, sans réponse ;
+//   {"type":"stop","id":N} arrête la commande N : pas encore commencée, elle est retirée et « stopped » part aussitôt ;
+//   en cours, sa frappe s'arrête avant le morceau suivant, puis « stopped » ; numéro illisible, jamais reçu, ou
+//   commande déjà finie : ignoré, sans réponse.
 // Ligne illisible ou de plus de 1 Mio : ignorée.
-// Ne mesure aucune durée et ne décide rien : il transmet chaque événement avec son heure, tape ce qu'il reçoit, et
-// s'arrête de taper si la saisie sécurisée est active. Ne touche jamais au presse-papiers ; le texte ne va que dans
-// les événements tapés, jamais dans un journal ni une erreur.
+// Frappe d'une commande : au début, saisie sécurisée (active : « secure-input »), puis destination = l'application au
+// premier plan, identifiée par son processus (illisible : « failed », rien n'est frappé) ; avant chaque morceau, dans
+// l'ordre : ordre d'arrêt reçu (« stopped »), saisie sécurisée (« secure-input »), application au premier plan autre
+// que la destination ou illisible (« interrupted ») ; sinon le morceau part, puis pause de 10 ms.
+// Ne mesure aucune durée et ne décide rien d'autre : il transmet chaque événement avec son heure et tape ce qu'il
+// reçoit. Ne touche jamais au presse-papiers ; le texte ne va que dans les événements tapés, jamais dans un journal ni
+// une erreur.
 // « vox-clavier secure-input » : écrit {"type":"secure-input","active":true|false} et quitte (code 0), sans écoute.
 // « vox-clavier system-shortcuts » : écrit {"type":"system-shortcuts","shortcuts":[{"code":49,"character":" "|null,
 // "flags":["cmd"],"enabled":true}…]} (CopySymbolicHotKeys ; indicateurs sans côté : cmd, option, control, shift), ou
@@ -17,8 +28,16 @@
 // SYNTHETIC_KEY_TAG de l'application) ; l'écoute n'écrit aucun événement qui porte n. Sans --tag : aucune marque.
 // « vox-clavier event-time <ns> » : appui des tests, sans écoute ni autorisation. Fabrique la pression de ⌘ droite portant
 // l'heure <ns> (nanosecondes), l'écrit par le chemin même de l'écoute (message « key ») et quitte (code 0).
-// Quitte à la fin de son entrée standard (code 0) ; code 2 si l'écoute ne peut pas être installée, pour une commande
-// inconnue ou un argument illisible (rien n'est alors écrit).
+// Coutures réservées aux tests (doc/security.md), qui ne peuvent que restreindre la frappe : une lecture forcée ne
+// permet jamais une frappe que la lecture réelle refuserait. Lectures d'une commande numérotées 0 au début, k ≥ 1
+// avant le morceau k :
+//   « --test-frontmost-from <k>:other|unreadable » : à partir de la lecture k, l'application au premier plan lue est
+//   « un autre processus » (jamais la destination) ou « illisible » ;
+//   « --test-secure-input-from <k>:active|unreadable » : à partir de la lecture k, la saisie sécurisée lue est active
+//   ou illisible (comptée comme active), quelle que soit la lecture réelle.
+// Quitte à la fin de son entrée standard (code 0), frappe en cours comprise ; code 2 si l'écoute ne peut pas être
+// installée, pour une commande inconnue ou un argument illisible (rien n'est alors écrit).
+import AppKit
 import Carbon.HIToolbox
 import CoreGraphics
 import Foundation
@@ -119,11 +138,37 @@ func write(_ message: [String: Any]) {
 var command: String?
 var commandValue: UInt64?
 var tag: Int64?
+
+/// Lecture forcée de l'application au premier plan (couture de test) : jamais la destination.
+enum ForcedFrontmost: String { case other, unreadable }
+/// Lecture forcée de la saisie sécurisée (couture de test) : les deux valeurs refusent la frappe.
+enum ForcedSecureInput: String { case active, unreadable }
+/// Une lecture forcée à partir de la lecture `from` d'une commande.
+struct Forced<Value> {
+    let from: Int
+    let value: Value
+}
+var forcedFrontmost: Forced<ForcedFrontmost>?
+var forcedSecureInput: Forced<ForcedSecureInput>?
+
+/// « <k>:<valeur> », k entier ≥ 0 ; `nil` si mal formé.
+func forced<Value>(_ text: String?, _ make: (String) -> Value?) -> Forced<Value>? {
+    guard let parts = text?.split(separator: ":", omittingEmptySubsequences: false), parts.count == 2,
+          let from = Int(parts[0]), from >= 0, let value = make(String(parts[1])) else { return nil }
+    return Forced(from: from, value: value)
+}
+
 do {
     var rest = CommandLine.arguments.dropFirst()
     while let argument = rest.popFirst() {
         if argument == "--tag", let value = rest.popFirst().flatMap({ Int64($0) }), value != 0 {
             tag = value
+        } else if argument == "--test-frontmost-from", forcedFrontmost == nil,
+                  let value = forced(rest.popFirst(), ForcedFrontmost.init(rawValue:)) {
+            forcedFrontmost = value
+        } else if argument == "--test-secure-input-from", forcedSecureInput == nil,
+                  let value = forced(rest.popFirst(), ForcedSecureInput.init(rawValue:)) {
+            forcedSecureInput = value
         } else if command == nil, !argument.hasPrefix("-") {
             command = argument
         } else if command == "event-time", commandValue == nil, let value = UInt64(argument) {
@@ -204,17 +249,141 @@ func chunks(of text: String) -> [String] {
     return result
 }
 
-/// Tape `text` par morceaux : touche enfoncée puis relâchée, code de touche 0, aucune touche de modification portée,
-/// source d'événements privée (l'état du clavier réel ne s'y mêle pas), marque `tag` sur chaque événement. Saisie
-/// sécurisée relue avant chaque morceau.
-func typeText(_ text: String) -> String {
-    guard let source = CGEventSource(stateID: .privateState) else { return "failed" }
+/// L'application au premier plan, lue avant une frappe.
+enum Front: Equatable {
+    case process(pid_t)
+    /// Un autre processus que tout autre (couture de test) : jamais la destination.
+    case other
+    case unreadable
+}
+
+/// Identifiant du processus de l'application au premier plan, lu sur le fil principal (sa boucle traite les annonces
+/// d'activation de macOS) ; `nil` si aucune. Jamais appelé depuis le fil principal, ni sous un verrou.
+func frontmostProcess() -> pid_t? {
+    DispatchQueue.main.sync { NSWorkspace.shared.frontmostApplication?.processIdentifier }
+}
+
+/// La lecture `reading` de l'application au premier plan pour une commande (couture de test comprise).
+func readFront(_ reading: Int) -> Front {
+    if let forced = forcedFrontmost, reading >= forced.from {
+        return forced.value == .other ? .other : .unreadable
+    }
+    return frontmostProcess().map(Front.process) ?? .unreadable
+}
+
+/// La lecture `reading` de la saisie sécurisée refuse-t-elle la frappe ? Active si la lecture réelle ou la lecture
+/// forcée l'est ; illisible compte comme active.
+func secureInputRefuses(_ reading: Int) -> Bool {
+    if let forced = forcedSecureInput, reading >= forced.from { return true }
+    return IsSecureEventInputEnabled()
+}
+
+/// La destination d'une écriture : l'application au premier plan lue au début de cette commande, par son processus.
+/// Créée à chaque commande, jamais gardée d'une écriture à l'autre.
+struct Destination {
+    let front: Front
+
+    /// L'application lue avant un morceau est-elle la destination ? Jamais pour « autre » ni « illisible ».
+    func holds(_ read: Front) -> Bool {
+        guard case .process(let destination) = front, case .process(let now) = read else { return false }
+        return destination == now
+    }
+}
+
+/// La fin d'une commande « type » : sa seule réponse finale.
+enum TypingEnd {
+    case typed(String)
+    case stopped
+
+    func message(_ id: Int) -> [String: Any] {
+        switch self {
+        case .typed(let outcome): return ["type": "typed", "id": id, "outcome": outcome]
+        case .stopped: return ["type": "stopped", "id": id]
+        }
+    }
+}
+
+/// Registre des commandes de ce lancement : plus grand numéro reçu, numéros en file, numéro en cours et son ordre
+/// d'arrêt. Vérifier puis agir se fait sous son verrou, réponse écrite comprise : une seule réponse finale par
+/// numéro. Le verrou n'est jamais tenu pendant une lecture du fil principal ni pendant la frappe d'un morceau.
+final class CommandLedger {
+    private let lock = NSLock()
+    private var highest = 0
+    private var waiting: Set<Int> = []
+    private var current: Int?
+    private var stopOrdered = false
+
+    /// Un numéro plus grand que tous ceux déjà reçus est mis en file ; sinon il n'est jamais exécuté.
+    func receive(_ id: Int) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard id > highest else { return false }
+        highest = id
+        waiting.insert(id)
+        return true
+    }
+
+    /// Ordre d'arrêt : une commande en file est retirée et confirmée aussitôt ; la commande en cours s'arrêtera avant
+    /// son morceau suivant ; sinon (jamais reçue, déjà finie) rien.
+    func stop(_ id: Int) {
+        lock.lock()
+        defer { lock.unlock() }
+        if waiting.remove(id) != nil {
+            write(TypingEnd.stopped.message(id))
+        } else if current == id {
+            stopOrdered = true
+        }
+    }
+
+    /// Commence la commande `id`, sauf si elle a été arrêtée en file (sa réponse est déjà partie).
+    func begin(_ id: Int) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard waiting.remove(id) != nil else { return false }
+        current = id
+        stopOrdered = false
+        return true
+    }
+
+    /// La commande en cours `id` a-t-elle reçu son ordre d'arrêt ?
+    func isStopped(_ id: Int) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return current == id && stopOrdered
+    }
+
+    /// Finit la commande en cours `id` et écrit sa seule réponse finale.
+    func finish(_ id: Int, _ end: TypingEnd) {
+        lock.lock()
+        defer { lock.unlock() }
+        current = nil
+        stopOrdered = false
+        write(end.message(id))
+    }
+}
+
+let ledger = CommandLedger()
+
+/// Tape `text`, commande `id`, par morceaux : touche enfoncée puis relâchée, code de touche 0, aucune touche de
+/// modification portée, source d'événements privée (l'état du clavier réel ne s'y mêle pas), marque `tag` sur chaque
+/// événement. Gardes au début, puis avant chaque morceau, dans l'ordre de l'en-tête.
+func typeText(_ id: Int, _ text: String) -> TypingEnd {
+    if secureInputRefuses(0) { return .typed("secure-input") }
+    let start = readFront(0)
+    if start == .unreadable { return .typed("failed") }
+    let destination = Destination(front: start)
+    guard let source = CGEventSource(stateID: .privateState) else { return .typed("failed") }
     if let tag { source.userData = tag }
-    for chunk in chunks(of: text) {
-        if IsSecureEventInputEnabled() { return "secure-input" }
+    for (index, chunk) in chunks(of: text).enumerated() {
+        let reading = index + 1
+        if ledger.isStopped(id) { return .stopped }
+        if secureInputRefuses(reading) { return .typed("secure-input") }
+        if !destination.holds(readFront(reading)) { return .typed("interrupted") }
         let units = Array(chunk.utf16)
         guard let down = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: true),
-              let up = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: false) else { return "failed" }
+              let up = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: false) else {
+            return .typed("failed")
+        }
         for event in [down, up] {
             event.flags = []
             if let tag { event.setIntegerValueField(.eventSourceUserData, value: tag) }
@@ -223,20 +392,35 @@ func typeText(_ text: String) -> String {
         }
         Thread.sleep(forTimeInterval: chunkPause)
     }
-    return "written"
+    return .typed("written")
 }
 
 /// Une écriture à la fois, dans l'ordre reçu ; la lecture de l'entrée continue pendant la frappe.
 let typingQueue = DispatchQueue(label: "vox-clavier.frappe")
 
+/// Le numéro d'une commande : un entier ≥ 1, jamais un booléen, un décimal ni une chaîne.
+func commandNumber(_ value: Any?) -> Int? {
+    guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+          ["s", "i", "l", "q", "S", "I", "L", "Q"].contains(String(cString: number.objCType)),
+          let id = Int(exactly: number.int64Value), id >= 1 else { return nil }
+    return id
+}
+
 func handle(_ line: String) {
     guard line.utf8.count <= maxCommandBytes,
           let object = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any],
-          object["type"] as? String == "type",
-          let id = object["id"] as? Int, id >= 1,
-          let text = object["text"] as? String else { return }
-    typingQueue.async {
-        write(["type": "typed", "id": id, "outcome": typeText(text)])
+          let id = commandNumber(object["id"]) else { return }
+    switch object["type"] as? String {
+    case "type":
+        guard let text = object["text"] as? String, ledger.receive(id) else { return }
+        typingQueue.async {
+            guard ledger.begin(id) else { return }
+            ledger.finish(id, typeText(id, text))
+        }
+    case "stop":
+        ledger.stop(id)
+    default:
+        return
     }
 }
 
