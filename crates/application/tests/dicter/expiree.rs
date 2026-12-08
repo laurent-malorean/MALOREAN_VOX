@@ -71,3 +71,60 @@ fn a_writing_answered_before_thirty_seconds_never_receives_the_stop_order_and_th
         );
     }
 }
+
+// @spec dictee.arreter-une-ecriture-expiree.reponse-ancienne-ignoree
+#[test]
+fn a_reply_about_the_expired_writing_leaves_the_writing_of_the_next_dictation_going() {
+    for outcome in [
+        WriteOutcome::Written,
+        WriteOutcome::SecureInput,
+        WriteOutcome::Failed,
+        WriteOutcome::Interrupted,
+    ] {
+        let mut rig = Rig::new();
+        rig.writer.slow();
+        rig.listening_with(BONJOUR);
+        rig.tap_and_end();
+        rig.at_ms(30_000);
+        assert_eq!(rig.writer.stops_ms(), vec![30_000], "« Bonjour. » arrêtée");
+        rig.at_ms(33_000);
+        rig.listening_with("Merci.");
+        rig.tap_and_end();
+        assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN, "Merci. "]);
+        assert_eq!(
+            rig.display.icon(),
+            IconState::Dictating,
+            "« Merci. » en cours"
+        );
+        let before = rig.display.log();
+        let deadline = rig.dictate.deadline();
+
+        rig.writer.answer_oldest(outcome);
+        rig.pump();
+
+        assert_eq!(
+            rig.display.icon(),
+            IconState::Dictating,
+            "{outcome:?} : la dictée reste en écriture"
+        );
+        assert_eq!(rig.display.log(), before, "{outcome:?} : aucun message");
+        assert_eq!(
+            rig.dictate.deadline(),
+            deadline,
+            "{outcome:?} : l'état ne change pas"
+        );
+
+        rig.writer.answer(WriteOutcome::Written);
+        rig.pump();
+        assert_eq!(
+            rig.display.icon(),
+            IconState::Idle,
+            "{outcome:?} : la fin de « Merci. » finit la dictée"
+        );
+        assert_eq!(
+            rig.display.panel(),
+            PanelView::Hidden,
+            "{outcome:?} : « Merci. » écrite, sans message"
+        );
+    }
+}

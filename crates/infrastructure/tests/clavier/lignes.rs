@@ -6,6 +6,11 @@ use infrastructure::keyboard::link::KeyboardLink;
 use infrastructure::keyboard::reader::{read_signals, wait_ready};
 use std::io::{BufRead, Cursor};
 use std::sync::mpsc::{Sender, channel};
+use std::thread;
+use std::time::Duration;
+
+/// Durée maximale d'une lecture qui doit finir : bien plus que la lecture de quelques lignes en mémoire.
+const READING_ENDS_WITHIN: Duration = Duration::from_secs(2);
 
 const PRESS_CMD_RIGHT: &str = r#"{"type":"key","action":"down","code":54,"character":null,"flags":["cmd-right"],"time_ns":1000000000}"#;
 const RELEASE_CMD_RIGHT: &str =
@@ -141,6 +146,31 @@ fn ready_written_as_a_list_is_not_ready() {
 fn an_end_before_ready_is_not_ready() {
     let mut input = Cursor::new(format!("{PRESS_CMD_RIGHT}\n").into_bytes());
     assert!(!wait_ready(&mut input));
+}
+
+#[test]
+fn the_wait_for_ready_ends_at_the_end_of_the_lines_after_an_illegible_line() {
+    let (result, outcome) = channel();
+    thread::spawn(move || {
+        let mut input = Cursor::new(b"bruit\n".to_vec());
+        result.send(wait_ready(&mut input)).ok();
+    });
+    assert_eq!(
+        outcome.recv_timeout(READING_ENDS_WITHIN),
+        Ok(false),
+        "la fin des lignes finit l'attente de « prêt »"
+    );
+}
+
+#[test]
+fn the_reading_of_signals_ends_at_the_end_of_the_lines_after_an_illegible_line() {
+    let (sender, receiver) = channel();
+    thread::spawn(move || read_unlinked(Cursor::new(b"bruit\n".to_vec()), &sender));
+    assert_eq!(
+        receiver.recv_timeout(READING_ENDS_WITHIN),
+        Ok(KeyboardSignal::Stopped),
+        "la fin des lignes finit la lecture par `Stopped`"
+    );
 }
 
 #[test]

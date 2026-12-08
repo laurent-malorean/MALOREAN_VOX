@@ -450,7 +450,7 @@ Si une écriture n'a pas répondu 30 s après son début, alors le système doit
 - Quand une réponse portant le numéro de l'écriture « Bonjour. » arrive (fin, confirmation ou échec)
 - Alors l'écriture « Merci. » continue : la dictée reste en écriture, aucun message n'apparaît
 - Niveau : 2 (lien du clavier et cas d'usage, faux programme qui frappe)
-- Test : ✅ crates/infrastructure/tests/clavier/arret.rs
+- Test : ✅ crates/application/tests/dicter/expiree.rs, crates/infrastructure/tests/clavier/arret.rs
 
 ##### dictee.arreter-une-ecriture-expiree.reponse-avant-expiration
 - Étant donné un faux écrivain pilotable, sur l'horloge de test, et une dictée arrêtée avec le texte reconnu « Bonjour. »

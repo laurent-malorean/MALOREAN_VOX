@@ -363,6 +363,16 @@ impl FakeWriter {
     }
 
     /// Répond `outcome` aux écritures en cours.
+    /// Répond à la plus ancienne écriture en attente seulement ; rien s'il n'y en a pas.
+    pub(crate) fn answer_oldest(&self, outcome: WriteOutcome) {
+        let oldest = self
+            .state
+            .with(|writer| (!writer.pending.is_empty()).then(|| writer.pending.remove(0)));
+        if let Some(done) = oldest {
+            done(outcome);
+        }
+    }
+
     pub(crate) fn answer(&self, outcome: WriteOutcome) {
         let pending = self
             .state
