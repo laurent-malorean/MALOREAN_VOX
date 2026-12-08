@@ -7,14 +7,17 @@
 #   scripts/ci.sh --fonction  FIN DE FONCTION : la barrière, puis l'application d'essai (scripts/construire-app.sh
 #                             --essais) et les tests des niveaux 3 et 4 (marqués `#[ignore = "mac: …"]`), qui exigent
 #                             les autorisations du Mac de développement.
-#   scripts/ci.sh --livraison LIVRAISON : la fin de fonction, puis la mutation du code métier (≥ 80 % détectés).
+#   scripts/ci.sh --livraison LIVRAISON : la fin de fonction, puis la mutation du code métier (≥ 80 % détectés ; délai dépassé non compté).
 # Rien ne se rejoue sur du code inchangé : l'empreinte du dernier code validé est gardée par mode.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # Les contrôles communs relancent la CI (commit_commands de toolbox-checks.json) : la CI déjà en cours ne se relance pas.
 [ -z "${VOX_CI_EN_COURS:-}" ] || exit 0
 export VOX_CI_EN_COURS=1
-readonly BUSINESS_MIN=90 REST_MIN=80 MUTATION_MIN=80
+readonly BUSINESS_MIN=90 REST_MIN=80
+# Verdict de la mutation (seuil MUTATION_MIN, mutation_verdict) : prouvé par scripts/tests/test-mutation.sh.
+# shellcheck source=scripts/mutation-verdict.sh
+source scripts/mutation-verdict.sh
 readonly BUSINESS_CRATES='crates/(domain|application)/'
 readonly PRIVATE_PATHS=(_SECRET CLAUDE.local.md)
 # motif : assemblage des adaptateurs et de l'interface, sans règle ; prouvé par les parcours de bout en bout (niveau 4).
@@ -28,6 +31,9 @@ case "${1:-}" in
   --livraison) mode=livraison ;;
   *) printf 'usage : scripts/ci.sh [--fonction | --livraison]\n' >&2; exit 2 ;;
 esac
+
+# shellcheck source=secrets.sh
+. scripts/secrets.sh
 
 step() { printf '\n▶ %s\n' "$1"; }
 fail() { printf '✗ %s\n' "$1" >&2; exit 1; }
@@ -50,11 +56,16 @@ common_checks() {
   python3 tools/toolbox-checks/toolbox_checks.py commit
 }
 
-# Détecteur de secrets (doc/security.md) : contenu indexé, documentation comprise, à chaque commit.
+# Détecteur de secrets (doc/security.md, scripts/secrets.sh) : contenu indexé en local, commits poussés sur GitHub Actions.
 secrets() {
-  step "Secrets dans le contenu indexé"
-  command -v gitleaks >/dev/null || fail "gitleaks absent (brew install gitleaks)"
-  gitleaks git --pre-commit --staged --redact --no-banner --log-level warn . || fail "secret détecté dans le contenu indexé"
+  local status=0
+  step "Secrets ($([ -n "${GITHUB_ACTIONS:-}" ] && echo 'commits poussés' || echo 'contenu indexé'))"
+  secrets_scan . || status=$?
+  case $status in
+    0) ;;
+    1) fail "secret détecté" ;;
+    *) fail "analyse des secrets impossible (code $status)" ;;
+  esac
 }
 
 private_files() {
@@ -91,7 +102,7 @@ rust_barrier() {
   step "Mise en forme"
   cargo fmt --all --check
   step "Lints"
-  cargo clippy --workspace --all-targets --quiet -- -D warnings
+  cargo clippy --locked --workspace --all-targets --quiet -- -D warnings
   step "Dépendances (licences, failles, sources)"
   cargo deny --log-level error check
   step "Sens des dépendances et effets système"
@@ -105,7 +116,7 @@ rust_barrier() {
   trap 'rm -f -- "$report"' EXIT
   # La couverture des branches est encore une option instable du compilateur : RUSTC_BOOTSTRAP l'ouvre sur la
   # chaîne stable, pour la mesure seulement (le binaire livré n'est pas construit ainsi).
-  RUSTC_BOOTSTRAP=1 cargo llvm-cov nextest --workspace --branch --no-tests=warn \
+  RUSTC_BOOTSTRAP=1 cargo llvm-cov nextest --locked --workspace --branch --no-tests=warn \
     --ignore-filename-regex "$COVERAGE_IGNORED" --json --summary-only --output-path "$report"
   check_coverage "$report"
 }
@@ -115,8 +126,8 @@ mac_tests() {
   # Construits hors du lanceur ; le lanceur ne fait que les jouer, avec son autorisation accessibilité.
   # L'application d'essai (niveau 4) est construite d'abord : les tests de bout en bout la lancent.
   scripts/construire-app.sh --essais
-  cargo nextest run --workspace --run-ignored only --no-run
-  scripts/lanceur-de-tests.sh cargo nextest run --workspace --run-ignored only --no-tests=warn
+  cargo nextest run --locked --workspace --run-ignored only --no-run
+  scripts/lanceur-de-tests.sh cargo nextest run --locked --workspace --run-ignored only --no-tests=warn
 }
 
 mutation() {
@@ -133,16 +144,7 @@ mutation() {
   # --test-tool nextest : l'outil par défaut échoue déjà sur le code non modifié (tests de documentation de macos).
   TMPDIR="$copy" cargo mutants --package domain --package application --output "$out" --no-shuffle \
     --cap-lints true --test-tool nextest || status=$?
-  local caught missed
-  if [ ! -f "$out/mutants.out/outcomes.json" ]; then
-    [ "$(jq length "$out/mutants.out/mutants.json")" -eq 0 ] || fail "mutation sans résultat (code $status)"
-    printf '  aucun mutant\n'; return
-  fi
-  caught=$(jq '[.outcomes[] | select(.summary == "CaughtMutant" or .summary == "Timeout")] | length' "$out/mutants.out/outcomes.json")
-  missed=$(jq '[.outcomes[] | select(.summary == "MissedMutant")] | length' "$out/mutants.out/outcomes.json")
-  if [ $((caught + missed)) -eq 0 ]; then printf '  aucun mutant\n'; return; fi
-  printf '  mutants détectés : %d/%d (seuil %d %%)\n' "$caught" $((caught + missed)) "$MUTATION_MIN"
-  [ $((100 * caught)) -ge $((MUTATION_MIN * (caught + missed))) ] || fail "mutation sous le seuil (code $status)"
+  mutation_verdict "$out/mutants.out" "$status" || fail "mutation refusée (code $status)"
 }
 
 if ! changed_files | grep -qvE '^doc/|\.md$' && [ "$mode" = barriere ] && [ -n "$(changed_files)" ]; then
