@@ -11,11 +11,12 @@ fn only_an_inactive_secure_input_allows_writing() {
 }
 
 #[test]
-fn the_three_outcomes_of_a_writing_are_distinct() {
+fn the_four_outcomes_of_a_writing_are_distinct() {
     let outcomes = [
         WriteOutcome::Written,
         WriteOutcome::SecureInput,
         WriteOutcome::Failed,
+        WriteOutcome::Interrupted,
     ];
     for (i, a) in outcomes.iter().enumerate() {
         for (j, b) in outcomes.iter().enumerate() {

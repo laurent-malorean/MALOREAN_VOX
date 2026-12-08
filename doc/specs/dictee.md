@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Destination, Écriture interrompue, Arrêt d'une écriture expirée, Numéro d'écriture, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-206 critères, 167 testés, 39 sans test.
+206 critères, 175 testés, 31 sans test.
 
 Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
@@ -1184,21 +1184,21 @@ Pendant l'écriture, si l'application au premier plan, relue avant un morceau, n
 - Alors premier cas : la dictée revient au repos avec le message « Écriture interrompue : l'application a changé. », et aucun message de délai n'apparaît ensuite
 - Et second cas : la dictée est revenue au repos à 30 s avec le message « Le texte n'a pas pu être écrit. », et la réponse de 31 s est ignorée : aucun second message, l'état ne change pas
 - Niveau : 2 (cas d'usage, faux écrivain, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/interrompue.rs
 
 ##### dictee.ecrire-vers-la-destination.avant-quitter
 - Étant donné une dictée en fin de l'écoute dont le texte fixé est « Bonjour. », « Quitter » choisi pendant la fin de l'écoute, et un faux écrivain qui rend « écriture interrompue »
 - Quand le moteur de dictée envoie « fin »
 - Alors l'écriture est tentée une seule fois, jamais rejouée, puis l'application se termine une seule fois, sans message : l'issue « interrompue » ne bloque pas « Quitter »
 - Niveau : 2 (cas d'usage, faux moteur, faux écrivain)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/interrompue.rs
 
 ##### dictee.ecrire-vers-la-destination.message-dans-le-panneau
 - Étant donné la langue de l'interface réglée tour à tour sur allemand, anglais, espagnol, français, italien et portugais du Brésil
 - Quand le message de l'écriture interrompue est affiché dans le panneau d'écoute
 - Alors pour chaque langue, la valeur de l'élément « Message » est le texte complet, sur deux lignes au plus, son cadre est entièrement dans la fenêtre « Panneau d'écoute » et dans l'écran, et cette fenêtre fait 520 points de large au plus
 - Niveau : 3 (adaptateur d'interface, cadres lus par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/niveau3.rs
 
 ##### dictee.ecrire-vers-la-destination.changement-de-champ
 - Étant donné l'application cible au premier plan avec deux champs, le curseur dans le premier, et un texte reconnu de 2 000 caractères
@@ -1214,21 +1214,21 @@ Pendant l'écriture, si l'application au premier plan, relue avant un morceau, n
 - Et le message « Écriture interrompue : l'application a changé. » est visible à 2,9 s et a disparu à 3 s
 - Et une nouvelle dictée peut démarrer ensuite, et son écriture ne contient que son propre texte reconnu
 - Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/interrompue.rs, crates/domain/tests/ecriture/resultat.rs
 
 ##### dictee.ecrire-vers-la-destination.apres-arret-du-moteur
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. », et un faux écrivain qui rend « écriture interrompue »
 - Quand le moteur de dictée s'arrête de lui-même (événement « échec »)
 - Alors seul le message « Écriture interrompue : l'application a changé. » apparaît, à la place de « La dictée s'est arrêtée. »
 - Niveau : 1 (domaine) et 2 (cas d'usage, faux moteur, faux écrivain)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/interrompue.rs, crates/domain/tests/ecriture/resultat.rs
 
 ##### dictee.ecrire-vers-la-destination.six-langues
 - Étant donné la langue de l'interface réglée tour à tour sur allemand, anglais, espagnol, français, italien et portugais du Brésil
 - Quand le message de l'écriture interrompue est montré
 - Alors il vaut, dans cet ordre : « Schreiben unterbrochen: Die App wurde gewechselt. », « Writing interrupted: the app changed. », « Escritura interrumpida: la app ha cambiado. », « Écriture interrompue : l'application a changé. », « Scrittura interrotta: l'app è cambiata. », « Escrita interrompida: o app mudou. »
 - Niveau : 2 (présentation : textes de l'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/presentation/textes.rs
 
 ### dictee.arreter-une-ecriture-expiree
 Règle appliquée : ontologie › ecriture.jamais-apres-expiration, dictee.une-seule-a-la-fois
@@ -1243,7 +1243,7 @@ Si une écriture n'a pas répondu 30 s après son début, alors le système doit
 - Alors le faux écrivain reçoit l'ordre d'arrêt de cette écriture, une seule fois, à 30 s et pas à 29,9 s
 - Et la dictée revient au repos avec le message « Le texte n'a pas pu être écrit. » (critère `dictee.ecrire.frappe-sans-reponse`) ; la confirmation de l'arrêt, quand elle arrive, ne montre aucun message et ne change pas l'état
 - Niveau : 2 (cas d'usage, faux écrivain muet, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/expiree.rs, crates/domain/tests/ecriture/resultat.rs
 
 ##### dictee.arreter-une-ecriture-expiree.pas-commencee
 - Étant donné le programme qui frappe en train de frapper un texte de 2 000 caractères vers l'application cible, et une deuxième écriture « Merci. » reçue derrière lui, pas encore commencée
@@ -1305,7 +1305,7 @@ Si une écriture n'a pas répondu 30 s après son début, alors le système doit
 - Alors dans chacun des quatre cas, le faux écrivain ne reçoit jamais d'ordre d'arrêt : une écriture qui a répondu avant 30 s n'est pas expirée
 - Et l'écriture suivante peut partir sans attendre
 - Niveau : 2 (cas d'usage et lien du clavier, faux programme qui frappe, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/expiree.rs, crates/domain/tests/ecriture/resultat.rs
 
 ##### dictee.arreter-une-ecriture-expiree.confirmation-en-double
 - Étant donné une écriture « Bonjour. » expirée, son ordre d'arrêt envoyé au faux programme qui frappe, et l'écriture « Merci. » qui attend

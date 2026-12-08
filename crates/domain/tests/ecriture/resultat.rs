@@ -7,7 +7,7 @@ use domain::dictation::{
 };
 use domain::settings::DictationLanguage;
 use domain::time::Moment;
-use domain::writing::{WRITE_TIMEOUT, WriteOutcome};
+use domain::writing::{STOP_CONFIRM_TIMEOUT, TextToWrite, WRITE_TIMEOUT, WriteOutcome};
 use std::time::Duration;
 
 /// La langue de dictée `fr-FR`.
@@ -69,6 +69,13 @@ fn back_to_idle_with(notice: Notice) -> Step {
         Effect::Show(PanelView::Notice(notice)),
         Effect::Icon(IconState::Idle),
     ]
+}
+
+/// L'ordre d'arrêt de l'écriture expirée, puis le retour au repos avec `notice`.
+fn expired_with(notice: Notice) -> Step {
+    let mut step = vec![Effect::StopExpiredWrite];
+    step.extend(back_to_idle_with(notice));
+    step
 }
 
 #[test]
@@ -165,7 +172,7 @@ fn a_writing_without_answer_fails_after_thirty_seconds_and_a_late_answer_is_igno
 
     let step = dictation.tick(at_ms(35_000));
 
-    assert_eq!(step, back_to_idle_with(Notice::WriteFailed));
+    assert_eq!(step, expired_with(Notice::WriteFailed));
     assert_eq!(dictation.state(), &DictationState::Idle);
     assert_eq!(dictation.deadline(), Some(at_ms(38_000)));
 
@@ -184,5 +191,124 @@ fn a_writing_without_answer_after_the_engine_stop_fails_with_the_write_message_o
 
     let step = dictation.tick(at_ms(35_000));
 
-    assert_eq!(step, back_to_idle_with(Notice::WriteFailed));
+    assert_eq!(step, expired_with(Notice::WriteFailed));
+}
+
+// @spec dictee.ecrire-vers-la-destination.message
+#[test]
+fn an_interrupted_writing_shows_its_message_for_three_seconds_then_a_new_dictation_writes_only_its_text()
+ {
+    let (mut dictation, session) = writing_after_a_request();
+
+    let step = dictation.written(session, WriteOutcome::Interrupted, at_ms(6_000));
+
+    assert_eq!(step, back_to_idle_with(Notice::WriteInterrupted));
+    assert_eq!(dictation.state(), &DictationState::Idle);
+    assert!(dictation.tick(at_ms(8_900)).is_empty(), "visible à 2,9 s");
+    assert_eq!(
+        dictation.tick(at_ms(9_000)),
+        vec![Effect::Show(PanelView::Hidden)],
+        "disparu à 3 s"
+    );
+    assert!(
+        !step
+            .iter()
+            .any(|effect| matches!(effect, Effect::Write(..))),
+        "jamais rejouée"
+    );
+
+    let next = dictation
+        .request(Request::Toggle, at_ms(10_000), &french())
+        .iter()
+        .find_map(|effect| match effect {
+            Effect::StartEngine(next, _) => Some(*next),
+            _ => None,
+        })
+        .expect("une nouvelle dictée démarre");
+    for event in [
+        EngineEvent::Listening,
+        EngineEvent::Fixed("Merci.".to_owned()),
+    ] {
+        dictation.engine(next, EngineSignal::Event(event), at_ms(10_000));
+    }
+    dictation.request(Request::Toggle, at_ms(11_000), &french());
+    let written = dictation.engine(next, EngineSignal::Event(EngineEvent::Ended), at_ms(11_000));
+
+    let writes: Vec<&Effect> = written
+        .iter()
+        .filter(|effect| matches!(effect, Effect::Write(..)))
+        .collect();
+    assert_eq!(
+        writes,
+        vec![&Effect::Write(
+            next,
+            TextToWrite::from_recognized("Merci.").expect("texte à écrire")
+        )]
+    );
+}
+
+// @spec dictee.ecrire-vers-la-destination.apres-arret-du-moteur
+#[test]
+fn an_interrupted_writing_replaces_the_message_of_the_engine_stop() {
+    let (mut dictation, session) = writing_after_the_engine_stopped();
+
+    let step = dictation.written(session, WriteOutcome::Interrupted, at_ms(6_000));
+
+    assert_eq!(step, back_to_idle_with(Notice::WriteInterrupted));
+}
+
+// @spec dictee.arreter-une-ecriture-expiree.ordre-d-arret
+#[test]
+fn the_stop_order_of_an_expired_writing_is_given_once_at_thirty_seconds_and_not_before() {
+    let (mut dictation, session) = writing_after_a_request();
+
+    assert!(dictation.tick(at_ms(34_900)).is_empty(), "pas à 29,9 s");
+
+    let step = dictation.tick(at_ms(35_000));
+
+    assert_eq!(step, expired_with(Notice::WriteFailed));
+    let later: Vec<Effect> = [35_000, 36_000, 38_000, 60_000]
+        .into_iter()
+        .flat_map(|ms| dictation.tick(at_ms(ms)))
+        .collect();
+    assert!(
+        !later.contains(&Effect::StopExpiredWrite),
+        "une seule fois : {later:?}"
+    );
+    assert!(
+        dictation
+            .written(session, WriteOutcome::Written, at_ms(36_000))
+            .is_empty(),
+        "la confirmation n'affiche rien"
+    );
+    assert_eq!(dictation.state(), &DictationState::Idle);
+}
+
+// @spec dictee.arreter-une-ecriture-expiree.reponse-avant-expiration
+#[test]
+fn a_writing_answered_before_thirty_seconds_is_never_stopped() {
+    for outcome in [
+        WriteOutcome::Written,
+        WriteOutcome::SecureInput,
+        WriteOutcome::Failed,
+        WriteOutcome::Interrupted,
+    ] {
+        let (mut dictation, session) = writing_after_a_request();
+
+        let mut steps = dictation.written(session, outcome, at_ms(34_900));
+        for ms in [35_000, 40_000, 45_000] {
+            steps.extend(dictation.tick(at_ms(ms)));
+        }
+
+        assert!(
+            !steps.contains(&Effect::StopExpiredWrite),
+            "{outcome:?} : {steps:?}"
+        );
+        assert_eq!(dictation.state(), &DictationState::Idle, "{outcome:?}");
+    }
+}
+
+#[test]
+fn the_stop_confirmation_delay_is_two_seconds() {
+    assert_eq!(STOP_CONFIRM_TIMEOUT, Duration::from_secs(2));
 }

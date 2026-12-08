@@ -44,6 +44,8 @@ pub enum TextKey {
     SecureInputRefused,
     /// « Le texte n'a pas pu être écrit. »
     WriteFailed,
+    /// « Écriture interrompue : l'application a changé. »
+    WriteInterrupted,
     /// Description de l'icône au repos.
     IconIdle,
     /// Description de l'icône pendant une dictée.
@@ -156,7 +158,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Tous les textes.
-    pub const ALL: [Self; 64] = [
+    pub const ALL: [Self; 65] = [
         Self::ListeningPanel,
         Self::ListeningIndicator,
         Self::MicLevel,
@@ -167,6 +169,7 @@ impl TextKey {
         Self::NoMicrophone,
         Self::SecureInputRefused,
         Self::WriteFailed,
+        Self::WriteInterrupted,
         Self::IconIdle,
         Self::IconDictating,
         Self::MenuStart,
@@ -237,6 +240,7 @@ impl TextKey {
             Self::NoMicrophone => "message-aucun-micro",
             Self::SecureInputRefused => "message-saisie-securisee",
             Self::WriteFailed => "message-ecriture-impossible",
+            Self::WriteInterrupted => "message-ecriture-interrompue",
             Self::IconIdle => "icone-repos",
             Self::IconDictating => "icone-dictee-en-cours",
             Self::MenuStart => "menu-demarrer-la-dictee",
@@ -333,6 +337,7 @@ impl TextKey {
                 | Self::NoMicrophone
                 | Self::SecureInputRefused
                 | Self::WriteFailed
+                | Self::WriteInterrupted
         )
     }
 

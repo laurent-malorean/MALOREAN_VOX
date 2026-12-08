@@ -84,6 +84,52 @@ fn the_french_writing_messages_are_those_of_the_specification() {
     );
 }
 
+// @spec dictee.ecrire-vers-la-destination.six-langues
+#[test]
+fn the_interrupted_writing_message_is_that_of_the_specification_in_the_six_languages() {
+    let expected = [
+        (
+            InterfaceLanguage::German,
+            "Schreiben unterbrochen: Die App wurde gewechselt.",
+        ),
+        (
+            InterfaceLanguage::English,
+            "Writing interrupted: the app changed.",
+        ),
+        (
+            InterfaceLanguage::Spanish,
+            "Escritura interrumpida: la app ha cambiado.",
+        ),
+        (
+            InterfaceLanguage::French,
+            "Écriture interrompue : l'application a changé.",
+        ),
+        (
+            InterfaceLanguage::Italian,
+            "Scrittura interrotta: l'app è cambiata.",
+        ),
+        (
+            InterfaceLanguage::BrazilianPortuguese,
+            "Escrita interrompida: o app mudou.",
+        ),
+    ];
+    let languages: Vec<InterfaceLanguage> =
+        expected.iter().map(|(language, _)| *language).collect();
+    assert_eq!(
+        languages,
+        InterfaceLanguage::ALL,
+        "les six langues, dans l'ordre du critère"
+    );
+    for (language, text) in expected {
+        assert_eq!(
+            texts(language).get(TextKey::WriteInterrupted),
+            text,
+            "{}",
+            language.tag()
+        );
+    }
+}
+
 #[test]
 fn the_italian_menu_says_avvia_dettatura() {
     assert_eq!(
@@ -145,7 +191,7 @@ fn the_menu_labels_differ_in_every_language() {
 }
 
 #[test]
-fn panel_texts_are_the_preparation_and_the_five_notices() {
+fn panel_texts_are_the_preparation_and_the_six_notices() {
     let panel: Vec<TextKey> = TextKey::ALL
         .into_iter()
         .filter(|key| key.is_panel_text())
@@ -158,7 +204,8 @@ fn panel_texts_are_the_preparation_and_the_five_notices() {
             TextKey::DictationStopped,
             TextKey::NoMicrophone,
             TextKey::SecureInputRefused,
-            TextKey::WriteFailed
+            TextKey::WriteFailed,
+            TextKey::WriteInterrupted
         ]
     );
 }

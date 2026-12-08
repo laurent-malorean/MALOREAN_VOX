@@ -158,7 +158,11 @@ fn a_writing_before_quit_without_answer_leads_to_quitting_at_its_deadline() {
     let step = dictation.tick(at(0).after(WRITE_TIMEOUT));
 
     assert_eq!(before, vec![]);
-    assert_eq!(step, vec![]);
+    assert_eq!(
+        step,
+        vec![Effect::StopExpiredWrite],
+        "ordre d'arrêt, sans message"
+    );
     assert_eq!(dictation.state(), &DictationState::Quitting);
     assert_eq!(
         dictation.written(session, WriteOutcome::Written, at(31)),

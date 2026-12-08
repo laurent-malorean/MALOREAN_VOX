@@ -10,6 +10,7 @@ mod bips;
 mod boucle;
 mod demarrer;
 mod ecrire;
+mod expiree;
 mod fakes;
 #[path = "../regler/fakes.rs"]
 // exception: dead_code — faux des tests des réglages, repris tels quels : ce test n'en emploie qu'une partie — revoir: 2027-03-01
@@ -19,6 +20,7 @@ mod fakes;
 )]
 mod faux_reglages;
 mod fin_de_l_ecoute;
+mod interrompue;
 mod menu;
 mod moteur;
 mod raccourci;

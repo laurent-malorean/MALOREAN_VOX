@@ -32,6 +32,11 @@ pub(crate) fn cases() -> Vec<Case> {
             every_panel_text_lengthened_by_30_percent_fits_in_every_language,
         ),
         mac(
+            "niveau3::the_interrupted_writing_message_fits_whole_in_the_panel_and_the_screen_in_every_language",
+            ON_SCREEN,
+            the_interrupted_writing_message_fits_whole_in_the_panel_and_the_screen_in_every_language,
+        ),
+        mac(
             "niveau3::the_icon_symbols_exist",
             SYMBOLS,
             the_icon_symbols_exist,
@@ -74,6 +79,10 @@ fn assert_fits(panel: &ListeningPanel, text: &str, case: &str) {
         "{case} : message dans la fenêtre"
     );
     let field = message.downcast::<NSTextField>().expect("champ de texte");
+    // Hauteur du texte entier, sans la limite de lignes du champ : avec elle, la cellule coupe le texte à deux lignes
+    // et ne mesure jamais plus, quel que soit le texte.
+    let lines = field.maximumNumberOfLines();
+    field.setMaximumNumberOfLines(0);
     let needed = field
         .cell()
         .expect("cellule du texte")
@@ -81,6 +90,7 @@ fn assert_fits(panel: &ListeningPanel, text: &str, case: &str) {
             NSPoint::new(0.0, 0.0),
             NSSize::new(LINE_WIDTH, 1000.0),
         ));
+    field.setMaximumNumberOfLines(lines);
     assert!(
         needed.height <= field.frame().size.height,
         "{case} : {} pt de texte pour {} pt de place (plus de deux lignes)",
@@ -108,6 +118,32 @@ fn every_panel_text_lengthened_by_30_percent_fits_in_every_language(mtm: MainThr
             let text = lengthened(original, lengthened_by_30_percent(original.chars().count()));
             assert_fits(&panel, &text, &format!("{} {key:?}", language.tag()));
         }
+    }
+}
+
+// @spec dictee.ecrire-vers-la-destination.message-dans-le-panneau
+fn the_interrupted_writing_message_fits_whole_in_the_panel_and_the_screen_in_every_language(
+    mtm: MainThreadMarker,
+) {
+    for language in InterfaceLanguage::ALL {
+        let texts = texts(language);
+        let text = texts.get(TextKey::WriteInterrupted).to_owned();
+        let panel = ListeningPanel::new(mtm, texts);
+        let case = format!("{} message de l'écriture interrompue", language.tag());
+
+        assert_fits(&panel, &text, &case);
+
+        let window = panel.window();
+        let screen = window.screen().expect("panneau sur un écran").frame();
+        let message = element(&panel, MESSAGE).expect("élément « Message »");
+        assert!(
+            inside(window.accessibilityFrame(), screen),
+            "{case} : panneau dans l'écran"
+        );
+        assert!(
+            inside(message.accessibilityFrame(), screen),
+            "{case} : message dans l'écran"
+        );
     }
 }
 

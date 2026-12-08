@@ -23,6 +23,11 @@ impl TextWriter for RecordingWriter {
         self.0.send(text.into_string()).expect("le test écoute");
         done(WriteOutcome::Written);
     }
+
+    /// Cet écrivain répond aussitôt : aucune de ses écritures ne peut expirer.
+    fn stop_expired(&self) {
+        panic!("ordre d'arrêt inattendu : l'écriture a déjà répondu");
+    }
 }
 
 /// Saisie sécurisée jamais active.

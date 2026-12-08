@@ -177,6 +177,7 @@ impl Dictate {
                 Effect::Icon(icon) => self.ports.display.show_icon(icon),
                 Effect::Beep(beep) => self.beep(beep),
                 Effect::Write(session, text) => self.write(session, text, now),
+                Effect::StopExpiredWrite => self.ports.writer.stop_expired(),
                 Effect::OpenSettings => self.ports.display.open_settings(),
                 Effect::OpenWelcome => self.ports.display.open_welcome(),
                 Effect::QuitApplication => self.ports.display.quit_application(),

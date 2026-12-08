@@ -105,6 +105,11 @@ pub type WriteDone = Box<dyn FnOnce(WriteOutcome) + Send>;
 pub trait TextWriter {
     /// Écrit `text`, puis appelle `done` avec le résultat.
     fn write(&self, text: TextToWrite, done: WriteDone);
+
+    /// Arrête l'écriture remise par le dernier `write` si elle n'a pas encore rendu son résultat ; sans effet sinon.
+    /// Ne bloque jamais. Après cet appel, `done` de cette écriture n'est plus jamais appelé (règle
+    /// `ecriture.jamais-apres-expiration`).
+    fn stop_expired(&self);
 }
 
 /// Port de l'état de la saisie sécurisée, lu à l'arrêt, juste avant la frappe. Rend en une seconde au plus ; un état

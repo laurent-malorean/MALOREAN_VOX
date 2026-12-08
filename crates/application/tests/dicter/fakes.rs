@@ -293,16 +293,20 @@ impl EngineSession for FakeEngineSession {
 #[derive(Default)]
 struct WriterState {
     slow: bool,
-    fails: bool,
+    /// La réponse immédiate ; texte écrit si rien n'est donné.
+    immediate: Option<WriteOutcome>,
     texts: Vec<String>,
     pending: Vec<WriteDone>,
+    stops_ms: Vec<u64>,
 }
 
-/// Faux écrivain : garde chaque texte remis et répond aussitôt (texte écrit, ou échec) ; lent, il garde la fin de
-/// l'écriture jusqu'à ce que le test réponde (muet tant qu'il ne répond pas).
+/// Faux écrivain : garde chaque texte remis et répond aussitôt (texte écrit, échec ou écriture interrompue) ; lent, il
+/// garde la fin de l'écriture jusqu'à ce que le test réponde (muet tant qu'il ne répond pas). Relève l'heure de chaque
+/// ordre d'arrêt sur son horloge (la sienne, à 0, s'il n'en a pas reçu).
 #[derive(Debug, Clone, Default)]
 pub(crate) struct FakeWriter {
     state: Shared<WriterState>,
+    clock: FakeClock,
 }
 
 impl std::fmt::Debug for WriterState {
@@ -314,13 +318,33 @@ impl std::fmt::Debug for WriterState {
 }
 
 impl FakeWriter {
+    /// Écrivain qui relève l'heure de ses ordres d'arrêt sur `clock`.
+    pub(crate) fn on(clock: FakeClock) -> Self {
+        Self {
+            state: Shared::default(),
+            clock,
+        }
+    }
+
     pub(crate) fn slow(&self) {
         self.state.with(|writer| writer.slow = true);
     }
 
     /// Chaque écriture échoue.
     pub(crate) fn fails(&self) {
-        self.state.with(|writer| writer.fails = true);
+        self.state
+            .with(|writer| writer.immediate = Some(WriteOutcome::Failed));
+    }
+
+    /// Chaque écriture rend « écriture interrompue ».
+    pub(crate) fn interrupts(&self) {
+        self.state
+            .with(|writer| writer.immediate = Some(WriteOutcome::Interrupted));
+    }
+
+    /// L'heure de chaque ordre d'arrêt reçu, en millisecondes, dans l'ordre.
+    pub(crate) fn stops_ms(&self) -> Vec<u64> {
+        self.state.with(|writer| writer.stops_ms.clone())
     }
 
     pub(crate) fn texts(&self) -> Vec<String> {
@@ -356,15 +380,19 @@ impl TextWriter for FakeWriter {
             if writer.slow {
                 writer.pending.push(done);
                 None
-            } else if writer.fails {
-                Some((done, WriteOutcome::Failed))
             } else {
-                Some((done, WriteOutcome::Written))
+                Some((done, writer.immediate.unwrap_or(WriteOutcome::Written)))
             }
         });
         if let Some((done, outcome)) = answer {
             done(outcome);
         }
+    }
+
+    /// Relève l'ordre d'arrêt ; l'écriture en attente reste en attente, pour qu'un test puisse y répondre tard.
+    fn stop_expired(&self) {
+        let now = self.clock.now_ms();
+        self.state.with(|writer| writer.stops_ms.push(now));
     }
 }
 

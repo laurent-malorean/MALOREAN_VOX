@@ -9,6 +9,7 @@ message-dictee-arretee = La dictée s'est arrêtée.
 message-aucun-micro = Aucun micro disponible.
 message-saisie-securisee = Champ de mot de passe : rien n'a été écrit.
 message-ecriture-impossible = Le texte n'a pas pu être écrit.
+message-ecriture-interrompue = Écriture interrompue : l'application a changé.
 icone-repos = MALOREAN_VOX
 icone-dictee-en-cours = MALOREAN_VOX — dictée en cours
 menu-demarrer-la-dictee = Démarrer la dictée

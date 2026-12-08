@@ -6,6 +6,10 @@ use std::time::Duration;
 /// Délai de l'écriture : sans réponse de l'écrivain, l'écriture a échoué.
 pub const WRITE_TIMEOUT: Duration = Duration::from_secs(30);
 
+/// Délai de confirmation de l'arrêt d'une écriture expirée : sans confirmation, le programme qui frappe est terminé
+/// de force (règle `ecriture.jamais-apres-expiration`).
+pub const STOP_CONFIRM_TIMEOUT: Duration = Duration::from_secs(2);
+
 /// Texte prêt à être tapé : seul type que reçoit l'écrivain.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TextToWrite(String);
@@ -98,4 +102,7 @@ pub enum WriteOutcome {
     SecureInput,
     /// La frappe a échoué ou n'a pas pu être envoyée.
     Failed,
+    /// La frappe s'est arrêtée parce que l'application au premier plan n'était plus la destination ou ne pouvait pas
+    /// être lue : une partie a pu être frappée, le reste est perdu (règle `ecriture.jamais-hors-de-la-destination`).
+    Interrupted,
 }

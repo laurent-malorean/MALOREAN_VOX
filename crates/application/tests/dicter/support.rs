@@ -49,7 +49,7 @@ impl Rig {
     pub(crate) fn on(mac: Mac) -> Self {
         let clock = FakeClock::default();
         let engine = FakeEngine::new(clock.clone());
-        let writer = FakeWriter::default();
+        let writer = FakeWriter::on(clock.clone());
         let secure_input = FakeSecureInput::default();
         let beeps = FakeBeeps::default();
         let display = FakeDisplay::default();

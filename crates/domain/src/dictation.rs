@@ -298,6 +298,8 @@ pub enum Notice {
     SecureInputRefused,
     /// « Le texte n'a pas pu être écrit. »
     WriteFailed,
+    /// « Écriture interrompue : l'application a changé. »
+    WriteInterrupted,
 }
 
 /// Ce que montre le panneau d'écoute. Le voyant n'existe que dans `Listening`.
@@ -350,6 +352,9 @@ pub enum Effect {
     Beep(Beep),
     /// Écrire le texte de cette dictée, préparé pour la frappe.
     Write(SessionId, TextToWrite),
+    /// Arrêter l'écriture remise à l'écrivain : elle n'a pas répondu dans `WRITE_TIMEOUT` (règle
+    /// `ecriture.jamais-apres-expiration`).
+    StopExpiredWrite,
     /// La dictée s'arrête, pour cette cause.
     Ended(EndCause),
     /// Ouvrir les Réglages.
@@ -683,11 +688,12 @@ impl Dictation {
             WriteOutcome::Written => after,
             WriteOutcome::SecureInput => Some(Notice::SecureInputRefused),
             WriteOutcome::Failed => Some(Notice::WriteFailed),
+            WriteOutcome::Interrupted => Some(Notice::WriteInterrupted),
         }
     }
 
-    /// L'heure avance : délais échus du démarrage (arrêt du moteur de dictée), du silence, de la fin de l'écoute, de l'écriture (échec) et du
-    /// message.
+    /// L'heure avance : délais échus du démarrage (arrêt du moteur de dictée), du silence, de la fin de l'écoute, de
+    /// l'écriture (ordre d'arrêt de l'écriture expirée, puis échec) et du message.
     pub fn tick(&mut self, now: Moment) -> Step {
         let mut step = Vec::new();
         match self.state {
@@ -712,7 +718,8 @@ impl Dictation {
             | DictationState::WritingBeforeQuit { session, since }
                 if now >= since.after(WRITE_TIMEOUT) =>
             {
-                step = self.written(session, WriteOutcome::Failed, now);
+                step.push(Effect::StopExpiredWrite);
+                step.extend(self.written(session, WriteOutcome::Failed, now));
             }
             _ => {}
         }

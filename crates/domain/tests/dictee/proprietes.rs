@@ -63,7 +63,8 @@ fn input() -> impl Strategy<Value = Input> {
             prop_oneof![
                 Just(WriteOutcome::Written),
                 Just(WriteOutcome::SecureInput),
-                Just(WriteOutcome::Failed)
+                Just(WriteOutcome::Failed),
+                Just(WriteOutcome::Interrupted)
             ]
         )
             .prop_map(|(session, outcome)| Input::Written(session, outcome)),
@@ -144,6 +145,18 @@ proptest! {
                         let count = writes.entry(*session).or_default();
                         *count += 1;
                         prop_assert_eq!(*count, 1, "deux écritures pour {:?}", session);
+                    }
+                    // Seule une écriture en attente expire, et elle n'est plus attendue ensuite
+                    // (`ecriture.jamais-apres-expiration`).
+                    Effect::StopExpiredWrite => {
+                        prop_assert!(
+                            matches!(before, DictationState::Writing { .. } | DictationState::WritingBeforeQuit { .. }),
+                            "ordre d'arrêt hors écriture : {:?}", before
+                        );
+                        prop_assert!(
+                            !matches!(dictation.state(), DictationState::Writing { .. } | DictationState::WritingBeforeQuit { .. }),
+                            "l'écriture expirée est encore attendue"
+                        );
                     }
                     _ => {}
                 }

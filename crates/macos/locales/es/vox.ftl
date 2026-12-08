@@ -9,6 +9,7 @@ message-dictee-arretee = El dictado se ha detenido.
 message-aucun-micro = No hay ningún micrófono disponible.
 message-saisie-securisee = Campo de contraseña: no se ha escrito nada.
 message-ecriture-impossible = No se ha podido escribir el texto.
+message-ecriture-interrompue = Escritura interrumpida: la app ha cambiado.
 icone-repos = MALOREAN_VOX
 icone-dictee-en-cours = MALOREAN_VOX — dictado en curso
 menu-demarrer-la-dictee = Iniciar dictado
