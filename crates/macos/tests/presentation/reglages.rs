@@ -26,7 +26,7 @@ fn fr() -> Texts {
 }
 
 /// Les 29 clés de la section « Textes » du plan d'interface.
-const SETTINGS_TEXT_IDS: [&str; 29] = [
+const SETTINGS_TEXT_IDS: [&str; 27] = [
     "reglages-titre",
     "reglages-raccourci",
     "reglages-raccourci-aide",
@@ -40,8 +40,6 @@ const SETTINGS_TEXT_IDS: [&str; 29] = [
     "reglages-essai-de-la-dictee",
     "reglages-bips",
     "reglages-lancer-a-l-ouverture-de-session",
-    "reglages-ouvrir-l-accueil",
-    "reglages-ouvrir-l-accueil-aide",
     "message-raccourci-texte",
     "message-raccourci-touche-seule",
     "message-raccourci-hors-des-formes",
@@ -102,7 +100,7 @@ const fn command() -> KeyFlags {
 // --- Textes et identifiants ---
 
 #[test]
-fn the_29_settings_texts_are_in_each_of_the_six_catalogues() {
+fn the_27_settings_texts_are_in_each_of_the_six_catalogues() {
     for id in SETTINGS_TEXT_IDS {
         let key = TextKey::from_id(id).unwrap_or_else(|| panic!("clé absente de TextKey : {id}"));
         for language in InterfaceLanguage::ALL {
@@ -131,7 +129,7 @@ fn the_29_settings_texts_are_in_each_of_the_six_catalogues() {
     }
 }
 
-const FRENCH_SETTINGS_TEXTS: [(TextKey, &str); 25] = [
+const FRENCH_SETTINGS_TEXTS: [(TextKey, &str); 23] = [
     (TextKey::SettingsTitle, "Réglages"),
     (TextKey::SettingsShortcut, "Raccourci"),
     (
@@ -154,11 +152,6 @@ const FRENCH_SETTINGS_TEXTS: [(TextKey, &str); 25] = [
     (
         TextKey::SettingsLaunchAtLogin,
         "Lancer à l'ouverture de session",
-    ),
-    (TextKey::SettingsOpenWelcome, "Ouvrir l'accueil"),
-    (
-        TextKey::SettingsOpenWelcomeHelp,
-        "Autorisations micro et accessibilité",
     ),
     (
         TextKey::ShortcutTypesText,
@@ -249,10 +242,6 @@ fn the_14_settings_identifiers_are_those_of_the_interface_plan() {
             accessibility_ids::SETTINGS_LAUNCH_AT_LOGIN_MESSAGE,
             "vox.reglages.lancer-a-l-ouverture-de-session.message",
         ),
-        (
-            accessibility_ids::SETTINGS_OPEN_WELCOME,
-            "vox.reglages.ouvrir-l-accueil",
-        ),
     ];
     for (id, text) in expected {
         assert_eq!(id, text);
@@ -261,11 +250,11 @@ fn the_14_settings_identifiers_are_those_of_the_interface_plan() {
         .iter()
         .filter(|id| id.starts_with("vox.reglages"))
         .count();
-    assert_eq!(settings, 14, "identifiants des Réglages dans ALL");
+    assert_eq!(settings, 13, "identifiants des Réglages dans ALL");
 }
 
 #[test]
-fn the_accessibility_names_of_the_eight_controls_are_unique_in_every_language() {
+fn the_accessibility_names_of_the_seven_controls_are_unique_in_every_language() {
     let names = [
         TextKey::SettingsShortcut,
         TextKey::SettingsRestoreShortcut,
@@ -274,7 +263,6 @@ fn the_accessibility_names_of_the_eight_controls_are_unique_in_every_language() 
         TextKey::SettingsTryDictation,
         TextKey::SettingsBeeps,
         TextKey::SettingsLaunchAtLogin,
-        TextKey::SettingsOpenWelcome,
     ];
     for language in InterfaceLanguage::ALL {
         let texts = texts(language);
@@ -694,12 +682,6 @@ fn every_settings_text_lengthened_by_30_percent_fits_its_place() {
         assert!(
             width(t.get(TextKey::SettingsRestoreShortcut), WIDTH_13) + 20.0 <= 488.0,
             "« Rétablir » en {tag}"
-        );
-        let button = width(t.get(TextKey::SettingsOpenWelcome), WIDTH_13) + 20.0;
-        assert!(
-            width(t.get(TextKey::SettingsOpenWelcomeHelp), WIDTH_11)
-                <= 2.0 * (488.0 - button - 12.0),
-            "aide de l'accueil en {tag}"
         );
     }
 }

@@ -63,11 +63,9 @@ pub const SETTINGS_LAUNCH_AT_LOGIN: &str = "vox.reglages.lancer-a-l-ouverture-de
 /// La zone de message sous la case « Lancer à l'ouverture de session ».
 pub const SETTINGS_LAUNCH_AT_LOGIN_MESSAGE: &str =
     "vox.reglages.lancer-a-l-ouverture-de-session.message";
-/// Le bouton « Ouvrir l'accueil ».
-pub const SETTINGS_OPEN_WELCOME: &str = "vox.reglages.ouvrir-l-accueil";
 
 /// Tous les identifiants, pour vérifier qu'ils sont distincts.
-pub const ALL: [&str; 31] = [
+pub const ALL: [&str; 30] = [
     LISTENING_PANEL,
     LISTENING_INDICATOR,
     MIC_LEVEL,
@@ -98,5 +96,4 @@ pub const ALL: [&str; 31] = [
     SETTINGS_BEEPS_MESSAGE,
     SETTINGS_LAUNCH_AT_LOGIN,
     SETTINGS_LAUNCH_AT_LOGIN_MESSAGE,
-    SETTINGS_OPEN_WELCOME,
 ];

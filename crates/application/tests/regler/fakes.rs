@@ -2,7 +2,6 @@
 //! Un « lancement » du test construit un `AdjustSettings` neuf sur le même faux fichier : c'est une relance.
 
 use application::adjust_settings::{AdjustSettings, LoadReport, SettingsPorts};
-use application::dictation_requests::{DictationRequests, Feedback};
 use application::launch_at_login::LaunchAtLoginRequests;
 use application::ports::{
     CatalogUnavailable, Clock, DictationLanguageCatalog, LaunchAtLoginView, MicrophoneCatalog,
@@ -336,7 +335,6 @@ pub(crate) struct Mac {
     pub(crate) preferred: Vec<String>,
     pub(crate) local: Option<LocalDateTime>,
     pub(crate) launch_at_login: LaunchAtLoginRequests,
-    pub(crate) dictation: Feedback,
     pub(crate) welcome: WelcomeFeedback,
 }
 
@@ -352,7 +350,6 @@ impl Mac {
             preferred: vec!["fr-FR".to_owned()],
             local: Some(LAUNCH_TIME),
             launch_at_login: LaunchAtLoginRequests::channel().0,
-            dictation: DictationRequests::channel().0.feedback(),
             welcome: WelcomeRequests::channel().0.feedback(),
         }
     }
@@ -375,7 +372,6 @@ impl Mac {
             system_shortcuts: Box::new(self.system_shortcuts.clone()),
             display: Box::new(self.display.clone()),
             launch_at_login: self.launch_at_login.clone(),
-            dictation: self.dictation.clone(),
             welcome: self.welcome.clone(),
         }
     }

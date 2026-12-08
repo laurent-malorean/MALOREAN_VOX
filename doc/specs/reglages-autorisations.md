@@ -11,7 +11,7 @@ Cette fiche est séparée de `accueil-et-reglages.md` (qui dépasse la quinzaine
 Réglages, Autorisation, Accueil, Suivi des autorisations, Nouvelle version, Message, Menu de l'icône, Langue de l'interface, Raccourci de dictée, Dictée.
 
 ## Couverture
-57 critères, 0 testés, 57 sans test.
+57 critères, 1 testés, 56 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. Les Réglages se lisent au niveau 4 par l'accessibilité (autorisations accordées, héritées du lanceur de tests : seul l'état « tout accordé » s'y observe), au niveau 3 par la fenêtre AppKit réelle avec une vue donnée par le test (tous les états, mesures de cadres), au niveau 2 par un faux d'interface. Les mesures en points (pt) sont celles du design validé (`doc/design/evaluation-reglages-autorisations.md`, calculées d'après le code) : elles se vérifient à 1 pt près sur le dessin réel au niveau 3, et le développeur les corrige dans ce document, avec l'accord du designer, si la mesure réelle les contredit. « Pseudo-traduction +30 % » : chaque texte de la langue testée allongé de 30 %, arrondi à l'entier supérieur.
 
@@ -381,7 +381,7 @@ Le système doit écrire la section « Autorisations » dans la langue de l'inte
 - Quand les textes des Réglages sont lus dans son catalogue
 - Alors le catalogue ne contient plus le bouton « Ouvrir l'accueil » (« Willkommensfenster öffnen » en allemand, etc.) ni son texte d'aide « Autorisations micro et accessibilité » : aucun texte d'une section « Accueil » des Réglages ne subsiste
 - Niveau : 1 (catalogues des textes)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/presentation/textes.rs
 
 ##### reglages.parler-les-autorisations.section-en-italien
 - Étant donné l'application construite lancée avec la langue préférée `it-IT` et les deux autorisations accordées

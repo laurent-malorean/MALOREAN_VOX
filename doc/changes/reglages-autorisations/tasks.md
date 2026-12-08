@@ -219,3 +219,7 @@ Rouge vu avec la méthode `DictationRequests::open_welcome` réduite à un corps
 - `menu.proposer.ordre`, `.repos` (niveau 1 de présentation) : `can't compare [StatusMenuEntry; 5] with [StatusMenuEntry; 6]` (le menu n'avait que cinq lignes) ; `interface.parler-la-langue-du-mac.menu-dans-les-six-langues` : échec de compilation, `TextKey::MenuWelcome` absent.
 - `menu.proposer.accueil-apres-quitter` : le domaine ignorait déjà l'accueil après « Quitter » (règle `quit_chosen`) : test vert dès l'écriture, ajouté comme preuve de non-régression au niveau 2 (`dicter/menu.rs`) et au niveau 1 (`domain/tests/dictee/accueil.rs`).
 - Les tests de niveau 3 (`appkit/icone.rs`) échouent avec le menu à cinq lignes (4 échecs : `numberOfItems` 5 au lieu de 6, ligne « Accueil » absente).
+
+### Étape 2 — retrait du chemin « Ouvrir l'accueil » du cœur (et du bouton des Réglages, qui l'appelait)
+`AdjustSettings::open_welcome`, `SettingsPorts::dictation`, le bouton, son aide, `SETTINGS_OPEN_WELCOME` et les deux textes sont retirés ensemble : la fenêtre des Réglages appelait la méthode, les deux ne peuvent pas être retirés séparément sans casser la compilation (écart au découpage du plan, qui plaçait le bouton à l'étape 7 ; la mise en page reste à l'étape 7).
+- `reglages.parler-les-autorisations.anciens-textes-retires` : rouge vu avec les catalogues d'avant : `textes::the_catalogues_no_longer_hold_the_settings_open_welcome_button_nor_its_help` échoue, `reglages-ouvrir-l-accueil subsiste dans le catalogue de` ; vert après retrait des deux textes.

@@ -3,7 +3,6 @@
 //! l'application : un `AdjustSettings` réel sur un `JsonSettingsFile` neuf, dans le même dossier.
 
 use application::adjust_settings::{AdjustSettings, LoadReport, SettingsPorts};
-use application::dictation_requests::DictationRequests;
 use application::launch_at_login::LaunchAtLoginRequests;
 use application::ports::{
     CatalogUnavailable, Clock, DictationLanguageCatalog, LaunchAtLoginView, MicrophoneCatalog,
@@ -295,7 +294,6 @@ impl Mac {
             system_shortcuts: Box::new(NoSystemShortcut),
             display: Box::new(self.display.clone()),
             launch_at_login: LaunchAtLoginRequests::channel().0,
-            dictation: DictationRequests::channel().0.feedback(),
             welcome: WelcomeRequests::channel().0.feedback(),
         };
         AdjustSettings::load(ports, vec!["fr-FR".to_owned()])

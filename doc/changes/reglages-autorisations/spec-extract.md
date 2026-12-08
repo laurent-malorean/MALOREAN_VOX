@@ -796,7 +796,7 @@ Le système doit écrire la section « Autorisations » dans la langue de l'inte
 - Quand les textes des Réglages sont lus dans son catalogue
 - Alors le catalogue ne contient plus le bouton « Ouvrir l'accueil » (« Willkommensfenster öffnen » en allemand, etc.) ni son texte d'aide « Autorisations micro et accessibilité » : aucun texte d'une section « Accueil » des Réglages ne subsiste
 - Niveau : 1 (catalogues des textes)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/presentation/textes.rs
 
 ##### reglages.parler-les-autorisations.section-en-italien
 - Étant donné l'application construite lancée avec la langue préférée `it-IT` et les deux autorisations accordées

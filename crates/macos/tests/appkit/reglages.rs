@@ -6,14 +6,13 @@
 use crate::reglages_faux::{Rig, microphone, read};
 use crate::support::{find, french, pump_turns, pump_until};
 use crate::{Case, test};
-use application::dictation_requests::{DictationInput, DictationRequests};
+use application::dictation_requests::DictationRequests;
 use application::ports::{
     LaunchAtLoginNotice, LaunchAtLoginView, SettingsControl, SettingsDisplay, ShortcutControlState,
     ShortcutControlView, ShortcutNotice,
 };
 use application::shortcut_requests::ShortcutInput;
 use application::welcome_requests::WelcomeRequests;
-use domain::dictation::Request;
 use domain::interface_language::InterfaceLanguage;
 use domain::settings::{Beeps, DictationLanguage, LaunchAtLogin, MicrophoneChoice};
 use domain::shortcut::{DEFAULT_SHORTCUT, ShortcutRefusal};
@@ -98,8 +97,8 @@ fn content_cases() -> Vec<Case> {
             the_launch_at_login_box_asks_macos_and_shows_its_answer,
         ),
         test(
-            "reglages::restore_and_open_welcome_post_their_request",
-            restore_and_open_welcome_post_their_request,
+            "reglages::restore_posts_its_request",
+            restore_posts_its_request,
         ),
     ]
 }
@@ -350,7 +349,6 @@ fn the_try_field_is_fifth_in_the_tab_loop(mtm: MainThreadMarker) {
             accessibility_ids::SETTINGS_TRY_DICTATION,
             accessibility_ids::SETTINGS_BEEPS,
             accessibility_ids::SETTINGS_LAUNCH_AT_LOGIN,
-            accessibility_ids::SETTINGS_OPEN_WELCOME,
         ]
     );
     for (view, next) in order.iter().zip(order.iter().cycle().skip(1)) {
@@ -527,7 +525,7 @@ fn the_launch_at_login_box_asks_macos_and_shows_its_answer(mtm: MainThreadMarker
     window.close();
 }
 
-fn restore_and_open_welcome_post_their_request(mtm: MainThreadMarker) {
+fn restore_posts_its_request(mtm: MainThreadMarker) {
     let rig = Rig::new(mtm, false);
     let window = rig.open(mtm);
     rig.shortcut_inputs();
@@ -536,7 +534,6 @@ fn restore_and_open_welcome_post_their_request(mtm: MainThreadMarker) {
         &window,
         accessibility_ids::SETTINGS_RESTORE_SHORTCUT,
     ));
-    click(&button(&window, accessibility_ids::SETTINGS_OPEN_WELCOME));
 
     {
         let received = rig.shortcut_inputs();
@@ -545,15 +542,6 @@ fn restore_and_open_welcome_post_their_request(mtm: MainThreadMarker) {
             "{received:?}"
         );
     }
-    let received: Vec<DictationInput> = rig.dictation.try_iter().collect();
-    assert_eq!(received, [DictationInput::Request(Request::OpenWelcome)]);
-    let open_welcome = element(&window, accessibility_ids::SETTINGS_OPEN_WELCOME);
-    assert_eq!(
-        open_welcome
-            .accessibilityHelp()
-            .map(|help| help.to_string()),
-        Some("Autorisations micro et accessibilité".to_owned())
-    );
     window.close();
 }
 
@@ -889,16 +877,6 @@ fn assert_fits_in_a_line(mtm: MainThreadMarker, texts: &Texts, tag: &str) {
         13.0,
     ) + 20.0;
     assert!(restore <= 488.0, "« Rétablir » en {tag} : {restore} pt");
-    let button = one_line(mtm, &long(texts.get(TextKey::SettingsOpenWelcome)), 13.0) + 20.0;
-    let help = one_line(
-        mtm,
-        &long(texts.get(TextKey::SettingsOpenWelcomeHelp)),
-        11.0,
-    );
-    assert!(
-        help <= 2.0 * (488.0 - button - 12.0),
-        "aide de l'accueil en {tag} : {help} pt"
-    );
 }
 
 fn a_microphone_list_read_after_closing_is_not_shown(mtm: MainThreadMarker) {

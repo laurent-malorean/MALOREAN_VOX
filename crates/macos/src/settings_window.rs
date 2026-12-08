@@ -120,8 +120,6 @@ struct Controls {
     try_field: Retained<NSTextField>,
     beeps: Retained<NSButton>,
     launch_at_login: Retained<NSButton>,
-    open_welcome: Retained<NSButton>,
-    welcome_help: Retained<NSTextField>,
     zones: Vec<Zone>,
 }
 
@@ -221,11 +219,6 @@ define_class!(
                 LaunchAtLogin::Off
             };
             ivars.inputs.launch_at_login.set(wanted);
-        }
-
-        #[unsafe(method(openWelcome:))]
-        fn open_welcome(&self, _sender: Option<&AnyObject>) {
-            self.ivars().inputs.settings.open_welcome();
         }
 
         /// Perte du premier plan : l'attente d'un geste est annulée.
@@ -385,7 +378,7 @@ impl SettingsWindow {
         &self.ivars().controls.try_field
     }
 
-    /// Les huit contrôles, dans l'ordre de tabulation (lus par les tests).
+    /// Les sept contrôles, dans l'ordre de tabulation (lus par les tests).
     #[must_use]
     pub fn tab_order(&self) -> Vec<Retained<NSView>> {
         self.ivars().controls.tab_order()
@@ -549,7 +542,7 @@ impl SettingsWindow {
     }
 
     /// La boucle de tabulation explicite : « Raccourci », « Rétablir le raccourci par défaut », « Langue de dictée »,
-    /// « Micro », « Essai de la dictée », case des bips, case du lancement, « Ouvrir l'accueil ». Posée après chaque
+    /// « Micro », « Essai de la dictée », case des bips, case du lancement. Posée après chaque
     /// présentation : sans premier répondeur initial, AppKit construit sa propre boucle à la première.
     fn link_key_views(&self) {
         let order = self.ivars().controls.tab_order();
@@ -562,11 +555,10 @@ impl SettingsWindow {
     fn connect(&self) {
         let controls = &self.ivars().controls;
         let target: &AnyObject = self;
-        let actions: [(&NSButton, Sel); 4] = [
+        let actions: [(&NSButton, Sel); 3] = [
             (&controls.restore, sel!(restoreShortcut:)),
             (&controls.beeps, sel!(switchBeeps:)),
             (&controls.launch_at_login, sel!(switchLaunchAtLogin:)),
-            (&controls.open_welcome, sel!(openWelcome:)),
         ];
         for (button, action) in actions {
             unsafe {
@@ -644,25 +636,6 @@ impl SettingsWindow {
         for place in places {
             self.place(content, place);
         }
-        self.place_welcome(content);
-    }
-
-    /// « Ouvrir l'accueil » à gauche, sa phrase d'aide à sa droite, sur deux lignes réservées.
-    fn place_welcome(&self, content: &NSView) {
-        let controls = &self.ivars().controls;
-        let welcome_width = controls.open_welcome.fittingSize().width;
-        controls
-            .open_welcome
-            .setFrame(frame(INNER_X, 522.0, welcome_width, CONTROL_HEIGHT));
-        content.addSubview(&controls.open_welcome);
-        let help_x = INNER_X + welcome_width + 12.0;
-        controls.welcome_help.setFrame(frame(
-            help_x,
-            520.0,
-            INNER_X + INNER_WIDTH - help_x,
-            2.0 * LINE_11,
-        ));
-        content.addSubview(&controls.welcome_help);
     }
 
     fn place(&self, content: &NSView, place: Place<'_>) {
@@ -743,13 +716,6 @@ impl Controls {
             &text(TextKey::SettingsLaunchAtLogin),
             accessibility_ids::SETTINGS_LAUNCH_AT_LOGIN,
         );
-        let open_welcome = push_button(
-            mtm,
-            &text(TextKey::SettingsOpenWelcome),
-            accessibility_ids::SETTINGS_OPEN_WELCOME,
-        );
-        open_welcome.setAccessibilityHelp(Some(&text(TextKey::SettingsOpenWelcomeHelp)));
-        let welcome_help = help_label(mtm, &text(TextKey::SettingsOpenWelcomeHelp));
         let zones = MessageZone::ALL
             .into_iter()
             .map(|zone| new_zone(mtm, zone))
@@ -764,15 +730,13 @@ impl Controls {
             try_field,
             beeps,
             launch_at_login,
-            open_welcome,
-            welcome_help,
             zones,
         }
     }
 
-    /// Les huit contrôles, dans l'ordre de tabulation et de lecture.
+    /// Les sept contrôles, dans l'ordre de tabulation et de lecture.
     fn tab_order(&self) -> Vec<Retained<NSView>> {
-        let views: [&NSView; 8] = [
+        let views: [&NSView; 7] = [
             &self.shortcut,
             &self.restore,
             &self.language,
@@ -780,7 +744,6 @@ impl Controls {
             &self.try_field,
             &self.beeps,
             &self.launch_at_login,
-            &self.open_welcome,
         ];
         views.into_iter().map(|view| view.retain()).collect()
     }
@@ -853,15 +816,6 @@ fn content_view(mtm: MainThreadMarker) -> Retained<NSView> {
         NSView::alloc(mtm),
         NSRect::new(NSPoint::new(0.0, 0.0), size),
     )
-}
-
-/// La phrase d'aide de « Ouvrir l'accueil » : 11 pt, deux lignes, cachée à l'accessibilité (déjà l'aide du bouton).
-fn help_label(mtm: MainThreadMarker, text: &NSString) -> Retained<NSTextField> {
-    let help = NSTextField::wrappingLabelWithString(text, mtm);
-    help.setFont(Some(&NSFont::systemFontOfSize(11.0)));
-    help.setTextColor(Some(&NSColor::labelColor()));
-    help.setAccessibilityElement(false);
-    help
 }
 
 /// Un bouton poussoir standard, à la largeur de son libellé, jamais bouton par défaut.

@@ -46,7 +46,7 @@ impl Rig {
     }
 
     /// Autorisations accordées, réglages chargés de `mac`, horloge à 0.
-    pub(crate) fn on(mut mac: Mac) -> Self {
+    pub(crate) fn on(mac: Mac) -> Self {
         let clock = FakeClock::default();
         let engine = FakeEngine::new(clock.clone());
         let writer = FakeWriter::default();
@@ -55,7 +55,6 @@ impl Rig {
         let display = FakeDisplay::default();
         let permissions = FakePermissions::default();
         let (requests, inputs) = DictationRequests::channel();
-        mac.dictation = requests.feedback();
         let (settings, _) = mac.launch();
         let ports = DictationPorts {
             transcriber: Box::new(engine.clone()),

@@ -124,7 +124,6 @@ impl Bench {
         let (requests, inputs) = WelcomeRequests::channel();
         let (dictation_requests, dictation_inputs) = DictationRequests::channel();
         mac.welcome = requests.feedback();
-        mac.dictation = dictation_requests.feedback();
         let (settings, _) = mac.launch();
         let engine = FakeEngine::new(self.clock.clone());
         let writer = FakeWriter::default();

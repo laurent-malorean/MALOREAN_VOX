@@ -331,3 +331,40 @@ fn the_menu_texts_are_those_of_apple_in_each_language() {
         assert_eq!(texts.get(TextKey::MenuQuit), quit);
     }
 }
+
+// @spec reglages.parler-les-autorisations.anciens-textes-retires
+#[test]
+fn the_catalogues_no_longer_hold_the_settings_open_welcome_button_nor_its_help() {
+    for language in InterfaceLanguage::ALL {
+        let catalog = catalog(language);
+        for old in [
+            "reglages-ouvrir-l-accueil",
+            "reglages-ouvrir-l-accueil-aide",
+        ] {
+            assert!(
+                !catalog.lines().any(|line| line.starts_with(old)),
+                "{old} subsiste dans le catalogue {}",
+                language.tag()
+            );
+            assert_eq!(TextKey::from_id(old), None, "{old}");
+        }
+        for old_text in [
+            "Ouvrir l'accueil",
+            "Autorisations micro et accessibilité",
+            "Willkommensfenster öffnen",
+        ] {
+            assert!(
+                !catalog.contains(old_text),
+                "« {old_text} » subsiste dans le catalogue {}",
+                language.tag()
+            );
+        }
+        assert!(
+            !catalog
+                .lines()
+                .any(|line| line.starts_with("reglages-ouvrir")),
+            "aucun texte d'une section « Accueil » des Réglages ne subsiste en {}",
+            language.tag()
+        );
+    }
+}

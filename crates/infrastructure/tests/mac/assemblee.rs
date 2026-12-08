@@ -198,7 +198,6 @@ impl Assembled {
                 system_shortcuts: Box::new(NoSystemShortcut),
                 display: Box::new(NoSettingsWindow),
                 launch_at_login: LaunchAtLoginRequests::channel().0,
-                dictation: requests.feedback(),
                 welcome: WelcomeRequests::channel().0.feedback(),
             },
             vec![FRENCH.to_owned()],

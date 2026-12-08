@@ -148,7 +148,6 @@ fn settings(
     mtm: MainThreadMarker,
     texts: Texts,
     display: &AppKitSettingsDisplay,
-    requests: &DictationRequests,
     welcome: WelcomeFeedback,
 ) -> (Arc<AdjustSettings>, ShortcutChoice) {
     let (shortcut_requests, shortcut_inputs) = ShortcutRequests::channel();
@@ -162,7 +161,6 @@ fn settings(
             system_shortcuts: Box::new(SwiftSystemShortcutCatalog::vox_clavier()),
             display: Box::new(display.clone()),
             launch_at_login: launch_at_login.clone(),
-            dictation: requests.feedback(),
             welcome,
         },
         preferred_languages(),
@@ -211,13 +209,8 @@ fn main() -> Result<(), Startup> {
         welcome_requests.clone(),
     );
     let keyboard = SwiftKeyboard::vox_clavier();
-    let (settings, shortcut_choice) = settings(
-        mtm,
-        texts,
-        &settings_display,
-        &requests,
-        welcome_requests.feedback(),
-    );
+    let (settings, shortcut_choice) =
+        settings(mtm, texts, &settings_display, welcome_requests.feedback());
     let ports = DictationPorts {
         transcriber: Box::new(transcriber()),
         writer: Box::new(keyboard.text_writer()),

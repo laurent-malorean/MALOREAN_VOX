@@ -108,10 +108,6 @@ pub enum TextKey {
     SettingsBeeps,
     /// « Lancer à l'ouverture de session »
     SettingsLaunchAtLogin,
-    /// « Ouvrir l'accueil »
-    SettingsOpenWelcome,
-    /// « Autorisations micro et accessibilité » (aide du bouton « Ouvrir l'accueil »).
-    SettingsOpenWelcomeHelp,
     /// « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. »
     ShortcutTypesText,
     /// « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. »
@@ -144,7 +140,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Tous les textes.
-    pub const ALL: [Self; 58] = [
+    pub const ALL: [Self; 56] = [
         Self::ListeningPanel,
         Self::ListeningIndicator,
         Self::MicLevel,
@@ -187,8 +183,6 @@ impl TextKey {
         Self::SettingsTryDictation,
         Self::SettingsBeeps,
         Self::SettingsLaunchAtLogin,
-        Self::SettingsOpenWelcome,
-        Self::SettingsOpenWelcomeHelp,
         Self::ShortcutTypesText,
         Self::ShortcutSpecialKeyAlone,
         Self::ShortcutNotAShortcut,
@@ -251,8 +245,6 @@ impl TextKey {
             Self::SettingsTryDictation => "reglages-essai-de-la-dictee",
             Self::SettingsBeeps => "reglages-bips",
             Self::SettingsLaunchAtLogin => "reglages-lancer-a-l-ouverture-de-session",
-            Self::SettingsOpenWelcome => "reglages-ouvrir-l-accueil",
-            Self::SettingsOpenWelcomeHelp => "reglages-ouvrir-l-accueil-aide",
             Self::ShortcutTypesText => "message-raccourci-texte",
             Self::ShortcutSpecialKeyAlone => "message-raccourci-touche-seule",
             Self::ShortcutNotAShortcut => "message-raccourci-hors-des-formes",

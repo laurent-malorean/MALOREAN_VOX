@@ -4,7 +4,6 @@
 
 use crate::support::french;
 use application::adjust_settings::{AdjustSettings, SettingsPorts};
-use application::dictation_requests::{DictationInput, DictationRequests};
 use application::launch_at_login::{LaunchAtLoginRequests, SwitchLaunchAtLogin};
 use application::ports::{
     CatalogUnavailable, Clock, DictationLanguageCatalog, LaunchAtLoginRefused,
@@ -165,12 +164,9 @@ pub(crate) struct Rig {
     pub(crate) display: AppKitSettingsDisplay,
     pub(crate) settings: Arc<AdjustSettings>,
     pub(crate) shortcut: Receiver<ShortcutInput>,
-    pub(crate) dictation: Receiver<DictationInput>,
     pub(crate) written: Shared<Vec<Settings>>,
     pub(crate) microphones: Shared<Vec<Microphone>>,
     pub(crate) login_calls: Shared<Vec<&'static str>>,
-    /// Garde la file de la dictée ouverte.
-    _requests: DictationRequests,
 }
 
 impl Rig {
@@ -184,7 +180,6 @@ impl Rig {
         let display = AppKitSettingsDisplay::new(mtm);
         let written = Shared::default();
         let microphones = Arc::new(Mutex::new(vec![microphone("micro-usb-1", "Micro USB")]));
-        let (requests, dictation) = DictationRequests::channel();
         let (launch_at_login, queue) = LaunchAtLoginRequests::channel();
         let (settings, _) = AdjustSettings::load(
             SettingsPorts {
@@ -198,8 +193,7 @@ impl Rig {
                 system_shortcuts: Box::new(NoSystemShortcut),
                 display: Box::new(display.clone()),
                 launch_at_login: launch_at_login.clone(),
-                dictation: requests.feedback(),
-                // L'accueil n'est pas sous test ici : son lien depuis les Réglages ne mène à aucun fil.
+                // L'accueil n'est pas sous test ici : la section « Autorisations » ne mène à aucun fil.
                 welcome: WelcomeRequests::channel().0.feedback(),
             },
             vec!["fr-FR".to_owned()],
@@ -225,11 +219,9 @@ impl Rig {
             display,
             settings,
             shortcut,
-            dictation,
             written,
             microphones,
             login_calls,
-            _requests: requests,
         }
     }
 

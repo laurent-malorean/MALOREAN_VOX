@@ -4,7 +4,6 @@
 //! change, écrit le fichier entier, montre le résultat » sans interruption. Le catalogue des langues de dictée est lu
 //! dès le lancement sur un fil à part, une seule lecture à la fois.
 
-use crate::dictation_requests::{DictationInput, Feedback, post};
 use crate::launch_at_login::LaunchAtLoginRequests;
 use crate::ports::{
     Clock, DictationLanguageCatalog, LaunchAtLoginView, MicrophoneCatalog, SettingsControl,
@@ -12,7 +11,6 @@ use crate::ports::{
     ShortcutNotice, SystemShortcutCatalog,
 };
 use crate::welcome_requests::WelcomeFeedback;
-use domain::dictation::Request;
 use domain::settings::{
     Beeps, DictationLanguage, LoadedSettings, Microphone, MicrophoneChoice, MicrophoneId,
     MicrophoneOptions, SetAsideName, Settings, SettingsFileFate, TranscribableLanguage,
@@ -40,8 +38,6 @@ pub struct SettingsPorts {
     pub display: Box<dyn SettingsDisplay + Send>,
     /// Demandes au lancement à l'ouverture de session (relire l'état que dit macOS à chaque ouverture).
     pub launch_at_login: LaunchAtLoginRequests,
-    /// Retour vers la file de la dictée (« Ouvrir l'accueil ») ; il ne garde pas la file ouverte.
-    pub dictation: Feedback,
     /// Retour vers la file de l'accueil (conclusion à remettre à jour) ; il ne garde pas la file ouverte.
     pub welcome: WelcomeFeedback,
 }
@@ -120,7 +116,6 @@ pub struct AdjustSettings {
     preferred_languages: Vec<String>,
     taken: Vec<SystemShortcut>,
     launch_at_login: LaunchAtLoginRequests,
-    dictation: Feedback,
     welcome: WelcomeFeedback,
 }
 
@@ -150,7 +145,6 @@ impl AdjustSettings {
             system_shortcuts,
             display,
             launch_at_login,
-            dictation,
             welcome,
         } = ports;
         let LoadedSettings { settings, file } = LoadedSettings::from_read(store.read());
@@ -180,7 +174,6 @@ impl AdjustSettings {
             preferred_languages,
             taken: system_shortcuts.read().unwrap_or_default(),
             launch_at_login,
-            dictation,
             welcome,
         };
         let report = LoadReport {
@@ -235,14 +228,6 @@ impl AdjustSettings {
         NextDictation {
             language,
             microphone,
-        }
-    }
-
-    /// « Ouvrir l'accueil » dans les Réglages : une demande dans la file de la dictée, qui ne touche pas la dictée en
-    /// cours. Une file déjà fermée (application qui quitte) n'a plus personne pour l'ouvrir : la demande est abandonnée.
-    pub fn open_welcome(&self) {
-        if let Some(sender) = self.dictation.sender() {
-            post(&sender, DictationInput::Request(Request::OpenWelcome));
         }
     }
 
