@@ -5,12 +5,14 @@
 #                                        niveau 4 : couture des tests (fonction `couture-audio`), moteur d'essai
 #                                        `vox-moteur-echec`, identifiant à part (com.malorean.vox.essais).
 # Le paquet : `malorean-vox`, `vox-moteur` et `vox-clavier` dans Contents/MacOS, Info.plist (crates/app/Info.plist)
-# et ses textes dans les six langues (crates/app/lproj). Un paquet déjà là est remplacé ; en cas d'échec, aucun paquet.
+# ses textes dans les six langues (crates/app/lproj) et son icône Contents/Resources/AppIcon.icns, générée à chaque
+# construction à partir de crates/app/icone.png (sips, puis iconutil). Un paquet déjà là est remplacé ; en cas d'échec, aucun paquet.
 # Variables, pour les preuves (scripts/tests/test-construire-app.sh) : VOX_CARGO (commande cargo), VOX_APP_DOSSIER
-# (dossier du paquet).
+# (dossier du paquet), VOX_ICONE (image source de l'icône).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 readonly ROOT CARGO=${VOX_CARGO:-cargo} NAME=MALOREAN_VOX.app
+readonly ICON=${VOX_ICONE:-$ROOT/crates/app/icone.png}
 
 fail() { printf '✗ %s\n' "$1" >&2; exit 1; }
 
@@ -54,6 +56,18 @@ version=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$ROOT/Cargo.toml" | head -n 1)
 [ -n "$version" ] || fail "version de l'espace de travail illisible (Cargo.toml)"
 sed "s/@VERSION@/$version/g" "$ROOT/crates/app/Info.plist" >"$bundle/Contents/Info.plist"
 cp -R "$ROOT/crates/app/lproj/"*.lproj "$bundle/Contents/Resources/"
+
+# Icône : l'image source mise à toutes les tailles d'un .iconset, puis assemblée en .icns.
+[ -f "$ICON" ] || fail "icône introuvable : $ICON"
+iconset="$work/AppIcon.iconset"
+mkdir -p "$iconset"
+for size in 16 32 128 256 512; do
+  sips -z "$size" "$size" "$ICON" --out "$iconset/icon_${size}x${size}.png" >/dev/null 2>&1 \
+    || fail "icône : redimensionnement à ${size} px en échec"
+  sips -z "$((size * 2))" "$((size * 2))" "$ICON" --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null 2>&1 \
+    || fail "icône : redimensionnement à $((size * 2)) px en échec"
+done
+iconutil -c icns "$iconset" -o "$bundle/Contents/Resources/AppIcon.icns" >/dev/null 2>&1 || fail "icône : génération du .icns en échec"
 if $essais; then
   cp "$ROOT/tools/pilote/vox-moteur-echec.sh" "$bundle/Contents/MacOS/vox-moteur-echec"
   chmod +x "$bundle/Contents/MacOS/vox-moteur-echec"

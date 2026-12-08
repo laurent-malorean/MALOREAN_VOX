@@ -6,6 +6,7 @@
   <key>CFBundleName</key><string>MALOREAN_VOX</string>
   <key>CFBundleDisplayName</key><string>MALOREAN_VOX</string>
   <key>CFBundleExecutable</key><string>malorean-vox</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>@VERSION@</string>
   <key>CFBundleVersion</key><string>@VERSION@</string>
