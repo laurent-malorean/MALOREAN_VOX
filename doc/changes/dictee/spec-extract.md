@@ -151,7 +151,7 @@ Tant qu'une dictée est en écoute, le système doit montrer le panneau d'écout
 - Quand une dictée démarre
 - Alors la fenêtre « Panneau d'écoute » a un niveau de fenêtre flottant, supérieur à celui de la fenêtre de l'application cible, et son cadre est centré horizontalement sur cet écran (à 1 point près) et dans sa moitié basse
 - Niveau : 4 (bout en bout, cadre et niveau de fenêtre lus par l'accessibilité et le serveur de fenêtres)
-- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
+- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs, crates/macos/tests/presentation/mise_en_page.rs
 
 ##### dictee.montrer-l-ecoute.clic-sans-focus
 - Étant donné l'application cible au premier plan avec le curseur dans son champ, et une dictée en écoute

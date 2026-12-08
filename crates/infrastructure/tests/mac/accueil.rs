@@ -14,11 +14,11 @@ use crate::pilote::{
     App, AxElement, MENU_SETTINGS, MENU_WELCOME, SCREEN_TIMEOUT_MS, SETTINGS, SETTINGS_SHORTCUT,
     Seams, WELCOME, WELCOME_ACCESSIBILITY, WELCOME_ACCESSIBILITY_BUTTON, WELCOME_CONCLUSION,
     WELCOME_MICROPHONE, WELCOME_MICROPHONE_BUTTON, WELCOME_TITLE, fresh_settings_dir, frontmost,
-    pilot, within,
+    own_elements, pilot, within,
 };
 use crate::reglages::{
-    KNOWN_FILE, NOTHING_COMES, app, command, keys_to, open_settings, setting_values, settings_file,
-    text_of, windows,
+    NOTHING_COMES, app, command, keys_to, known_settings, open_settings, setting_values,
+    settings_content, text_of, windows,
 };
 use crate::support::Simulator;
 use std::time::Duration;
@@ -146,8 +146,8 @@ fn the_welcome_reads_title_rows_and_conclusion_in_order_and_names_every_element(
     ] {
         assert_eq!(text_of(&app, id), text, "{id}");
     }
-    let unnamed: Vec<&AxElement> = elements
-        .iter()
+    let unnamed: Vec<&AxElement> = own_elements(&elements)
+        .into_iter()
         .filter(|element| element.name.is_empty())
         .collect();
     assert!(unnamed.is_empty(), "éléments sans nom : {unnamed:?}");
@@ -171,8 +171,9 @@ fn with_everything_granted_and_the_default_shortcut_the_welcome_says_all_set() {
 #[test]
 #[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
 fn command_w_closes_the_welcome_and_keeps_the_settings_open_unchanged() {
-    let app = welcome_from_settings("accueil-cmd-w");
+    // L'application cible d'abord : son lancement la met au premier plan, l'accueil ouvert ensuite repasse devant.
     let mut simulator = Simulator::start();
+    let app = welcome_from_settings("accueil-cmd-w");
     assert!(
         within(screen_timeout(), || windows(&app).1.as_deref()
             == Some(WELCOME)),
@@ -195,8 +196,8 @@ fn command_w_closes_the_welcome_and_keeps_the_settings_open_unchanged() {
     );
     assert_eq!(setting_values(&app), before, "aucun réglage ne change");
     assert_eq!(
-        settings_file(app.settings_dir()).as_deref(),
-        Some(KNOWN_FILE),
+        settings_content(app.settings_dir()),
+        known_settings(),
         "fichier des réglages inchangé"
     );
     simulator.finish();
@@ -281,8 +282,8 @@ fn choosing_welcome_with_the_settings_open_opens_the_welcome_and_changes_no_sett
     );
     assert_eq!(setting_values(&app), before, "aucun réglage ne change");
     assert_eq!(
-        settings_file(app.settings_dir()).as_deref(),
-        Some(KNOWN_FILE),
+        settings_content(app.settings_dir()),
+        known_settings(),
         "fichier des réglages inchangé"
     );
 }
@@ -292,7 +293,6 @@ fn choosing_welcome_with_the_settings_open_opens_the_welcome_and_changes_no_sett
 #[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
 fn the_menu_walked_with_the_down_arrow_then_return_opens_the_welcome_and_starts_no_dictation() {
     let app = app("accueil-au-clavier", false);
-    let before = setting_values(&app);
 
     app.choose_by_keyboard(MENU_WELCOME);
 
@@ -305,7 +305,13 @@ fn the_menu_walked_with_the_down_arrow_then_return_opens_the_welcome_and_starts_
         "aucune dictée ne démarre"
     );
     assert_eq!(windows(&app).0.iter().filter(|id| id.is_some()).count(), 1);
-    assert_eq!(setting_values(&app), before, "aucun réglage ne change");
+    // Les Réglages ne sont pas ouverts (aucun autre élément du menu n'est choisi) : leurs contrôles ne se lisent pas,
+    // le fichier des réglages dit qu'aucun réglage ne change.
+    assert_eq!(
+        settings_content(app.settings_dir()),
+        known_settings(),
+        "aucun réglage ne change"
+    );
 }
 
 // @spec interface.parler-la-langue-du-mac.accueil-en-italien

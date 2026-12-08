@@ -12,7 +12,7 @@
 //! exécutés hors de lui, jamais réussis en silence.
 
 use crate::bout_en_bout::{
-    GREETING, start_listening, tap_right_command, wait_spoken, wait_written,
+    GREETING, GREETING_WRITTEN, start_listening, tap_right_command, wait_spoken, wait_written,
 };
 
 use crate::moteur::voice_file_saying;
@@ -70,7 +70,7 @@ const NAMED_CONTROLS: [(&str, &str); 7] = [
     (SETTINGS_LAUNCH_AT_LOGIN, "Lancer à l'ouverture de session"),
 ];
 
-/// L'application d'essai, son dossier des réglages contenant `KNOWN_FILE` ; sur le fichier audio « Bonjour. » si
+/// L'application d'essai, son dossier des réglages contenant `KNOWN_FILE` ; sur le fichier audio « Bonjour » si
 /// `voice` (toute dictée démarrée l'écoute, jamais le micro).
 pub(crate) fn app(name: &str, voice: bool) -> App {
     let dir = fresh_settings_dir(name);
@@ -91,12 +91,40 @@ pub(crate) fn settings_file(dir: &Path) -> Option<Vec<u8>> {
     }
 }
 
+/// Les réglages du fichier de l'application, sans « déjà autorisé » : l'application l'y écrit d'elle-même à son lancement
+/// (`accessibility_granted_before`, l'autorisation accessibilité du lanceur de tests étant accordée) ; ce n'est pas un
+/// réglage et il vient après le fichier connu. Aucun fichier : `None`.
+pub(crate) fn settings_content(dir: &Path) -> Option<Value> {
+    settings_file(dir).map(|bytes| {
+        let mut content: Value =
+            serde_json::from_slice(&bytes).expect("fichier des réglages en JSON");
+        content
+            .as_object_mut()
+            .expect("fichier des réglages : un objet")
+            .remove("accessibility_granted_before");
+        content
+    })
+}
+
+/// Les réglages de `KNOWN_FILE`, tels que `settings_content` les rend.
+pub(crate) fn known_settings() -> Option<Value> {
+    Some(serde_json::from_slice(KNOWN_FILE).expect("fichier connu en JSON"))
+}
+
 /// Ouvre les Réglages par « Réglages… » du menu de l'icône et attend leur fenêtre.
 pub(crate) fn open_settings(app: &App) {
     assert_eq!(app.choose(MENU_SETTINGS), "Réglages…");
     assert!(
         app.wait_for(SETTINGS, true, SCREEN_TIMEOUT_MS),
         "fenêtre « Réglages »"
+    );
+    assert!(
+        within(Duration::from_millis(SCREEN_TIMEOUT_MS), || windows(app)
+            .1
+            .as_deref()
+            == Some(SETTINGS)),
+        "la fenêtre « Réglages » a le focus avant les frappes et les clics : {:?}",
+        windows(app)
     );
 }
 
@@ -366,10 +394,7 @@ fn no_control_has_the_focus_at_opening_space_does_nothing_and_tab_reaches_the_sh
         "Espace ne met pas le contrôle « Raccourci » en attente"
     );
     assert_eq!(setting_values(&app), before, "aucun réglage ne change");
-    assert_eq!(
-        settings_file(app.settings_dir()).as_deref(),
-        Some(KNOWN_FILE)
-    );
+    assert_eq!(settings_content(app.settings_dir()), known_settings());
 
     simulator.play(&key(TAB));
 
@@ -377,7 +402,9 @@ fn no_control_has_the_focus_at_opening_space_does_nothing_and_tab_reaches_the_sh
         within(Duration::from_millis(SCREEN_TIMEOUT_MS), || focused(&app)
             .as_deref()
             == Some(SETTINGS_SHORTCUT)),
-        "Tab donne le focus au contrôle « Raccourci »"
+        "Tab donne le focus au contrôle « Raccourci » : focus {:?}, fenêtres {:?}",
+        focused(&app),
+        windows(&app)
     );
     simulator.finish();
 }
@@ -411,10 +438,7 @@ fn command_w_closes_the_settings_which_reopen_alone_with_an_empty_try_field() {
             "champ d'essai vide"
         );
         assert_eq!(setting_values(&app), before, "aucun réglage ne change");
-        assert_eq!(
-            settings_file(app.settings_dir()).as_deref(),
-            Some(KNOWN_FILE)
-        );
+        assert_eq!(settings_content(app.settings_dir()), known_settings());
         simulator.finish();
     }
 }
@@ -519,8 +543,8 @@ fn tab_then_space_begin_the_wait_and_control_shift_d_becomes_the_shortcut() {
         "Espace met le contrôle en attente d'un geste"
     );
     assert_eq!(
-        settings_file(app.settings_dir()).as_deref(),
-        Some(KNOWN_FILE),
+        settings_content(app.settings_dir()),
+        known_settings(),
         "Espace ne change pas le raccourci de dictée"
     );
 
@@ -608,8 +632,8 @@ fn another_application_in_front_ends_the_wait_and_right_command_starts_a_dictati
     );
     start_listening(&app, &mut simulator);
     assert_eq!(
-        settings_file(app.settings_dir()).as_deref(),
-        Some(KNOWN_FILE),
+        settings_content(app.settings_dir()),
+        known_settings(),
         "le raccourci de dictée reste « ⌘ droite »"
     );
     simulator.finish();
@@ -644,17 +668,30 @@ fn a_two_megabyte_file_is_set_aside_and_the_icon_appears_within_two_seconds() {
                 .into_owned()
         })
         .collect();
-    assert_eq!(
-        entries.len(),
-        1,
-        "seul le fichier mis de côté : {entries:?}"
-    );
+    // L'application écrit ensuite d'elle-même, dans un nouveau `settings.json`, « déjà autorisé » (l'autorisation
+    // accessibilité du lanceur de tests est accordée) avec tous les réglages, aux valeurs par défaut. Le fichier mis de
+    // côté, lui, n'est jamais réécrit.
+    let (aside, rest): (Vec<_>, Vec<_>) = entries
+        .iter()
+        .partition(|name| name.starts_with("reglages.illisible-"));
+    assert_eq!(aside.len(), 1, "un seul fichier mis de côté : {entries:?}");
     assert!(
-        entries[0].starts_with("reglages.illisible-"),
-        "mis de côté : {entries:?}"
+        rest.iter().all(|name| name.as_str() == SETTINGS_FILE_NAME),
+        "rien d'autre que le nouveau fichier des réglages : {entries:?}"
     );
+    if !rest.is_empty() {
+        assert_eq!(
+            serde_json::from_slice::<Value>(
+                &std::fs::read(dir.join(SETTINGS_FILE_NAME)).expect("nouveau fichier lisible")
+            )
+            .expect("nouveau fichier en JSON"),
+            serde_json::json!({"accessibility_granted_before": true, "beeps": false}),
+            "« déjà autorisé » et les valeurs par défaut (bips désactivés), non ceux du fichier mis de côté"
+        );
+    }
+    let entries = aside;
     assert_eq!(
-        std::fs::read(dir.join(&entries[0])).expect("fichier mis de côté lisible"),
+        std::fs::read(dir.join(entries[0])).expect("fichier mis de côté lisible"),
         content,
         "mis de côté tel quel"
     );
@@ -686,7 +723,7 @@ fn a_dictation_writes_in_the_try_field_of_the_settings_in_front() {
         "dictée arrêtée"
     );
     wait_written(&app);
-    assert_eq!(text_of(&app, SETTINGS_TRY_DICTATION), "Bonjour. ");
+    assert_eq!(text_of(&app, SETTINGS_TRY_DICTATION), GREETING_WRITTEN);
     simulator.finish();
 }
 
@@ -737,8 +774,8 @@ fn a_dictation_typed_on_a_control_that_is_no_text_field_changes_no_setting() {
             "aucune autre fenêtre, pas d'accueil ({control})"
         );
         assert_eq!(
-            settings_file(app.settings_dir()).as_deref(),
-            Some(KNOWN_FILE),
+            settings_content(app.settings_dir()),
+            known_settings(),
             "fichier des réglages inchangé ({control})"
         );
         simulator.finish();
@@ -775,8 +812,8 @@ fn a_dictation_typed_while_the_shortcut_control_waits_is_no_gesture() {
     );
     assert!(!shortcut_message_shown(&app), "aucun message");
     assert_eq!(
-        settings_file(app.settings_dir()).as_deref(),
-        Some(KNOWN_FILE),
+        settings_content(app.settings_dir()),
+        known_settings(),
         "le raccourci de dictée reste « ⌘ droite »"
     );
     click_on(&app, SETTINGS_SHORTCUT);
@@ -913,8 +950,8 @@ fn check_editing_case(case: &EditingCase) {
         "⌘{gestures} : aucun réglage ne change"
     );
     assert_eq!(
-        settings_file(app.settings_dir()).as_deref(),
-        Some(KNOWN_FILE),
+        settings_content(app.settings_dir()),
+        known_settings(),
         "⌘{gestures} : fichier des réglages inchangé"
     );
     simulator.finish();

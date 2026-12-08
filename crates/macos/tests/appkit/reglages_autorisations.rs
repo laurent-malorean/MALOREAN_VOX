@@ -26,7 +26,8 @@ use objc2::rc::Retained;
 use objc2_app_kit::{
     NSAccessibility, NSAppearance, NSAppearanceCustomization, NSAppearanceNameAqua,
     NSAppearanceNameDarkAqua, NSAttributedStringNSStringDrawing, NSBezelStyle, NSBox, NSButton,
-    NSColor, NSEvent, NSEventModifierFlags, NSEventType, NSImageView, NSTextField, NSView,
+    NSColor, NSEvent, NSEventModifierFlags, NSEventType, NSImageView, NSTextField, NSTextView,
+    NSView,
 };
 use objc2_core_graphics::{CGEvent, CGEventField};
 use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};
@@ -1096,6 +1097,20 @@ fn a_closed_window_shows_the_last_section_at_its_reopening(mtm: MainThreadMarker
     window.close();
 }
 
+/// Un Tab depuis le premier répondeur. Depuis l'éditeur de champ du champ d'essai (premier répondeur quand le champ a
+/// le focus), `selectNextKeyView` ne bouge plus : le Tab part du champ lui-même, comme celui d'une frappe.
+fn tab(window: &SettingsWindow) {
+    let in_field_editor = window
+        .firstResponder()
+        .is_some_and(|responder| responder.downcast_ref::<NSTextView>().is_some());
+    if in_field_editor {
+        let field = element(window, ids::SETTINGS_TRY_DICTATION);
+        window.selectKeyViewFollowingView(&field);
+    } else {
+        window.selectNextKeyView(None);
+    }
+}
+
 // @spec reglages.agir-sur-une-autorisation.au-clavier
 fn tab_reaches_each_button_then_space_presses_it(mtm: MainThreadMarker) {
     for (state, id, expected) in [
@@ -1121,7 +1136,7 @@ fn tab_reaches_each_button_then_space_presses_it(mtm: MainThreadMarker) {
             if focused(&window).as_deref() == Some(id) {
                 break;
             }
-            window.selectNextKeyView(None);
+            tab(&window);
         }
         assert_eq!(
             focused(&window).as_deref(),

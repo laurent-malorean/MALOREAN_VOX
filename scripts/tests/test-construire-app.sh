@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Preuves de la construction de l'application (scripts/construire-app.sh), sans compiler : un faux `cargo` rend les
 # messages JSON d'une construction et crée de faux programmes. Le paquet, son Info.plist, ses textes, sa signature
-# locale et la place du moteur d'essai (seulement avec --essais) sont vérifiés.
+# locale, son icône (AppIcon.icns) et la place du moteur d'essai (seulement avec --essais) sont vérifiés.
 set -euo pipefail
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 readonly REPO SCRIPT="$REPO/scripts/construire-app.sh"
@@ -50,6 +50,9 @@ check_bundle() {
     grep -q NSMicrophoneUsageDescription "$app/Contents/Resources/$lang.lproj/InfoPlist.strings" 2>/dev/null \
       || problem "$name : texte de la demande d'accès au micro en $lang"
   done
+  [ "$(plist "$app" CFBundleIconFile)" = AppIcon ] || problem "$name : CFBundleIconFile absent ou autre que AppIcon"
+  [ -s "$app/Contents/Resources/AppIcon.icns" ] || problem "$name : Contents/Resources/AppIcon.icns absent"
+  [ "$(head -c 4 "$app/Contents/Resources/AppIcon.icns" 2>/dev/null)" = icns ] || problem "$name : AppIcon.icns n'est pas une icône icns"
   codesign --verify --strict "$app" 2>/dev/null || problem "$name : signature locale invalide"
 }
 
@@ -101,6 +104,8 @@ expect_failure() {
 
 FAUX_CARGO_ECHEC=1 expect_failure "cargo en échec : aucun paquet" 1 "construction"
 FAUX_CARGO_SANS_MOTEUR=1 expect_failure "vox-moteur absent : aucun paquet" 1 "vox-moteur"
+printf 'pas une image' >"$work/icone-invalide.png"
+VOX_ICONE="$work/icone-invalide.png" expect_failure "icône illisible : aucun paquet" 1 "icône"
 expect_failure "argument inconnu refusé" 2 "usage" --inconnu
 
 [ "$failures" -eq 0 ] || { printf '✗ %d preuve(s) de construire-app.sh en échec\n' "$failures" >&2; exit 1; }

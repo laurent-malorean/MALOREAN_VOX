@@ -63,7 +63,7 @@ fn words(text: &str) -> Vec<String> {
 }
 
 /// Une dictée en écoute dans l'application cible de forme « texte », après la parole du fichier audio (texte fixé
-/// « Bonjour. ») ; rend l'application, le simulateur et les programmes lancés par l'application à ce moment.
+/// « Bonjour ») ; rend l'application, le simulateur et les programmes lancés par l'application à ce moment.
 fn listening_with_greeting(name: &str) -> (App, Simulator, Vec<u32>, Vec<u32>) {
     let app = app_on_file(voice_file_saying(name, GREETING));
     let mut simulator = Simulator::with_target("texte");
@@ -173,8 +173,9 @@ fn quit_at_rest_ends_the_application_its_icon_and_its_keyboard_watch_within_3_s(
     let pid = app.pid().to_string();
     let clock = SystemClock::new();
 
-    let chosen = clock.now();
     assert_eq!(app.choose(MENU_QUIT), "Quitter");
+    // Les 3 s se comptent à partir du choix, pas du temps que met le pilote à ouvrir le menu (mesuré : 0,5 s).
+    let chosen = clock.now();
 
     let left = QUIT_LIMIT.saturating_sub(clock.now().since(chosen));
     assert!(
@@ -213,8 +214,9 @@ fn quit_while_listening_ends_the_application_with_its_engine_and_writes_nothing(
     let (mut app, mut simulator, engines, _) = listening_with_greeting("quitter-pendant");
     let clock = SystemClock::new();
 
-    let chosen = clock.now();
     assert_eq!(app.choose(MENU_QUIT), "Quitter");
+    // Les 3 s se comptent à partir du choix, pas du temps que met le pilote à ouvrir le menu (mesuré : 0,5 s).
+    let chosen = clock.now();
 
     let left = QUIT_LIMIT.saturating_sub(clock.now().since(chosen));
     assert!(app.exits_within(left), "application terminée");
@@ -238,8 +240,9 @@ fn three_seconds_after_quit_no_engine_nor_keyboard_watch_of_the_application_runs
     let programs: Vec<u32> = engines.into_iter().chain(keyboards).collect();
     let clock = SystemClock::new();
 
-    let chosen = clock.now();
     assert_eq!(app.choose(MENU_QUIT), "Quitter");
+    // Les 3 s se comptent à partir du choix, pas du temps que met le pilote à ouvrir le menu (mesuré : 0,5 s).
+    let chosen = clock.now();
 
     let left = QUIT_LIMIT.saturating_sub(clock.now().since(chosen));
     assert!(app.exits_within(left), "application terminée");

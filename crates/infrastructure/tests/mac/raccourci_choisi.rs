@@ -88,6 +88,9 @@ impl Watching {
         thread::spawn(move || {
             WatchShortcut::choosing(choice, keyboard, toggle, SystemClock::new()).run()
         });
+        // L'écoute du clavier ne se met en route que sur cette demande (l'application la fait une fois les
+        // autorisations accordées) ; le démarrage est vu par `SignalingKeyboard`.
+        requests.start_listening(Box::new(|_outcome_seen_by_the_signaling_keyboard| {}));
         starts
             .recv_timeout(Duration::from_secs(10))
             .expect("écoute du clavier démarrée (autorisation accessibilité du lanceur de tests)");

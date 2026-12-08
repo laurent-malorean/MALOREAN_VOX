@@ -40,7 +40,20 @@ func say(_ text: String) { print(text); fflush(stdout) }
 func fail(_ text: String) -> Never {
     FileHandle.standardError.write("vox-simulateur : \(text)\n".data(using: .utf8)!)
     restoreAll()
+    // Un refus ne laisse aucune cible ouverte : sinon elles s'empilent et la suivante ne passe plus au premier plan.
+    for cible in cibles { cible.forceTerminate() }
     exit(3)
+}
+/// Attente à la milliseconde : un `Thread.sleep` d'un processus de second plan est « coalescé » par macOS et déborde
+/// de plusieurs dizaines de ms, ce qui fausse les écarts simulés entre deux événements. Dormir jusqu'à 5 ms avant
+/// l'échéance, puis tourner sur l'horloge.
+func preciseWait(_ seconds: Double) {
+    let deadline = DispatchTime.now().uptimeNanoseconds + UInt64(seconds * 1_000_000_000)
+    let spinning: UInt64 = 5_000_000
+    if deadline > DispatchTime.now().uptimeNanoseconds + spinning {
+        Thread.sleep(forTimeInterval: Double(deadline - spinning - DispatchTime.now().uptimeNanoseconds) / 1e9)
+    }
+    while DispatchTime.now().uptimeNanoseconds < deadline {}
 }
 func wait(_ seconds: Double) { RunLoop.current.run(until: Date().addingTimeInterval(seconds)) }
 
@@ -55,6 +68,7 @@ func post(_ code: Int64, down: Bool, repeating: Bool, flags: UInt64) {
     if modifierCodes.contains(code) { event.type = .flagsChanged }
     if repeating { event.setIntegerValueField(.keyboardEventAutorepeat, value: 1) }
     event.flags = CGEventFlags(rawValue: flags)
+    event.timestamp = CGEventTimestamp(DispatchTime.now().uptimeNanoseconds)
     event.post(tap: .cghidEventTap)
 }
 
@@ -174,24 +188,47 @@ func openTarget(_ arguments: [String]) {
         if let error { FileHandle.standardError.write("ouverture de la cible : \(error)\n".data(using: .utf8)!) }
     }
     let deadline = Date().addingTimeInterval(10)
-    func isFront() -> Bool {
-        guard let opened else { return false }
-        return NSWorkspace.shared.frontmostApplication?.processIdentifier == opened.processIdentifier
-    }
-    while Date() < deadline && !isFront() { wait(0.05) }
-    guard isFront(), let opened else { fail("l'application cible n'est pas au premier plan : rien n'est envoyé") }
+    while opened == nil && Date() < deadline { wait(0.05) }
+    guard let opened else { fail("l'application cible ne s'ouvre pas : rien n'est envoyé") }
     cibles.append(opened)
+    bringToFront(opened, until: deadline)
+    guard isFront(opened) else {
+        fail("l'application cible n'est pas au premier plan : rien n'est envoyé (accessibilité : \(lastAXStatus), au premier plan : \(frontName()))")
+    }
     wait(0.3)
+}
+
+func frontName() -> String {
+    guard let front = NSWorkspace.shared.frontmostApplication else { return "aucune" }
+    return "\(front.bundleIdentifier ?? "?") pid \(front.processIdentifier)"
+}
+
+func isFront(_ target: NSRunningApplication) -> Bool {
+    NSWorkspace.shared.frontmostApplication?.processIdentifier == target.processIdentifier
+}
+
+/// Attend que `target` soit au premier plan jusqu'à `deadline`. macOS n'active pas toujours seule une application
+/// lancée par un processus de second plan (activation coopérative) : au bout de 0,5 s, la demande passe par
+/// l'accessibilité, autorisée pour ce processus, puis se répète toutes les secondes.
+var lastAXStatus: Int32 = 0
+func bringToFront(_ target: NSRunningApplication, until deadline: Date) {
+    let started = Date()
+    var lastRequest = Date.distantPast
+    while Date() < deadline && !isFront(target) {
+        if Date().timeIntervalSince(started) > 0.5 && Date().timeIntervalSince(lastRequest) > 1 {
+            lastRequest = Date()
+            let status = AXUIElementSetAttributeValue(AXUIElementCreateApplication(target.processIdentifier),
+                                                      kAXFrontmostAttribute as CFString, kCFBooleanTrue)
+            if status != .success { lastAXStatus = status.rawValue }
+        }
+        wait(0.05)
+    }
 }
 
 /// Attend (10 s au plus) que `target` soit au premier plan, puis laisse 0,3 s à sa fenêtre pour prendre les touches.
 func waitFront(_ target: NSRunningApplication) {
-    func isFront() -> Bool {
-        NSWorkspace.shared.frontmostApplication?.processIdentifier == target.processIdentifier
-    }
-    let deadline = Date().addingTimeInterval(10)
-    while Date() < deadline && !isFront() { wait(0.05) }
-    guard isFront() else { fail("l'application cible n'est pas au premier plan : rien n'est envoyé") }
+    bringToFront(target, until: Date().addingTimeInterval(10))
+    guard isFront(target) else { fail("l'application cible n'est pas au premier plan : rien n'est envoyé") }
     wait(0.3)
 }
 
@@ -213,7 +250,7 @@ while let line = readLine() {
     switch verb {
     case "attendre":
         guard words.count == 2, let ms = Double(words[1]) else { fail("ligne illisible : \(line)") }
-        Thread.sleep(forTimeInterval: ms / 1000)
+        preciseWait(ms / 1000)
     case "synchro":
         say("fait")
     case "releve":

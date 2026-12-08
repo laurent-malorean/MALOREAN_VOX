@@ -6,10 +6,12 @@
 //! prouvées sans fenêtre ; le reste ne fait qu'appliquer leurs résultats à AppKit.
 
 pub mod accessibility_ids;
+pub mod activation;
 pub mod application;
 pub mod beep_player;
 pub mod display;
 pub mod front_window;
+pub mod hidden;
 pub mod key_events;
 pub mod launch_at_login;
 pub mod listening_panel;
@@ -23,6 +25,7 @@ pub mod settings_window;
 pub mod shortcut_control;
 pub mod status_item;
 pub mod system_settings;
+pub mod tabbable;
 pub mod texts;
 pub mod welcome_presentation;
 pub mod welcome_window;

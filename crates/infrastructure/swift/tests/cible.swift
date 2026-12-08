@@ -3,7 +3,9 @@
 // Arguments (donnés par vox-simulateur, tous facultatifs) : « --forme <forme> », « --releve <fifo> », « --titre <titre> »
 // (seconde instance nommée), « --plein-ecran » (la fenêtre passe en plein écran une fois montrée).
 //   Formes : « texte » (champ de plusieurs lignes, par défaut), « selection » (le même, contenant « abc def » avec
-//   « def » sélectionné), « sans-focus » (aucun champ qui a le focus), « mot-de-passe » (champ de mot de passe vide).
+//   « def » sélectionné), « sans-focus » (aucun champ qui a le focus), « mot-de-passe » (champ de mot de passe vide),
+//   « deux-champs » (un champ de mot de passe qui a le focus, puis un champ ordinaire : Tab passe de l'un à l'autre ; une
+//   seconde instance ne peut pas passer au premier plan tant qu'un champ de mot de passe a le focus dans la première).
 // Relève toutes les frappes reçues par la fenêtre : caractères, touches Entrée, frappes portant ⌘, ⌃ ou ⌥ (raccourcis),
 // et la marque de la source (`eventSourceUserData` de l'événement de macOS, 0 sans marque) de chaque frappe.
 // À la touche F19 (code 80, jamais relevée), écrit le relevé en une ligne JSON dans le fifo :
@@ -50,8 +52,27 @@ final class Cible: NSObject, NSApplicationDelegate {
             window.makeKeyAndOrderFront(nil)
             window.makeFirstResponder(field)
             password = field
+        case "deux-champs":
+            let secure = NSSecureTextField(frame: NSRect(x: 20, y: 120, width: 360, height: 24))
+            let ordinary = NSTextField(frame: NSRect(x: 20, y: 60, width: 360, height: 24))
+            window.contentView = NSView(frame: bounds)
+            window.contentView?.addSubview(secure)
+            window.contentView?.addSubview(ordinary)
+            secure.nextKeyView = ordinary
+            ordinary.nextKeyView = secure
+            window.makeKeyAndOrderFront(nil)
+            window.makeFirstResponder(secure)
+            password = secure
         case let forme:
             let view = NSTextView(frame: bounds)
+            // Le champ rend ce qu'il reçoit, sans correction de macOS (« ' » deviendrait « ’ »).
+            view.isAutomaticQuoteSubstitutionEnabled = false
+            view.isAutomaticDashSubstitutionEnabled = false
+            view.isAutomaticTextReplacementEnabled = false
+            view.isAutomaticSpellingCorrectionEnabled = false
+            view.isAutomaticLinkDetectionEnabled = false
+            view.isAutomaticDataDetectionEnabled = false
+            view.isAutomaticTextCompletionEnabled = false
             window.contentView = view
             window.makeKeyAndOrderFront(nil)
             window.makeFirstResponder(view)

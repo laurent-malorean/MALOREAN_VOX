@@ -256,6 +256,27 @@ fn command_key_events() -> Vec<Expected> {
     expected
 }
 
+/// Relâche, une fois le relevé fini, les touches (hors modificateurs, que le simulateur relâche seul) que le scénario a
+/// pressées sans les relâcher : le système les croit encore enfoncées, et la touche Tab des tests suivants n'agit plus
+/// dans la fenêtre ouverte ensuite. Faite après le relevé, elle n'ajoute aucun événement à ce que l'application reçoit.
+fn release_keys_left_down(expected: &[Expected]) {
+    let mut down: Vec<(&Line, Key)> = Vec::new();
+    for (line, key, action, _) in expected {
+        if matches!(key, Key::Modifier(_)) {
+            continue;
+        }
+        match action {
+            KeyAction::Press => down.push((line, *key)),
+            KeyAction::Release => down.retain(|(_, pressed)| pressed != key),
+            KeyAction::Repeat => {}
+        }
+    }
+    let releases: Vec<Line> = down.iter().map(|(line, _)| line.released()).collect();
+    let mut simulator = Simulator::start();
+    simulator.play(&releases);
+    simulator.finish();
+}
+
 // @spec raccourci.reconnaitre-exactement.evenements-transmis
 #[test]
 #[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
@@ -270,6 +291,7 @@ fn every_simulated_event_is_transmitted_once_in_order_with_its_time() {
         .flat_map(|(l, ..)| [Line::wait(GAP_MS), l.clone()])
         .collect();
     let received = events_of(&scenario);
+    release_keys_left_down(&expected);
     let got: Vec<_> = received
         .iter()
         .map(|e| (e.key, e.action, e.modifiers))
@@ -321,16 +343,15 @@ fn a_simulated_tap_of_right_command_toggles_through_the_use_case() {
 #[test]
 #[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
 fn each_sided_modifier_toggles_on_its_own_tap_only() {
-    let mut scenario = Vec::new();
-    for (i, (code, flag, ..)) in SIDED.iter().enumerate() {
+    // Tour à tour, chaque touche comme raccourci : une écoute et un scénario par touche. Tous les tapotements dans un
+    // seul scénario taperaient chaque touche deux fois (comme touche propre, puis comme « autre côté » de sa voisine).
+    for (i, (code, flag, modifier, side)) in SIDED.into_iter().enumerate() {
         let (other_code, other_flag, ..) = SIDED[i ^ 1];
-        scenario.extend(tap(*code, flag));
+        let mut scenario = tap(code, flag);
         scenario.push(Line::wait(150));
         scenario.extend(tap(other_code, other_flag));
         scenario.push(Line::wait(600));
-    }
-    let events = events_of(&scenario);
-    for (code, _, modifier, side) in SIDED {
+        let events = events_of(&scenario);
         let sided = SidedModifier { modifier, side };
         let toggled = toggles(DictationShortcut::Tap(Tap(sided)), &events);
         assert_eq!(toggled.len(), 1, "touche {code}");
