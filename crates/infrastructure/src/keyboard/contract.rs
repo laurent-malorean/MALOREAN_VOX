@@ -1,6 +1,9 @@
 //! Contrat de `vox-clavier`, source unique que le programme Swift suit : messages de sa sortie standard (une ligne
 //! JSON par message), commandes de son entrée standard (une ligne JSON par commande, UTF-8), réponse de
 //! `vox-clavier secure-input`. Les champs inconnus sont tolérés ; tout le reste doit avoir le bon type.
+//! Réservée aux tests : `vox-clavier event-time <ns>` écrit un seul message `key` (pression de ⌘ droite à l'heure
+//! `<ns>`, par le chemin de l'écoute) puis quitte (code 0) ; code 2, sans rien écrire, si l'heure manque ou est
+//! illisible.
 
 use domain::writing::{SecureInput, WriteOutcome};
 use serde::{Deserialize, Serialize};
