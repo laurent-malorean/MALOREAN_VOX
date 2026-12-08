@@ -223,7 +223,7 @@ impl WelcomeWindow {
             return;
         }
         let previous = self.ivars().view.get();
-        match focus_after_show(self.focused_row(), &view) {
+        match focus_after_show(self.focused_row(), &view.section()) {
             FocusChange::Keep => {}
             FocusChange::Move(row) => {
                 self.makeFirstResponder(Some(&self.row(row).button));
@@ -407,7 +407,11 @@ impl WelcomeWindow {
     /// Un clic sur le bouton de `row` : la demande du bouton de la dernière vue montrée.
     fn pressed(&self, row: ButtonRow) {
         let ivars = self.ivars();
-        if let Some(button) = ivars.view.get().and_then(|view| row.button(&view)) {
+        if let Some(button) = ivars
+            .view
+            .get()
+            .and_then(|view| row.button(&view.section()))
+        {
             ivars.requests.press(button);
         }
     }
@@ -513,7 +517,7 @@ fn closes(event: &NSEvent) -> bool {
 }
 
 /// Pose la notification d'accessibilité `notification` sur `element`.
-fn notify(element: &NSView, notification: &NSString) {
+pub(crate) fn notify(element: &NSView, notification: &NSString) {
     unsafe { NSAccessibilityPostNotification(element.as_ref(), notification) };
 }
 

@@ -125,14 +125,14 @@ Origine de « Accueil » : changement `reglages-autorisations` (décision de nav
 - Quand l'utilisateur choisit deux fois « Accueil » dans le menu de l'icône, à 100 ms d'intervalle
 - Alors une seule fenêtre d'accueil est ouverte
 - Niveau : 3 (adaptateur : fenêtre AppKit, deux demandes d'ouverture rapprochées) et 4 (bout en bout, fenêtres lues par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/accueil.rs
 
 ##### menu.proposer.accueil-deja-ouvert
 - Étant donné l'application construite lancée avec les deux autorisations accordées, les Réglages ouverts, l'accueil ouvert puis caché derrière la fenêtre d'une autre application au premier plan
 - Quand l'utilisateur choisit de nouveau « Accueil » dans le menu de l'icône
 - Alors MALOREAN_VOX est au premier plan avec la fenêtre « Accueil » devant, une seule fenêtre d'accueil est ouverte, et la fenêtre « Réglages » reste ouverte
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité) et 3 (adaptateur : fenêtre AppKit, application d'essai)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/accueil.rs
 
 ##### menu.proposer.accueil-avec-les-reglages-ouverts
 - Étant donné l'application construite lancée avec les deux autorisations accordées, les Réglages ouverts au premier plan et l'accueil fermé
@@ -175,7 +175,7 @@ Origine de « Accueil » : changement `reglages-autorisations` (décision de nav
 - Quand l'utilisateur choisit « Accueil » dans le menu de l'icône et tapote le raccourci de dictée à 10 ms d'intervalle (le choix d'abord, puis le tapotement d'abord)
 - Alors aucune dictée ne démarre et une seule fenêtre d'accueil existe : chaque demande ramène la même fenêtre, avec l'état du moment
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface) et 3 (adaptateur : fenêtre AppKit, deux demandes d'ouverture rapprochées)
-- Test : ✅ crates/application/tests/accueil/menu.rs
+- Test : ✅ crates/application/tests/accueil/menu.rs, crates/macos/tests/appkit/accueil.rs
 
 ##### menu.proposer.accueil-apres-quitter
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »

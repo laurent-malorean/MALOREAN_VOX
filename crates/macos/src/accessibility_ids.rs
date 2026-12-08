@@ -64,8 +64,21 @@ pub const SETTINGS_LAUNCH_AT_LOGIN: &str = "vox.reglages.lancer-a-l-ouverture-de
 pub const SETTINGS_LAUNCH_AT_LOGIN_MESSAGE: &str =
     "vox.reglages.lancer-a-l-ouverture-de-session.message";
 
+/// La ligne « Accès au micro » de la section « Autorisations » des Réglages.
+pub const SETTINGS_PERMISSION_MICROPHONE: &str = "vox.reglages.autorisation-micro";
+/// Le bouton de la ligne « Accès au micro ».
+pub const SETTINGS_PERMISSION_MICROPHONE_BUTTON: &str = "vox.reglages.autorisation-micro.bouton";
+/// La ligne « Accessibilité » de la section « Autorisations » des Réglages.
+pub const SETTINGS_PERMISSION_ACCESSIBILITY: &str = "vox.reglages.autorisation-accessibilite";
+/// Le bouton de la ligne « Accessibilité ».
+pub const SETTINGS_PERMISSION_ACCESSIBILITY_BUTTON: &str =
+    "vox.reglages.autorisation-accessibilite.bouton";
+/// Le message de nouvelle version sous la ligne « Accessibilité ».
+pub const SETTINGS_PERMISSION_ACCESSIBILITY_MESSAGE: &str =
+    "vox.reglages.autorisation-accessibilite.message";
+
 /// Tous les identifiants, pour vérifier qu'ils sont distincts.
-pub const ALL: [&str; 30] = [
+pub const ALL: [&str; 35] = [
     LISTENING_PANEL,
     LISTENING_INDICATOR,
     MIC_LEVEL,
@@ -96,4 +109,9 @@ pub const ALL: [&str; 30] = [
     SETTINGS_BEEPS_MESSAGE,
     SETTINGS_LAUNCH_AT_LOGIN,
     SETTINGS_LAUNCH_AT_LOGIN_MESSAGE,
+    SETTINGS_PERMISSION_MICROPHONE,
+    SETTINGS_PERMISSION_MICROPHONE_BUTTON,
+    SETTINGS_PERMISSION_ACCESSIBILITY,
+    SETTINGS_PERMISSION_ACCESSIBILITY_BUTTON,
+    SETTINGS_PERMISSION_ACCESSIBILITY_MESSAGE,
 ];

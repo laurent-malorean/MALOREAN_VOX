@@ -108,6 +108,22 @@ pub enum TextKey {
     SettingsBeeps,
     /// « Lancer à l'ouverture de session »
     SettingsLaunchAtLogin,
+    /// « Accès au micro » (nom de la ligne du micro).
+    SettingsMicrophoneAccess,
+    /// « Accessibilité » (nom de la ligne de l'accessibilité).
+    SettingsAccessibility,
+    /// « Accordée » (état de la ligne du micro).
+    SettingsStateGranted,
+    /// « Non accordée » (état de la ligne du micro).
+    SettingsStateNotGranted,
+    /// « Accordée » (état de la ligne de l'accessibilité, accord de genre).
+    SettingsAccessibilityStateGranted,
+    /// « Non accordée » (état de la ligne de l'accessibilité, accord de genre).
+    SettingsAccessibilityStateNotGranted,
+    /// « Réglages du micro… » (page du micro des Réglages système).
+    SettingsMicrophoneSettings,
+    /// « Réglages d'accessibilité… » (page Accessibilité des Réglages système).
+    SettingsAccessibilitySettings,
     /// « Ce raccourci taperait du texte : ajoutez ⌘ ou ⌃. »
     ShortcutTypesText,
     /// « Cette touche ne peut pas servir seule : ajoutez ⌘ ou ⌃. »
@@ -140,7 +156,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Tous les textes.
-    pub const ALL: [Self; 56] = [
+    pub const ALL: [Self; 64] = [
         Self::ListeningPanel,
         Self::ListeningIndicator,
         Self::MicLevel,
@@ -183,6 +199,14 @@ impl TextKey {
         Self::SettingsTryDictation,
         Self::SettingsBeeps,
         Self::SettingsLaunchAtLogin,
+        Self::SettingsMicrophoneAccess,
+        Self::SettingsAccessibility,
+        Self::SettingsStateGranted,
+        Self::SettingsStateNotGranted,
+        Self::SettingsAccessibilityStateGranted,
+        Self::SettingsAccessibilityStateNotGranted,
+        Self::SettingsMicrophoneSettings,
+        Self::SettingsAccessibilitySettings,
         Self::ShortcutTypesText,
         Self::ShortcutSpecialKeyAlone,
         Self::ShortcutNotAShortcut,
@@ -232,6 +256,25 @@ impl TextKey {
             Self::WelcomeNewVersion => "accueil-nouvelle-version",
             Self::WelcomeConclusionTap => "accueil-conclusion-tapotez",
             Self::WelcomeConclusionPress => "accueil-conclusion-pressez",
+            Self::TapLeft => "raccourci-touche-seule-gauche",
+            Self::TapRight => "raccourci-touche-seule-droite",
+            Self::KeySpace => "touche-espace",
+            Self::KeyReturn => "touche-retour",
+            Self::KeyDelete => "touche-suppr",
+            Self::KeyTab => "touche-tab",
+            Self::KeyEscape => "touche-echap",
+            // Les textes des Réglages ont leur table ; le catalogue des textes (`textes.rs`) prouve que chacun a son
+            // identifiant.
+            _ => match self.settings_id() {
+                Some(id) => id,
+                None => "",
+            },
+        }
+    }
+
+    /// L'identifiant d'un texte des Réglages (et de leurs messages) ; aucun pour les autres textes.
+    const fn settings_id(self) -> Option<&'static str> {
+        Some(match self {
             Self::SettingsTitle => "reglages-titre",
             Self::SettingsShortcut => "reglages-raccourci",
             Self::SettingsShortcutHelp => "reglages-raccourci-aide",
@@ -245,6 +288,16 @@ impl TextKey {
             Self::SettingsTryDictation => "reglages-essai-de-la-dictee",
             Self::SettingsBeeps => "reglages-bips",
             Self::SettingsLaunchAtLogin => "reglages-lancer-a-l-ouverture-de-session",
+            Self::SettingsMicrophoneAccess => "reglages-acces-micro",
+            Self::SettingsAccessibility => "reglages-accessibilite",
+            Self::SettingsStateGranted => "reglages-etat-accordee",
+            Self::SettingsStateNotGranted => "reglages-etat-non-accordee",
+            Self::SettingsAccessibilityStateGranted => "reglages-accessibilite-etat-accordee",
+            Self::SettingsAccessibilityStateNotGranted => {
+                "reglages-accessibilite-etat-non-accordee"
+            }
+            Self::SettingsMicrophoneSettings => "reglages-reglages-du-micro",
+            Self::SettingsAccessibilitySettings => "reglages-reglages-d-accessibilite",
             Self::ShortcutTypesText => "message-raccourci-texte",
             Self::ShortcutSpecialKeyAlone => "message-raccourci-touche-seule",
             Self::ShortcutNotAShortcut => "message-raccourci-hors-des-formes",
@@ -252,14 +305,8 @@ impl TextKey {
             Self::SaveFailed => "message-enregistrement-impossible",
             Self::EnableLaunchAtLoginFailed => "message-activation-impossible",
             Self::DisableLaunchAtLoginFailed => "message-desactivation-impossible",
-            Self::TapLeft => "raccourci-touche-seule-gauche",
-            Self::TapRight => "raccourci-touche-seule-droite",
-            Self::KeySpace => "touche-espace",
-            Self::KeyReturn => "touche-retour",
-            Self::KeyDelete => "touche-suppr",
-            Self::KeyTab => "touche-tab",
-            Self::KeyEscape => "touche-echap",
-        }
+            _ => return None,
+        })
     }
 
     /// Les paramètres du texte, dans l'ordre : vide pour un texte fixe.

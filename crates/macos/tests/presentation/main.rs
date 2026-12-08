@@ -5,6 +5,8 @@
 
 mod accueil;
 mod accueil_vue;
+mod autorisations;
+mod autorisations_vue;
 mod fenetre;
 mod identifiants;
 mod menu;

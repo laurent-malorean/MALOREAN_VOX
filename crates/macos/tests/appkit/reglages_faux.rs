@@ -11,7 +11,7 @@ use application::ports::{
     SystemShortcutCatalog,
 };
 use application::shortcut_requests::{ShortcutInput, ShortcutRequests};
-use application::welcome_requests::WelcomeRequests;
+use application::welcome_requests::{WelcomeInput, WelcomeRequests};
 use domain::settings::{
     DictationLanguage, LocalDateTime, LoginItemStatus, Microphone, MicrophoneId, SetAsideName,
     Settings, SettingsRead, TranscribableLanguage,
@@ -164,6 +164,8 @@ pub(crate) struct Rig {
     pub(crate) display: AppKitSettingsDisplay,
     pub(crate) settings: Arc<AdjustSettings>,
     pub(crate) shortcut: Receiver<ShortcutInput>,
+    /// Les demandes de l'accueil postées par les boutons de la section « Autorisations ».
+    pub(crate) welcome: Receiver<WelcomeInput>,
     pub(crate) written: Shared<Vec<Settings>>,
     pub(crate) microphones: Shared<Vec<Microphone>>,
     pub(crate) login_calls: Shared<Vec<&'static str>>,
@@ -178,6 +180,7 @@ impl Rig {
     /// Des Réglages aux textes `texts`.
     pub(crate) fn with_texts(mtm: MainThreadMarker, texts: Texts, refused: bool) -> Self {
         let display = AppKitSettingsDisplay::new(mtm);
+        let (welcome, welcome_inputs) = WelcomeRequests::channel();
         let written = Shared::default();
         let microphones = Arc::new(Mutex::new(vec![microphone("micro-usb-1", "Micro USB")]));
         let (launch_at_login, queue) = LaunchAtLoginRequests::channel();
@@ -194,7 +197,7 @@ impl Rig {
                 display: Box::new(display.clone()),
                 launch_at_login: launch_at_login.clone(),
                 // L'accueil n'est pas sous test ici : la section « Autorisations » ne mène à aucun fil.
-                welcome: WelcomeRequests::channel().0.feedback(),
+                welcome: welcome.feedback(),
             },
             vec!["fr-FR".to_owned()],
         );
@@ -213,12 +216,14 @@ impl Rig {
                 settings: Arc::clone(&settings),
                 shortcut: shortcut_requests,
                 launch_at_login,
+                welcome,
             },
         );
         Self {
             display,
             settings,
             shortcut,
+            welcome: welcome_inputs,
             written,
             microphones,
             login_calls,

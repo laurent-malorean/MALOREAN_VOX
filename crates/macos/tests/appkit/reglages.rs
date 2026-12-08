@@ -55,8 +55,8 @@ fn window_cases() -> Vec<Case> {
             the_controls_of_the_column_are_296_points_wide,
         ),
         test(
-            "reglages::the_fourteen_identifiers_are_in_the_window",
-            the_fourteen_identifiers_are_in_the_window,
+            "reglages::the_settings_identifiers_are_in_the_window",
+            the_settings_identifiers_are_in_the_window,
         ),
         test(
             "reglages::nothing_has_the_focus_at_opening_nor_at_reopening",
@@ -284,7 +284,7 @@ fn the_controls_of_the_column_are_296_points_wide(mtm: MainThreadMarker) {
     window.close();
 }
 
-fn the_fourteen_identifiers_are_in_the_window(mtm: MainThreadMarker) {
+fn the_settings_identifiers_are_in_the_window(mtm: MainThreadMarker) {
     let rig = Rig::new(mtm, false);
     let window = rig.open(mtm);
 
@@ -780,7 +780,7 @@ fn an_empty_message_zone_is_out_of_the_accessibility_tree(mtm: MainThreadMarker)
 }
 
 /// Les messages de chaque zone.
-const ZONE_MESSAGES: [(MessageZone, &[TextKey]); 5] = [
+const ZONE_MESSAGES: [(MessageZone, &[TextKey]); 6] = [
     (
         MessageZone::Shortcut,
         &[
@@ -801,6 +801,7 @@ const ZONE_MESSAGES: [(MessageZone, &[TextKey]); 5] = [
             TextKey::DisableLaunchAtLoginFailed,
         ],
     ),
+    (MessageZone::Accessibility, &[TextKey::WelcomeNewVersion]),
 ];
 
 /// `text` allongé de 30 %.

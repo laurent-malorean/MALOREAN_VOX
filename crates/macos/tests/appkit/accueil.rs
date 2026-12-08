@@ -3,7 +3,7 @@
 //! clics postés au cas d'usage, frappes de la dictée jetées, ⌘W, focus après une mise à jour, arbre d'accessibilité.
 //! Le passage au premier plan, qui fait changer l'application active du Mac, est marqué non exécuté hors du lanceur.
 
-use crate::support::{french, label, pump_until, texts, value};
+use crate::support::{find, french, label, pump_until, texts, value};
 use crate::{Case, mac, test};
 use application::ports::WelcomeDisplay;
 use application::welcome_requests::{WelcomeInput, WelcomeRequests};
@@ -11,7 +11,9 @@ use domain::interface_language::InterfaceLanguage;
 use domain::keyboard::SYNTHETIC_KEY_TAG;
 use domain::permission::{AccessibilityState, PermissionState, Permissions};
 use domain::shortcut::{DEFAULT_SHORTCUT, DictationShortcut};
-use domain::welcome::{AccessibilityHistory, WelcomeButton, WelcomeView, welcome_view};
+use domain::welcome::{
+    AccessibilityHistory, WelcomeButton, WelcomeView, permissions_section, welcome_view,
+};
 use macos::accessibility_ids::{
     WELCOME, WELCOME_ACCESSIBILITY, WELCOME_ACCESSIBILITY_BUTTON, WELCOME_CONCLUSION,
     WELCOME_MICROPHONE, WELCOME_MICROPHONE_BUTTON, WELCOME_NEW_VERSION, WELCOME_TITLE,
@@ -112,6 +114,11 @@ fn behaviour_cases() -> Vec<Case> {
             an_opening_brings_the_welcome_to_the_front_of_the_settings,
         ),
         mac(
+            "accueil::a_section_update_never_brings_the_settings_to_the_front",
+            FOREGROUND,
+            a_section_update_never_brings_the_settings_to_the_front,
+        ),
+        mac(
             "accueil::an_update_never_brings_the_welcome_to_the_front",
             FOREGROUND,
             an_update_never_brings_the_welcome_to_the_front,
@@ -201,6 +208,8 @@ fn presses(inputs: &Receiver<WelcomeInput>) -> Vec<WelcomeInput> {
     inputs.try_iter().collect()
 }
 
+// @spec menu.proposer.accueil-double-clic
+// @spec menu.proposer.accueil-et-dictee-refusee
 fn two_openings_give_one_window_of_560_by_460_named_accueil(mtm: MainThreadMarker) {
     let (requests, _inputs) = WelcomeRequests::channel();
     let display = AppKitWelcomeDisplay::new(mtm, &french(), requests);
@@ -726,6 +735,7 @@ fn front_is_this_application() -> bool {
 }
 
 // @spec accueil.guider.premier-plan-a-l-ouverture
+// @spec menu.proposer.accueil-deja-ouvert
 // exception: unsafe_code — création d'une fenêtre ordinaire d'AppKit (init non sûr dans objc2), à la place des Réglages — revoir: 2027-03-01
 #[expect(unsafe_code, reason = "init de NSWindow par objc2")]
 fn an_opening_brings_the_welcome_to_the_front_of_the_settings(mtm: MainThreadMarker) {
@@ -773,6 +783,41 @@ fn an_opening_brings_the_welcome_to_the_front_of_the_settings(mtm: MainThreadMar
         assert_eq!(focused(&window), None, "{case} : aucun focus");
     }
     settings.orderOut(None);
+}
+
+// @spec reglages.montrer-les-autorisations.suivi-micro
+fn a_section_update_never_brings_the_settings_to_the_front(mtm: MainThreadMarker) {
+    let _application = accessory_application(mtm);
+    let rig = crate::reglages_faux::Rig::new(mtm, false);
+    let window = rig.open(mtm);
+    let refused = permissions_section(&MICROPHONE_REFUSED, AccessibilityHistory::NeverGranted);
+    window.show_permissions(&refused);
+    assert!(events_until(mtm, front_is_this_application));
+    another_application_in_front(mtm);
+
+    window.show_permissions(&permissions_section(
+        &ALL_GRANTED,
+        AccessibilityHistory::NeverGranted,
+    ));
+
+    let sentence = || {
+        find(
+            &window.contentView().expect("contenu"),
+            macos::accessibility_ids::SETTINGS_PERMISSION_MICROPHONE,
+        )
+        .is_some_and(|sentence| value(&sentence) == "Micro : accordée. Pour entendre votre voix.")
+    };
+    assert!(events_until(mtm, sentence));
+    events_during(mtm, 50, || false);
+    assert!(!front_is_this_application());
+    assert!(!NSApplication::sharedApplication(mtm).isActive());
+    assert!(!window.isKeyWindow());
+    assert!(
+        window
+            .firstResponder()
+            .is_none_or(|responder| { responder.downcast::<NSButton>().is_err() }),
+        "aucun bouton n'a pris le focus"
+    );
 }
 
 // @spec accueil.suivre.mise-a-jour-sans-premier-plan

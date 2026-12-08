@@ -11,7 +11,7 @@ Cette fiche est séparée de `accueil-et-reglages.md` (qui dépasse la quinzaine
 Réglages, Autorisation, Accueil, Suivi des autorisations, Nouvelle version, Message, Menu de l'icône, Langue de l'interface, Raccourci de dictée, Dictée.
 
 ## Couverture
-57 critères, 31 testés, 26 sans test.
+57 critères, 54 testés, 3 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. Les Réglages se lisent au niveau 4 par l'accessibilité (autorisations accordées, héritées du lanceur de tests : seul l'état « tout accordé » s'y observe), au niveau 3 par la fenêtre AppKit réelle avec une vue donnée par le test (tous les états, mesures de cadres), au niveau 2 par un faux d'interface. Les mesures en points (pt) sont celles du design validé (`doc/design/evaluation-reglages-autorisations.md`, calculées d'après le code) : elles se vérifient à 1 pt près sur le dessin réel au niveau 3, et le développeur les corrige dans ce document, avec l'accord du designer, si la mesure réelle les contredit. « Pseudo-traduction +30 % » : chaque texte de la langue testée allongé de 30 %, arrondi à l'entier supérieur.
 
@@ -68,14 +68,14 @@ Le système doit montrer, dans la section « Autorisations » des Réglages, l'�
 - Alors la forme de la pastille (coche ou point d'exclamation) et le texte de l'état (« Accordée » ou « Non accordée ») diffèrent d'un état à l'autre, indépendamment de la couleur
 - Et la présence d'un bouton distingue aussi l'état non accordé de l'état accordé
 - Niveau : 1 (domaine : vue de la section) et 2 (cas d'usage)
-- Test : ✅ crates/domain/tests/accueil/section.rs
+- Test : ✅ crates/domain/tests/accueil/section.rs, crates/macos/tests/presentation/autorisations_vue.rs
 
 ##### reglages.montrer-les-autorisations.nouvelle-version
 - Étant donné un fichier des réglages qui garde « déjà autorisé » et l'autorisation accessibilité non accordée
 - Quand l'utilisateur ouvre les Réglages
 - Alors le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. » s'affiche sous la ligne « Accessibilité », dans la zone de message de la section, et la ligne montre aussi l'état « Non accordée » et le bouton « Réglages d'accessibilité… »
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations, faux d'interface)
-- Test : ✅ crates/application/tests/accueil/section.rs
+- Test : ✅ crates/application/tests/accueil/section.rs, crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.montrer-les-autorisations.sans-nouvelle-version
 - Étant donné un fichier des réglages sans « déjà autorisé » (première installation) et l'autorisation accessibilité non accordée, puis, dans un second essai, un fichier avec « déjà autorisé » et l'autorisation accessibilité accordée
@@ -90,7 +90,7 @@ Le système doit montrer, dans la section « Autorisations » des Réglages, l'�
 - Alors la ligne « Accès au micro » montre dès l'ouverture la pastille « accordée », l'état « Accordée » et aucun bouton : l'état montré est celui du moment, jamais celui de la fermeture précédente
 - Et le port d'affichage n'a reçu aucune demande d'ouverture des Réglages entre l'accord et l'ouverture
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, faux d'interface, horloge de test)
-- Test : ✅ crates/application/tests/accueil/section.rs
+- Test : ✅ crates/application/tests/accueil/section.rs, crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.montrer-les-autorisations.suivi-micro
 - Étant donné les Réglages ouverts, l'autorisation micro refusée et l'autorisation accessibilité accordée
@@ -98,7 +98,7 @@ Le système doit montrer, dans la section « Autorisations » des Réglages, l'�
 - Alors en 2 s au plus la ligne « Accès au micro » passe à la pastille « accordée » et à l'état « Accordée », et son bouton « Réglages du micro… » disparaît, sans relancer l'application et sans fermer ni rouvrir les Réglages
 - Et la fenêtre des Réglages ne passe pas au premier plan et ne prend pas le focus du fait de la mise à jour
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, faux d'interface, horloge de test) et 3 (adaptateur : fenêtre AppKit, une mise à jour ne rend pas MALOREAN_VOX active)
-- Test : ✅ crates/application/tests/accueil/section.rs
+- Test : ✅ crates/application/tests/accueil/section.rs, crates/macos/tests/appkit/accueil.rs
 
 ##### reglages.montrer-les-autorisations.suivi-accessibilite
 - Étant donné les Réglages ouverts, l'autorisation micro accordée, l'autorisation accessibilité non accordée et le message de nouvelle version affiché
@@ -179,7 +179,7 @@ Quand l'utilisateur choisit le bouton d'une ligne de la section « Autorisations
 - Quand le bouton est actionné
 - Alors la fenêtre « Réglages » est toujours la seule fenêtre de MALOREAN_VOX visible, aucune fenêtre « Accueil » n'existe, et la fenêtre « Réglages » est toujours la fenêtre principale
 - Niveau : 3 (adaptateur : fenêtre AppKit, fausses dépendances) et 2 (cas d'usage : le port d'affichage ne reçoit aucune demande de fenêtre)
-- Test : ✅ crates/application/tests/accueil/section.rs
+- Test : ✅ crates/application/tests/accueil/section.rs, crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.agir-sur-une-autorisation.double-clic
 - Étant donné les Réglages ouverts, l'autorisation micro refusée et l'autorisation accessibilité non accordée
@@ -256,7 +256,7 @@ Quand l'utilisateur choisit le bouton d'une ligne de la section « Autorisations
 - Quand la fenêtre reçoit les frappes simulées de l'écriture (marquées comme telles) Espace, puis Retour, puis « a »
 - Alors le bouton n'est pas actionné : aucune demande d'accès au micro et aucune page des Réglages système n'est demandée, et aucun réglage ne change
 - Niveau : 3 (adaptateur : fenêtre AppKit, frappes marquées)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.agir-sur-une-autorisation.au-clavier
 - Étant donné la fenêtre AppKit des Réglages au premier plan avec une vue qui montre le bouton « Réglages d'accessibilité… », sans focus
@@ -264,7 +264,7 @@ Quand l'utilisateur choisit le bouton d'une ligne de la section « Autorisations
 - Alors la page « Confidentialité et sécurité › Accessibilité » est demandée une fois, aucune fenêtre ne s'ouvre et aucun réglage ne change
 - Et ce résultat est le même que le réglage « Navigation au clavier » de macOS soit activé ou non : Tab atteint le bouton dans les deux cas, et la même vérification est faite pour « Autoriser le micro » et « Réglages du micro… »
 - Niveau : 3 (adaptateur : fenêtre AppKit, événements simulés, réglage « Navigation au clavier » activé puis désactivé)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.agir-sur-une-autorisation.reglages-fermes-avant-la-reponse
 - Étant donné les Réglages ouverts, l'autorisation micro jamais demandée et un faux service des autorisations qui répond « refusée » quand le test le décide
@@ -292,14 +292,14 @@ Le système doit rendre la section « Autorisations » utilisable avec VoiceOver
 - Quand la fenêtre est lue par l'accessibilité
 - Alors les éléments texte de la section sont « Micro : non accordée. Pour entendre votre voix. » et « Accessibilité : non accordée. Pour écrire le texte et reconnaître le raccourci de dictée dans les autres applications. »
 - Niveau : 3 (adaptateur : fenêtre AppKit lue par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs, crates/macos/tests/presentation/autorisations_vue.rs
 
 ##### reglages.autorisations-accessibles.noms-des-boutons
 - Étant donné la fenêtre AppKit des Réglages avec une vue qui montre les deux boutons « Autoriser le micro » et « Réglages d'accessibilité… », puis une vue avec « Réglages du micro… »
 - Quand la fenêtre est lue par l'accessibilité
 - Alors le nom accessible de chaque bouton est son libellé visible, et chaque nom est unique dans la fenêtre
 - Niveau : 3 (adaptateur : fenêtre AppKit lue par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs, crates/macos/tests/presentation/autorisations_vue.rs
 
 ##### reglages.autorisations-accessibles.ordre-de-lecture-et-de-tabulation
 - Étant donné la fenêtre AppKit des Réglages avec une vue qui montre les deux boutons de la section, puis une vue qui n'en montre aucun
@@ -307,28 +307,28 @@ Le système doit rendre la section « Autorisations » utilisable avec VoiceOver
 - Alors l'ordre est celui des contrôles des Réglages, puis (à la place de l'ancien bouton « Ouvrir l'accueil ») le bouton de la ligne micro, puis le bouton de la ligne accessibilité, chacun seulement s'il est visible
 - Et avec une vue sans bouton, Tab après « Lancer à l'ouverture de session » ne s'arrête sur aucun élément de la section
 - Niveau : 3 (adaptateur : fenêtre AppKit, événements simulés) et 4 (bout en bout : aucun arrêt de tabulation dans la section quand tout est accordé)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.autorisations-accessibles.bouton-masque-hors-de-l-arbre
 - Étant donné la fenêtre AppKit des Réglages qui montre le bouton « Réglages d'accessibilité… », puis une mise à jour de la vue qui le retire
 - Quand la fenêtre est lue par l'accessibilité et parcourue avec Tab
 - Alors le bouton retiré n'est ni dans l'arbre d'accessibilité ni dans la boucle de tabulation
 - Niveau : 3 (adaptateur : fenêtre AppKit)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.autorisations-accessibles.sans-bouton-par-defaut
 - Étant donné les Réglages ouverts avec une vue qui montre un bouton d'autorisation
 - Quand la fenêtre est ouverte, puis l'utilisateur presse Retour sans avoir déplacé le focus
 - Alors aucun bouton de la section n'est le bouton par défaut et aucun bouton de la section n'a le focus à l'ouverture : aucune demande d'accès au micro et aucune page des Réglages système n'est demandée
 - Niveau : 3 (adaptateur : fenêtre AppKit, événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.autorisations-accessibles.focus-apres-mise-a-jour
 - Étant donné la fenêtre AppKit des Réglages avec les deux boutons de la section visibles, le focus sur le bouton de la ligne micro, un cas par essai : le micro est accordé et l'accessibilité reste non accordée ; puis les deux sont accordées ; puis, le focus sur le bouton de la ligne accessibilité, une mise à jour qui ne retire que le bouton du micro
 - Quand la vue est mise à jour
 - Alors dans le premier essai le focus passe au bouton de la ligne accessibilité ; dans le deuxième il ne reste sur aucun bouton retiré (aucun élément de la section n'a le focus) ; dans le troisième il reste sur le bouton de la ligne accessibilité
 - Niveau : 3 (adaptateur : fenêtre AppKit)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs, crates/macos/tests/presentation/autorisations_vue.rs
 
 ##### reglages.autorisations-accessibles.annonces
 - Étant donné les Réglages visibles, l'autorisation micro non accordée
@@ -336,14 +336,14 @@ Le système doit rendre la section « Autorisations » utilisable avec VoiceOver
 - Alors une seule annonce VoiceOver est demandée : « Micro : accordée. Pour entendre votre voix. » ; aucune annonce n'est faite à l'ouverture des Réglages, ni Réglages fermés
 - Et quand l'accueil et les Réglages sont tous deux visibles, chaque changement d'état est annoncé une seule fois, pas une fois par fenêtre
 - Niveau : 3 (adaptateur : fenêtres des Réglages et de l'accueil, visibilité des fenêtres, annonces VoiceOver notées) pour « une seule annonce, pas une par fenêtre » ; 2 (cas d'usage, faux d'interface) pour « aucune annonce à l'ouverture des Réglages »
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/presentation/autorisations_vue.rs
 
 ##### reglages.autorisations-accessibles.pastilles-masquees
 - Étant donné la fenêtre AppKit des Réglages
 - Quand la fenêtre est lue par l'accessibilité
 - Alors les pastilles ne sont pas des éléments séparés de l'arbre d'accessibilité : l'état n'est dit que par la phrase de la ligne
 - Niveau : 3 (adaptateur : fenêtre AppKit lue par l'accessibilité)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
 
 ### reglages.parler-les-autorisations
 Le système doit écrire la section « Autorisations » dans la langue de l'interface, avec des textes qui tiennent dans leur place même allongés de 30 %.
@@ -366,7 +366,7 @@ Le système doit écrire la section « Autorisations » dans la langue de l'inte
 - Et les trois boutons ont trois textes différents, les deux boutons qui ouvrent une page des Réglages système finissent par des points de suspension (`…`, un seul caractère) et « Autoriser le micro » n'en a pas
 - Et les phrases d'état lues par l'accessibilité sont exactement celles de l'accueil dans la même langue (`accueil.guider.etats`)
 - Niveau : 1 (catalogues des textes)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/presentation/autorisations.rs
 
 ##### reglages.parler-les-autorisations.place
 - Étant donné chacune des six langues de l'interface
@@ -374,7 +374,7 @@ Le système doit écrire la section « Autorisations » dans la langue de l'inte
 - Alors chaque nom de ligne compte 18 caractères au plus (« Acesso a microfone » : 18), chaque état, y compris les deux états propres à la ligne accessibilité (« Non consentita » : 14), 14 au plus, chaque bouton 28 au plus, et aucun n'a d'espace au début ni à la fin
 - Et avec la pseudo-traduction +30 %, un nom de ligne tient sur une ligne dans 164 pt (13 pt, 6,8 pt par caractère au plus), un état tient sur une ligne dans 164 pt (11 pt, 5,5 pt par caractère au plus) et un bouton tient dans 292 pt avec ses 24 pt de marges
 - Niveau : 1 (catalogues des textes, calcul de place) et 3 (adaptateur : fenêtre AppKit, mesure réelle de `reglages.mettre-en-page.boutons-qui-tiennent`)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs, crates/macos/tests/presentation/autorisations.rs
 
 ##### reglages.parler-les-autorisations.anciens-textes-retires
 - Étant donné chacune des six langues de l'interface
@@ -401,7 +401,7 @@ Le système doit disposer la fenêtre des Réglages sans espace réservé inutil
 - Alors le contenu de la fenêtre mesure 560 × 580 pt dans tous les cas (608 pt de haut avec la barre de titre), et sa taille ne change pas d'un état à l'autre
 - Et la fenêtre entière tient dans 616 pt de haut (zone utile du plus petit écran visé) et dans la largeur de l'écran
 - Niveau : 3 (adaptateur : fenêtre AppKit, cadres mesurés)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.mettre-en-page.zones-de-message-au-repos
 - Étant donné la fenêtre AppKit des Réglages sans aucun message, dans les six langues
@@ -410,7 +410,7 @@ Le système doit disposer la fenêtre des Réglages sans espace réservé inutil
 - Et seules deux zones font 30 pt de haut (deux lignes) : celle sous « Lancer à l'ouverture de session » et celle sous la ligne « Accessibilité » de la section « Autorisations »
 - Et aucune autre zone de message n'est plus haute
 - Niveau : 3 (adaptateur : fenêtre AppKit, cadres mesurés)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.mettre-en-page.message-sur-une-ligne
 - Étant donné la fenêtre AppKit des Réglages dans chacune des six langues en pseudo-traduction +30 %, et un cas par message : chacun des quatre messages du raccourci (dont, en allemand, « Dieser Kurzbefehl würde Text eingeben: ⌘ oder ⌃ hinzufügen. »), « Impossible d'enregistrer les réglages. » sous chacun des quatre contrôles (Raccourci, Langue de dictée, Micro, bips), et le message du micro
@@ -418,14 +418,14 @@ Le système doit disposer la fenêtre des Réglages sans espace réservé inutil
 - Alors le message tient sur une ligne dans les 472 pt de texte de la zone (488 pt moins le pictogramme de 12 pt et son écart de 4 pt), sans être tronqué ni passer sur deux lignes
 - Et les messages de la zone sous « Lancer à l'ouverture de session » (les deux messages d'échec) et de la zone sous la ligne « Accessibilité » (le message de nouvelle version) tiennent sur deux lignes au plus, sans être tronqués
 - Niveau : 3 (adaptateur : fenêtre AppKit, texte mesuré)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.mettre-en-page.message-ne-deplace-rien
 - Étant donné la fenêtre AppKit des Réglages sans message, le cadre de chaque élément et la taille de la fenêtre relevés, un cas par zone de message (six zones : quatre contrôles, « Lancer à l'ouverture de session », ligne « Accessibilité »)
 - Quand un message s'affiche dans la zone, puis est retiré
 - Alors le cadre de chaque autre élément et la taille de la fenêtre sont identiques, au point près, avant, pendant et après le message
 - Niveau : 3 (adaptateur : fenêtre AppKit, cadres mesurés)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.mettre-en-page.proximite
 - Étant donné la fenêtre AppKit des Réglages sans message
@@ -433,21 +433,21 @@ Le système doit disposer la fenêtre des Réglages sans espace réservé inutil
 - Alors l'écart entre deux contrôles voisins d'un même groupe est de 22 pt (contrôle de 24 pt, 2 pt, zone de 16 pt, 4 pt), l'écart entre deux boîtes de groupes voisins est de 16 pt, et l'écart visible entre le dernier contrôle d'un groupe et le premier du suivant (8 pt de marge, 16 pt, 8 pt de marge) est de 32 pt
 - Et l'écart visible entre deux groupes est supérieur à tout écart à l'intérieur d'un groupe
 - Niveau : 3 (adaptateur : fenêtre AppKit, cadres mesurés)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.mettre-en-page.retablir-pres-du-controle
 - Étant donné la fenêtre AppKit des Réglages sans message
 - Quand les cadres du contrôle « Raccourci » et du bouton « Rétablir le raccourci par défaut » sont mesurés
 - Alors le bouton est à 22 pt sous le bord bas du contrôle, aligné à droite sur le bord droit du contenu du groupe
 - Niveau : 3 (adaptateur : fenêtre AppKit, cadres mesurés)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.mettre-en-page.grille-inchangee
 - Étant donné la fenêtre AppKit des Réglages
 - Quand les cadres des groupes et de leurs libellés sont mesurés
 - Alors les marges de la fenêtre sont de 20 pt, les groupes mesurent 520 pt de large, la colonne des libellés 180 pt et celle des contrôles 296 pt, et l'ordre des groupes est : « Raccourci », « Langue et micro », « Sons et démarrage », « Autorisations »
 - Niveau : 3 (adaptateur : fenêtre AppKit, cadres mesurés)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.mettre-en-page.section-autorisations
 - Étant donné la fenêtre AppKit des Réglages avec la vue la plus chargée (micro jamais demandé, accessibilité non accordée, message de nouvelle version)
@@ -457,7 +457,7 @@ Le système doit disposer la fenêtre des Réglages sans espace réservé inutil
 - Et chaque bouton mesure 24 pt de haut au moins, est centré verticalement dans sa ligne, mesure la largeur de son libellé et est aligné à droite sur le même bord que « Rétablir le raccourci par défaut »
 - Et la zone de message mesure 488 pt de large et 30 pt de haut, sous la ligne « Accessibilité »
 - Niveau : 3 (adaptateur : fenêtre AppKit, cadres mesurés)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.mettre-en-page.boutons-qui-tiennent
 - Étant donné la fenêtre AppKit des Réglages dans chacune des six langues en pseudo-traduction +30 %, avec la vue qui montre les deux boutons et le message de nouvelle version
@@ -466,21 +466,21 @@ Le système doit disposer la fenêtre des Réglages sans espace réservé inutil
 - Et chaque bouton tient dans les 292 pt à droite du nom, sans être tronqué, sans recouvrir le nom ni la pastille, et reste dans la fenêtre
 - Et le message de nouvelle version tient sur deux lignes au plus
 - Niveau : 3 (adaptateur : fenêtre AppKit, texte mesuré)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.mettre-en-page.changement-d-etat-sans-saut
 - Étant donné la fenêtre AppKit des Réglages avec les deux boutons visibles
 - Quand la vue passe à « tout accordé » (les deux boutons et le message disparaissent), puis revient
 - Alors la taille de la fenêtre et les cadres de tous les éléments hors des deux lignes de la section ne changent pas, et la hauteur des deux lignes reste de 40 pt
 - Niveau : 3 (adaptateur : fenêtre AppKit, cadres mesurés)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
 
 ##### reglages.mettre-en-page.apparences
 - Étant donné la fenêtre AppKit des Réglages, un cas par apparence : claire, sombre
 - Quand la section « Autorisations » est montrée dans l'état le plus chargé
 - Alors les textes de la section sont en couleur de texte principal du système, les pastilles en vert et en orange du système, le trait entre les lignes en couleur de séparation du système, et le bouton est un bouton poussoir standard
 - Niveau : 3 (adaptateur : fenêtre AppKit, jetons de couleur lus)
-- Test : ❌ aucun
+- Test : ✅ crates/macos/tests/appkit/reglages_autorisations.rs
 
 ## Critères de succès
 - Un utilisateur qui a refusé l'autorisation micro la réactive depuis les Réglages en un clic, sans quitter la fenêtre ni ouvrir de seconde fenêtre.

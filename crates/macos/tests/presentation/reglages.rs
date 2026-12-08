@@ -250,7 +250,7 @@ fn the_14_settings_identifiers_are_those_of_the_interface_plan() {
         .iter()
         .filter(|id| id.starts_with("vox.reglages"))
         .count();
-    assert_eq!(settings, 13, "identifiants des Réglages dans ALL");
+    assert_eq!(settings, 18, "identifiants des Réglages dans ALL");
 }
 
 #[test]
@@ -447,17 +447,17 @@ fn each_message_zone_has_its_identifier_and_reserved_lines() {
         (
             MessageZone::Shortcut,
             accessibility_ids::SETTINGS_SHORTCUT_MESSAGE,
-            2,
+            1,
         ),
         (
             MessageZone::Language,
             accessibility_ids::SETTINGS_LANGUAGE_MESSAGE,
-            2,
+            1,
         ),
         (
             MessageZone::Microphone,
             accessibility_ids::SETTINGS_MICROPHONE_MESSAGE,
-            2,
+            1,
         ),
         (
             MessageZone::Beeps,
@@ -467,6 +467,11 @@ fn each_message_zone_has_its_identifier_and_reserved_lines() {
         (
             MessageZone::LaunchAtLogin,
             accessibility_ids::SETTINGS_LAUNCH_AT_LOGIN_MESSAGE,
+            2,
+        ),
+        (
+            MessageZone::Accessibility,
+            accessibility_ids::SETTINGS_PERMISSION_ACCESSIBILITY_MESSAGE,
             2,
         ),
     ];

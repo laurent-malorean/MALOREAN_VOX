@@ -4,11 +4,13 @@
 //! d'usage, jamais retrié ici.
 
 use crate::accessibility_ids;
+use crate::permission_presentation::ButtonRow;
 use crate::texts::{Phrase, TapSide, TextKey, Texts};
 use application::ports::{LaunchAtLoginNotice, SettingsControl, ShortcutNotice};
 use domain::keyboard::{Modifier, Modifiers, NamedKey, Side};
 use domain::settings::MicrophoneLabel;
 use domain::shortcut::{CombinationKey, DictationShortcut, ShortcutRefusal};
+use domain::welcome::{RowState, WelcomeButton};
 
 /// Les modificateurs dans l'ordre d'Apple (menus, Clavier › Raccourcis) : ⌃⌥⇧⌘.
 const APPLE_ORDER: [Modifier; 4] = [
@@ -107,16 +109,19 @@ pub enum MessageZone {
     Beeps,
     /// Sous la case « Lancer à l'ouverture de session ».
     LaunchAtLogin,
+    /// Sous la ligne « Accessibilité » de la section « Autorisations ».
+    Accessibility,
 }
 
 impl MessageZone {
-    /// Les cinq zones, dans l'ordre de la fenêtre.
-    pub const ALL: [Self; 5] = [
+    /// Les six zones, dans l'ordre de la fenêtre.
+    pub const ALL: [Self; 6] = [
         Self::Shortcut,
         Self::Language,
         Self::Microphone,
         Self::Beeps,
         Self::LaunchAtLogin,
+        Self::Accessibility,
     ];
 
     /// L'identifiant d'accessibilité de la zone.
@@ -128,6 +133,7 @@ impl MessageZone {
             Self::Microphone => accessibility_ids::SETTINGS_MICROPHONE_MESSAGE,
             Self::Beeps => accessibility_ids::SETTINGS_BEEPS_MESSAGE,
             Self::LaunchAtLogin => accessibility_ids::SETTINGS_LAUNCH_AT_LOGIN_MESSAGE,
+            Self::Accessibility => accessibility_ids::SETTINGS_PERMISSION_ACCESSIBILITY_MESSAGE,
         }
     }
 
@@ -135,8 +141,8 @@ impl MessageZone {
     #[must_use]
     pub const fn lines(self) -> usize {
         match self {
-            Self::Beeps => 1,
-            Self::Shortcut | Self::Language | Self::Microphone | Self::LaunchAtLogin => 2,
+            Self::Shortcut | Self::Language | Self::Microphone | Self::Beeps => 1,
+            Self::LaunchAtLogin | Self::Accessibility => 2,
         }
     }
 
@@ -155,6 +161,39 @@ pub const fn message_zone(control: SettingsControl) -> MessageZone {
         SettingsControl::Language => MessageZone::Language,
         SettingsControl::Microphone => MessageZone::Microphone,
         SettingsControl::Beeps => MessageZone::Beeps,
+    }
+}
+
+/// Le nom d'une ligne de la section « Autorisations » (nom accessible du badge et de la ligne).
+#[must_use]
+pub const fn row_name_text(row: ButtonRow) -> TextKey {
+    match row {
+        ButtonRow::Microphone => TextKey::SettingsMicrophoneAccess,
+        ButtonRow::Accessibility => TextKey::SettingsAccessibility,
+    }
+}
+
+/// Le texte d'état d'une ligne de la section « Autorisations » : l'accord de genre suit la ligne.
+#[must_use]
+pub const fn state_text(row: ButtonRow, state: RowState) -> TextKey {
+    match (row, state) {
+        (ButtonRow::Microphone, RowState::Granted) => TextKey::SettingsStateGranted,
+        (ButtonRow::Microphone, RowState::NotGranted) => TextKey::SettingsStateNotGranted,
+        (ButtonRow::Accessibility, RowState::Granted) => TextKey::SettingsAccessibilityStateGranted,
+        (ButtonRow::Accessibility, RowState::NotGranted) => {
+            TextKey::SettingsAccessibilityStateNotGranted
+        }
+    }
+}
+
+/// Le texte d'un bouton de la section « Autorisations » : « Autoriser le micro » est celui de l'accueil, les deux
+/// autres sont plus courts que ceux de l'accueil.
+#[must_use]
+pub const fn settings_button_text(button: WelcomeButton) -> TextKey {
+    match button {
+        WelcomeButton::AskMicrophone => TextKey::WelcomeAllowMicrophone,
+        WelcomeButton::OpenMicrophoneSettings => TextKey::SettingsMicrophoneSettings,
+        WelcomeButton::OpenAccessibilitySettings => TextKey::SettingsAccessibilitySettings,
     }
 }
 

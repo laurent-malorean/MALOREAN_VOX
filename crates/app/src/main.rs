@@ -17,7 +17,7 @@ use application::launch_at_login::{LaunchAtLoginRequests, SwitchLaunchAtLogin};
 use application::shortcut_requests::ShortcutRequests;
 use application::watch_shortcut::{ShortcutChoice, WatchShortcut};
 use application::welcome::{Welcome, WelcomePorts};
-use application::welcome_requests::{WelcomeFeedback, WelcomeRequests};
+use application::welcome_requests::WelcomeRequests;
 use infrastructure::engine::swift_languages::SwiftLanguageCatalog;
 use infrastructure::engine::swift_microphones::SwiftMicrophoneCatalog;
 use infrastructure::engine::swift_transcriber::SwiftTranscriber;
@@ -148,7 +148,7 @@ fn settings(
     mtm: MainThreadMarker,
     texts: Texts,
     display: &AppKitSettingsDisplay,
-    welcome: WelcomeFeedback,
+    welcome: &WelcomeRequests,
 ) -> (Arc<AdjustSettings>, ShortcutChoice) {
     let (shortcut_requests, shortcut_inputs) = ShortcutRequests::channel();
     let (launch_at_login, launch_at_login_queue) = LaunchAtLoginRequests::channel();
@@ -161,7 +161,7 @@ fn settings(
             system_shortcuts: Box::new(SwiftSystemShortcutCatalog::vox_clavier()),
             display: Box::new(display.clone()),
             launch_at_login: launch_at_login.clone(),
-            welcome,
+            welcome: welcome.feedback(),
         },
         preferred_languages(),
     );
@@ -172,6 +172,7 @@ fn settings(
             settings: Arc::clone(&settings),
             shortcut: shortcut_requests.clone(),
             launch_at_login: launch_at_login.clone(),
+            welcome: welcome.clone(),
         },
     );
     let switch_launch_at_login = SwitchLaunchAtLogin::new(
@@ -209,8 +210,7 @@ fn main() -> Result<(), Startup> {
         welcome_requests.clone(),
     );
     let keyboard = SwiftKeyboard::vox_clavier();
-    let (settings, shortcut_choice) =
-        settings(mtm, texts, &settings_display, welcome_requests.feedback());
+    let (settings, shortcut_choice) = settings(mtm, texts, &settings_display, &welcome_requests);
     let ports = DictationPorts {
         transcriber: Box::new(transcriber()),
         writer: Box::new(keyboard.text_writer()),

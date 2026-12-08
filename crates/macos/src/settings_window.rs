@@ -1,6 +1,7 @@
 //! `SettingsWindow` : la fenêtre « Réglages », sous-classe de `NSWindow`. Une seule instance, créée à la première
 //! ouverture et cachée à la fermeture ; contenu fixe de 560 × 580 pt, ni redimensionnable ni réductible ; quatre
-//! groupes et cinq zones de message toujours réservées (doc/changes/reglages/ui-plan.md, « Taille et place »).
+//! groupes (le dernier : la section « Autorisations ») et six zones de message toujours réservées
+//! (doc/changes/reglages-autorisations/ui-plan.md, « Taille et place »).
 //!
 //! Elle ne décide de rien : chaque contrôle poste le choix tel quel (`AdjustSettings`, `ShortcutRequests`,
 //! `LaunchAtLoginRequests`) et la fenêtre montre ce que lui renvoient les cas d'usage par `AppKitSettingsDisplay`.
@@ -14,35 +15,42 @@ use crate::accessibility_ids;
 use crate::key_events::{is_from_dictation, key_flags};
 use crate::listening_panel::announce;
 use crate::main_thread::post;
+use crate::permission_presentation::{
+    BadgeTint, ButtonRow, FocusChange, badge_look, focus_after_show, section_announcements,
+    sentence_text,
+};
 use crate::settings_presentation::{
     MessageZone, StandardKeyAction, launch_at_login_notice_text, message_zone, microphone_label,
-    shortcut_notice_text, standard_key_action,
+    row_name_text, settings_button_text, shortcut_notice_text, standard_key_action, state_text,
 };
 use crate::shortcut_control::{self, ShortcutControl};
 use crate::texts::{TextKey, Texts};
+use crate::welcome_window::notify;
 use application::adjust_settings::AdjustSettings;
 use application::launch_at_login::LaunchAtLoginRequests;
 use application::ports::{
     LaunchAtLoginView, SettingsControl, SettingsView, ShortcutControlState, ShortcutControlView,
 };
 use application::shortcut_requests::ShortcutRequests;
+use application::welcome_requests::WelcomeRequests;
 use dispatch2::MainThreadBound;
 use domain::settings::{
     Beeps, LaunchAtLogin, MicrophoneChoice, MicrophoneOptions, TranscribableLanguage,
 };
-use domain::welcome::PermissionsSection;
+use domain::welcome::{NewVersionNotice, PermissionsSection};
 use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, NSObjectProtocol, Sel};
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, Message, define_class, msg_send, sel};
 use objc2_app_kit::{
-    NSAccessibility, NSApplication, NSApplicationDidResignActiveNotification, NSBackingStoreType,
-    NSBox, NSBoxType, NSButton, NSColor, NSControlStateValueOff, NSControlStateValueOn, NSEvent,
-    NSEventType, NSFont, NSImage, NSImageView, NSLineBreakMode, NSMenu, NSMenuDelegate, NSMenuItem,
-    NSPopUpButton, NSResponder, NSTextField, NSTextView, NSTitlePosition, NSView, NSWindow,
-    NSWindowStyleMask,
+    NSAccessibility, NSAccessibilityTitleChangedNotification,
+    NSAccessibilityValueChangedNotification, NSApplication,
+    NSApplicationDidResignActiveNotification, NSBackingStoreType, NSBezelStyle, NSBox, NSBoxType,
+    NSButton, NSColor, NSControlStateValueOff, NSControlStateValueOn, NSEvent, NSEventType, NSFont,
+    NSImage, NSImageView, NSLineBreakMode, NSMenu, NSMenuDelegate, NSMenuItem, NSPopUpButton,
+    NSResponder, NSTextField, NSTextView, NSTitlePosition, NSView, NSWindow, NSWindowStyleMask,
 };
 use objc2_foundation::{NSNotification, NSNotificationCenter, NSPoint, NSRect, NSSize, NSString};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::sync::Arc;
 use std::thread;
 
@@ -69,8 +77,43 @@ const LABEL_WIDTH: f64 = 180.0;
 const CONTROL_X: f64 = INNER_X + LABEL_WIDTH + 12.0;
 /// Hauteur d'un contrôle standard.
 const CONTROL_HEIGHT: f64 = 24.0;
-/// Retrait d'un message de case : le bord gauche du libellé de la case.
-const CHECKBOX_INDENT: f64 = 22.0;
+/// Écart sous un contrôle avant sa zone de message.
+const ZONE_GAP: f64 = 2.0;
+/// Hauteur d'une zone de message d'une ligne, et de deux lignes.
+const ZONE_ONE_LINE: f64 = 16.0;
+const ZONE_TWO_LINES: f64 = 30.0;
+/// Pas entre deux contrôles d'un groupe : contrôle, écart, zone d'une ligne, 4 pt.
+const STEP: f64 = CONTROL_HEIGHT + ZONE_GAP + ZONE_ONE_LINE + 4.0;
+/// Marge haute d'un groupe avant son premier contrôle.
+const GROUP_TOP_MARGIN: f64 = 8.0;
+/// Écart entre deux groupes.
+const GROUP_GAP: f64 = 16.0;
+/// Hauteur des quatre groupes : « Raccourci », « Langue et micro », « Sons et démarrage », « Autorisations ».
+const GROUP_HEIGHTS: [f64; 4] = [86.0, 172.0, 116.0, 117.0];
+/// Haut de chaque groupe, depuis le haut du contenu : marge, puis chaque groupe et l'écart qui le suit.
+const GROUP_TOPS: [f64; 4] = group_tops();
+const fn group_tops() -> [f64; 4] {
+    let mut tops = [MARGIN; 4];
+    let mut index = 1;
+    while index < 4 {
+        tops[index] = tops[index - 1] + GROUP_HEIGHTS[index - 1] + GROUP_GAP;
+        index += 1;
+    }
+    tops
+}
+/// Hauteur d'une ligne d'autorisation, et trait d'un pixel entre les deux.
+const ROW_HEIGHT: f64 = 40.0;
+const SEPARATOR_HEIGHT: f64 = 1.0;
+/// Pastille d'état : côté, et distance de son bord gauche à celui du nom.
+const BADGE_SIDE: f64 = 16.0;
+const NAME_OFFSET: f64 = 20.0;
+/// Colonne du nom et de l'état d'une ligne d'autorisation.
+const NAME_WIDTH: f64 = 164.0;
+/// Les groupes, les marges et l'écart tiennent dans la fenêtre : 579 pt dans 580 pt.
+const _: () = assert!(
+    GROUP_TOPS[3] + GROUP_HEIGHTS[3] + MARGIN <= CONTENT_HEIGHT,
+    "les groupes dépassent la fenêtre"
+);
 /// Hauteur d'une ligne de texte de 13 pt, et d'une ligne de 11 pt.
 const LINE_13: f64 = 16.0;
 const LINE_11: f64 = 14.0;
@@ -87,6 +130,19 @@ pub struct SettingsInputs {
     pub shortcut: ShortcutRequests,
     /// La file du lancement à l'ouverture de session.
     pub launch_at_login: LaunchAtLoginRequests,
+    /// La file de l'accueil, où les boutons de la section « Autorisations » postent leur clic.
+    pub welcome: WelcomeRequests,
+}
+
+/// Une ligne de la section « Autorisations » : pastille, nom, état écrit, bouton, et la phrase de la ligne, seul élément
+/// lu par l'accessibilité (invisible : texte transparent sur le nom et l'état, qu'elle remplace pour VoiceOver).
+#[derive(Debug)]
+struct PermissionRowViews {
+    badge: Retained<NSImageView>,
+    sentence: Retained<NSTextField>,
+    name: Retained<NSTextField>,
+    state: Retained<NSTextField>,
+    button: Retained<NSButton>,
 }
 
 /// Une zone de message : pictogramme et texte, cachés quand elle est vide.
@@ -105,8 +161,8 @@ enum Place<'a> {
     Full(&'a NSView, f64),
     /// Aligné à droite de la largeur utile, à sa largeur naturelle : haut.
     Right(&'a NSView, f64),
-    /// Une zone de message : bord gauche, haut, largeur.
-    Zone(MessageZone, f64, f64, f64),
+    /// Une zone de message, sur toute la largeur utile du groupe : haut.
+    Zone(MessageZone, f64),
 }
 
 /// Les vues de la fenêtre.
@@ -122,6 +178,8 @@ struct Controls {
     beeps: Retained<NSButton>,
     launch_at_login: Retained<NSButton>,
     zones: Vec<Zone>,
+    microphone_permission: PermissionRowViews,
+    accessibility_permission: PermissionRowViews,
 }
 
 /// Ce que garde la fenêtre.
@@ -134,6 +192,8 @@ pub struct SettingsWindowIvars {
     languages: RefCell<Vec<TranscribableLanguage>>,
     /// Le choix de chaque élément du menu local « Micro » (aucun pour le séparateur).
     microphones: RefCell<Vec<Option<MicrophoneChoice>>>,
+    /// La dernière section « Autorisations » montrée, fenêtre visible ou non.
+    section: Cell<Option<PermissionsSection>>,
 }
 
 define_class!(
@@ -200,6 +260,16 @@ define_class!(
             self.show_microphone_tooltip();
         }
 
+        #[unsafe(method(pressMicrophonePermission:))]
+        fn press_microphone_permission(&self, _sender: Option<&AnyObject>) {
+            self.pressed(ButtonRow::Microphone);
+        }
+
+        #[unsafe(method(pressAccessibilityPermission:))]
+        fn press_accessibility_permission(&self, _sender: Option<&AnyObject>) {
+            self.pressed(ButtonRow::Accessibility);
+        }
+
         #[unsafe(method(switchBeeps:))]
         fn switch_beeps(&self, _sender: Option<&AnyObject>) {
             let ivars = self.ivars();
@@ -256,6 +326,7 @@ impl SettingsWindow {
             controls,
             languages: RefCell::new(Vec::new()),
             microphones: RefCell::new(Vec::new()),
+            section: Cell::new(None),
         });
         let frame = NSRect::new(
             NSPoint::new(0.0, 0.0),
@@ -338,8 +409,55 @@ impl SettingsWindow {
         );
     }
 
-    /// Montre la section « Autorisations ».
-    pub fn show_permissions(&self, _section: &PermissionsSection) {}
+    /// Montre la section « Autorisations » : état, bouton et phrase de chaque ligne, message de nouvelle version. Fenêtre
+    /// visible : un bouton masqué passe le focus à l'autre bouton visible, sinon à la fenêtre ; le titre d'un bouton qui
+    /// change est signalé ; une ligne dont l'état change est annoncée, sauf si l'accueil, visible, l'annonce déjà.
+    /// N'active pas l'application et ne ramène pas la fenêtre devant.
+    pub fn show_permissions(&self, section: &PermissionsSection) {
+        let ivars = self.ivars();
+        let visible = self.isVisible();
+        let previous = ivars.section.get();
+        if visible {
+            match focus_after_show(self.focused_row(), section) {
+                FocusChange::Keep => {}
+                FocusChange::Move(row) => {
+                    self.makeFirstResponder(Some(&self.permission_row(row).button));
+                }
+                FocusChange::Clear => {
+                    self.makeFirstResponder(None);
+                }
+            }
+        }
+        let titles = ButtonRow::ALL.map(|row| self.permission_row(row).button.title().to_string());
+        for row in ButtonRow::ALL {
+            self.show_permission_row(row, section);
+        }
+        self.show_zone(
+            MessageZone::Accessibility,
+            (section.new_version == NewVersionNotice::Shown).then_some(TextKey::WelcomeNewVersion),
+        );
+        ivars.section.set(Some(*section));
+        self.link_key_views();
+        if !visible {
+            return;
+        }
+        for (row, title) in ButtonRow::ALL.into_iter().zip(titles) {
+            let button = &self.permission_row(row).button;
+            if !button.isHidden() && button.title().to_string() != title {
+                notify(button, unsafe { NSAccessibilityTitleChangedNotification });
+            }
+        }
+        if previous.is_some() && !self.welcome_is_visible() {
+            for row in section_announcements(previous.as_ref(), section) {
+                let sentence = &self.permission_row(row).sentence;
+                notify(sentence, unsafe { NSAccessibilityValueChangedNotification });
+                announce(
+                    self.mtm(),
+                    &NSString::from_str(ivars.texts.get(sentence_text(row, row.state(section)))),
+                );
+            }
+        }
+    }
 
     /// Montre la liste des micros (relue à l'ouverture du menu local, après la dernière liste connue).
     pub fn show_microphones(&self, options: &MicrophoneOptions) {
@@ -382,7 +500,8 @@ impl SettingsWindow {
         &self.ivars().controls.try_field
     }
 
-    /// Les sept contrôles, dans l'ordre de tabulation (lus par les tests).
+    /// Les contrôles, dans l'ordre de tabulation : les sept des Réglages, puis les boutons visibles de la section
+    /// « Autorisations » (lus par les tests).
     #[must_use]
     pub fn tab_order(&self) -> Vec<Retained<NSView>> {
         self.ivars().controls.tab_order()
@@ -394,7 +513,101 @@ impl SettingsWindow {
         &self.ivars().controls.zones[zone.index()].text
     }
 
-    /// Annule l'attente d'un geste, retire les messages, vide le champ d'essai.
+    /// Les vues d'une ligne de la section « Autorisations » (lues par les tests).
+    #[must_use]
+    pub fn permission_views(
+        &self,
+        row: ButtonRow,
+    ) -> (&NSImageView, &NSTextField, &NSTextField, &NSButton) {
+        let views = self.permission_row(row);
+        (&views.badge, &views.name, &views.state, &views.button)
+    }
+
+    fn permission_row(&self, row: ButtonRow) -> &PermissionRowViews {
+        let controls = &self.ivars().controls;
+        match row {
+            ButtonRow::Microphone => &controls.microphone_permission,
+            ButtonRow::Accessibility => &controls.accessibility_permission,
+        }
+    }
+
+    /// La ligne dont le bouton a le focus, s'il y en a une.
+    fn focused_row(&self) -> Option<ButtonRow> {
+        let responder = self.firstResponder()?;
+        ButtonRow::ALL.into_iter().find(|row| {
+            let button: &NSResponder = &self.permission_row(*row).button;
+            std::ptr::eq(&*responder, button)
+        })
+    }
+
+    /// Un clic sur le bouton de `row` : la demande du bouton de la dernière section montrée, postée à l'accueil.
+    fn pressed(&self, row: ButtonRow) {
+        let ivars = self.ivars();
+        if let Some(button) = ivars.section.get().and_then(|section| row.button(&section)) {
+            ivars.inputs.welcome.press(button);
+        }
+    }
+
+    /// Vrai si la fenêtre de l'accueil est visible.
+    fn welcome_is_visible(&self) -> bool {
+        NSApplication::sharedApplication(self.mtm())
+            .windows()
+            .iter()
+            .any(|window| {
+                window.isVisible()
+                    && window
+                        .accessibilityIdentifier()
+                        .is_some_and(|id| id.to_string() == accessibility_ids::WELCOME)
+            })
+    }
+
+    /// Montre une ligne : pastille, état écrit, phrase, bouton (titre, présence, place).
+    fn show_permission_row(&self, row: ButtonRow, section: &PermissionsSection) {
+        let texts = &self.ivars().texts;
+        let views = self.permission_row(row);
+        let state = row.state(section);
+        let look = badge_look(state);
+        views.badge.setImage(
+            NSImage::imageWithSystemSymbolName_accessibilityDescription(
+                &NSString::from_str(look.symbol),
+                None,
+            )
+            .as_deref(),
+        );
+        let tint = match look.tint {
+            BadgeTint::Green => NSColor::systemGreenColor(),
+            BadgeTint::Orange => NSColor::systemOrangeColor(),
+        };
+        views.badge.setContentTintColor(Some(&tint));
+        views
+            .state
+            .setStringValue(&NSString::from_str(texts.get(state_text(row, state))));
+        let sentence = NSString::from_str(texts.get(sentence_text(row, state)));
+        views.sentence.setStringValue(&sentence);
+        match row.button(section) {
+            Some(button) => {
+                views
+                    .button
+                    .setTitle(&NSString::from_str(texts.get(settings_button_text(button))));
+                views.button.setAccessibilityLabel(Some(&NSString::from_str(
+                    texts.get(settings_button_text(button)),
+                )));
+                let width = views.button.fittingSize().width;
+                let top = row_top(row) + (ROW_HEIGHT - CONTROL_HEIGHT) / 2.0;
+                views.button.setFrame(frame(
+                    INNER_X + INNER_WIDTH - width,
+                    top,
+                    width,
+                    CONTROL_HEIGHT,
+                ));
+                views.button.setHidden(false);
+            }
+            None => views.button.setHidden(true),
+        }
+    }
+
+    /// Annule l'attente d'un geste, retire les messages transitoires, vide le champ d'essai. Le message de nouvelle
+    /// version n'est pas transitoire : il suit l'état des autorisations.
     fn reset(&self) {
         let controls = &self.ivars().controls;
         self.ivars().inputs.shortcut.cancel_capture();
@@ -407,7 +620,10 @@ impl SettingsWindow {
         }
         unsafe { self.endEditingFor(None) };
         controls.try_field.setStringValue(&NSString::new());
-        for zone in MessageZone::ALL {
+        for zone in MessageZone::ALL
+            .into_iter()
+            .filter(|zone| *zone != MessageZone::Accessibility)
+        {
             self.show_zone(zone, None);
         }
     }
@@ -532,7 +748,7 @@ impl SettingsWindow {
                 shown.text.setAccessibilityLabel(Some(&string));
                 shown.text.setHidden(false);
                 shown.icon.setHidden(false);
-                if appears && self.isVisible() {
+                if appears && self.isVisible() && zone != MessageZone::Accessibility {
                     announce(self.mtm(), &string);
                 }
             }
@@ -546,8 +762,8 @@ impl SettingsWindow {
     }
 
     /// La boucle de tabulation explicite : « Raccourci », « Rétablir le raccourci par défaut », « Langue de dictée »,
-    /// « Micro », « Essai de la dictée », case des bips, case du lancement. Posée après chaque
-    /// présentation : sans premier répondeur initial, AppKit construit sa propre boucle à la première.
+    /// « Micro », « Essai de la dictée », case des bips, case du lancement, puis les boutons visibles de la section
+    /// « Autorisations ». Posée après chaque présentation et chaque mise à jour de la section : sans premier répondeur initial, AppKit construit sa propre boucle à la première.
     fn link_key_views(&self) {
         let order = self.ivars().controls.tab_order();
         for (view, next) in order.iter().zip(order.iter().cycle().skip(1)) {
@@ -559,7 +775,15 @@ impl SettingsWindow {
     fn connect(&self) {
         let controls = &self.ivars().controls;
         let target: &AnyObject = self;
-        let actions: [(&NSButton, Sel); 3] = [
+        let actions: [(&NSButton, Sel); 5] = [
+            (
+                &controls.microphone_permission.button,
+                sel!(pressMicrophonePermission:),
+            ),
+            (
+                &controls.accessibility_permission.button,
+                sel!(pressAccessibilityPermission:),
+            ),
             (&controls.restore, sel!(restoreShortcut:)),
             (&controls.beeps, sel!(switchBeeps:)),
             (&controls.launch_at_login, sel!(switchLaunchAtLogin:)),
@@ -596,49 +820,95 @@ impl SettingsWindow {
         let content = &controls.content;
         self.setContentView(Some(content));
         let texts = &self.ivars().texts;
-        for (top, height) in [(20.0, 114.0), (146.0, 216.0), (374.0, 126.0), (512.0, 44.0)] {
+        for (top, height) in GROUP_TOPS.into_iter().zip(GROUP_HEIGHTS) {
             content.addSubview(&group(
                 mtm,
                 frame(MARGIN, top, CONTENT_WIDTH - 2.0 * MARGIN, height),
             ));
         }
+        // Dans un groupe : contrôle, écart de 2 pt, zone d'une ligne, 4 pt, contrôle suivant (pas de `STEP`).
+        let [shortcut_top, language_top, sounds_top, _] =
+            GROUP_TOPS.map(|top| top + GROUP_TOP_MARGIN);
+        let microphone_top = language_top + STEP;
+        let try_top = microphone_top + STEP;
+        let launch_top = sounds_top + STEP;
+        let zone_below = |top: f64| top + CONTROL_HEIGHT + ZONE_GAP;
+        let label_beside = |top: f64| top + (CONTROL_HEIGHT - LINE_13) / 2.0;
         let rows = [
-            (TextKey::SettingsShortcut, 20.0 + 12.0),
-            (TextKey::SettingsLanguage, 146.0 + 12.0),
-            (TextKey::SettingsMicrophone, 216.0 + 12.0),
-            (TextKey::SettingsTryDictation, 286.0 + 10.0),
+            (TextKey::SettingsShortcut, label_beside(shortcut_top)),
+            (TextKey::SettingsLanguage, label_beside(language_top)),
+            (TextKey::SettingsMicrophone, label_beside(microphone_top)),
+            (TextKey::SettingsTryDictation, try_top + 2.0),
         ];
         for (key, top) in rows {
             content.addSubview(&row_label(mtm, texts.get(key), top));
         }
-        let checkbox_zone_x = INNER_X + CHECKBOX_INDENT;
-        let checkbox_zone_width = INNER_WIDTH - CHECKBOX_INDENT;
         let places = [
-            Place::Column(&controls.shortcut, 28.0, CONTROL_HEIGHT),
-            Place::Zone(MessageZone::Shortcut, CONTROL_X, 60.0, CONTROL_WIDTH),
-            Place::Right(&controls.restore, 96.0),
-            Place::Column(&controls.language, 154.0, CONTROL_HEIGHT),
-            Place::Zone(MessageZone::Language, CONTROL_X, 186.0, CONTROL_WIDTH),
-            Place::Column(&controls.microphone, 224.0, CONTROL_HEIGHT),
-            Place::Zone(MessageZone::Microphone, CONTROL_X, 256.0, CONTROL_WIDTH),
-            Place::Column(&controls.try_field, 294.0, TRY_FIELD_HEIGHT),
-            Place::Full(&controls.beeps, 382.0),
+            Place::Column(&controls.shortcut, shortcut_top, CONTROL_HEIGHT),
+            Place::Zone(MessageZone::Shortcut, zone_below(shortcut_top)),
+            Place::Right(&controls.restore, shortcut_top + CONTROL_HEIGHT + 22.0),
+            Place::Column(&controls.language, language_top, CONTROL_HEIGHT),
+            Place::Zone(MessageZone::Language, zone_below(language_top)),
+            Place::Column(&controls.microphone, microphone_top, CONTROL_HEIGHT),
+            Place::Zone(MessageZone::Microphone, zone_below(microphone_top)),
+            Place::Column(&controls.try_field, try_top, TRY_FIELD_HEIGHT),
+            Place::Full(&controls.beeps, sounds_top),
+            Place::Zone(MessageZone::Beeps, zone_below(sounds_top)),
+            Place::Full(&controls.launch_at_login, launch_top),
+            Place::Zone(MessageZone::LaunchAtLogin, zone_below(launch_top)),
             Place::Zone(
-                MessageZone::Beeps,
-                checkbox_zone_x,
-                414.0,
-                checkbox_zone_width,
-            ),
-            Place::Full(&controls.launch_at_login, 438.0),
-            Place::Zone(
-                MessageZone::LaunchAtLogin,
-                checkbox_zone_x,
-                470.0,
-                checkbox_zone_width,
+                MessageZone::Accessibility,
+                GROUP_TOPS[3] + 2.0 * ROW_HEIGHT + SEPARATOR_HEIGHT + ZONE_GAP,
             ),
         ];
         for place in places {
             self.place(content, place);
+        }
+        self.place_permission_rows(content);
+    }
+
+    /// Les deux lignes d'autorisation et le trait qui les sépare ; le bouton prend sa place à chaque mise à jour.
+    fn place_permission_rows(&self, content: &NSView) {
+        let separator = new_box(
+            self.mtm(),
+            frame(
+                INNER_X,
+                GROUP_TOPS[3] + ROW_HEIGHT,
+                INNER_WIDTH,
+                SEPARATOR_HEIGHT,
+            ),
+        );
+        content.addSubview(&separator);
+        for row in ButtonRow::ALL {
+            let views = self.permission_row(row);
+            let top = row_top(row);
+            views.badge.setFrame(frame(
+                INNER_X,
+                top + (ROW_HEIGHT - BADGE_SIDE) / 2.0,
+                BADGE_SIDE,
+                BADGE_SIDE,
+            ));
+            views
+                .name
+                .setFrame(frame(INNER_X + NAME_OFFSET, top + 3.0, NAME_WIDTH, LINE_13));
+            views.state.setFrame(frame(
+                INNER_X + NAME_OFFSET,
+                top + 22.0,
+                NAME_WIDTH,
+                LINE_11,
+            ));
+            views
+                .sentence
+                .setFrame(frame(INNER_X + NAME_OFFSET, top + 3.0, NAME_WIDTH, 33.0));
+            for view in [
+                views.badge.as_ref() as &NSView,
+                views.sentence.as_ref(),
+                views.name.as_ref(),
+                views.state.as_ref(),
+                views.button.as_ref(),
+            ] {
+                content.addSubview(view);
+            }
         }
     }
 
@@ -662,15 +932,17 @@ impl SettingsWindow {
                 ));
                 content.addSubview(view);
             }
-            Place::Zone(zone, x, top, width) => self.place_zone(content, zone, x, top, width),
+            Place::Zone(zone, top) => self.place_zone(content, zone, top),
         }
     }
 
-    fn place_zone(&self, content: &NSView, zone: MessageZone, x: f64, top: f64, width: f64) {
+    fn place_zone(&self, content: &NSView, zone: MessageZone, top: f64) {
+        let (x, width) = (INNER_X, INNER_WIDTH);
         let shown = &self.ivars().controls.zones[zone.index()];
-        // exception: clippy::cast_precision_loss — le nombre de lignes d'une zone est de un ou deux — revoir: 2027-03-01
-        #[expect(clippy::cast_precision_loss, reason = "une ou deux lignes")]
-        let height = zone.lines() as f64 * LINE_11 + 2.0;
+        let height = match zone.lines() {
+            1 => ZONE_ONE_LINE,
+            _ => ZONE_TWO_LINES,
+        };
         shown
             .icon
             .setFrame(frame(x, top + 2.0, WARNING_SIZE, WARNING_SIZE));
@@ -724,6 +996,7 @@ impl Controls {
             .into_iter()
             .map(|zone| new_zone(mtm, zone))
             .collect();
+        let (microphone_permission, accessibility_permission) = permission_rows(mtm, texts);
         Self {
             content: content_view(mtm),
             microphone_menu,
@@ -735,10 +1008,13 @@ impl Controls {
             beeps,
             launch_at_login,
             zones,
+            microphone_permission,
+            accessibility_permission,
         }
     }
 
-    /// Les sept contrôles, dans l'ordre de tabulation et de lecture.
+    /// Les sept contrôles, puis les boutons visibles de la section « Autorisations » : l'ordre de tabulation et de
+    /// lecture.
     fn tab_order(&self) -> Vec<Retained<NSView>> {
         let views: [&NSView; 7] = [
             &self.shortcut,
@@ -749,7 +1025,15 @@ impl Controls {
             &self.beeps,
             &self.launch_at_login,
         ];
-        views.into_iter().map(|view| view.retain()).collect()
+        let mut order: Vec<Retained<NSView>> =
+            views.into_iter().map(|view| view.retain()).collect();
+        order.extend(
+            [&self.microphone_permission, &self.accessibility_permission]
+                .into_iter()
+                .filter(|views| !views.button.isHidden())
+                .map(|views| views.button.retain().into_super().into_super()),
+        );
+        order
     }
 }
 
@@ -772,6 +1056,88 @@ fn frame(x: f64, top: f64, width: f64, height: f64) -> NSRect {
         NSPoint::new(x, CONTENT_HEIGHT - top - height),
         NSSize::new(width, height),
     )
+}
+
+/// Le haut d'une ligne d'autorisation, depuis le haut du contenu : la seconde est sous le trait d'un pixel.
+fn row_top(row: ButtonRow) -> f64 {
+    match row {
+        ButtonRow::Microphone => GROUP_TOPS[3],
+        ButtonRow::Accessibility => GROUP_TOPS[3] + ROW_HEIGHT + SEPARATOR_HEIGHT,
+    }
+}
+
+/// Le trait d'un pixel de la section : rempli de `separatorColor`, hors de l'arbre d'accessibilité.
+fn new_box(mtm: MainThreadMarker, frame: NSRect) -> Retained<NSBox> {
+    let line = NSBox::new(mtm);
+    line.setBoxType(NSBoxType::Custom);
+    line.setTitlePosition(NSTitlePosition::NoTitle);
+    line.setBorderWidth(0.0);
+    line.setFillColor(&NSColor::separatorColor());
+    line.setFrame(frame);
+    line.setAccessibilityElement(false);
+    line
+}
+
+/// Les deux lignes d'autorisation de la section, vides.
+fn permission_rows(
+    mtm: MainThreadMarker,
+    texts: &Texts,
+) -> (PermissionRowViews, PermissionRowViews) {
+    let microphone = permission_row(
+        mtm,
+        texts,
+        ButtonRow::Microphone,
+        accessibility_ids::SETTINGS_PERMISSION_MICROPHONE,
+        accessibility_ids::SETTINGS_PERMISSION_MICROPHONE_BUTTON,
+    );
+    let accessibility = permission_row(
+        mtm,
+        texts,
+        ButtonRow::Accessibility,
+        accessibility_ids::SETTINGS_PERMISSION_ACCESSIBILITY,
+        accessibility_ids::SETTINGS_PERMISSION_ACCESSIBILITY_BUTTON,
+    );
+    (microphone, accessibility)
+}
+
+/// Une ligne d'autorisation vide : le nom, élément de lecture qui porte la phrase de la ligne ; la pastille, l'état et
+/// le trait sont cachés à l'accessibilité ; le bouton est masqué jusqu'à la première mise à jour.
+fn permission_row(
+    mtm: MainThreadMarker,
+    texts: &Texts,
+    row: ButtonRow,
+    id: &str,
+    button_id: &str,
+) -> PermissionRowViews {
+    let badge = NSImageView::new(mtm);
+    badge.setAccessibilityElement(false);
+    let label = |text: &str, size: f64| {
+        let label = NSTextField::labelWithString(&NSString::from_str(text), mtm);
+        label.setFont(Some(&NSFont::systemFontOfSize(size)));
+        label.setTextColor(Some(&NSColor::labelColor()));
+        label.setLineBreakMode(NSLineBreakMode::ByClipping);
+        label
+    };
+    let name = label(texts.get(row_name_text(row)), 13.0);
+    name.setAccessibilityElement(false);
+    let sentence = label("", 11.0);
+    sentence.setTextColor(Some(&NSColor::clearColor()));
+    sentence.setSelectable(false);
+    sentence.setLineBreakMode(NSLineBreakMode::ByWordWrapping);
+    sentence.setAccessibilityIdentifier(Some(&NSString::from_str(id)));
+    let state = label("", 11.0);
+    state.setAccessibilityElement(false);
+    let button = push_button(mtm, &NSString::new(), button_id);
+    button.setBezelStyle(NSBezelStyle::Push);
+    button.setRefusesFirstResponder(false);
+    button.setHidden(true);
+    PermissionRowViews {
+        badge,
+        sentence,
+        name,
+        state,
+        button,
+    }
 }
 
 /// Un groupe arrondi.

@@ -277,14 +277,17 @@ fn each_row_gives_its_own_button_and_the_other_row() {
     let first = view(NOTHING_GRANTED);
 
     assert_eq!(
-        ButtonRow::Microphone.button(&first),
+        ButtonRow::Microphone.button(&first.section()),
         Some(WelcomeButton::AskMicrophone)
     );
     assert_eq!(
-        ButtonRow::Accessibility.button(&first),
+        ButtonRow::Accessibility.button(&first.section()),
         Some(WelcomeButton::OpenAccessibilitySettings)
     );
-    assert_eq!(ButtonRow::Microphone.button(&view(MICROPHONE_ONLY)), None);
+    assert_eq!(
+        ButtonRow::Microphone.button(&view(MICROPHONE_ONLY).section()),
+        None
+    );
     assert_eq!(ButtonRow::Microphone.other(), ButtonRow::Accessibility);
     assert_eq!(ButtonRow::Accessibility.other(), ButtonRow::Microphone);
 }
@@ -294,27 +297,39 @@ fn each_row_gives_its_own_button_and_the_other_row() {
 fn a_hidden_button_hands_the_focus_to_the_other_visible_button_or_to_nothing() {
     // Dans l'ordre des cas du critère.
     assert_eq!(
-        focus_after_show(Some(ButtonRow::Microphone), &view(MICROPHONE_ONLY)),
+        focus_after_show(
+            Some(ButtonRow::Microphone),
+            &view(MICROPHONE_ONLY).section()
+        ),
         FocusChange::Move(ButtonRow::Accessibility)
     );
     assert_eq!(
-        focus_after_show(Some(ButtonRow::Accessibility), &view(ACCESSIBILITY_ONLY)),
+        focus_after_show(
+            Some(ButtonRow::Accessibility),
+            &view(ACCESSIBILITY_ONLY).section()
+        ),
         FocusChange::Move(ButtonRow::Microphone)
     );
     assert_eq!(
-        focus_after_show(Some(ButtonRow::Accessibility), &view(ALL_GRANTED)),
+        focus_after_show(Some(ButtonRow::Accessibility), &view(ALL_GRANTED).section()),
         FocusChange::Clear
     );
     assert_eq!(
-        focus_after_show(Some(ButtonRow::Microphone), &view(MICROPHONE_REFUSED)),
+        focus_after_show(
+            Some(ButtonRow::Microphone),
+            &view(MICROPHONE_REFUSED).section()
+        ),
         FocusChange::Keep
     );
     assert_eq!(
-        focus_after_show(Some(ButtonRow::Accessibility), &view(MICROPHONE_ONLY)),
+        focus_after_show(
+            Some(ButtonRow::Accessibility),
+            &view(MICROPHONE_ONLY).section()
+        ),
         FocusChange::Keep
     );
     assert_eq!(
-        focus_after_show(None, &view(ALL_GRANTED)),
+        focus_after_show(None, &view(ALL_GRANTED).section()),
         FocusChange::Keep
     );
 }
