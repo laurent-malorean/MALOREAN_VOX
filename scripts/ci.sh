@@ -29,6 +29,9 @@ case "${1:-}" in
   *) printf 'usage : scripts/ci.sh [--fonction | --livraison]\n' >&2; exit 2 ;;
 esac
 
+# shellcheck source=secrets.sh
+. scripts/secrets.sh
+
 step() { printf '\n▶ %s\n' "$1"; }
 fail() { printf '✗ %s\n' "$1" >&2; exit 1; }
 
@@ -50,11 +53,16 @@ common_checks() {
   python3 tools/toolbox-checks/toolbox_checks.py commit
 }
 
-# Détecteur de secrets (doc/security.md) : contenu indexé, documentation comprise, à chaque commit.
+# Détecteur de secrets (doc/security.md, scripts/secrets.sh) : contenu indexé en local, commits poussés sur GitHub Actions.
 secrets() {
-  step "Secrets dans le contenu indexé"
-  command -v gitleaks >/dev/null || fail "gitleaks absent (brew install gitleaks)"
-  gitleaks git --pre-commit --staged --redact --no-banner --log-level warn . || fail "secret détecté dans le contenu indexé"
+  local status=0
+  step "Secrets ($([ -n "${GITHUB_ACTIONS:-}" ] && echo 'commits poussés' || echo 'contenu indexé'))"
+  secrets_scan . || status=$?
+  case $status in
+    0) ;;
+    1) fail "secret détecté" ;;
+    *) fail "analyse des secrets impossible (code $status)" ;;
+  esac
 }
 
 private_files() {

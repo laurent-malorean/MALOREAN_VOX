@@ -27,6 +27,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          # Historique complet : le détecteur de secrets analyse les commits poussés (scripts/secrets.sh).
+          fetch-depth: 0
 
       - name: Chaîne Rust (stable, avec mise en forme, lints et mesure de couverture)
         run: |
@@ -66,4 +69,12 @@ jobs:
           xcrun --show-sdk-version
 
       - name: Barrière de commit (scripts/ci.sh)
+        # Plage des commits à analyser pour les secrets : voir scripts/secrets.sh.
+        env:
+          VOX_GH_EVENT: ${{ github.event_name }}
+          VOX_GH_BEFORE: ${{ github.event.before }}
+          VOX_GH_AFTER: ${{ github.event.after }}
+          VOX_GH_PR_BASE: ${{ github.event.pull_request.base.sha }}
+          VOX_GH_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          VOX_GH_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: scripts/ci.sh
