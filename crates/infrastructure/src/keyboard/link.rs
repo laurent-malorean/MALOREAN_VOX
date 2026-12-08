@@ -335,25 +335,20 @@ impl KeyboardLink {
     pub fn end_unconfirmed(&self, now: Moment) -> Ended {
         let end = {
             let mut state = self.state();
-            let WriteGate::Stopping {
-                generation,
-                kill_at,
-                ..
-            } = state.gate
-            else {
+            let WriteGate::Stopping { kill_at, .. } = state.gate else {
                 return Ended::AlreadySettled;
             };
             if now < kill_at {
                 return Ended::NotYet;
             }
             state.gate = WriteGate::Relaunching;
-            match state.input.take() {
-                Some(attached) if attached.generation == generation => attached.end,
-                other => {
-                    state.input = other;
-                    return Ended::AlreadySettled;
-                }
-            }
+            // Pendant `Stopping`, le lancement attaché est toujours celui de l'écriture expirée, ou aucun :
+            // `stop_expired` ne ferme la barrière que pour le lancement attaché, `attach` la rouvre toujours, et
+            // `detach`, `fail_generation` ou cette fin ne font que le détacher. Le lancement pris ici est donc le sien.
+            let Some(attached) = state.input.take() else {
+                return Ended::AlreadySettled;
+            };
+            attached.end
         };
         end();
         Ended::Killed
