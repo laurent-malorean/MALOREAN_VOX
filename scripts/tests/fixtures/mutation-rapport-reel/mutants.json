@@ -1,0 +1,130 @@
+[
+  {
+    "diff": "--- crates/application/src/adjust_settings.rs\n+++ replace offered_languages -> Vec<TranscribableLanguage> with vec![]\n@@ -283,26 +283,17 @@\n }\n \n /// Les langues proposées, par ordre alphabétique de leur nom (casse et accents ignorés) ; l'anglais par défaut y est ajouté\n /// quand il est en vigueur sans que macOS le propose (catalogue vide).\n fn offered_languages(\n     transcribable: &[TranscribableLanguage],\n     in_force: &DictationLanguage,\n ) -> Vec<TranscribableLanguage> {\n-    let mut offered = transcribable.to_vec();\n-    let missing = !offered.iter().any(|known| &known.language == in_force);\n-    if missing && in_force.0 == DictationLanguage::FALLBACK {\n-        offered.push(TranscribableLanguage {\n-            language: in_force.clone(),\n-            name: DictationLanguage::FALLBACK_NAME.to_owned(),\n-        });\n-    }\n-    offered.sort_by_key(|known| alphabetical_key(&known.name));\n-    offered\n+    vec![] /* ~ changed by cargo-mutants ~ */\n }\n \n /// Lettres accentuées et lettre de base de chacune, en minuscules (alphabet latin).\n const ACCENTED_LETTERS: [(&str, char); 19] = [\n     (\"àáâãäåāăą\", 'a'),\n     (\"çćĉċč\", 'c'),\n     (\"ďđ\", 'd'),\n     (\"èéêëēĕėęě\", 'e'),\n",
+    "file": "crates/application/src/adjust_settings.rs",
+    "function": {
+      "function_name": "offered_languages",
+      "return_type": "-> Vec<TranscribableLanguage>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 301
+        },
+        "start": {
+          "column": 1,
+          "line": 285
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/application/src/adjust_settings.rs:291:5: replace offered_languages -> Vec<TranscribableLanguage> with vec![]",
+    "package": "application",
+    "replacement": "vec![]",
+    "span": {
+      "end": {
+        "column": 12,
+        "line": 300
+      },
+      "start": {
+        "column": 5,
+        "line": 291
+      }
+    }
+  },
+  {
+    "diff": "--- crates/application/src/adjust_settings.rs\n+++ replace offered_languages -> Vec<TranscribableLanguage> with vec![Default::default()]\n@@ -283,26 +283,17 @@\n }\n \n /// Les langues proposées, par ordre alphabétique de leur nom (casse et accents ignorés) ; l'anglais par défaut y est ajouté\n /// quand il est en vigueur sans que macOS le propose (catalogue vide).\n fn offered_languages(\n     transcribable: &[TranscribableLanguage],\n     in_force: &DictationLanguage,\n ) -> Vec<TranscribableLanguage> {\n-    let mut offered = transcribable.to_vec();\n-    let missing = !offered.iter().any(|known| &known.language == in_force);\n-    if missing && in_force.0 == DictationLanguage::FALLBACK {\n-        offered.push(TranscribableLanguage {\n-            language: in_force.clone(),\n-            name: DictationLanguage::FALLBACK_NAME.to_owned(),\n-        });\n-    }\n-    offered.sort_by_key(|known| alphabetical_key(&known.name));\n-    offered\n+    vec![Default::default()] /* ~ changed by cargo-mutants ~ */\n }\n \n /// Lettres accentuées et lettre de base de chacune, en minuscules (alphabet latin).\n const ACCENTED_LETTERS: [(&str, char); 19] = [\n     (\"àáâãäåāăą\", 'a'),\n     (\"çćĉċč\", 'c'),\n     (\"ďđ\", 'd'),\n     (\"èéêëēĕėęě\", 'e'),\n",
+    "file": "crates/application/src/adjust_settings.rs",
+    "function": {
+      "function_name": "offered_languages",
+      "return_type": "-> Vec<TranscribableLanguage>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 301
+        },
+        "start": {
+          "column": 1,
+          "line": 285
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/application/src/adjust_settings.rs:291:5: replace offered_languages -> Vec<TranscribableLanguage> with vec![Default::default()]",
+    "package": "application",
+    "replacement": "vec![Default::default()]",
+    "span": {
+      "end": {
+        "column": 12,
+        "line": 300
+      },
+      "start": {
+        "column": 5,
+        "line": 291
+      }
+    }
+  },
+  {
+    "diff": "--- crates/application/src/adjust_settings.rs\n+++ replace alphabetical_key -> String with String::new()\n@@ -320,18 +320,10 @@\n     (\"ùúûüũūŭůűų\", 'u'),\n     (\"ŵ\", 'w'),\n     (\"ýÿŷ\", 'y'),\n     (\"źżž\", 'z'),\n ];\n \n /// La clé de l'ordre alphabétique d'un nom : en minuscules, chaque lettre accentuée remplacée par sa lettre de base.\n fn alphabetical_key(name: &str) -> String {\n-    name.to_lowercase()\n-        .chars()\n-        .map(|letter| {\n-            ACCENTED_LETTERS\n-                .iter()\n-                .find(|(accented, _)| accented.contains(letter))\n-                .map_or(letter, |&(_, base)| base)\n-        })\n-        .collect()\n+    String::new() /* ~ changed by cargo-mutants ~ */\n }\n",
+    "file": "crates/application/src/adjust_settings.rs",
+    "function": {
+      "function_name": "alphabetical_key",
+      "return_type": "-> String",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 337
+        },
+        "start": {
+          "column": 1,
+          "line": 326
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/application/src/adjust_settings.rs:328:5: replace alphabetical_key -> String with String::new()",
+    "package": "application",
+    "replacement": "String::new()",
+    "span": {
+      "end": {
+        "column": 19,
+        "line": 336
+      },
+      "start": {
+        "column": 5,
+        "line": 328
+      }
+    }
+  },
+  {
+    "diff": "--- crates/application/src/adjust_settings.rs\n+++ replace alphabetical_key -> String with \"xyzzy\".into()\n@@ -320,18 +320,10 @@\n     (\"ùúûüũūŭůűų\", 'u'),\n     (\"ŵ\", 'w'),\n     (\"ýÿŷ\", 'y'),\n     (\"źżž\", 'z'),\n ];\n \n /// La clé de l'ordre alphabétique d'un nom : en minuscules, chaque lettre accentuée remplacée par sa lettre de base.\n fn alphabetical_key(name: &str) -> String {\n-    name.to_lowercase()\n-        .chars()\n-        .map(|letter| {\n-            ACCENTED_LETTERS\n-                .iter()\n-                .find(|(accented, _)| accented.contains(letter))\n-                .map_or(letter, |&(_, base)| base)\n-        })\n-        .collect()\n+    \"xyzzy\".into() /* ~ changed by cargo-mutants ~ */\n }\n",
+    "file": "crates/application/src/adjust_settings.rs",
+    "function": {
+      "function_name": "alphabetical_key",
+      "return_type": "-> String",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 337
+        },
+        "start": {
+          "column": 1,
+          "line": 326
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "crates/application/src/adjust_settings.rs:328:5: replace alphabetical_key -> String with \"xyzzy\".into()",
+    "package": "application",
+    "replacement": "\"xyzzy\".into()",
+    "span": {
+      "end": {
+        "column": 19,
+        "line": 336
+      },
+      "start": {
+        "column": 5,
+        "line": 328
+      }
+    }
+  }
+]
