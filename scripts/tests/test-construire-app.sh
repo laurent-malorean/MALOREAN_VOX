@@ -63,7 +63,9 @@ if [ "$status" -ne 0 ]; then
   problem "construction livrée en échec ($status) : $(cat "$work/sortie")"
 else
   check_bundle "livrée" "$out/MALOREAN_VOX.app" com.malorean.vox
-  [ ! -e "$out/MALOREAN_VOX.app/Contents/MacOS/vox-moteur-echec" ] || problem "livrée : moteur d'essai dans le paquet livré"
+  for engine in vox-moteur-echec vox-moteur-fixe; do
+    [ ! -e "$out/MALOREAN_VOX.app/Contents/MacOS/$engine" ] || problem "livrée : moteur d'essai $engine dans le paquet livré"
+  done
   grep -q -- '--release' "$work/arguments" || problem "livrée : construite sans --release"
   ! grep -q couture-audio "$work/arguments" || problem "livrée : couture des tests dans le binaire livré"
   ok "paquet livré : programmes, Info.plist, six langues, signature, sans moteur d'essai ni couture"
@@ -76,7 +78,9 @@ if [ "$status" -ne 0 ]; then
   problem "construction d'essai en échec ($status) : $(cat "$work/sortie")"
 else
   check_bundle "essai" "$out/MALOREAN_VOX.app" com.malorean.vox.essais
-  [ -x "$out/MALOREAN_VOX.app/Contents/MacOS/vox-moteur-echec" ] || problem "essai : moteur d'essai absent"
+  for engine in vox-moteur-echec vox-moteur-fixe; do
+    [ -x "$out/MALOREAN_VOX.app/Contents/MacOS/$engine" ] || problem "essai : moteur d'essai $engine absent"
+  done
   grep -q -- '--features couture-audio' "$work/arguments" || problem "essai : construite sans la couture des tests"
   ok "paquet d'essai : couture des tests, moteur d'essai, identifiant à part"
 fi
@@ -84,7 +88,8 @@ fi
 # Une reconstruction remplace l'ancien paquet : rien d'une construction d'essai ne reste dans le paquet livré.
 status=0
 VOX_APP_DOSSIER="$out" "$SCRIPT" >"$work/sortie" 2>&1 || status=$?
-if [ "$status" -ne 0 ] || [ -e "$out/MALOREAN_VOX.app/Contents/MacOS/vox-moteur-echec" ]; then
+if [ "$status" -ne 0 ] || [ -e "$out/MALOREAN_VOX.app/Contents/MacOS/vox-moteur-echec" ] \
+  || [ -e "$out/MALOREAN_VOX.app/Contents/MacOS/vox-moteur-fixe" ]; then
   problem "reconstruction : ancien moteur d'essai resté ($status)"
 else
   ok "reconstruction : ancien paquet remplacé"

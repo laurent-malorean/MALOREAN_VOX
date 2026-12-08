@@ -70,7 +70,7 @@ fn first_chars(text: &str, n: usize) -> String {
 }
 
 /// `got` est un début de `whole` plus court que lui (« un début du texte seulement »).
-fn assert_strict_beginning(got: &str, whole: &str, what: &str) {
+pub(crate) fn assert_strict_beginning(got: &str, whole: &str, what: &str) {
     assert!(
         whole.starts_with(got),
         "{what} : un début du texte, dans l'ordre ({} caractères reçus)",

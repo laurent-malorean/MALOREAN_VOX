@@ -249,14 +249,14 @@ Pendant l'écriture, si l'application au premier plan, relue avant un morceau, n
 - Et la quantité reçue par B (zéro ou plus) est relevée par le test et notée dans le plan de test, sans seuil : c'est la limite de macOS (voir « Limites de macOS »)
 - Et le message « Écriture interrompue : l'application a changé. » apparaît
 - Niveau : 4 (bout en bout : deux applications cibles, changement d'application piloté par le test)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.ecrire-vers-la-destination.pas-de-reprise
 - Étant donné une écriture interrompue parce que l'application cible B est passée au premier plan pendant l'écriture vers l'application cible A, et les caractères reçus par A et par B relevés 1 s après le message
 - Quand A revient au premier plan, puis 2 s passent
 - Alors ni A ni B n'a reçu un caractère de plus : la frappe ne reprend pas, ni dans A ni dans B
 - Niveau : 4 (bout en bout : deux applications cibles)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.ecrire-vers-la-destination.illisible-au-debut
 - Étant donné le programme qui frappe, dont la lecture de l'application au premier plan est rendue illisible par le test dès le début de l'écriture, et l'application cible au premier plan avec le curseur dans son champ
@@ -329,7 +329,7 @@ Pendant l'écriture, si l'application au premier plan, relue avant un morceau, n
 - Alors A reçoit les 2 000 caractères suivis d'une espace, et aucun message d'écriture interrompue n'apparaît
 - Et l'application au premier plan relevée avant, pendant et après l'écriture est toujours A : l'apparition du panneau ne change pas la destination (`panneau-d-ecoute.sans-focus`)
 - Niveau : 4 (bout en bout : application construite, application cible, premier plan relevé par le test)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.ecrire-vers-la-destination.reponse-tardive
 - Étant donné un faux écrivain pilotable, sur l'horloge de test, et une dictée en écoute dont le texte fixé est « Bonjour. »

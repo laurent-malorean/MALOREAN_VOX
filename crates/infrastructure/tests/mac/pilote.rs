@@ -145,11 +145,17 @@ pub(crate) fn essais_app() -> PathBuf {
     app
 }
 
+/// Moteur d'essai du paquet d'essai qui fixe le texte de `Seams::fixed_text` (`tools/pilote/vox-moteur-fixe.sh`).
+pub(crate) const FIXED_TEXT_ENGINE: &str = "vox-moteur-fixe";
+
 /// Ce que l'application d'essai écoute à la place du micro, le moteur qu'elle lance, et le dossier de ses réglages.
 #[derive(Debug, Default)]
 pub(crate) struct Seams {
     pub(crate) audio_file: Option<PathBuf>,
     pub(crate) engine: Option<&'static str>,
+    /// Le texte que fixe le moteur d'essai `vox-moteur-fixe` (`MALOREAN_VOX_ESSAI_MESSAGE_FIXE`, ligne `fixed` du
+    /// contrat du moteur de dictée) ; à donner avec `engine: Some(FIXED_TEXT_ENGINE)`.
+    pub(crate) fixed_text: Option<String>,
     /// Le dossier des réglages (`MALOREAN_VOX_DOSSIER_REGLAGES`) ; aucun : un dossier neuf et vide. Jamais celui de
     /// l'utilisateur.
     pub(crate) settings_dir: Option<PathBuf>,
@@ -330,6 +336,10 @@ impl App {
         }
         if let Some(engine) = seams.engine {
             command.env("MALOREAN_VOX_MOTEUR", engine);
+        }
+        if let Some(text) = &seams.fixed_text {
+            let fixed = serde_json::json!({"type": "fixed", "text": text}).to_string();
+            command.env("MALOREAN_VOX_ESSAI_MESSAGE_FIXE", fixed);
         }
         let clock = SystemClock::new();
         let spawned = clock.now();

@@ -2,8 +2,9 @@
 # Construit l'application MALOREAN_VOX.app, signée localement (aucune signature de développeur : décision de cadrage).
 #   scripts/construire-app.sh            target/app/MALOREAN_VOX.app : le binaire livré.
 #   scripts/construire-app.sh --essais   target/app-essais/MALOREAN_VOX.app : l'application d'essai des tests du
-#                                        niveau 4 : couture des tests (fonction `couture-audio`), moteur d'essai
-#                                        `vox-moteur-echec`, identifiant à part (com.malorean.vox.essais).
+#                                        niveau 4 : couture des tests (fonction `couture-audio`), moteurs d'essai
+#                                        `vox-moteur-echec` et `vox-moteur-fixe`, identifiant à part
+#                                        (com.malorean.vox.essais).
 # Le paquet : `malorean-vox`, `vox-moteur` et `vox-clavier` dans Contents/MacOS, Info.plist (crates/app/Info.plist)
 # ses textes dans les six langues (crates/app/lproj) et son icône Contents/Resources/AppIcon.icns, générée à chaque
 # construction à partir de crates/app/icone.png (sips, puis iconutil). Un paquet déjà là est remplacé ; en cas d'échec, aucun paquet.
@@ -69,8 +70,10 @@ for size in 16 32 128 256 512; do
 done
 iconutil -c icns "$iconset" -o "$bundle/Contents/Resources/AppIcon.icns" >/dev/null 2>&1 || fail "icône : génération du .icns en échec"
 if $essais; then
-  cp "$ROOT/tools/pilote/vox-moteur-echec.sh" "$bundle/Contents/MacOS/vox-moteur-echec"
-  chmod +x "$bundle/Contents/MacOS/vox-moteur-echec"
+  for engine in vox-moteur-echec vox-moteur-fixe; do
+    cp "$ROOT/tools/pilote/$engine.sh" "$bundle/Contents/MacOS/$engine"
+    chmod +x "$bundle/Contents/MacOS/$engine"
+  done
   /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.malorean.vox.essais" "$bundle/Contents/Info.plist"
 fi
 plutil -lint -s "$bundle/Contents/Info.plist" || fail "Info.plist invalide"

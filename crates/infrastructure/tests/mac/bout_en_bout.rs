@@ -7,15 +7,17 @@
 //! exécutés hors de lui, jamais réussis en silence. Ce qui est écrit est lu dans le relevé de l'application cible, une
 //! fois l'écriture finie (icône de la barre des menus revenue au repos).
 
+use crate::destination::assert_strict_beginning;
+use crate::ecriture::long_text;
 use crate::moteur::{
     COUNTING, SPEECH, changed, open_files, snapshot, voice_file, voice_file_saying,
 };
 use crate::pilote::{
-    App, Frame, LISTENING_INDICATOR, LISTENING_PANEL, LISTENING_TIMEOUT_MS, MESSAGE, MIC_LEVEL,
-    SCREEN_TIMEOUT_MS, STATUS_ICON, Seams, essais_app, fresh_settings_dir, frontmost, main_screen,
-    pilot, window_levels,
+    App, FIXED_TEXT_ENGINE, Frame, LISTENING_INDICATOR, LISTENING_PANEL, LISTENING_TIMEOUT_MS,
+    MESSAGE, MIC_LEVEL, SCREEN_TIMEOUT_MS, STATUS_ICON, Seams, essais_app, fresh_settings_dir,
+    frontmost, main_screen, pilot, window_levels,
 };
-use crate::support::{Line, Simulator};
+use crate::support::{Line, Simulator, TypingObserver, record_measure};
 use crate::tap;
 use application::ports::Clock;
 use infrastructure::system_clock::SystemClock;
@@ -44,6 +46,12 @@ const FINISHING_LIMIT: Duration = Duration::from_secs(2);
 const MEASURE_MARGIN: Duration = Duration::from_secs(1);
 /// Description de l'icône de la barre des menus au repos.
 const ICON_AT_REST: &str = "MALOREAN_VOX";
+/// Le message de l'écriture interrompue, en français (langue de l'application d'essai).
+const WRITE_INTERRUPTED: &str = "Écriture interrompue : l'application a changé.";
+/// Après le message d'une écriture interrompue, attente avant de relever A et B, puis durée suivie après le retour de A
+/// (`dictee.ecrire-vers-la-destination.pas-de-reprise`).
+const AFTER_MESSAGE: Duration = Duration::from_secs(1);
+const AFTER_RETURN: Duration = Duration::from_secs(2);
 
 pub(crate) fn tap_right_command() -> Vec<Line> {
     tap(54, "cmd-right")
@@ -596,4 +604,158 @@ fn a_tap_in_a_second_target_stops_the_dictation_started_in_the_first() {
         "l'application cible B reste au premier plan"
     );
     simulator.finish();
+}
+
+/// L'application d'essai dont le moteur d'essai fixe `text` (aucune voix, aucun micro).
+fn app_fixing(text: &str) -> App {
+    App::launch(Seams {
+        engine: Some(FIXED_TEXT_ENGINE),
+        fixed_text: Some(text.to_owned()),
+        ..Seams::default()
+    })
+}
+
+/// Démarre une dictée dans l'application cible au premier plan, l'arrête par le raccourci de dictée simulé, puis
+/// laisse `during` agir dès que la frappe a commencé ; rend l'observateur de la frappe, toujours à l'écoute.
+fn dictation_written_while(
+    app: &App,
+    simulator: &mut Simulator,
+    during: impl FnOnce(&mut Simulator),
+) -> TypingObserver {
+    start_listening(app, simulator);
+    let observer = TypingObserver::start();
+    simulator.play(&tap_right_command());
+    observer.wait_typing();
+    during(simulator);
+    observer
+}
+
+/// L'application cible A au premier plan, avec son relevé, et l'application cible B ouverte, avec le sien.
+fn targets_a_and_b() -> (Simulator, PathBuf) {
+    let mut simulator = Simulator::with_target("texte");
+    let b = simulator.open_reported_target("texte", "B");
+    simulator.activate_target(0);
+    (simulator, b)
+}
+
+// @spec dictee.ecrire-vers-la-destination.changement-d-application
+// @rule ecriture.jamais-hors-de-la-destination
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn another_application_in_front_during_the_writing_stops_it_with_the_interrupted_writing_message() {
+    let text = long_text();
+    let written = format!("{text} ");
+    let app = app_fixing(&text);
+    let (mut simulator, b) = targets_a_and_b();
+
+    let _observer = dictation_written_while(&app, &mut simulator, |simulator| {
+        simulator.activate_target(1);
+    });
+
+    assert!(
+        app.wait_for(MESSAGE, true, SCREEN_TIMEOUT_MS),
+        "message montré"
+    );
+    let message = app.element(MESSAGE)["valeur"].clone();
+    wait_written(&app);
+    let in_b = simulator.report_of(b);
+    simulator.activate_target(0);
+    let in_a = simulator.report();
+    simulator.finish();
+    record_measure(
+        "frappe-sure-quantites.txt",
+        &format!(
+            "quantité reçue par B (changement d'application, bout en bout) : {} caractères ; A : {} caractères",
+            in_b.recues.chars().count(),
+            in_a.texte.chars().count()
+        ),
+    );
+    assert_eq!(message, WRITE_INTERRUPTED);
+    assert_strict_beginning(&in_a.texte, &written, "A");
+    assert_strict_beginning(
+        &format!("{}{}", in_a.texte, in_b.texte),
+        &written,
+        "A puis B",
+    );
+}
+
+// @spec dictee.ecrire-vers-la-destination.pas-de-reprise
+// @rule ecriture.jamais-hors-de-la-destination
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn an_interrupted_writing_never_resumes_when_its_destination_comes_back_in_front() {
+    let text = long_text();
+    let app = app_fixing(&text);
+    let (mut simulator, b) = targets_a_and_b();
+    let observer = dictation_written_while(&app, &mut simulator, |simulator| {
+        simulator.activate_target(1);
+    });
+    assert!(
+        app.wait_for(MESSAGE, true, SCREEN_TIMEOUT_MS),
+        "écriture interrompue"
+    );
+    observer.keys_during(AFTER_MESSAGE);
+    let b_after_message = simulator.report_of(b.clone()).recues;
+
+    simulator.activate_target(0);
+    let a_back = simulator.report().recues;
+    // Compte aussi les frappes faites depuis le relevé de B : le retour de A et le relevé de A compris.
+    let typed_after = observer.keys_during(AFTER_RETURN);
+
+    let a_later = simulator.report().recues;
+    simulator.activate_target(1);
+    let b_later = simulator.report_of(b).recues;
+    simulator.finish();
+    assert_eq!(typed_after, 0, "aucune frappe après le relevé de B");
+    assert_eq!(
+        a_later.chars().count(),
+        a_back.chars().count(),
+        "A ne reçoit rien de plus"
+    );
+    assert_eq!(
+        b_later.chars().count(),
+        b_after_message.chars().count(),
+        "B ne reçoit rien de plus"
+    );
+    assert!(
+        a_back.chars().count() < text.chars().count(),
+        "écriture interrompue avant la fin : {} caractères dans A",
+        a_back.chars().count()
+    );
+}
+
+// @spec dictee.ecrire-vers-la-destination.panneau-sans-fausse-interruption
+// @rule panneau-d-ecoute.sans-focus
+// @rule ecriture.jamais-hors-de-la-destination
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn the_listening_panel_never_takes_the_destination_nor_interrupts_the_writing() {
+    let text = long_text();
+    let app = app_fixing(&text);
+    let mut simulator = Simulator::with_target("texte");
+    let (before, _) = frontmost();
+    start_listening(&app, &mut simulator);
+    assert!(
+        app.wait_for(LISTENING_PANEL, true, SCREEN_TIMEOUT_MS),
+        "panneau d'écoute visible"
+    );
+    let (listening, _) = frontmost();
+
+    let observer = TypingObserver::start();
+    simulator.play(&tap_right_command());
+    observer.wait_typing();
+    let (during, _) = frontmost();
+    wait_written(&app);
+    let (after, _) = frontmost();
+    let message = app.element(MESSAGE)["trouve"].clone();
+    let in_a = simulator.report();
+    simulator.finish();
+
+    assert_eq!(in_a.texte, format!("{text} "), "A reçoit le texte entier");
+    assert_eq!(message, false, "aucun message d'écriture interrompue");
+    assert_eq!(
+        [listening, during, after],
+        [before; 3],
+        "A au premier plan avant, pendant et après l'écriture"
+    );
 }

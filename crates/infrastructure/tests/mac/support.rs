@@ -6,7 +6,7 @@ use application::ports::{
     Clock, DictationToggle, KeyboardEvents, KeyboardSignal, KeyboardUnavailable, TextWriter,
 };
 use application::watch_shortcut::{WatchEnded, WatchShortcut};
-use domain::keyboard::KeyboardEvent;
+use domain::keyboard::{Key, KeyboardEvent};
 use domain::writing::{TextToWrite, WriteOutcome};
 use infrastructure::keyboard::swift_keyboard::{SwiftKeyboard, tag_arguments};
 use infrastructure::keyboard::swift_text_writer::SwiftTextWriter;
@@ -17,7 +17,7 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::path::PathBuf;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::thread;
 use std::time::Duration;
 
@@ -535,6 +535,15 @@ impl Drop for RawTypist {
     }
 }
 
+/// Attente maximale de la première touche tapée.
+const TYPING_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Une touche tapée par `vox-clavier` : ni un modificateur (tapotement du raccourci de dictée simulé), ni une touche
+/// de fonction (F19 du relevé de l'application cible), frappes du test.
+fn typed(event: &KeyboardEvent) -> bool {
+    !matches!(event.key, Key::Modifier(_) | Key::Function(_))
+}
+
 /// Une écoute du clavier sans marque : les frappes de `vox-clavier`, que l'écoute de l'application tait, y apparaissent.
 /// Elle dit quand une frappe commence.
 #[derive(Debug)]
@@ -565,6 +574,44 @@ impl TypingObserver {
             matches!(signal, KeyboardSignal::Event(_)),
             "touche attendue : {signal:?}"
         );
+    }
+
+    /// Attend la première touche tapée (la frappe a commencé), 5 s au plus ; les touches de modificateur et de
+    /// fonction vues avant (tapotement du raccourci de dictée simulé, relevé de la cible) ne comptent pas.
+    pub(crate) fn wait_typing(&self) {
+        let clock = SystemClock::new();
+        let started = clock.now();
+        loop {
+            let left = TYPING_TIMEOUT.saturating_sub(clock.now().since(started));
+            match self.signals.recv_timeout(left) {
+                Ok(KeyboardSignal::Event(event)) if typed(&event) => return,
+                Ok(KeyboardSignal::Event(_)) => {}
+                other => panic!("une touche tapée vue : {other:?}"),
+            }
+        }
+    }
+
+    /// Écoute pendant `limit` et rend le nombre de touches tapées vues (`typed`). Garde la durée entière, même sans
+    /// rien.
+    pub(crate) fn keys_during(&self, limit: Duration) -> usize {
+        let clock = SystemClock::new();
+        let started = clock.now();
+        let mut keys = 0;
+        loop {
+            let elapsed = clock.now().since(started);
+            if elapsed >= limit {
+                return keys;
+            }
+            match self.signals.recv_timeout(limit - elapsed) {
+                Ok(KeyboardSignal::Event(event)) if typed(&event) => {
+                    keys += 1;
+                }
+                Ok(KeyboardSignal::Event(_)) | Err(RecvTimeoutError::Timeout) => {}
+                Ok(KeyboardSignal::Stopped) | Err(RecvTimeoutError::Disconnected) => {
+                    panic!("écoute du clavier de l'observateur arrêtée")
+                }
+            }
+        }
     }
 }
 
