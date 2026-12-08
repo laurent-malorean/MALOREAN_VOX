@@ -1,6 +1,6 @@
 # Tâches — frappe-sure
 
-Découpage du plan technique, en sept étapes. Premier passage du développeur : étapes 1 à 3 (domaine, cas d'usage, texte du message) et report des écarts d'ontologie. Deuxième passage : étapes 4 et 5 (contrat, lecture des réponses, lien du clavier). Les étapes 6 et 7 sont confiées à des passages suivants.
+Découpage du plan technique, en sept étapes. Premier passage du développeur : étapes 1 à 3 (domaine, cas d'usage, texte du message) et report des écarts d'ontologie. Deuxième passage : étapes 4 et 5 (contrat, lecture des réponses, lien du clavier). Troisième passage : étape 6 (`vox-clavier`). L'étape 7 est confiée à un passage suivant.
 
 ## Tâches
 - [x] Ontologie mise à jour (écarts listés en fin de plan technique : colonne « Code », « Appliquée où », comportements de l'Écriture, états de l'arrêt d'une écriture expirée)
@@ -36,30 +36,30 @@ Découpage du plan technique, en sept étapes. Premier passage du développeur :
 - [x] dictee.arreter-une-ecriture-expiree.relance-epuisee (niveau 2) : rouge → vert → nettoyage
 - [x] dictee.arreter-une-ecriture-expiree.deja-finie (niveau 2, partie lien) : rouge → vert → nettoyage
 
-### Étape 6 — `vox-clavier` : registre des commandes, destination, gardes, coutures de test (passage suivant)
-- [ ] dictee.arreter-une-ecriture-expiree.pas-commencee (niveau 3)
-- [ ] dictee.arreter-une-ecriture-expiree.en-cours (niveau 3)
-- [ ] dictee.arreter-une-ecriture-expiree.deja-finie (niveau 3)
-- [ ] dictee.arreter-une-ecriture-expiree.numero-deja-recu (niveau 3)
-- [ ] dictee.arreter-une-ecriture-expiree.ordre-d-arret-illisible (niveau 3)
-- [ ] dictee.arreter-une-ecriture-expiree.numero-apres-relance (niveau 3)
-- [ ] dictee.arreter-une-ecriture-expiree.fermeture-de-l-application (niveau 3)
-- [ ] dictee.arreter-une-ecriture-expiree.ecoute-intacte (niveau 3)
-- [ ] dictee.ecrire-vers-la-destination.sans-changement (niveau 3)
-- [ ] dictee.ecrire-vers-la-destination.illisible-au-debut (niveau 3)
-- [ ] dictee.ecrire-vers-la-destination.illisible-pendant-l-ecriture (niveau 3)
-- [ ] dictee.ecrire-vers-la-destination.changement-avant-le-premier-morceau (niveau 3)
-- [ ] dictee.ecrire-vers-la-destination.limite-d-un-morceau (niveau 3)
-- [ ] dictee.ecrire-vers-la-destination.interruption-sans-emoji-coupe (niveau 3)
-- [ ] dictee.ecrire-vers-la-destination.meme-nom-autre-processus (niveau 3)
-- [ ] dictee.ecrire-vers-la-destination.destination-fermee (niveau 3)
-- [ ] dictee.ecrire-vers-la-destination.nouvelle-destination-a-chaque-ecriture (niveau 3)
-- [ ] dictee.ecrire-vers-la-destination.changement-de-champ (niveau 3)
-- [ ] dictee.refuser-en-saisie-securisee.apparue-pendant-la-frappe (niveau 3)
-- [ ] dictee.refuser-en-saisie-securisee.illisible-pendant-la-frappe (niveau 3)
-- [ ] dictee.refuser-en-saisie-securisee.avant-le-changement-d-application (niveau 3)
-- [ ] dictee.ecrire.programme-du-clavier-termine-pendant-la-frappe (niveau 3)
-- [ ] Non-régression : critères de niveau 3 de dictee.ecrire (frappe par morceaux, presse-papiers, émoji à cheval, disposition du clavier)
+### Étape 6 — `vox-clavier` : registre des commandes, destination, gardes, coutures de test (troisième passage)
+- [x] dictee.arreter-une-ecriture-expiree.pas-commencee (niveau 3)
+- [x] dictee.arreter-une-ecriture-expiree.en-cours (niveau 3)
+- [x] dictee.arreter-une-ecriture-expiree.deja-finie (niveau 3)
+- [x] dictee.arreter-une-ecriture-expiree.numero-deja-recu (niveau 3)
+- [x] dictee.arreter-une-ecriture-expiree.ordre-d-arret-illisible (niveau 3)
+- [x] dictee.arreter-une-ecriture-expiree.numero-apres-relance (niveau 3)
+- [x] dictee.arreter-une-ecriture-expiree.fermeture-de-l-application (niveau 3)
+- [x] dictee.arreter-une-ecriture-expiree.ecoute-intacte (niveau 3)
+- [x] dictee.ecrire-vers-la-destination.sans-changement (niveau 3)
+- [x] dictee.ecrire-vers-la-destination.illisible-au-debut (niveau 3)
+- [x] dictee.ecrire-vers-la-destination.illisible-pendant-l-ecriture (niveau 3)
+- [x] dictee.ecrire-vers-la-destination.changement-avant-le-premier-morceau (niveau 3)
+- [x] dictee.ecrire-vers-la-destination.limite-d-un-morceau (niveau 3)
+- [x] dictee.ecrire-vers-la-destination.interruption-sans-emoji-coupe (niveau 3)
+- [x] dictee.ecrire-vers-la-destination.meme-nom-autre-processus (niveau 3)
+- [x] dictee.ecrire-vers-la-destination.destination-fermee (niveau 3)
+- [x] dictee.ecrire-vers-la-destination.nouvelle-destination-a-chaque-ecriture (niveau 3)
+- [x] dictee.ecrire-vers-la-destination.changement-de-champ (niveau 3)
+- [x] dictee.refuser-en-saisie-securisee.apparue-pendant-la-frappe (niveau 3)
+- [x] dictee.refuser-en-saisie-securisee.illisible-pendant-la-frappe (niveau 3)
+- [x] dictee.refuser-en-saisie-securisee.avant-le-changement-d-application (niveau 3)
+- [x] dictee.ecrire.programme-du-clavier-termine-pendant-la-frappe (niveau 3)
+- [x] Non-régression : critères de niveau 3 de dictee.ecrire (frappe par morceaux, presse-papiers, émoji à cheval, disposition du clavier)
 
 ### Étape 7 — Bout en bout et mesures (passage suivant)
 - [ ] dictee.ecrire-vers-la-destination.changement-d-application (niveau 4)
@@ -73,7 +73,7 @@ Découpage du plan technique, en sept étapes. Premier passage du développeur :
 
 ## Bilan
 
-Passage du développeur sur les étapes 1 à 3 (commit `7f97d02`), puis sur les étapes 4 et 5 (commit `ab88edb`). Les étapes 6 et 7 restent à faire.
+Passage du développeur sur les étapes 1 à 3 (commit `7f97d02`), puis sur les étapes 4 et 5 (commit `ab88edb`), puis sur l'étape 6 (tests `686f880`, code `664af92`). L'étape 7 reste à faire.
 
 | Exigence / critère / règle | État | Prouvé par |
 |---|---|---|
@@ -94,10 +94,33 @@ Passage du développeur sur les étapes 1 à 3 (commit `7f97d02`), puis sur les 
 | dictee.arreter-une-ecriture-expiree.reponse-ancienne-ignoree | ✅ fait (partie lien) | `arret.rs` (`a_reply_about_the_expired_writing_leaves_the_next_writing_going`, `a_reply_or_the_end_of_the_ended_launch_leaves_the_writing_of_the_next_launch_going`) ; côté cas d'usage, l'écriture expirée n'a plus de fin (`TextWriter::stop_expired`) : aucune réponse ancienne ne peut atteindre la dictée |
 | dictee.arreter-une-ecriture-expiree.confirmation-en-double | ✅ fait | `arret.rs` (`of_two_answers_about_the_expired_writing_only_the_first_counts` : trois cas, « Merci. » une seule fois, aucun message, aucune fin forcée, l'écriture suivante part aussitôt) |
 | dictee.arreter-une-ecriture-expiree.relance-epuisee | ✅ fait (partie lien) | `arret.rs` (`without_a_new_launch_the_waiting_writing_never_leaves_even_after_a_late_confirmation`, `a_waiting_writing_that_expires_is_dropped_and_never_sent`) ; « aucune relance demandée après trois » : chemin existant, `crates/application/tests/surveiller/main.rs` (`a_keyboard_listening_that_stops_at_once_is_restarted_three_times_one_second_apart`) ; retour au repos à 30 s avec « Le texte n'a pas pu être écrit. » : `dictee.ecrire.frappe-sans-reponse` (cas d'usage) |
-| dictee.arreter-une-ecriture-expiree.deja-finie | ⚠ partie lien faite ; partie programme réel à l'étape 6 | `arret.rs` (`the_end_of_the_expired_writing_received_after_its_stop_order_is_its_confirmation` ; fin reçue avant l'ordre : `a_writing_that_answered_before_thirty_seconds_gets_no_stop_order_and_the_next_one_leaves_at_once`) ; `ecrivain.rs` (`stopping_a_writing_that_already_answered_sends_nothing_and_ends_nothing`) |
-| règle ecriture.jamais-apres-expiration | ⚠ partie lien faite ; registre de `vox-clavier` à l'étape 6 | `arret.rs` (`@rule` sur `nouvelle-ecriture-attend` et `programme-muet`) |
+| dictee.arreter-une-ecriture-expiree.deja-finie | ✅ fait | lien : `arret.rs` (`the_end_of_the_expired_writing_received_after_its_stop_order_is_its_confirmation`, `a_writing_that_answered_before_thirty_seconds_gets_no_stop_order_and_the_next_one_leaves_at_once`) ; `ecrivain.rs` ; programme réel (niveau 3) : `crates/infrastructure/tests/mac/ecriture_arretee.rs` (`a_stop_order_for_a_finished_writing_types_nothing_and_gets_no_reply` : aucune réponse en 2 s, rien de frappé en plus) |
+| règle ecriture.jamais-apres-expiration | ✅ fait (lien et programme) | `arret.rs` (lien) ; registre de `vox-clavier` : `ecriture_arretee.rs` (`pas-commencee`, `en-cours`, `numero-deja-recu`) |
 | Contrat `stop` / `stopped` / `interrupted` | ✅ fait | `contrat_frappe.rs` (`the_stop_order_carries_only_the_number_of_the_writing`, `the_stopped_reply_gives_the_number_of_the_stopped_writing`, issue `interrupted` dans les deux sens) |
-| Critères de niveau 3 de `dictee.arreter-une-ecriture-expiree` (`.pas-commencee`, `.en-cours`, `.deja-finie` programme réel, `.numero-deja-recu`, `.ordre-d-arret-illisible`, `.numero-apres-relance`, `.fermeture-de-l-application`, `.ecoute-intacte`), `dictee.ecrire-vers-la-destination` (niveaux 3 et 4), `dictee.refuser-en-saisie-securisee.*-pendant-la-frappe`, `.avant-le-changement-d-application`, `dictee.ecrire.programme-du-clavier-termine-pendant-la-frappe` | ❌ non fait | étapes 6 et 7, passages suivants |
+| dictee.arreter-une-ecriture-expiree.pas-commencee | ✅ fait | `ecriture_arretee.rs` (`a_writing_stopped_before_it_began_is_never_typed` : réponse `stopped` n° 2 puis `typed` n° 1 « written », aucune autre réponse en 1 s, « Merci. » jamais reçu) |
+| dictee.arreter-une-ecriture-expiree.en-cours | ✅ fait | `ecriture_arretee.rs` (`a_writing_stopped_while_typing_stops_before_its_next_chunk` : `stopped` n° 1, début strict du texte, inchangé entre 1 s et 3 s) |
+| dictee.arreter-une-ecriture-expiree.numero-deja-recu | ✅ fait | `ecriture_arretee.rs` (`a_number_already_received_is_never_typed` : n° 3, 3, 3, 2 puis témoin n° 4 ; seule réponse : n° 4 ; reçu « Bonjour. Fin. ») |
+| dictee.arreter-une-ecriture-expiree.ordre-d-arret-illisible | ✅ fait | `ecriture_arretee.rs` (`illegible_stop_orders_do_not_stop_the_writing` : sans numéro, texte, -1, 1.5, 1.0, `true`, 99 ; 2 000 caractères écrits, puis n° 2 écrit) |
+| dictee.arreter-une-ecriture-expiree.numero-apres-relance | ✅ fait | `ecriture_arretee.rs` (`the_numbers_start_again_with_each_launch`) |
+| dictee.arreter-une-ecriture-expiree.fermeture-de-l-application | ✅ fait | `ecriture_arretee.rs` (`closing_the_input_ends_the_program_and_the_typing_at_once` : fin en moins de 2 s, début strict inchangé entre 1 s et 3 s) |
+| dictee.arreter-une-ecriture-expiree.ecoute-intacte | ✅ fait | `ecriture_arretee.rs` (`a_confirmed_stop_keeps_the_program_and_its_listening` : par le vrai écrivain `SwiftTextWriter::stop_expired`, « Merci. » écrit moins de 2 s après l'ordre, même identifiant de processus, tapotement de ⌘ droite reconnu une fois) |
+| dictee.ecrire-vers-la-destination.sans-changement | ✅ fait | `crates/infrastructure/tests/mac/destination.rs` (`a_writing_without_any_change_of_application_reaches_the_target_whole_without_message` ; durée relevée dans `tmp/mesures/frappe-sure-durees.txt` : 1 095 à 1 383 ms de l'arrêt au repos pour 2 000 caractères) |
+| dictee.ecrire-vers-la-destination.illisible-au-debut | ✅ fait | `destination.rs` (couture `0:unreadable` : rien reçu, message « Le texte n'a pas pu être écrit. ») |
+| dictee.ecrire-vers-la-destination.illisible-pendant-l-ecriture | ✅ fait | `destination.rs` (couture `3:unreadable` : 40 caractères exactement, message « Écriture interrompue ») |
+| dictee.ecrire-vers-la-destination.changement-avant-le-premier-morceau | ✅ fait | `destination.rs` (couture `1:other` : rien reçu, « Écriture interrompue » et non l'échec) |
+| dictee.ecrire-vers-la-destination.limite-d-un-morceau | ✅ fait | `destination.rs` (couture `2:unreadable` : 19 caractères + espace sans message ; 20 caractères exactement avec message) |
+| dictee.ecrire-vers-la-destination.interruption-sans-emoji-coupe | ✅ fait | `destination.rs` (`an_interruption_at_every_chunk_never_cuts_an_emoji` : pour chaque k, début exact du texte écrit, sans U+FFFD, un morceau de 1 à 20 unités de plus à chaque k, message jusqu'au dernier morceau, texte entier sans message ensuite) |
+| dictee.ecrire-vers-la-destination.meme-nom-autre-processus | ✅ fait | `destination.rs` (`another_process_of_the_same_application_stops_the_writing` : deux instances de la cible ; quantités relevées : A2 0 caractère, A1 39 et 78 caractères, sur deux passages verts) |
+| dictee.ecrire-vers-la-destination.destination-fermee | ✅ fait | `destination.rs` (`a_destination_closed_during_the_writing_stops_it_and_the_next_writing_reaches_b_whole` ; quantités relevées pour B : 0 et 20 caractères sur deux passages verts ; programme non relancé, écriture suivante reçue en entier par B) |
+| dictee.ecrire-vers-la-destination.nouvelle-destination-a-chaque-ecriture | ✅ fait | `destination.rs` (`each_writing_reads_its_own_destination` : moteur qui fixe « Bonjour. » puis le texte long) |
+| dictee.ecrire-vers-la-destination.changement-de-champ | ✅ fait | `destination.rs` (`a_change_of_field_in_the_same_application_does_not_stop_the_writing` : nouvelle forme « deux-textes » de la cible, Tab pendant la frappe, les deux champs non vides, bout à bout égaux au texte) |
+| dictee.refuser-en-saisie-securisee.apparue-pendant-la-frappe | ✅ fait | `destination.rs` (couture `--test-secure-input-from 3:active`) |
+| dictee.refuser-en-saisie-securisee.illisible-pendant-la-frappe | ✅ fait | `destination.rs` (couture `3:unreadable`) |
+| dictee.refuser-en-saisie-securisee.avant-le-changement-d-application | ✅ fait | `destination.rs` (deux coutures à partir du morceau 3 : message de la saisie sécurisée) |
+| dictee.ecrire.programme-du-clavier-termine-pendant-la-frappe | ✅ fait | `ecriture_arretee.rs` (`a_typing_program_killed_while_typing_never_types_the_rest` : dictée assemblée, `kill -9` après le premier morceau, message d'échec avant 30 s, relance, texte inchangé 2 s après, nouvelle dictée qui démarre) |
+| Coutures de test de `vox-clavier` (contrat du plan) | ✅ fait | `crates/infrastructure/tests/clavier/coutures.rs` (niveau 2 : valeurs bien formées lues, mal formées : code 2 sans rien écrire) ; `doc/security.md`, « Coutures de test du programme livré » |
+| Non-régression : critères de niveau 3 de `dictee.ecrire` | ✅ fait | `crates/infrastructure/tests/mac/ecriture.rs` vert par le lanceur (`disposition-du-clavier` vert au second passage, voir les écarts) |
+| Critères de niveau 4 de `dictee.ecrire-vers-la-destination` (`.changement-d-application`, `.pas-de-reprise`, `.panneau-sans-fausse-interruption`) | ❌ non fait | étape 7, passage suivant |
 
 ## Preuve du rouge (par critère)
 
@@ -118,9 +141,18 @@ Le contrôle de commit (`scripts/ci.sh`, hook git) joue les tests : un test roug
 - Fin forcée par l'écrivain (`programme-muet`, `ecrivain.rs`), minuteur en place mais fin forcée sans effet : `left: []  right: [Stopped]` (le programme muet n'était jamais terminé). Vu aussi en remettant la fin forcée vide après le vert.
 - Verts dès l'écriture, non-régression attendue : `reponse-avant-expiration` (partie lien), `reponse-illisible` côté lecture (les lignes illisibles étaient déjà ignorées ; seule la forme `stopped` est nouvelle, prouvée par le contrat), et `stopping_a_writing_that_already_answered_sends_nothing_and_ends_nothing`.
 
+Étape 6 (tests seuls commités d'abord : `686f880` ; code : `664af92`). Rouge vu par le lanceur de tests, avec l'ancien `vox-clavier` (journal `tmp/rouge-etape6.log`) :
+- Coutures (`illisible-au-debut`, `illisible-pendant-l-ecriture`, `changement-avant-le-premier-morceau`, `limite-d-un-morceau`, `interruption-sans-emoji-coupe`, `apparue-pendant-la-frappe`, `illisible-pendant-la-frappe`, `avant-le-changement-d-application`) : `écoute du clavier démarrée: Timeout` (l'ancien programme refuse l'argument inconnu, code 2).
+- `pas-commencee` : `arrêt de la deuxième confirmé` (première réponse `typed` n° 1, aucune `stopped`) ; `en-cours` : `arrêt confirmé` (réponse `typed` « written » : la frappe ne s'arrêtait pas) ; `numero-deja-recu` : `aucune réponse pour 3, 3 et 2` (réponse `typed` n° 3 rejouée) ; `ecoute-intacte` : `plus court que le texte entier` (texte écrit en entier malgré l'ordre).
+- `meme-nom-autre-processus` : A2 avait reçu 1 884 caractères, aucun message (`left: []`) ; `destination-fermee` : B avait reçu 449 caractères, aucun message.
+- Coutures, niveau 2 (`coutures.rs`), vues échouer avec l'ancien programme remis en place hors commit : `arguments ["--test-frontmost-from", "0:other", "secure-input"] : ExitStatus(unix_wait_status(512))`. Ce test de niveau 2 est dans le commit du code : rouge, il aurait fait échouer la barrière.
+- Verts dès l'écriture, l'ancien programme tenant déjà ces comportements : `deja-finie` (l'ordre inconnu était ignoré), `ordre-d-arret-illisible` (tout ordre était ignoré), `numero-apres-relance`, `fermeture-de-l-application` (fin immédiate déjà en place), `nouvelle-destination-a-chaque-ecriture` (aucune destination gardée), `programme-du-clavier-termine-pendant-la-frappe` (chemin d'échec existant). Ils protègent maintenant le registre et la destination.
+- `sans-changement` et `changement-de-champ` ont échoué au premier passage rouge pour une autre raison (perte du premier plan, voir les écarts), pas comme preuve du rouge : ils n'avaient rien à prouver en rouge (une écriture normale passait déjà).
+
 ## Couverture et mutation
 - Barrière `scripts/ci.sh` verte : code métier lignes 99,6 % (1878/1886), branches 98,4 % (246/250) ; reste lignes 96,5 % (3437/3563), branches 84,9 % (248/292) (seuils 90 % et 80 %).
 - Mutation du diff du code métier (`cargo mutants --in-diff`, domaine et cas d'usage, mêmes options que `scripts/ci.sh --livraison`) : 4 mutants, 3 détectés, 1 non viable, 0 survivant (100 %).
+- Étape 6 : barrière verte (commit `664af92`) ; code métier lignes 99,6 % (1878/1886), branches 98,4 % (246/250) ; reste lignes 96,6 % (3597/3722), branches 85,5 % (277/324), sans recul. Le code Swift n'est pas mesuré par la couverture Rust ni par la mutation : aucun fichier du code métier touché, rien à muter.
 - Étapes 4 et 5 : barrière verte ; code métier lignes 99,6 % (1878/1886), branches 98,8 % (247/250) ; reste lignes 96,6 % (3597/3722), branches 85,5 % (277/324), sans recul. Deux branches impossibles retirées du lien au nettoyage (écriture retenue introuvable, ligne `stop` trop longue). Mutation : rien à muter, aucun fichier du code métier touché (seul l'adaptateur `crates/infrastructure` change ; la mutation du projet ne porte que sur le domaine et les cas d'usage).
 
 ## Rapport de cohérence
@@ -133,4 +165,9 @@ Le contrôle de commit (`scripts/ci.sh`, hook git) joue les tests : un test roug
   - [doute] La partie « cas d'usage » de `reponse-ancienne-ignoree` n'a pas de test propre : après `stop_expired`, l'écriture expirée n'a plus de fin, donc aucune réponse ne peut atteindre la dictée (contrat du port, prouvé au lien).
   - [évolution voulue] Ontologie : écarts listés par le plan technique reportés (colonne « Code », « Appliquée où », ligne « Écriture » des comportements, états de l'arrêt d'une écriture expirée), à la demande de la session principale.
   - [doute] Le critère `message-dans-le-panneau` est joué hors du lanceur de tests (harnais AppKit `--ignored`), sur le Mac de développement : il ne demande aucune autorisation ; à rejouer par `scripts/ci.sh --fonction`.
+  - [résolu] `vox-clavier.swift` rend maintenant `stopped` et `interrupted`, et son en-tête recopie le contrat (commandes `stop`, numéros, ordre des gardes, coutures).
+  - [environnement] Tests des niveaux 3 et 4 joués par le lanceur pendant que le Mac était utilisé (l'application MALOREAN_VOX installée et MALOREAN Notes en cours d'usage). Passage complet : 134 tests, 122 verts, 12 rouges, tous par perte du premier plan (« l'application attendue au premier plan l'a quitté », relevé jamais reçu), par des frappes étrangères (deux espaces reçues par la cible), ou par des fichiers d'autres programmes dans le dossier temporaire de l'utilisateur (test réseau et fichiers du moteur). Relancés seuls : 10 sur 12 verts. Restent rouges deux tests de niveau 4 hors de ce passage, liés au moteur de dictée et pas à la frappe : `dictee.ecrire.autre-application` (texte reconnu « Bonjour Oui » au lieu de « Bonjour » ; la destination est juste : B reçoit, A rien) et un test des Réglages (« parole entendue, puis silence (entendue : false) »). À rejouer à l'étape 7, Mac au repos.
+  - [écart au plan, mineur] Les tests de l'étape 6 sont dans deux nouveaux fichiers, `tests/mac/destination.rs` et `tests/mac/ecriture_arretee.rs`, et non dans `tests/mac/ecriture.rs` (déjà long de 500 lignes). Appuis de test ajoutés : `RawTypist` (commandes brutes), `Assembled::start_with` (coutures), `engine_fixing_in_turn`, forme « deux-textes » de la cible, ligne « terminer-cible » du simulateur, `record_measure` (mesures dans `tmp/mesures/`, comme le niveau 4 ; l'impression est refusée par les lints).
+  - [écart au plan, mineur] Les quantités reçues par B et A2 sont écrites dans `tmp/mesures/frappe-sure-quantites.txt`, pas dans la sortie du lanceur. Leur copie dans `test-plan.md` reste à l'étape 7.
+  - [doute] `numero-deja-recu` prouve l'absence de réponse par un témoin (écriture n° 4 « Fin. » envoyée après) : seule sa réponse arrive, donc les trois autres n'en ont eu aucune.
 - Décisions à valider : aucune nouvelle. Point ouvert du plan (relances épuisées) tranché par la session principale : on garde le critère, sans prévenance de l'écoute du clavier.
