@@ -48,7 +48,7 @@ Dossier léger : pas de plan technique ni d'interface. Le test-plan est suivi.
 | dictee.finir-la-transcription.delai-limite | ✅ fait | fin_de_l_ecoute.rs (domaine et cas d'usage) |
 | dictee.finir-la-transcription.apres-le-delai-ignore | ✅ fait | application fin_de_l_ecoute.rs (what_a_late_engine_sends_after_the_delay...) ; le domaine l'appuie aussi (what_the_engine_sends_after_the_delay_is_ignored) |
 | dictee.finir-la-transcription.fin-et-delai-simultanes | ✅ fait | fin_de_l_ecoute.rs (domaine : les deux ordres ; cas d'usage) |
-| dictee.finir-la-transcription.evenements-sans-effet | ✅ fait | fin_de_l_ecoute.rs (la ligne illisible est écartée par l'adaptateur, jamais un signal : non jouée ici) |
+| dictee.finir-la-transcription.evenements-sans-effet | ✅ fait | fin_de_l_ecoute.rs (la ligne illisible est écartée par l'adaptateur avant le domaine, jamais un signal : prouvée par `an_illegible_line_is_ignored_and_the_dictation_goes_on` et `unexpected_lines_are_ignored_like_illegible_lines`, crates/infrastructure/tests/moteur/lignes.rs) |
 | dictee.finir-la-transcription.provisoire-remplace-pendant-la-fin | ✅ fait | domain fin_de_l_ecoute.rs |
 | dictee.finir-la-transcription.jonction-et-unicode | ✅ fait | fin_de_l_ecoute.rs (domaine et cas d'usage) |
 | dictee.finir-la-transcription.raccourci-et-menu-ignores | ✅ fait | application fin_de_l_ecoute.rs (a_shortcut_tap_and_the_menu_stop...) ; domaine : demandes ignorées |
