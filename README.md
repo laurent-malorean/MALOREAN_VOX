@@ -18,6 +18,30 @@ Le son ne quitte jamais le Mac : la reconnaissance vocale est celle de macOS, ex
 - Une seule dictée à la fois. Il n'y a pas d'annulation : tout arrêt écrit le texte reconnu.
 - L'application vit dans la barre des menus (pas d'icône dans le Dock).
 
+## Aperçu
+
+Captures de l'apparence claire ou sombre selon celle de votre navigateur ; elles sont produites par `scripts/captures.sh` à partir des vraies fenêtres de l'application.
+
+<p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="doc/images/reglages-fr-sombre.png"><img src="doc/images/reglages-fr.png" alt="Réglages de MALOREAN_VOX : raccourci, langue de dictée, micro, bips, lancement à l'ouverture de session, autorisations accordées" width="360"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="doc/images/reglages-autorisation-manquante-fr-sombre.png"><img src="doc/images/reglages-autorisation-manquante-fr.png" alt="Réglages de MALOREAN_VOX avec l'accessibilité non accordée et son bouton « Réglages d'accessibilité… »" width="360"></picture>
+</p>
+
+<p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="doc/images/accueil-premier-lancement-fr-sombre.png"><img src="doc/images/accueil-premier-lancement-fr.png" alt="Accueil au premier lancement : micro et accessibilité non accordés, avec leurs boutons" width="360"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="doc/images/accueil-tout-est-pret-fr-sombre.png"><img src="doc/images/accueil-tout-est-pret-fr.png" alt="Accueil quand tout est accordé : « Tout est prêt : tapotez ⌘ droite pour dicter. »" width="360"></picture>
+</p>
+
+Le panneau d'écoute, pendant la dictée (voyant rouge et niveau du micro) :
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="doc/images/panneau-ecoute-fr-sombre.png"><img src="doc/images/panneau-ecoute-fr.png" alt="Panneau d'écoute : voyant rouge et niveau du micro" width="168"></picture></p>
+
+Les Réglages en anglais :
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="doc/images/reglages-en-sombre.png"><img src="doc/images/reglages-en.png" alt="MALOREAN_VOX Settings in English" width="360"></picture></p>
+
+L'icône de la barre des menus et son menu ne sont pas dans ces captures : ils sont dessinés par le système, hors de la fenêtre de l'application.
+
 ## Prérequis
 
 - macOS 26 ou plus récent (la reconnaissance utilise SpeechAnalyzer).
@@ -106,3 +130,13 @@ MALOREAN_VOX is voice dictation for macOS. Tap a shortcut (right ⌘ by default)
 - **Build**: `scripts/construire-app.sh` (needs Rust, Xcode / Swift and `jq`) produces `target/app/MALOREAN_VOX.app`.
 - **How it is made**: test-driven development, a team of agents, documentation in [`doc/`](doc/).
 - **License**: AGPL-3.0-or-later. The dictation engine comes from [MALOREAN_NOTES](https://github.com/laurent-malorean/MALOREAN_NOTES), same license.
+
+### Screenshots
+
+The real app windows, light or dark to match your browser; produced by `scripts/captures.sh`.
+
+<p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="doc/images/reglages-en-sombre.png"><img src="doc/images/reglages-en.png" alt="MALOREAN_VOX Settings: shortcut, dictation language, microphone, beeps, launch at login, permissions" width="340"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="doc/images/accueil-tout-est-pret-fr-sombre.png"><img src="doc/images/accueil-tout-est-pret-fr.png" alt="Welcome window when everything is granted (French interface)" width="340"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="doc/images/panneau-ecoute-fr-sombre.png"><img src="doc/images/panneau-ecoute-fr.png" alt="Listening panel: red indicator and microphone level" width="160"></picture>
+</p>
