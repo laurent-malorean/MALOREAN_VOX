@@ -1,3 +1,5 @@
+<p align="center"><img src="crates/app/icone.png" alt="Icône de MALOREAN_VOX" width="160"></p>
+
 # MALOREAN_VOX
 
 Dictée vocale pour macOS : on tapote un raccourci, on parle, on retapote, et le texte reconnu s'écrit dans le champ actif de l'application au premier plan.
