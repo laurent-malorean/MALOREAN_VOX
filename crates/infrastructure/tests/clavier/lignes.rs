@@ -14,7 +14,7 @@ const RELEASE_CMD_RIGHT: &str =
 /// Lit les signaux d'un lancement relié à aucun écrivain.
 fn read_unlinked(input: impl BufRead, sender: &Sender<KeyboardSignal>) {
     let link = KeyboardLink::default();
-    let generation = link.attach(std::io::sink());
+    let generation = link.attach(std::io::sink(), crate::support::no_ending());
     read_signals(input, sender, &link, generation);
 }
 
@@ -197,7 +197,7 @@ fn a_line_of_exactly_the_limit_is_read_and_one_byte_more_is_not() {
 fn a_typed_reply_completes_its_writing_and_never_reaches_the_shortcut() {
     let link = KeyboardLink::default();
     let (input, _received) = crate::support::channel_input();
-    let generation = link.attach(input);
+    let generation = link.attach(input, crate::support::no_ending());
     let (writing, writing_outcome) = crate::support::done();
     link.type_text("Bonjour. ", writing);
     let text = format!(
@@ -222,7 +222,7 @@ fn a_typed_reply_completes_its_writing_and_never_reaches_the_shortcut() {
 fn the_end_of_the_lines_fails_the_pending_writings_before_stopping() {
     let link = KeyboardLink::default();
     let (input, _received) = crate::support::channel_input();
-    let generation = link.attach(input);
+    let generation = link.attach(input, crate::support::no_ending());
     let (writing, writing_outcome) = crate::support::done();
     link.type_text("Bonjour. ", writing);
     let (sender, receiver) = channel();
@@ -239,7 +239,7 @@ fn the_end_of_the_lines_fails_the_pending_writings_before_stopping() {
 fn reading_stopped_because_nobody_listens_fails_the_pending_writings() {
     let link = KeyboardLink::default();
     let (input, _received) = crate::support::channel_input();
-    let generation = link.attach(input);
+    let generation = link.attach(input, crate::support::no_ending());
     let (writing, writing_outcome) = crate::support::done();
     link.type_text("Bonjour. ", writing);
     let (sender, receiver) = channel();
@@ -253,5 +253,92 @@ fn reading_stopped_because_nobody_listens_fails_the_pending_writings() {
     assert_eq!(
         writing_outcome.try_recv(),
         Ok(domain::writing::WriteOutcome::Failed)
+    );
+}
+
+// @spec dictee.arreter-une-ecriture-expiree.reponse-illisible
+#[test]
+fn illegible_answers_about_a_writing_are_ignored_and_its_right_end_still_counts() {
+    let link = KeyboardLink::default();
+    let (input, received) = crate::support::channel_input();
+    let generation = link.attach(input, crate::support::no_ending());
+    let (writing, merci) = crate::support::done();
+    link.type_text("Merci. ", writing);
+    assert_eq!(
+        crate::support::next_line(&received),
+        "{\"type\":\"type\",\"id\":1,\"text\":\"Merci. \"}\n"
+    );
+    let ignored = [
+        "ceci n'est pas du JSON",
+        r#"{"type":"typed","outcome":"written"}"#,
+        r#"{"type":"typed","id":9,"outcome":"failed"}"#,
+        r#"{"type":"typed","id":"1","outcome":"failed"}"#,
+        r#"{"type":"typed","id":-1,"outcome":"failed"}"#,
+        r#"{"type":"typed","id":1.5,"outcome":"failed"}"#,
+        r#"{"type":"stopped"}"#,
+        r#"{"type":"stopped","id":9}"#,
+        r#"{"type":"stopped","id":"1"}"#,
+        r#"{"type":"stopped","id":-1}"#,
+        r#"{"type":"stopped","id":1.5}"#,
+    ];
+    let text = format!(
+        "{}\n{{\"type\":\"typed\",\"id\":1,\"outcome\":\"written\"}}\n",
+        ignored.join("\n")
+    );
+    let (sender, signals) = channel();
+
+    read_signals(Cursor::new(text.into_bytes()), &sender, &link, generation);
+
+    assert_eq!(
+        merci.try_recv(),
+        Ok(domain::writing::WriteOutcome::Written),
+        "chaque réponse illisible est ignorée, la bonne fin compte"
+    );
+    assert!(
+        crate::support::nothing_sent(&received),
+        "aucun ordre d'arrêt n'est envoyé"
+    );
+    drop(sender);
+    assert_eq!(
+        signals.into_iter().collect::<Vec<_>>(),
+        vec![KeyboardSignal::Stopped],
+        "aucun événement, la lecture va jusqu'au bout"
+    );
+}
+
+// @spec dictee.arreter-une-ecriture-expiree.nouvelle-ecriture-attend
+#[test]
+fn a_stopped_reply_confirms_the_stop_and_lets_the_waiting_writing_go() {
+    let link = KeyboardLink::default();
+    let (input, received) = crate::support::channel_input();
+    let generation = link.attach(input, crate::support::no_ending());
+    let (bonjour, _bonjour_outcome) = crate::support::done();
+    link.type_text("Bonjour. ", bonjour);
+    crate::support::next_line(&received);
+    link.stop_expired(application::ports::Moment::from_millis(30_000));
+    assert_eq!(
+        crate::support::next_line(&received),
+        "{\"type\":\"stop\",\"id\":1}\n"
+    );
+    let (merci, _merci_outcome) = crate::support::done();
+    link.type_text("Merci. ", merci);
+    let (sender, signals) = channel();
+
+    read_signals(
+        Cursor::new(br#"{"type":"stopped","id":1}"#.to_vec()),
+        &sender,
+        &link,
+        generation,
+    );
+
+    assert_eq!(
+        crate::support::next_line(&received),
+        "{\"type\":\"type\",\"id\":2,\"text\":\"Merci. \"}\n"
+    );
+    drop(sender);
+    assert_eq!(
+        signals.into_iter().collect::<Vec<_>>(),
+        vec![KeyboardSignal::Stopped],
+        "la confirmation n'est jamais un événement du clavier"
     );
 }

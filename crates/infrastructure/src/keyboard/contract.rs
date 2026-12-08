@@ -16,12 +16,18 @@ pub enum KeyMessage {
     Ready,
     /// Un événement d'une touche.
     Key(KeyFields),
-    /// Réponse à une commande `type`, une par commande, dans l'ordre des commandes.
+    /// Fin d'une commande `type` : sa seule réponse finale, sauf si elle a été arrêtée avant (`stopped`).
     Typed {
         /// Le numéro de la commande.
         id: u64,
         /// Le résultat de la frappe.
         outcome: TypedOutcome,
+    },
+    /// Confirmation de l'arrêt d'une commande `type` par une commande `stop` : elle n'a jamais commencé, ou sa frappe
+    /// s'est arrêtée avant le morceau suivant. Seule réponse finale de cette commande, à la place de `typed`.
+    Stopped {
+        /// Le numéro de la commande arrêtée.
+        id: u64,
     },
 }
 
@@ -33,8 +39,11 @@ pub enum TypedOutcome {
     Written,
     /// La saisie sécurisée a arrêté la frappe.
     SecureInput,
-    /// Un événement n'a pas pu être créé.
+    /// Un événement n'a pas pu être créé, ou la destination n'a pas pu être lue au début de l'écriture.
     Failed,
+    /// L'application au premier plan a changé, ou n'a plus pu être lue, pendant la frappe : le reste du texte est
+    /// perdu.
+    Interrupted,
 }
 
 impl From<TypedOutcome> for WriteOutcome {
@@ -43,6 +52,7 @@ impl From<TypedOutcome> for WriteOutcome {
             TypedOutcome::Written => Self::Written,
             TypedOutcome::SecureInput => Self::SecureInput,
             TypedOutcome::Failed => Self::Failed,
+            TypedOutcome::Interrupted => Self::Interrupted,
         }
     }
 }
@@ -57,6 +67,12 @@ pub enum KeyCommand {
         id: u64,
         /// Le texte à taper.
         text: String,
+    },
+    /// Arrêter la commande `type` de ce numéro : elle ne commence jamais, ou sa frappe s'arrête avant le morceau
+    /// suivant ; réponse `stopped`. Numéro jamais reçu ou commande déjà finie : ignorée, sans réponse.
+    Stop {
+        /// Numéro de la commande `type` à arrêter.
+        id: u64,
     },
 }
 

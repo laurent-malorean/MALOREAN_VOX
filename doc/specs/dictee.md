@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Destination, Écriture interrompue, Arrêt d'une écriture expirée, Numéro d'écriture, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-206 critères, 175 testés, 31 sans test.
+206 critères, 182 testés, 24 sans test.
 
 Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
@@ -1214,7 +1214,7 @@ Pendant l'écriture, si l'application au premier plan, relue avant un morceau, n
 - Et le message « Écriture interrompue : l'application a changé. » est visible à 2,9 s et a disparu à 3 s
 - Et une nouvelle dictée peut démarrer ensuite, et son écriture ne contient que son propre texte reconnu
 - Niveau : 1 (domaine) et 2 (cas d'usage, faux écrivain, horloge de test)
-- Test : ✅ crates/application/tests/dicter/interrompue.rs, crates/domain/tests/ecriture/resultat.rs
+- Test : ✅ crates/application/tests/dicter/interrompue.rs, crates/domain/tests/ecriture/resultat.rs, crates/infrastructure/tests/clavier/contrat_frappe.rs
 
 ##### dictee.ecrire-vers-la-destination.apres-arret-du-moteur
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. », et un faux écrivain qui rend « écriture interrompue »
@@ -1243,7 +1243,7 @@ Si une écriture n'a pas répondu 30 s après son début, alors le système doit
 - Alors le faux écrivain reçoit l'ordre d'arrêt de cette écriture, une seule fois, à 30 s et pas à 29,9 s
 - Et la dictée revient au repos avec le message « Le texte n'a pas pu être écrit. » (critère `dictee.ecrire.frappe-sans-reponse`) ; la confirmation de l'arrêt, quand elle arrive, ne montre aucun message et ne change pas l'état
 - Niveau : 2 (cas d'usage, faux écrivain muet, horloge de test)
-- Test : ✅ crates/application/tests/dicter/expiree.rs, crates/domain/tests/ecriture/resultat.rs
+- Test : ✅ crates/application/tests/dicter/expiree.rs, crates/domain/tests/ecriture/resultat.rs, crates/infrastructure/tests/clavier/contrat_frappe.rs
 
 ##### dictee.arreter-une-ecriture-expiree.pas-commencee
 - Étant donné le programme qui frappe en train de frapper un texte de 2 000 caractères vers l'application cible, et une deuxième écriture « Merci. » reçue derrière lui, pas encore commencée
@@ -1267,7 +1267,7 @@ Si une écriture n'a pas répondu 30 s après son début, alors le système doit
 - Alors il ne frappe rien et ne rend aucune autre réponse pour elle
 - Et côté application, la fin reçue avant ou après l'ordre d'arrêt vaut confirmation : l'écriture suivante peut partir
 - Niveau : 3 (adaptateur : programme qui frappe réel) et 2 (lien du clavier, faux programme qui frappe)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/clavier/arret.rs, crates/infrastructure/tests/clavier/contrat_frappe.rs
 
 ##### dictee.arreter-une-ecriture-expiree.numero-deja-recu
 - Étant donné le programme qui frappe qui a frappé l'écriture n° 3 « Bonjour. » vers l'application cible
@@ -1282,7 +1282,7 @@ Si une écriture n'a pas répondu 30 s après son début, alors le système doit
 - Alors « Merci. » n'est pas envoyé au faux programme qui frappe tant que l'arrêt n'est pas confirmé
 - Et dès la confirmation de l'arrêt de « Bonjour. », « Merci. » est envoyé, une seule fois, avec un numéro plus grand
 - Niveau : 2 (lien du clavier, faux programme qui frappe)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/clavier/arret.rs, crates/infrastructure/tests/clavier/lignes.rs
 
 ##### dictee.arreter-une-ecriture-expiree.programme-muet
 - Étant donné une écriture « Bonjour. » expirée, son ordre d'arrêt envoyé au faux programme qui frappe, qui ne répond plus, sur l'horloge de test, et l'écriture « Merci. » qui attend
@@ -1290,14 +1290,14 @@ Si une écriture n'a pas répondu 30 s après son début, alors le système doit
 - Alors le faux programme qui frappe est terminé de force, à 2 s et pas à 1,9 s, puis un nouveau lancement est demandé par le chemin de relance de l'écoute du clavier
 - Et « Merci. » est envoyé au nouveau lancement seulement, une seule fois, et « Bonjour. » ne lui est jamais envoyé
 - Niveau : 2 (lien du clavier, faux programme qui frappe, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/clavier/arret.rs, crates/infrastructure/tests/clavier/ecrivain.rs
 
 ##### dictee.arreter-une-ecriture-expiree.reponse-ancienne-ignoree
 - Étant donné une écriture « Bonjour. » expirée et arrêtée, puis l'écriture « Merci. » d'une dictée suivante en cours
 - Quand une réponse portant le numéro de l'écriture « Bonjour. » arrive (fin, confirmation ou échec)
 - Alors l'écriture « Merci. » continue : la dictée reste en écriture, aucun message n'apparaît
 - Niveau : 2 (lien du clavier et cas d'usage, faux programme qui frappe)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/clavier/arret.rs
 
 ##### dictee.arreter-une-ecriture-expiree.reponse-avant-expiration
 - Étant donné un faux écrivain pilotable, sur l'horloge de test, et une dictée arrêtée avec le texte reconnu « Bonjour. »
@@ -1305,14 +1305,14 @@ Si une écriture n'a pas répondu 30 s après son début, alors le système doit
 - Alors dans chacun des quatre cas, le faux écrivain ne reçoit jamais d'ordre d'arrêt : une écriture qui a répondu avant 30 s n'est pas expirée
 - Et l'écriture suivante peut partir sans attendre
 - Niveau : 2 (cas d'usage et lien du clavier, faux programme qui frappe, horloge de test)
-- Test : ✅ crates/application/tests/dicter/expiree.rs, crates/domain/tests/ecriture/resultat.rs
+- Test : ✅ crates/application/tests/dicter/expiree.rs, crates/domain/tests/ecriture/resultat.rs, crates/infrastructure/tests/clavier/arret.rs
 
 ##### dictee.arreter-une-ecriture-expiree.confirmation-en-double
 - Étant donné une écriture « Bonjour. » expirée, son ordre d'arrêt envoyé au faux programme qui frappe, et l'écriture « Merci. » qui attend
 - Quand le faux programme rend la confirmation de l'arrêt puis la fin de « Bonjour. » (premier cas), ou la fin puis la confirmation (second cas), ou deux fois la confirmation (troisième cas)
 - Alors « Merci. » est envoyée une seule fois, à la première réponse qui compte, et la seconde réponse n'a aucun effet : pas d'envoi de plus, pas de message, l'état ne change pas
 - Niveau : 2 (lien du clavier, faux programme qui frappe)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/clavier/arret.rs
 
 ##### dictee.arreter-une-ecriture-expiree.reponse-illisible
 - Étant donné l'écriture « Merci. » en cours, dont la dictée est en écriture, sur l'horloge de test
@@ -1320,7 +1320,7 @@ Si une écriture n'a pas répondu 30 s après son début, alors le système doit
 - Alors chaque réponse est ignorée : la dictée reste en écriture, aucun message n'apparaît, aucun ordre d'arrêt n'est envoyé et l'application tourne toujours
 - Et la fin correcte de « Merci. » reçue ensuite ramène la dictée au repos normalement
 - Niveau : 2 (lien du clavier, faux programme qui frappe)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/clavier/contrat_frappe.rs, crates/infrastructure/tests/clavier/lignes.rs
 
 ##### dictee.arreter-une-ecriture-expiree.ordre-d-arret-illisible
 - Étant donné le programme qui frappe en train de frapper un texte de 2 000 caractères vers l'application cible, qui a déjà reçu son premier morceau
@@ -1344,7 +1344,7 @@ Si une écriture n'a pas répondu 30 s après son début, alors le système doit
 - Et la dictée de « Merci. » est revenue au repos au plus tard à 30 s du début de son écriture, avec le message « Le texte n'a pas pu être écrit. », et une confirmation arrivée ensuite ne la fait jamais partir
 - Et le même résultat vaut quand la relance demandée échoue
 - Niveau : 2 (lien du clavier, faux programme qui frappe, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/clavier/arret.rs
 
 ##### dictee.arreter-une-ecriture-expiree.fermeture-de-l-application
 - Étant donné le programme qui frappe en train de frapper un texte de 2 000 caractères vers l'application cible, qui a déjà reçu son premier morceau

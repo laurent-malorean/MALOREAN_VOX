@@ -61,3 +61,19 @@ pub(crate) fn outcome(receiver: &Receiver<WriteOutcome>) -> WriteOutcome {
 pub(crate) fn no_outcome(receiver: &Receiver<WriteOutcome>) -> bool {
     receiver.recv_timeout(ABSENCE).is_err()
 }
+
+/// Fin forcée d'un lancement qui transmet chacun de ses appels, et ce qu'elle reçoit.
+pub(crate) fn ending() -> (impl FnOnce() + Send + 'static, Receiver<()>) {
+    let (sender, receiver) = channel();
+    (move || sender.send(()).expect("le test écoute"), receiver)
+}
+
+/// Fin forcée d'un lancement dont le test n'attend rien.
+pub(crate) fn no_ending() -> impl FnOnce() + Send + 'static {
+    || {}
+}
+
+/// Vrai si l'entrée ne reçoit plus rien pendant `ABSENCE`.
+pub(crate) fn nothing_sent(received: &Receiver<Vec<u8>>) -> bool {
+    received.recv_timeout(ABSENCE).is_err()
+}

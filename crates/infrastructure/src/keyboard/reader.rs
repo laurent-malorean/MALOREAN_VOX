@@ -22,7 +22,8 @@ pub fn wait_ready(input: &mut impl BufRead) -> bool {
 }
 
 /// Transmet chaque événement lu, dans l'ordre, puis `Stopped` à la fin du flux. Une réponse `typed` finit
-/// l'écriture qu'elle désigne, dans le lancement `generation`, et n'est jamais un événement. À la fin du flux, les
+/// l'écriture qu'elle désigne, une réponse `stopped` confirme son arrêt, dans le lancement `generation` ; ni l'une ni
+/// l'autre n'est jamais un événement. À la fin du flux, les
 /// écritures en attente du lancement échouent avant `Stopped`. S'arrête aussi si personne n'écoute : ses écritures en
 /// attente échouent alors aussi, car plus rien ne lira leur réponse.
 pub fn read_signals(
@@ -36,6 +37,7 @@ pub fn read_signals(
             Some(KeyMessage::Typed { id, outcome }) => {
                 link.complete(generation, id, outcome.into())
             }
+            Some(KeyMessage::Stopped { id }) => link.stopped(generation, id),
             Some(message) => {
                 if let Some(event) = event_of(&message)
                     && signals.send(KeyboardSignal::Event(event)).is_err()

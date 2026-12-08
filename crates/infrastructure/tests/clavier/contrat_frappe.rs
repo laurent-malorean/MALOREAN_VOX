@@ -24,6 +24,8 @@ fn each_typed_reply_gives_its_outcome() {
         ("written", WriteOutcome::Written),
         ("secure-input", WriteOutcome::SecureInput),
         ("failed", WriteOutcome::Failed),
+        // @spec dictee.ecrire-vers-la-destination.message
+        ("interrupted", WriteOutcome::Interrupted),
     ] {
         let line = format!(r#"{{"type":"typed","id":3,"outcome":"{word}"}}"#);
         let message: KeyMessage = json_message(line.as_bytes()).expect("lisible");
@@ -41,6 +43,7 @@ fn a_typed_reply_with_a_wrong_field_is_illegible() {
         r#"{"type":"typed","id":3,"outcome":"done"}"#,
         r#"{"type":"typed","id":"3","outcome":"written"}"#,
         r#"{"type":"typed","id":-1,"outcome":"written"}"#,
+        r#"{"type":"typed","id":1.5,"outcome":"written"}"#,
         r#"{"type":"typed","outcome":"written"}"#,
         r#"{"type":"typed","id":3}"#,
         r#"["typed",3,"written"]"#,
@@ -55,6 +58,7 @@ fn the_typed_outcome_words_are_those_of_the_contract() {
         (TypedOutcome::Written, "\"written\""),
         (TypedOutcome::SecureInput, "\"secure-input\""),
         (TypedOutcome::Failed, "\"failed\""),
+        (TypedOutcome::Interrupted, "\"interrupted\""),
     ] {
         assert_eq!(serde_json::to_string(&outcome).expect("écrit"), word);
     }
@@ -85,5 +89,37 @@ fn a_secure_input_reply_with_a_wrong_field_is_illegible() {
             None,
             "{line}"
         );
+    }
+}
+
+// @spec dictee.arreter-une-ecriture-expiree.ordre-d-arret
+#[test]
+fn the_stop_order_carries_only_the_number_of_the_writing() {
+    let command = KeyCommand::Stop { id: 7 };
+    assert_eq!(
+        serde_json::to_string(&command).expect("écrit"),
+        r#"{"type":"stop","id":7}"#
+    );
+}
+
+// @spec dictee.arreter-une-ecriture-expiree.deja-finie
+#[test]
+fn the_stopped_reply_gives_the_number_of_the_stopped_writing() {
+    let message: KeyMessage = json_message(br#"{"type":"stopped","id":4}"#).expect("lisible");
+    assert_eq!(message, KeyMessage::Stopped { id: 4 });
+}
+
+// @spec dictee.arreter-une-ecriture-expiree.reponse-illisible
+#[test]
+fn a_stopped_reply_without_a_whole_positive_number_is_illegible() {
+    for line in [
+        r#"{"type":"stopped"}"#,
+        r#"{"type":"stopped","id":"4"}"#,
+        r#"{"type":"stopped","id":-4}"#,
+        r#"{"type":"stopped","id":4.5}"#,
+        r#"{"type":"stopped","id":null}"#,
+        r#"["stopped",4]"#,
+    ] {
+        assert_eq!(json_message::<KeyMessage>(line.as_bytes()), None, "{line}");
     }
 }

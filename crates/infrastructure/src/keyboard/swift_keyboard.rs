@@ -4,8 +4,9 @@
 
 use crate::keyboard::link::KeyboardLink;
 use crate::keyboard::reader::{read_signals, wait_ready};
-use crate::keyboard::swift_text_writer::SwiftTextWriter;
+use crate::keyboard::swift_text_writer::{SharedClock, SwiftTextWriter};
 use crate::programs::installed_program;
+use crate::system_clock::SystemClock;
 use application::ports::{KeyboardEvents, KeyboardSignal, KeyboardUnavailable};
 use domain::keyboard::SYNTHETIC_KEY_TAG;
 use std::ffi::OsString;
@@ -13,6 +14,7 @@ use std::io::BufReader;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc::{Receiver, channel};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread;
 use std::time::Duration;
 
@@ -23,14 +25,29 @@ const EXIT_TIMEOUT: Duration = Duration::from_secs(1);
 /// Intervalle entre deux vérifications de la fin du programme.
 const EXIT_POLL: Duration = Duration::from_millis(10);
 
+/// Le programme en cours, partagé avec la fin forcée que son lancement donne au lien.
+type SharedChild = Arc<Mutex<Child>>;
+
 /// Écoute du clavier par un programme qui écrit des lignes JSON (`vox-clavier`).
-#[derive(Debug)]
 pub struct SwiftKeyboard {
     program: PathBuf,
     args: Vec<OsString>,
     ready_timeout: Duration,
-    child: Option<Child>,
+    child: Option<SharedChild>,
     link: KeyboardLink,
+    clock: SharedClock,
+}
+
+impl std::fmt::Debug for SwiftKeyboard {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SwiftKeyboard")
+            .field("program", &self.program)
+            .field("args", &self.args)
+            .field("ready_timeout", &self.ready_timeout)
+            .field("process_id", &self.process_id())
+            .field("link", &self.link)
+            .finish_non_exhaustive()
+    }
 }
 
 impl SwiftKeyboard {
@@ -46,6 +63,7 @@ impl SwiftKeyboard {
             ready_timeout: READY_TIMEOUT,
             child: None,
             link: KeyboardLink::default(),
+            clock: Arc::new(SystemClock::new()),
         }
     }
 
@@ -66,35 +84,43 @@ impl SwiftKeyboard {
         self
     }
 
+    /// Même écoute, dont l'écrivain compte le délai de confirmation de l'arrêt sur `clock` (horloge du système
+    /// sinon).
+    #[must_use]
+    pub fn with_clock(mut self, clock: SharedClock) -> Self {
+        self.clock = clock;
+        self
+    }
+
     /// L'écrivain qui passe par le programme de cette écoute (à prendre avant de donner l'écoute à son cas
     /// d'usage).
     #[must_use]
     pub fn text_writer(&self) -> SwiftTextWriter {
-        SwiftTextWriter::with_link(self.link.clone())
+        SwiftTextWriter::with_link(self.link.clone(), Arc::clone(&self.clock))
     }
 
     /// Identifiant du programme en cours, s'il y en a un.
     #[must_use]
     pub fn process_id(&self) -> Option<u32> {
-        self.child.as_ref().map(Child::id)
+        self.child.as_ref().map(|child| locked(child).id())
     }
 
     /// Détache l'entrée du programme en cours (son fil d'envoi la ferme), attend sa fin au plus `EXIT_TIMEOUT`, puis
     /// l'arrête de force.
     fn stop(&mut self) {
         self.link.detach();
-        let Some(mut child) = self.child.take() else {
+        let Some(child) = self.child.take() else {
             return;
         };
         let mut waited = Duration::ZERO;
         while waited < EXIT_TIMEOUT {
-            if !matches!(child.try_wait(), Ok(None)) {
+            if !matches!(locked(&child).try_wait(), Ok(None)) {
                 return;
             }
             thread::sleep(EXIT_POLL);
             waited += EXIT_POLL;
         }
-        kill(&mut child);
+        kill(&mut locked(&child));
     }
 }
 
@@ -102,6 +128,14 @@ impl SwiftKeyboard {
 #[must_use]
 pub fn tag_arguments() -> [OsString; 2] {
     ["--tag".into(), SYNTHETIC_KEY_TAG.to_string().into()]
+}
+
+/// Le programme partagé. Un fil qui a paniqué en le tenant n'a laissé qu'un processus, toujours utilisable : il est
+/// repris tel quel.
+fn locked(child: &SharedChild) -> MutexGuard<'_, Child> {
+    child
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 /// Arrête le programme de force et attend sa fin. Un programme déjà terminé ne peut plus être arrêté : rien à faire.
@@ -123,8 +157,15 @@ impl KeyboardEvents for SwiftKeyboard {
             kill(&mut child);
             return Err(KeyboardUnavailable);
         };
+        let child = Arc::new(Mutex::new(child));
+        let condemned = Arc::clone(&child);
+        // Fin forcée de ce lancement : le programme est arrêté ; `stop` attendra sa fin au lancement suivant. Un
+        // programme déjà terminé ne peut plus l'être : rien à faire.
+        let end = move || {
+            locked(&condemned).kill().ok();
+        };
         let link = self.link.clone();
-        let generation = self.link.attach(stdin);
+        let generation = self.link.attach(stdin, end);
         let (ready_sender, ready) = channel();
         let (sender, signals) = channel();
         thread::spawn(move || {
@@ -137,7 +178,7 @@ impl KeyboardEvents for SwiftKeyboard {
         });
         if ready.recv_timeout(self.ready_timeout).is_err() {
             self.link.detach();
-            kill(&mut child);
+            kill(&mut locked(&child));
             return Err(KeyboardUnavailable);
         }
         self.child = Some(child);
