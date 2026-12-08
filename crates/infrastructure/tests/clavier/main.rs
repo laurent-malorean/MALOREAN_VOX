@@ -4,6 +4,7 @@
 
 mod contrat_frappe;
 mod ecrivain;
+mod heure;
 mod horloge;
 mod lien;
 mod lignes;
