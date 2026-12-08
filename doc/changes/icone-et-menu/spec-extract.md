@@ -152,7 +152,7 @@ Origine de « Accueil » : changement `reglages-autorisations` (décision de nav
 - Étant donné les Réglages ouverts, le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur choisit « Accueil » dans le menu de l'icône
 - Alors l'accueil s'ouvre et l'attente d'un geste prend fin sans changer le raccourci de dictée (« ⌘ droite », aucun message)
-- Niveau : 2 (cas d'usage, faux d'interface)
+- Niveau : 2 (cas d'usage de l'Accueil, qui met fin à l'attente à chaque ouverture ; faux d'interface)
 - Test : ❌ aucun
 
 ##### menu.proposer.accueil-sans-autorisation

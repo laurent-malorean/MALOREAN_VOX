@@ -152,7 +152,7 @@ Origine de « Accueil » : changement `reglages-autorisations` (décision de nav
 - Étant donné les Réglages ouverts, le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
 - Quand l'utilisateur choisit « Accueil » dans le menu de l'icône
 - Alors l'accueil s'ouvre et l'attente d'un geste prend fin sans changer le raccourci de dictée (« ⌘ droite », aucun message)
-- Niveau : 2 (cas d'usage, faux d'interface)
+- Niveau : 2 (cas d'usage de l'Accueil, qui met fin à l'attente à chaque ouverture ; faux d'interface)
 - Test : ❌ aucun
 
 ##### menu.proposer.accueil-sans-autorisation
@@ -584,9 +584,9 @@ Quand l'utilisateur choisit le bouton d'une ligne de la section « Autorisations
 ##### reglages.agir-sur-une-autorisation.accessibilite
 - Étant donné l'autorisation accessibilité non accordée et les Réglages ouverts
 - Quand l'utilisateur clique sur « Réglages d'accessibilité… »
-- Alors l'application s'inscrit d'abord dans la liste Accessibilité (une demande au faux service des autorisations), puis la page « Confidentialité et sécurité › Accessibilité » des Réglages système est demandée une fois au faux ouvreur des Réglages système, dans cet ordre
+- Alors une seule demande est faite au faux ouvreur des Réglages système : ouvrir la page « Confidentialité et sécurité › Accessibilité » (l'inscription de l'application dans la liste Accessibilité fait partie de cette ouverture, dans l'adaptateur : elle n'est pas une demande à part)
 - Et aucune demande d'accès au micro n'est faite, et aucune demande d'ouverture de l'accueil n'est faite au port d'affichage
-- Niveau : 2 (cas d'usage, faux service des autorisations, faux ouvreur des Réglages système, faux d'interface)
+- Niveau : 2 (cas d'usage, faux ouvreur des Réglages système, faux d'interface) ; l'ordre « inscription puis page » est prouvé au niveau 3 par l'adaptateur de l'ouverture des Réglages système (`accueil.guider.accessibilite-sans-autre-demande`)
 - Test : ❌ aucun
 
 ##### reglages.agir-sur-une-autorisation.aucune-fenetre-empilee
@@ -663,7 +663,7 @@ Quand l'utilisateur choisit le bouton d'une ligne de la section « Autorisations
 - Étant donné les Réglages ouverts, le raccourci de dictée « ⌘ droite », le contrôle « Raccourci » en attente d'un geste et l'autorisation accessibilité non accordée
 - Quand l'utilisateur clique sur « Réglages d'accessibilité… »
 - Alors l'attente d'un geste prend fin sans changer le raccourci de dictée (« ⌘ droite », aucun message) et la page « Confidentialité et sécurité › Accessibilité » est demandée une fois
-- Niveau : 2 (cas d'usage, faux ouvreur des Réglages système, faux d'interface)
+- Niveau : 2 (cas d'usage de l'Accueil, qui met fin à l'attente à chaque clic sur un bouton de la section ; faux ouvreur des Réglages système, faux d'interface)
 - Test : ❌ aucun
 
 ##### reglages.agir-sur-une-autorisation.frappe-de-la-dictee
@@ -749,7 +749,7 @@ Le système doit rendre la section « Autorisations » utilisable avec VoiceOver
 - Quand l'autorisation micro devient accordée, puis les Réglages sont fermés et l'autorisation accessibilité devient accordée
 - Alors une seule annonce VoiceOver est demandée : « Micro : accordée. Pour entendre votre voix. » ; aucune annonce n'est faite à l'ouverture des Réglages, ni Réglages fermés
 - Et quand l'accueil et les Réglages sont tous deux visibles, chaque changement d'état est annoncé une seule fois, pas une fois par fenêtre
-- Niveau : 2 (cas d'usage, faux d'interface qui note les annonces)
+- Niveau : 3 (adaptateur : fenêtres des Réglages et de l'accueil, visibilité des fenêtres, annonces VoiceOver notées) pour « une seule annonce, pas une par fenêtre » ; 2 (cas d'usage, faux d'interface) pour « aucune annonce à l'ouverture des Réglages »
 - Test : ❌ aucun
 
 ##### reglages.autorisations-accessibles.pastilles-masquees
