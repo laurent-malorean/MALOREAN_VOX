@@ -17,6 +17,7 @@ Vérifié dans le code (08/12/2026) :
 - `dictee.ecrire`
 - `dictee.ecrire-vers-la-destination`
 - `dictee.arreter-une-ecriture-expiree`
+- `dictee.refuser-en-saisie-securisee`
 
 ## Confrontation
 - Concepts et règles touchés : Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Écoute du clavier ; `ecriture.toujours-envoyee`, `ecriture.vers-le-champ-actif-a-l-arret`, `ecriture.refusee-en-saisie-securisee`, `dictee.une-seule-a-la-fois`.

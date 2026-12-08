@@ -204,6 +204,14 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Niveau : 3 (adaptateur : programme du clavier terminé par le test)
 - Test : ✅ crates/infrastructure/tests/mac/ecriture.rs
 
+##### dictee.ecrire.programme-du-clavier-termine-pendant-la-frappe
+- Étant donné le programme qui frappe en train de frapper un texte reconnu de 2 000 caractères vers l'application cible, qui a déjà reçu son premier morceau, sur l'horloge réelle
+- Quand le programme est terminé de force par le test, puis relancé par l'application
+- Alors l'application cible a reçu un début du texte seulement, et jamais la suite : le nouveau lancement ne reçoit pas le texte, l'écriture n'est jamais rejouée
+- Et la dictée revient au repos avec le message « Le texte n'a pas pu être écrit. » au plus tard à 30 s du début de l'écriture, et l'application MALOREAN_VOX tourne toujours
+- Niveau : 3 (adaptateur : programme qui frappe terminé par le test en pleine frappe)
+- Test : ❌ aucun
+
 ##### dictee.ecrire.frappe-sans-reponse
 - Étant donné un faux écrivain qui ne répond pas, sur l'horloge de test
 - Quand une dictée s'arrête avec le texte reconnu « Bonjour. »
@@ -312,6 +320,30 @@ Si la saisie sécurisée est active à l'arrêt, alors le système ne doit rien 
 - Et le message « Champ de mot de passe : rien n'a été écrit. » apparaît : la saisie sécurisée est lue au moment de l'arrêt, juste avant la frappe
 - Niveau : 2 (cas d'usage, faux état de la saisie sécurisée)
 - Test : ✅ crates/application/tests/dicter/saisie_securisee.rs
+
+##### dictee.refuser-en-saisie-securisee.apparue-pendant-la-frappe
+- Étant donné le programme qui frappe, dont la lecture de la saisie sécurisée devient active à partir du troisième morceau, et l'application cible au premier plan avec le curseur dans son champ
+- Quand une dictée s'arrête avec un texte reconnu de 100 caractères du plan de base (100 unités UTF-16)
+- Alors l'application cible reçoit exactement les 40 premiers caractères (les deux premiers morceaux), et rien d'autre
+- Et le message « Champ de mot de passe : rien n'a été écrit. » apparaît (le début déjà frappé reste où il est arrivé)
+- Niveau : 3 (adaptateur : programme qui frappe réel, lecture de la saisie sécurisée remplacée par le test)
+- Test : ❌ aucun
+
+##### dictee.refuser-en-saisie-securisee.illisible-pendant-la-frappe
+- Étant donné le programme qui frappe, dont la lecture de la saisie sécurisée devient illisible à partir du troisième morceau, et l'application cible au premier plan avec le curseur dans son champ
+- Quand une dictée s'arrête avec un texte reconnu de 100 caractères du plan de base
+- Alors l'application cible reçoit exactement les 40 premiers caractères, et rien d'autre : un état illisible compte comme une saisie sécurisée active
+- Et le message « Champ de mot de passe : rien n'a été écrit. » apparaît
+- Niveau : 3 (adaptateur : programme qui frappe réel, lecture de la saisie sécurisée remplacée par le test)
+- Test : ❌ aucun
+
+##### dictee.refuser-en-saisie-securisee.avant-le-changement-d-application
+- Étant donné le programme qui frappe, dont la lecture de la saisie sécurisée devient active et dont la lecture de l'application au premier plan rend une autre application, toutes deux à partir du troisième morceau
+- Quand une dictée s'arrête avec un texte reconnu de 100 caractères du plan de base
+- Alors l'application cible reçoit exactement les 40 premiers caractères, et rien d'autre
+- Et le message est « Champ de mot de passe : rien n'a été écrit. » et non « Écriture interrompue : l'application a changé. » : la saisie sécurisée est relue la première, avant l'application au premier plan
+- Niveau : 3 (adaptateur : programme qui frappe réel, deux lectures remplacées par le test)
+- Test : ❌ aucun
 
 ##### dictee.refuser-en-saisie-securisee.etat-lu
 - Étant donné l'application cible au premier plan avec un champ de mot de passe et un champ ordinaire
