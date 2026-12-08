@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-143 critères, 143 testés, 0 sans test.
+150 critères, 143 testés, 7 sans test.
 
 Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
@@ -507,6 +507,62 @@ Quand le silence dure trente secondes pendant l'écoute, le système doit arrêt
 - Alors la dictée est en écoute à 49 s et s'arrête à 50 s
 - Niveau : 1 (domaine, horloge de test)
 - Test : ✅ crates/domain/tests/dictee/silence.rs
+
+### dictee.finir-la-transcription
+Règle appliquée : ontologie › dictee.arret-attend-la-transcription, dictee.tout-arret-ecrit, dictee.une-seule-a-la-fois
+
+Quand l'utilisateur arrête la dictée (raccourci de dictée, menu de l'icône) ou que le silence l'arrête, le système doit laisser le moteur de dictée finir de transcrire la parole déjà entendue, au plus 2 s, avant d'écrire le texte reconnu.
+
+#### Critères d'acceptation
+
+##### dictee.finir-la-transcription.attend-la-fin
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
+- Quand l'utilisateur tapote le raccourci de dictée, puis le moteur de dictée envoie le texte fixé « À tous. », puis l'événement « fin »
+- Alors l'ordre d'arrêt part au moteur de dictée, le panneau d'écoute disparaît et le bip de fin sonne dès le tapotement, rien n'est écrit avant l'événement « fin », puis « Bonjour. À tous. » est écrit
+- Niveau : 1 (domaine) et 2 (cas d'usage)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.provisoire-puis-programme-termine
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
+- Quand l'utilisateur arrête la dictée, puis le moteur de dictée envoie le texte provisoire « à tous », puis sa sortie se ferme
+- Alors « Bonjour. à tous » est écrit
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.delai
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. », arrêtée par l'utilisateur à 10 s
+- Quand le moteur de dictée envoie le texte provisoire « à tous » à 11 s et rien d'autre
+- Alors rien n'est écrit avant 12 s, et « Bonjour. à tous » est écrit à 12 s
+- Niveau : 1 (domaine, horloge de test) et 2 (cas d'usage, horloge de test)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.silence
+- Étant donné une dictée en écoute dont le dernier texte est arrivé il y a 30 s
+- Quand le délai de silence expire, puis le moteur de dictée envoie l'événement « fin »
+- Alors le texte reconnu est écrit à l'événement « fin », pas avant
+- Niveau : 1 (domaine, horloge de test)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.vide
+- Étant donné une dictée en écoute sans aucun texte reçu
+- Quand l'utilisateur arrête la dictée, puis le moteur de dictée envoie l'événement « fin »
+- Alors rien n'est écrit, la dictée revient au repos et aucun message n'apparaît
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.demandes-pendant-la-fin
+- Étant donné une dictée en fin de l'écoute
+- Quand l'utilisateur tapote le raccourci de dictée, puis choisit « Quitter », puis le moteur de dictée envoie l'événement « fin »
+- Alors aucune nouvelle dictée ne démarre, le texte reconnu est écrit, puis l'application se termine après l'écriture
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
+
+##### dictee.finir-la-transcription.autre-dictee-ignoree
+- Étant donné une dictée en fin de l'écoute
+- Quand un texte fixé ou l'événement « fin » arrive d'une autre dictée
+- Alors il est ignoré : la dictée reste en fin de l'écoute et rien n'est écrit
+- Niveau : 1 (domaine)
+- Test : ❌ aucun
 
 ### dictee.arret-du-moteur
 Règle appliquée : ontologie › dictee.tout-arret-ecrit
