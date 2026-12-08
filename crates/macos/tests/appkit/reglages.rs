@@ -816,18 +816,23 @@ fn one_line(mtm: MainThreadMarker, text: &str, size: f64) -> f64 {
     label.intrinsicContentSize().width
 }
 
-/// La hauteur que demande `field` pour montrer `text` dans sa largeur.
+/// La hauteur que demande `field` pour montrer `text` entier dans sa largeur. Mesurée sans la limite de lignes du
+/// champ : avec elle, la cellule coupe le texte à cette limite et ne mesure jamais plus, quel que soit le texte.
 fn needed_height(field: &NSTextField, text: &str) -> f64 {
     field.setStringValue(&NSString::from_str(text));
     let width = field.frame().size.width;
-    field
+    let lines = field.maximumNumberOfLines();
+    field.setMaximumNumberOfLines(0);
+    let height = field
         .cell()
         .expect("cellule du texte")
         .cellSizeForBounds(NSRect::new(
             NSPoint::new(0.0, 0.0),
             NSSize::new(width, 1000.0),
         ))
-        .height
+        .height;
+    field.setMaximumNumberOfLines(lines);
+    height
 }
 
 fn every_settings_text_lengthened_by_30_percent_fits_in_every_language(mtm: MainThreadMarker) {
