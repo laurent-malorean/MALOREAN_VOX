@@ -9,7 +9,7 @@ Sixième fonction de la V1 : l'accueil. L'ouvrir au lancement quand une autorisa
 - `accueil.guider`
 - `accueil.suivre`
 - `accueil.conclure`
-- `reglages.rouvrir-l-accueil`
+- (exigence retirée le 08/12/2026 par le changement `reglages-autorisations`, remplacée par des critères de l'exigence du menu de l'icône)
 - `interface.parler-la-langue-du-mac`
 
 ## Confrontation

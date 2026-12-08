@@ -6,14 +6,16 @@
 ## Exigences
 
 ### menu.proposer
-Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (ou « Arrêter la dictée » pendant une dictée), « Réglages… » et « Quitter ».
+Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (ou « Arrêter la dictée » pendant une dictée), « Réglages… », « Accueil » et « Quitter ».
+
+Origine de « Accueil » : changement `reglages-autorisations` (décision de navigation de l'humain, 08/12/2026). Les Réglages n'ouvrent plus l'accueil ; l'entrée « Accueil » du menu de l'icône en est le seul chemin manuel. Les huit critères de l'ancienne exigence `reglages.rouvrir-l-accueil` (retirée : `.bouton`, `.pendant-la-dictee`, `.double-clic`, `.deja-ouvert`, `.au-clavier`, `.pendant-l-attente-d-un-geste`, `.sans-autorisation`, `.nouvelle-version-rouverte`) sont remplacés, dans cet ordre, par `menu.proposer.accueil`, `.accueil-pendant-la-dictee`, `.accueil-double-clic`, `.accueil-deja-ouvert`, `.accueil-au-clavier`, `.accueil-pendant-l-attente-d-un-geste`, `.accueil-sans-autorisation`, `.accueil-nouvelle-version-rouverte`. Les anciens identifiants ne sont plus réutilisés et n'ont plus de test attendu.
 
 #### Critères d'acceptation
 
 ##### menu.proposer.repos
 - Étant donné aucune dictée en cours
 - Quand l'utilisateur ouvre le menu de l'icône
-- Alors il voit « Démarrer la dictée », « Réglages… » et « Quitter »
+- Alors il voit « Démarrer la dictée », « Réglages… », « Accueil » et « Quitter »
 - Niveau : 2 (cas d'usage) et 4 (bout en bout)
 - Test : ✅ crates/application/tests/dicter/menu.rs, crates/infrastructure/tests/mac/menu.rs
 
@@ -28,7 +30,7 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 ##### menu.proposer.ordre
 - Étant donné l'application construite lancée et aucune dictée en cours
 - Quand l'utilisateur ouvre le menu de l'icône
-- Alors le menu, lu par l'accessibilité, contient exactement, dans cet ordre : « Démarrer la dictée », un séparateur, « Réglages… », un séparateur, « Quitter »
+- Alors le menu, lu par l'accessibilité, contient exactement, dans cet ordre : « Démarrer la dictée », un séparateur, « Réglages… », « Accueil », un séparateur, « Quitter »
 - Et aucun élément n'a d'équivalent clavier
 - Niveau : 4 (bout en bout, menu lu par l'accessibilité)
 - Test : ✅ crates/infrastructure/tests/mac/menu.rs
@@ -36,7 +38,7 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 ##### menu.proposer.pendant-la-dictee
 - Étant donné une dictée en écoute
 - Quand l'utilisateur ouvre le menu de l'icône
-- Alors le menu contient, dans cet ordre, « Arrêter la dictée », « Réglages… » et « Quitter » : seul le premier élément a changé, à la même place
+- Alors le menu contient, dans cet ordre, « Arrêter la dictée », « Réglages… », « Accueil » et « Quitter » : seul le premier élément a changé, à la même place
 - Niveau : 2 (cas d'usage, faux d'interface) et 4 (bout en bout, menu lu par l'accessibilité)
 - Test : ✅ crates/application/tests/dicter/menu.rs, crates/infrastructure/tests/mac/menu.rs
 
@@ -67,7 +69,7 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 - Étant donné l'autorisation micro non accordée et l'autorisation accessibilité accordée
 - Quand l'utilisateur choisit « Démarrer la dictée » dans le menu de l'icône
 - Alors aucune dictée ne démarre et l'accueil s'ouvre
-- Et la fausse icône reste dans l'état « repos », et le faux menu propose toujours « Démarrer la dictée », « Réglages… » et « Quitter »
+- Et la fausse icône reste dans l'état « repos », et le faux menu propose toujours « Démarrer la dictée », « Réglages… », « Accueil » et « Quitter »
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface)
 - Test : ✅ crates/application/tests/dicter/menu.rs
 
@@ -101,6 +103,94 @@ Le système doit proposer dans le menu de l'icône « Démarrer la dictée » (o
 - Alors l'ouverture des Réglages est demandée une fois, et l'accueil n'est pas ouvert par ce choix
 - Niveau : 2 (cas d'usage, faux état des autorisations)
 - Test : ✅ crates/application/tests/dicter/menu.rs
+
+##### menu.proposer.accueil
+- Étant donné aucune dictée en cours et l'accueil fermé
+- Quand l'utilisateur choisit « Accueil » dans le menu de l'icône
+- Alors l'ouverture de l'accueil est demandée une fois au port d'affichage
+- Et aucune dictée ne démarre, le faux moteur de dictée n'est pas lancé, et aucun réglage ne change
+- Niveau : 2 (cas d'usage, faux d'interface)
+- Test : ❌ aucun
+
+##### menu.proposer.accueil-pendant-la-dictee
+- Étant donné une dictée dont le texte fixé est « Bonjour. », un cas par essai : en démarrage, en préparation de la langue, en écoute, en fin de l'écoute, en écriture (faux écrivain lent)
+- Quand l'utilisateur choisit « Accueil » dans le menu de l'icône
+- Alors dans chaque cas l'ouverture de l'accueil est demandée une seule fois, la dictée garde son état, le faux moteur de dictée ne reçoit aucun ordre d'arrêt et rien n'est écrit par ce choix
+- Et quand l'utilisateur arrête ensuite la dictée en écoute par le raccourci de dictée, « Bonjour. » est remis une seule fois au faux écrivain
+- Niveau : 2 (cas d'usage, faux moteur, faux écrivain, faux d'interface)
+- Test : ❌ aucun
+
+##### menu.proposer.accueil-double-clic
+- Étant donné l'application construite lancée avec les deux autorisations accordées et l'accueil fermé
+- Quand l'utilisateur choisit deux fois « Accueil » dans le menu de l'icône, à 100 ms d'intervalle
+- Alors une seule fenêtre d'accueil est ouverte
+- Niveau : 3 (adaptateur : fenêtre AppKit, deux demandes d'ouverture rapprochées) et 4 (bout en bout, fenêtres lues par l'accessibilité)
+- Test : ❌ aucun
+
+##### menu.proposer.accueil-deja-ouvert
+- Étant donné l'application construite lancée avec les deux autorisations accordées, les Réglages ouverts, l'accueil ouvert puis caché derrière la fenêtre d'une autre application au premier plan
+- Quand l'utilisateur choisit de nouveau « Accueil » dans le menu de l'icône
+- Alors MALOREAN_VOX est au premier plan avec la fenêtre « Accueil » devant, une seule fenêtre d'accueil est ouverte, et la fenêtre « Réglages » reste ouverte
+- Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité) et 3 (adaptateur : fenêtre AppKit, application d'essai)
+- Test : ❌ aucun
+
+##### menu.proposer.accueil-avec-les-reglages-ouverts
+- Étant donné l'application construite lancée avec les deux autorisations accordées, les Réglages ouverts au premier plan et l'accueil fermé
+- Quand l'utilisateur choisit « Accueil » dans le menu de l'icône
+- Alors une fenêtre « Accueil » s'ouvre, qui montre « Tout est prêt : tapotez ⌘ droite pour dicter. », la fenêtre « Réglages » reste ouverte, et aucun réglage ne change
+- Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité)
+- Test : ❌ aucun
+
+##### menu.proposer.accueil-au-clavier
+- Étant donné l'application construite lancée avec les deux autorisations accordées et l'accueil fermé
+- Quand l'utilisateur ouvre le menu de l'icône, presse la flèche bas jusqu'à « Accueil », puis Retour
+- Alors une fenêtre « Accueil » s'ouvre, aucune dictée ne démarre et aucun autre élément du menu n'est choisi
+- Niveau : 4 (bout en bout, menu lu par l'accessibilité, événements simulés)
+- Test : ❌ aucun
+
+##### menu.proposer.accueil-pendant-l-attente-d-un-geste
+- Étant donné les Réglages ouverts, le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
+- Quand l'utilisateur choisit « Accueil » dans le menu de l'icône
+- Alors l'accueil s'ouvre et l'attente d'un geste prend fin sans changer le raccourci de dictée (« ⌘ droite », aucun message)
+- Niveau : 2 (cas d'usage, faux d'interface)
+- Test : ❌ aucun
+
+##### menu.proposer.accueil-sans-autorisation
+- Étant donné l'autorisation micro jamais demandée et l'autorisation accessibilité non accordée, l'accueil fermé par l'utilisateur après le lancement
+- Quand l'utilisateur choisit « Accueil » dans le menu de l'icône
+- Alors l'accueil s'ouvre et montre les deux autorisations non accordées avec les boutons « Autoriser le micro » et « Ouvrir les réglages d'accessibilité »
+- Et aucune demande d'accès au micro n'est faite par ce choix, et aucune page des Réglages système n'est demandée
+- Niveau : 2 (cas d'usage, faux état des autorisations, faux service des autorisations, faux ouvreur des Réglages système, faux d'interface)
+- Test : ❌ aucun
+
+##### menu.proposer.accueil-nouvelle-version-rouverte
+- Étant donné un fichier des réglages qui garde « déjà autorisé », l'autorisation accessibilité non accordée, l'accueil ouvert au lancement avec le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. », puis fermé par l'utilisateur
+- Quand l'utilisateur choisit « Accueil » dans le menu de l'icône
+- Alors l'accueil montre de nouveau ce message, tant que l'autorisation accessibilité n'est pas accordée
+- Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations, faux d'interface)
+- Test : ❌ aucun
+
+##### menu.proposer.accueil-et-dictee-refusee
+- Étant donné l'autorisation micro non accordée, l'accueil fermé, un cas par ordre d'arrivée
+- Quand l'utilisateur choisit « Accueil » dans le menu de l'icône et tapote le raccourci de dictée à 10 ms d'intervalle (le choix d'abord, puis le tapotement d'abord)
+- Alors aucune dictée ne démarre et une seule fenêtre d'accueil existe : chaque demande ramène la même fenêtre, avec l'état du moment
+- Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface) et 3 (adaptateur : fenêtre AppKit, deux demandes d'ouverture rapprochées)
+- Test : ❌ aucun
+
+##### menu.proposer.accueil-apres-quitter
+- Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
+- Quand l'utilisateur choisit « Quitter » dans le menu de l'icône, puis « Accueil » 100 ms après, avant la fin de l'application
+- Alors le port d'affichage ne reçoit aucune demande d'ouverture de l'accueil, et la fin de l'application est demandée
+- Et rien n'est remis au faux écrivain
+- Niveau : 2 (cas d'usage, horloge de test)
+- Test : ❌ aucun
+
+##### menu.proposer.accueil-perime
+- Étant donné le menu de l'icône ouvert, puis l'accueil ouvert par un autre chemin avant le choix (demande de dictée refusée faute d'autorisation)
+- Quand l'utilisateur choisit « Accueil » dans ce menu
+- Alors une seule fenêtre d'accueil existe, ramenée au premier plan
+- Niveau : 2 (cas d'usage, faux d'interface)
+- Test : ❌ aucun
 
 ##### menu.proposer.quitter-au-repos
 - Étant donné l'application construite lancée et aucune dictée en cours
@@ -292,8 +382,10 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 ##### interface.parler-la-langue-du-mac.menu-dans-les-six-langues
 - Étant donné chacune des six langues de l'interface
 - Quand les textes du menu de l'icône sont lus dans son catalogue
-- Alors « Démarrer la dictée », « Arrêter la dictée », « Réglages… » et « Quitter » y ont chacun un texte non vide, sans espace au début ni à la fin
-- Et le texte de « Réglages… » finit par des points de suspension (`…`, un seul caractère), comme tout élément de menu qui ouvre une fenêtre
+- Alors « Démarrer la dictée », « Arrêter la dictée », « Réglages… », « Accueil » et « Quitter » y ont chacun un texte non vide, sans espace au début ni à la fin
+- Et le texte de « Réglages… » finit par des points de suspension (`…`, un seul caractère) et celui de « Accueil » n'en a pas
+- Et le texte de « Accueil » est celui du titre de la fenêtre de l'accueil dans la même langue : « Willkommen », « Welcome », « Bienvenida », « Accueil », « Benvenuto », « Boas-vindas »
+- Et les cinq textes du menu sont distincts
 - Niveau : 1 (catalogues des textes)
 - Test : ✅ crates/macos/tests/presentation/textes.rs
 
@@ -307,7 +399,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 ##### interface.parler-la-langue-du-mac.accueil-dans-les-six-langues
 - Étant donné chacune des six langues de l'interface
 - Quand les textes de l'accueil sont lus dans son catalogue
-- Alors le titre de la fenêtre (« Accueil »), le titre « Bienvenue dans MALOREAN_VOX », les quatre phrases d'état des autorisations, les trois boutons (« Autoriser le micro », « Ouvrir les réglages du micro », « Ouvrir les réglages d'accessibilité »), le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. », les deux phrases de conclusion et le bouton « Ouvrir l'accueil » des Réglages y ont chacun un texte non vide, sans espace au début ni à la fin
+- Alors le titre de la fenêtre (« Accueil »), le titre « Bienvenue dans MALOREAN_VOX », les quatre phrases d'état des autorisations, les trois boutons (« Autoriser le micro », « Ouvrir les réglages du micro », « Ouvrir les réglages d'accessibilité »), le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. », les deux phrases de conclusion y ont chacun un texte non vide, sans espace au début ni à la fin
 - Et chacune des deux phrases de conclusion contient exactement une fois la place du raccourci de dictée, et le nom MALOREAN_VOX figure tel quel, non traduit, dans le titre et le message de nouvelle version
 - Et les trois boutons de l'accueil ont trois textes différents
 - Et le titre de la fenêtre est « Willkommen » en allemand, « Welcome » en anglais, « Bienvenida » en espagnol, « Accueil » en français, « Benvenuto » en italien et « Boas-vindas » en portugais du Brésil
@@ -323,7 +415,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 
 ##### interface.parler-la-langue-du-mac.accueil-en-italien
 - Étant donné l'application construite lancée avec la langue préférée `it-IT` et les deux autorisations accordées
-- Quand l'utilisateur ouvre l'accueil depuis les Réglages
+- Quand l'utilisateur choisit « Accueil » dans le menu de l'icône, puis ouvre les Réglages par « Réglages… »
 - Alors la fenêtre a le titre « Benvenuto », et elle montre, lus par l'accessibilité, le titre « Benvenuto in MALOREAN_VOX » et la conclusion « Tutto pronto: premi brevemente ⌘ destro per dettare. »
 - Et le raccourci de dictée de cette conclusion (« ⌘ destro ») est exactement le libellé du contrôle « Raccourci » lu dans les Réglages en italien
 - Niveau : 4 (bout en bout, Réglages et accueil lus par l'accessibilité)

@@ -4,11 +4,21 @@
 Retour de l'humain sur l'application réelle (08/12/2026) : dans les Réglages, « Ouvrir l'accueil » ouvre une fenêtre par-dessus la fenêtre des Réglages, ce qui gêne ; la fenêtre des Réglages a de grands vides. Évaluation et maquettes du designer : doc/design/evaluation-reglages-autorisations.md et doc/design/maquettes-reglages-autorisations.html. **Design validé par l'humain le 08/12/2026 (« design validé : code »)** : option A recommandée.
 
 ## Exigences touchées
-- `reglages.rouvrir-l-accueil`
 - `menu.proposer`
 - `reglages.appliquer`
+- `reglages.recevoir-la-dictee`
+- `reglages.montrer-les-autorisations`
+- `reglages.agir-sur-une-autorisation`
+- `reglages.autorisations-accessibles`
+- `reglages.parler-les-autorisations`
+- `reglages.mettre-en-page`
+- `accueil.montrer-au-lancement`
+- `accueil.guider`
+- `accueil.suivre`
+- `accueil.conclure`
+- `interface.parler-la-langue-du-mac`
 
-(La nouvelle exigence de la section « Autorisations » des Réglages est ajoutée par le QA en préparation ; son identifiant est ajouté ici.)
+(Préparation QA, 08/12/2026. Les cinq exigences `reglages.montrer-les-autorisations`, `.agir-sur-une-autorisation`, `.autorisations-accessibles`, `.parler-les-autorisations` et `.mettre-en-page` sont nouvelles, dans `doc/specs/reglages-autorisations.md`. L'exigence `reglages.rouvrir-l-accueil` est retirée : ses huit critères sont remplacés par `menu.proposer.accueil*` ; ses identifiants ne sont plus réutilisés et n'ont plus de test attendu. Les exigences `accueil.*` et `reglages.recevoir-la-dictee` sont touchées parce que leurs critères disaient « depuis les Réglages » ou citaient le bouton « Ouvrir l'accueil » : ils passent par l'entrée « Accueil » du menu de l'icône. `interface.parler-la-langue-du-mac` : texte de l'entrée « Accueil » dans les six langues.)
 
 ## Confrontation
 - Concepts et règles touchés : Réglages, Accueil, Autorisation, Menu de l'icône, Message (zones de message des Réglages).

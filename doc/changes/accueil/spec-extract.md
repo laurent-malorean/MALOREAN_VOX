@@ -72,7 +72,7 @@ Quand l'application se lance alors qu'une autorisation n'est pas accordée, le s
 ##### accueil.montrer-au-lancement.demande-de-dictee-accueil-ouvert
 - Étant donné l'accueil ouvert au lancement, l'autorisation accessibilité accordée et l'autorisation micro non accordée
 - Quand l'utilisateur tapote le raccourci de dictée, puis choisit « Démarrer la dictée » dans le menu de l'icône
-- Alors aucune dictée ne démarre, et le port d'affichage reçoit pour chaque demande une demande d'ouverture de l'accueil, qui ramène au premier plan l'accueil déjà ouvert (une seule fenêtre d'accueil : `reglages.rouvrir-l-accueil.deja-ouvert`)
+- Alors aucune dictée ne démarre, et le port d'affichage reçoit pour chaque demande une demande d'ouverture de l'accueil, qui ramène au premier plan l'accueil déjà ouvert (une seule fenêtre d'accueil : `menu.proposer.accueil-deja-ouvert`)
 - Et l'accueil montre toujours les mêmes états
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface)
 - Test : ✅ crates/application/tests/accueil/lancement.rs
@@ -282,24 +282,24 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 
 ##### accueil.guider.sans-bouton-si-tout-accorde
 - Étant donné l'application construite lancée avec les deux autorisations accordées (héritées du lanceur de tests)
-- Quand l'utilisateur ouvre l'accueil depuis les Réglages
+- Quand l'utilisateur choisit « Accueil » dans le menu de l'icône
 - Alors la fenêtre « Accueil », lue par l'accessibilité, ne contient aucun des boutons « Autoriser le micro », « Ouvrir les réglages du micro » et « Ouvrir les réglages d'accessibilité »
-- Niveau : 4 (bout en bout, Réglages et accueil pilotés et lus par l'accessibilité)
+- Niveau : 4 (bout en bout, menu et accueil pilotés et lus par l'accessibilité)
 - Test : ✅ crates/infrastructure/tests/mac/accueil.rs, crates/macos/tests/appkit/accueil.rs
 
 ##### accueil.guider.titre
 - Étant donné l'application construite lancée avec les deux autorisations accordées (héritées du lanceur de tests)
-- Quand l'utilisateur ouvre l'accueil depuis les Réglages
+- Quand l'utilisateur choisit « Accueil » dans le menu de l'icône
 - Alors une fenêtre de titre « Accueil » s'ouvre, et elle montre, lu par l'accessibilité, le titre « Bienvenue dans MALOREAN_VOX »
-- Niveau : 4 (bout en bout, Réglages et accueil pilotés et lus par l'accessibilité)
+- Niveau : 4 (bout en bout, menu et accueil pilotés et lus par l'accessibilité)
 - Test : ✅ crates/infrastructure/tests/mac/accueil.rs
 
 ##### accueil.guider.lu-par-l-accessibilite
 - Étant donné l'application construite lancée avec les deux autorisations accordées (héritées du lanceur de tests)
-- Quand l'utilisateur ouvre l'accueil depuis les Réglages
+- Quand l'utilisateur choisit « Accueil » dans le menu de l'icône
 - Alors la fenêtre « Accueil », lue par l'accessibilité, contient dans cet ordre les textes « Bienvenue dans MALOREAN_VOX », « Micro : accordée. Pour entendre votre voix. », « Accessibilité : accordée. Pour écrire le texte et reconnaître le raccourci de dictée dans les autres applications. » et « Tout est prêt : tapotez ⌘ droite pour dicter. »
 - Et aucun élément de la fenêtre n'a un nom accessible vide
-- Niveau : 4 (bout en bout, Réglages et accueil pilotés et lus par l'accessibilité)
+- Niveau : 4 (bout en bout, menu et accueil pilotés et lus par l'accessibilité)
 - Test : ✅ crates/infrastructure/tests/mac/accueil.rs, crates/macos/tests/appkit/accueil.rs
 
 ##### accueil.guider.micro-refuse-a-la-demande
@@ -347,7 +347,7 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 - Test : ✅ crates/application/tests/accueil/lancement.rs, crates/domain/tests/accueil/vue.rs, crates/macos/tests/appkit/accueil.rs
 
 ##### accueil.guider.cmd-w-ferme
-- Étant donné l'application construite lancée avec les deux autorisations accordées, les Réglages ouverts et l'accueil ouvert depuis les Réglages, au premier plan
+- Étant donné l'application construite lancée avec les deux autorisations accordées, les Réglages ouverts, et l'accueil ouvert par « Accueil » dans le menu de l'icône, au premier plan
 - Quand l'utilisateur presse Cmd+W
 - Alors la fenêtre « Accueil » se ferme, la fenêtre « Réglages » reste ouverte et aucun réglage ne change
 - Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité, événements simulés)
@@ -369,8 +369,8 @@ Le système doit montrer dans l'accueil, pour chaque autorisation, son état, à
 
 ##### accueil.guider.reponse-micro-accueil-ferme
 - Étant donné l'accueil ouvert, l'autorisation micro jamais demandée et un faux service des autorisations qui répond « accordée » seulement quand le test le décide
-- Quand l'utilisateur clique sur « Autoriser le micro », ferme l'accueil, puis la réponse « accordée » arrive, puis l'utilisateur ouvre l'accueil depuis les Réglages
-- Alors la réponse ne rouvre pas l'accueil : entre la fermeture et le choix « Ouvrir l'accueil », le port d'affichage ne reçoit aucune demande d'ouverture de l'accueil
+- Quand l'utilisateur clique sur « Autoriser le micro », ferme l'accueil, puis la réponse « accordée » arrive, puis l'utilisateur choisit « Accueil » dans le menu de l'icône
+- Alors la réponse ne rouvre pas l'accueil : entre la fermeture et le choix « Accueil », le port d'affichage ne reçoit aucune demande d'ouverture de l'accueil
 - Et l'accueil rouvert montre « Micro : accordée. Pour entendre votre voix. », sans bouton dans cette ligne
 - Niveau : 2 (cas d'usage, faux service des autorisations, faux d'interface, horloge de test)
 - Test : ✅ crates/application/tests/accueil/guider.rs
@@ -453,14 +453,14 @@ Quand une autorisation devient accordée, le système doit le voir en interrogea
 
 ##### accueil.suivre.rouvert-a-jour
 - Étant donné l'accueil ouvert au lancement avec l'autorisation micro refusée, puis fermé par l'utilisateur
-- Quand l'utilisateur accorde l'autorisation micro dans les Réglages système, puis ouvre l'accueil depuis les Réglages 1 s plus tard
+- Quand l'utilisateur accorde l'autorisation micro dans les Réglages système, puis choisit « Accueil » dans le menu de l'icône 1 s plus tard
 - Alors l'accueil montre dès son ouverture « Micro : accordée. Pour entendre votre voix. », sans bouton dans cette ligne
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, faux d'interface, horloge de test)
 - Test : ✅ crates/application/tests/accueil/suivre.rs
 
 ##### accueil.suivre.ecoute-du-clavier-une-seule-fois
 - Étant donné l'accueil ouvert et l'autorisation accessibilité non accordée
-- Quand l'autorisation accessibilité devient accordée, puis l'horloge de test avance de 60 s, l'accueil est fermé puis rouvert depuis les Réglages
+- Quand l'autorisation accessibilité devient accordée, puis l'horloge de test avance de 60 s, l'accueil est fermé puis rouvert par « Accueil » dans le menu de l'icône
 - Alors l'écoute du clavier est mise en route une seule fois
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, fausse écoute du clavier, horloge de test)
 - Test : ✅ crates/application/tests/accueil/suivre.rs, crates/application/tests/surveiller/mise_en_route.rs, crates/domain/tests/accueil/suivi.rs
@@ -536,16 +536,16 @@ Quand les deux autorisations sont accordées, ou dès l'ouverture de l'accueil s
 
 ##### accueil.conclure.deja-pret
 - Étant donné les deux autorisations accordées et le raccourci de dictée par défaut « ⌘ droite »
-- Quand l'utilisateur ouvre l'accueil depuis les Réglages
+- Quand l'utilisateur choisit « Accueil » dans le menu de l'icône
 - Alors l'accueil affiche directement « Tout est prêt : tapotez ⌘ droite pour dicter. »
 - Niveau : 2 (cas d'usage)
 - Test : ✅ crates/application/tests/accueil/conclure.rs, crates/domain/tests/accueil/vue.rs
 
 ##### accueil.conclure.deja-pret-bout-en-bout
 - Étant donné l'application construite lancée avec les deux autorisations accordées (héritées du lanceur de tests) et le raccourci de dictée par défaut « ⌘ droite »
-- Quand l'utilisateur ouvre l'accueil depuis les Réglages
+- Quand l'utilisateur choisit « Accueil » dans le menu de l'icône
 - Alors l'accueil, lu par l'accessibilité, affiche « Tout est prêt : tapotez ⌘ droite pour dicter. »
-- Niveau : 4 (bout en bout, Réglages et accueil pilotés et lus par l'accessibilité)
+- Niveau : 4 (bout en bout, menu et accueil pilotés et lus par l'accessibilité)
 - Test : ✅ crates/infrastructure/tests/mac/accueil.rs
 
 ##### accueil.conclure.vide-tant-qu-il-manque
@@ -564,14 +564,14 @@ Quand les deux autorisations sont accordées, ou dès l'ouverture de l'accueil s
 
 ##### accueil.conclure.raccourci-le-plus-long
 - Étant donné le raccourci de dictée « ⌃⌥⇧⌘F5 » et les deux autorisations accordées
-- Quand l'utilisateur ouvre l'accueil depuis les Réglages
+- Quand l'utilisateur choisit « Accueil » dans le menu de l'icône
 - Alors l'accueil dit « Tout est prêt : pressez ⌃⌥⇧⌘F5 pour dicter. »
 - Niveau : 2 (cas d'usage, faux d'interface)
 - Test : ✅ crates/application/tests/accueil/conclure.rs, crates/domain/tests/accueil/vue.rs, crates/macos/tests/presentation/accueil_vue.rs
 
 ##### accueil.conclure.raccourci-du-fichier-refuse
 - Étant donné un fichier des réglages qui contient le raccourci de dictée « ⌘Espace », actif dans le faux catalogue des raccourcis de macOS, et les deux autorisations accordées
-- Quand l'utilisateur ouvre l'accueil depuis les Réglages
+- Quand l'utilisateur choisit « Accueil » dans le menu de l'icône
 - Alors l'accueil dit « Tout est prêt : tapotez ⌘ droite pour dicter. » : la conclusion montre le raccourci de dictée en vigueur, jamais celui refusé
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux catalogue des raccourcis de macOS, faux d'interface)
 - Test : ✅ crates/application/tests/accueil/conclure.rs, crates/application/tests/regler/deja_autorise.rs
@@ -597,67 +597,6 @@ Quand les deux autorisations sont accordées, ou dès l'ouverture de l'accueil s
 - Et aucun message ne s'affiche dans l'accueil, la mise en route est refaite 1 s puis 2 s après le premier échec, et la troisième réussit
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, fausse écoute du clavier, faux d'interface, horloge de test)
 - Test : ✅ crates/application/tests/accueil/conclure.rs, crates/domain/tests/accueil/suivi.rs
-
-### reglages.rouvrir-l-accueil
-Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages, le système doit ouvrir l'accueil.
-
-#### Critères d'acceptation
-
-##### reglages.rouvrir-l-accueil.bouton
-- Étant donné les Réglages ouverts
-- Quand l'utilisateur choisit « Ouvrir l'accueil »
-- Alors l'accueil s'ouvre
-- Niveau : 2 (cas d'usage)
-- Test : ✅ crates/application/tests/accueil/rouvrir.rs, crates/application/tests/dicter/reglages.rs
-
-##### reglages.rouvrir-l-accueil.pendant-la-dictee
-- Étant donné les Réglages ouverts et une dictée en écoute
-- Quand l'utilisateur choisit « Ouvrir l'accueil »
-- Alors le port d'affichage reçoit une seule demande d'ouverture de l'accueil, et la dictée reste en écoute : rien n'est écrit et le faux moteur de dictée ne reçoit aucun ordre d'arrêt
-- Niveau : 2 (cas d'usage, faux affichage, faux moteur)
-- Test : ✅ crates/application/tests/accueil/rouvrir.rs, crates/application/tests/dicter/reglages.rs
-
-##### reglages.rouvrir-l-accueil.double-clic
-- Étant donné les Réglages ouverts et l'accueil fermé
-- Quand l'utilisateur clique deux fois de suite, à 100 ms d'intervalle, sur « Ouvrir l'accueil »
-- Alors une seule fenêtre d'accueil est ouverte
-- Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité ; prouvé avec la fonction Accueil)
-- Test : ✅ crates/infrastructure/tests/mac/accueil.rs, crates/macos/tests/appkit/accueil.rs
-
-##### reglages.rouvrir-l-accueil.deja-ouvert
-- Étant donné l'application construite lancée avec les deux autorisations accordées, l'accueil ouvert depuis les Réglages, puis caché derrière la fenêtre d'une autre application au premier plan
-- Quand l'utilisateur ramène les Réglages au premier plan par « Réglages… » et choisit de nouveau « Ouvrir l'accueil »
-- Alors MALOREAN_VOX est au premier plan avec la fenêtre « Accueil » devant, une seule fenêtre d'accueil est ouverte, et la fenêtre « Réglages » reste ouverte
-- Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité)
-- Test : ✅ crates/infrastructure/tests/mac/accueil.rs, crates/macos/tests/appkit/accueil.rs
-
-##### reglages.rouvrir-l-accueil.au-clavier
-- Étant donné l'application construite lancée avec les deux autorisations accordées, les Réglages ouverts au premier plan et l'accueil fermé
-- Quand l'utilisateur presse Tab jusqu'au bouton « Ouvrir l'accueil », puis Espace
-- Alors une fenêtre « Accueil » s'ouvre devant les Réglages, la fenêtre « Réglages » reste ouverte et aucun réglage ne change
-- Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité, événements simulés)
-- Test : ✅ crates/infrastructure/tests/mac/accueil.rs
-
-##### reglages.rouvrir-l-accueil.pendant-l-attente-d-un-geste
-- Étant donné les Réglages ouverts, le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
-- Quand l'utilisateur clique sur « Ouvrir l'accueil »
-- Alors l'attente d'un geste prend fin sans changer le raccourci de dictée (« ⌘ droite », aucun message), et l'accueil s'ouvre
-- Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ✅ crates/application/tests/accueil/rouvrir.rs, crates/application/tests/surveiller/mise_en_route.rs
-
-##### reglages.rouvrir-l-accueil.sans-autorisation
-- Étant donné les Réglages ouverts, l'autorisation micro jamais demandée et l'autorisation accessibilité non accordée, l'accueil fermé par l'utilisateur après le lancement
-- Quand l'utilisateur choisit « Ouvrir l'accueil »
-- Alors l'accueil s'ouvre et montre les deux autorisations non accordées avec les boutons « Autoriser le micro » et « Ouvrir les réglages d'accessibilité », et aucune demande d'accès au micro n'est faite par ce choix
-- Niveau : 2 (cas d'usage, faux état des autorisations, faux service des autorisations, faux d'interface)
-- Test : ✅ crates/application/tests/accueil/rouvrir.rs
-
-##### reglages.rouvrir-l-accueil.nouvelle-version-rouverte
-- Étant donné un fichier des réglages qui garde « déjà autorisé », l'autorisation accessibilité non accordée, l'accueil ouvert au lancement avec le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. », puis fermé par l'utilisateur
-- Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages
-- Alors l'accueil montre de nouveau ce message, tant que l'autorisation accessibilité n'est pas accordée
-- Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations, faux d'interface)
-- Test : ✅ crates/application/tests/accueil/rouvrir.rs
 
 ### interface.parler-la-langue-du-mac
 Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand, l'anglais, l'espagnol, le français, l'italien ou le portugais du Brésil, et en anglais sinon.
@@ -772,8 +711,10 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 ##### interface.parler-la-langue-du-mac.menu-dans-les-six-langues
 - Étant donné chacune des six langues de l'interface
 - Quand les textes du menu de l'icône sont lus dans son catalogue
-- Alors « Démarrer la dictée », « Arrêter la dictée », « Réglages… » et « Quitter » y ont chacun un texte non vide, sans espace au début ni à la fin
-- Et le texte de « Réglages… » finit par des points de suspension (`…`, un seul caractère), comme tout élément de menu qui ouvre une fenêtre
+- Alors « Démarrer la dictée », « Arrêter la dictée », « Réglages… », « Accueil » et « Quitter » y ont chacun un texte non vide, sans espace au début ni à la fin
+- Et le texte de « Réglages… » finit par des points de suspension (`…`, un seul caractère) et celui de « Accueil » n'en a pas
+- Et le texte de « Accueil » est celui du titre de la fenêtre de l'accueil dans la même langue : « Willkommen », « Welcome », « Bienvenida », « Accueil », « Benvenuto », « Boas-vindas »
+- Et les cinq textes du menu sont distincts
 - Niveau : 1 (catalogues des textes)
 - Test : ✅ crates/macos/tests/presentation/textes.rs
 
@@ -787,7 +728,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 ##### interface.parler-la-langue-du-mac.accueil-dans-les-six-langues
 - Étant donné chacune des six langues de l'interface
 - Quand les textes de l'accueil sont lus dans son catalogue
-- Alors le titre de la fenêtre (« Accueil »), le titre « Bienvenue dans MALOREAN_VOX », les quatre phrases d'état des autorisations, les trois boutons (« Autoriser le micro », « Ouvrir les réglages du micro », « Ouvrir les réglages d'accessibilité »), le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. », les deux phrases de conclusion et le bouton « Ouvrir l'accueil » des Réglages y ont chacun un texte non vide, sans espace au début ni à la fin
+- Alors le titre de la fenêtre (« Accueil »), le titre « Bienvenue dans MALOREAN_VOX », les quatre phrases d'état des autorisations, les trois boutons (« Autoriser le micro », « Ouvrir les réglages du micro », « Ouvrir les réglages d'accessibilité »), le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. », les deux phrases de conclusion y ont chacun un texte non vide, sans espace au début ni à la fin
 - Et chacune des deux phrases de conclusion contient exactement une fois la place du raccourci de dictée, et le nom MALOREAN_VOX figure tel quel, non traduit, dans le titre et le message de nouvelle version
 - Et les trois boutons de l'accueil ont trois textes différents
 - Et le titre de la fenêtre est « Willkommen » en allemand, « Welcome » en anglais, « Bienvenida » en espagnol, « Accueil » en français, « Benvenuto » en italien et « Boas-vindas » en portugais du Brésil
@@ -803,7 +744,7 @@ Le système doit afficher l'interface dans la langue du Mac si c'est l'allemand,
 
 ##### interface.parler-la-langue-du-mac.accueil-en-italien
 - Étant donné l'application construite lancée avec la langue préférée `it-IT` et les deux autorisations accordées
-- Quand l'utilisateur ouvre l'accueil depuis les Réglages
+- Quand l'utilisateur choisit « Accueil » dans le menu de l'icône, puis ouvre les Réglages par « Réglages… »
 - Alors la fenêtre a le titre « Benvenuto », et elle montre, lus par l'accessibilité, le titre « Benvenuto in MALOREAN_VOX » et la conclusion « Tutto pronto: premi brevemente ⌘ destro per dettare. »
 - Et le raccourci de dictée de cette conclusion (« ⌘ destro ») est exactement le libellé du contrôle « Raccourci » lu dans les Réglages en italien
 - Niveau : 4 (bout en bout, Réglages et accueil lus par l'accessibilité)

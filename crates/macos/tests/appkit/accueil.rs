@@ -201,8 +201,6 @@ fn presses(inputs: &Receiver<WelcomeInput>) -> Vec<WelcomeInput> {
     inputs.try_iter().collect()
 }
 
-// @spec reglages.rouvrir-l-accueil.double-clic
-// @spec reglages.rouvrir-l-accueil.deja-ouvert
 fn two_openings_give_one_window_of_560_by_460_named_accueil(mtm: MainThreadMarker) {
     let (requests, _inputs) = WelcomeRequests::channel();
     let display = AppKitWelcomeDisplay::new(mtm, &french(), requests);

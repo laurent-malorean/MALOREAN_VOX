@@ -36,7 +36,8 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 ##### reglages.appliquer.libelles
 - Étant donné l'application construite lancée
 - Quand l'utilisateur ouvre les Réglages
-- Alors la fenêtre « Réglages », lue par l'accessibilité, contient les contrôles nommés « Raccourci », « Rétablir le raccourci par défaut », « Langue de dictée », « Micro », « Essai de la dictée », « Bips au début et à la fin de la dictée », « Lancer à l'ouverture de session » et « Ouvrir l'accueil »
+- Alors la fenêtre « Réglages », lue par l'accessibilité, contient les contrôles nommés « Raccourci », « Rétablir le raccourci par défaut », « Langue de dictée », « Micro », « Essai de la dictée », « Bips au début et à la fin de la dictée », « Lancer à l'ouverture de session », et les deux éléments de la section « Autorisations » « Micro : accordée. Pour entendre votre voix. » et « Accessibilité : accordée. Pour écrire le texte et reconnaître le raccourci de dictée dans les autres applications. » (les deux autorisations étant accordées, héritées du lanceur de tests)
+- Et elle ne contient ni bouton « Ouvrir l'accueil » ni texte « Autorisations micro et accessibilité » : les Réglages n'ouvrent plus l'accueil
 - Niveau : 4 (bout en bout, Réglages lus par l'accessibilité)
 - Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
@@ -126,7 +127,7 @@ Origine : critère `dictee.ecrire.reglages-de-vox`, déplacé de la spécificati
 - Test : ✅ crates/infrastructure/tests/mac/reglages.rs
 
 ##### reglages.recevoir-la-dictee.aucun-reglage-change
-- Étant donné les Réglages de MALOREAN_VOX au premier plan, les bips et le lancement à l'ouverture de session décochés, et le focus sur un contrôle qui n'est pas un champ de texte : un cas par essai, la case « Bips au début et à la fin de la dictée », la case « Lancer à l'ouverture de session », le bouton « Rétablir le raccourci par défaut » avec le raccourci de dictée « ⌘ droite », le menu « Langue de dictée », le menu « Micro », le bouton « Ouvrir l'accueil »
+- Étant donné les Réglages de MALOREAN_VOX au premier plan, les bips et le lancement à l'ouverture de session décochés, et le focus sur un contrôle qui n'est pas un champ de texte : un cas par essai, la case « Bips au début et à la fin de la dictée », la case « Lancer à l'ouverture de session », le bouton « Rétablir le raccourci par défaut » avec le raccourci de dictée « ⌘ droite », le menu « Langue de dictée », le menu « Micro » (les boutons de la section « Autorisations » sont couverts par `reglages.agir-sur-une-autorisation.frappe-de-la-dictee`)
 - Quand une dictée démarrée et arrêtée par le raccourci de dictée s'arrête avec le texte reconnu « Bonjour. », dont la frappe se termine par une espace
 - Alors aucun réglage ne change (cases toujours décochées, raccourci, langue de dictée et micro inchangés), aucune liste ne s'ouvre et l'accueil ne s'ouvre pas
 - Et le fichier des réglages est inchangé, octet pour octet
@@ -594,67 +595,6 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Alors à chaque relance le contenu `{pas du json` existe exactement une fois, soit à la place du fichier des réglages (il est alors mis de côté), soit dans un fichier `reglages.illisible-…` : il n'est jamais perdu ni réécrit
 - Niveau : 3 (adaptateur : fichier des réglages, arrêt brutal simulé)
 - Test : ✅ crates/infrastructure/tests/reglages/mise_de_cote.rs
-
-### reglages.rouvrir-l-accueil
-Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages, le système doit ouvrir l'accueil.
-
-#### Critères d'acceptation
-
-##### reglages.rouvrir-l-accueil.bouton
-- Étant donné les Réglages ouverts
-- Quand l'utilisateur choisit « Ouvrir l'accueil »
-- Alors l'accueil s'ouvre
-- Niveau : 2 (cas d'usage)
-- Test : ✅ crates/application/tests/accueil/rouvrir.rs, crates/application/tests/dicter/reglages.rs
-
-##### reglages.rouvrir-l-accueil.pendant-la-dictee
-- Étant donné les Réglages ouverts et une dictée en écoute
-- Quand l'utilisateur choisit « Ouvrir l'accueil »
-- Alors le port d'affichage reçoit une seule demande d'ouverture de l'accueil, et la dictée reste en écoute : rien n'est écrit et le faux moteur de dictée ne reçoit aucun ordre d'arrêt
-- Niveau : 2 (cas d'usage, faux affichage, faux moteur)
-- Test : ✅ crates/application/tests/accueil/rouvrir.rs, crates/application/tests/dicter/reglages.rs
-
-##### reglages.rouvrir-l-accueil.double-clic
-- Étant donné les Réglages ouverts et l'accueil fermé
-- Quand l'utilisateur clique deux fois de suite, à 100 ms d'intervalle, sur « Ouvrir l'accueil »
-- Alors une seule fenêtre d'accueil est ouverte
-- Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité ; prouvé avec la fonction Accueil)
-- Test : ✅ crates/infrastructure/tests/mac/accueil.rs, crates/macos/tests/appkit/accueil.rs
-
-##### reglages.rouvrir-l-accueil.deja-ouvert
-- Étant donné l'application construite lancée avec les deux autorisations accordées, l'accueil ouvert depuis les Réglages, puis caché derrière la fenêtre d'une autre application au premier plan
-- Quand l'utilisateur ramène les Réglages au premier plan par « Réglages… » et choisit de nouveau « Ouvrir l'accueil »
-- Alors MALOREAN_VOX est au premier plan avec la fenêtre « Accueil » devant, une seule fenêtre d'accueil est ouverte, et la fenêtre « Réglages » reste ouverte
-- Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité)
-- Test : ✅ crates/infrastructure/tests/mac/accueil.rs, crates/macos/tests/appkit/accueil.rs
-
-##### reglages.rouvrir-l-accueil.au-clavier
-- Étant donné l'application construite lancée avec les deux autorisations accordées, les Réglages ouverts au premier plan et l'accueil fermé
-- Quand l'utilisateur presse Tab jusqu'au bouton « Ouvrir l'accueil », puis Espace
-- Alors une fenêtre « Accueil » s'ouvre devant les Réglages, la fenêtre « Réglages » reste ouverte et aucun réglage ne change
-- Niveau : 4 (bout en bout, fenêtres lues par l'accessibilité, événements simulés)
-- Test : ✅ crates/infrastructure/tests/mac/accueil.rs
-
-##### reglages.rouvrir-l-accueil.pendant-l-attente-d-un-geste
-- Étant donné les Réglages ouverts, le raccourci de dictée « ⌘ droite » et le contrôle « Raccourci » en attente d'un geste
-- Quand l'utilisateur clique sur « Ouvrir l'accueil »
-- Alors l'attente d'un geste prend fin sans changer le raccourci de dictée (« ⌘ droite », aucun message), et l'accueil s'ouvre
-- Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ✅ crates/application/tests/accueil/rouvrir.rs, crates/application/tests/surveiller/mise_en_route.rs
-
-##### reglages.rouvrir-l-accueil.sans-autorisation
-- Étant donné les Réglages ouverts, l'autorisation micro jamais demandée et l'autorisation accessibilité non accordée, l'accueil fermé par l'utilisateur après le lancement
-- Quand l'utilisateur choisit « Ouvrir l'accueil »
-- Alors l'accueil s'ouvre et montre les deux autorisations non accordées avec les boutons « Autoriser le micro » et « Ouvrir les réglages d'accessibilité », et aucune demande d'accès au micro n'est faite par ce choix
-- Niveau : 2 (cas d'usage, faux état des autorisations, faux service des autorisations, faux d'interface)
-- Test : ✅ crates/application/tests/accueil/rouvrir.rs
-
-##### reglages.rouvrir-l-accueil.nouvelle-version-rouverte
-- Étant donné un fichier des réglages qui garde « déjà autorisé », l'autorisation accessibilité non accordée, l'accueil ouvert au lancement avec le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. », puis fermé par l'utilisateur
-- Quand l'utilisateur choisit « Ouvrir l'accueil » dans les Réglages
-- Alors l'accueil montre de nouveau ce message, tant que l'autorisation accessibilité n'est pas accordée
-- Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations, faux d'interface)
-- Test : ✅ crates/application/tests/accueil/rouvrir.rs
 
 ### reglages.ouvrir-une-seule-fenetre
 Quand l'utilisateur choisit « Réglages… » dans le menu de l'icône, le système doit montrer la fenêtre des Réglages, une seule à la fois.

@@ -23,7 +23,6 @@ const fn not_granted(button: WelcomeButton) -> PermissionRow {
     }
 }
 
-// @spec reglages.rouvrir-l-accueil.bouton
 #[test]
 fn open_the_welcome_in_the_settings_opens_it_through_the_dictation() {
     let mut rig = Bench::new(ALL_GRANTED).launch();
@@ -34,7 +33,6 @@ fn open_the_welcome_in_the_settings_opens_it_through_the_dictation() {
     assert_eq!(rig.bench.display.opens().len(), 1);
 }
 
-// @spec reglages.rouvrir-l-accueil.pendant-la-dictee
 #[test]
 fn opening_the_welcome_during_a_dictation_leaves_it_listening() {
     let mut rig = Bench::new(ALL_GRANTED).launch();
@@ -56,7 +54,6 @@ fn opening_the_welcome_during_a_dictation_leaves_it_listening() {
     );
 }
 
-// @spec reglages.rouvrir-l-accueil.pendant-l-attente-d-un-geste
 #[test]
 fn opening_the_welcome_ends_the_wait_for_a_gesture_and_keeps_right_command() {
     let mut rig = Bench::new(ALL_GRANTED).launch();
@@ -92,7 +89,6 @@ fn opening_the_welcome_ends_the_wait_for_a_gesture_and_keeps_right_command() {
     assert_eq!(rig.bench.display.opens().len(), 1);
 }
 
-// @spec reglages.rouvrir-l-accueil.sans-autorisation
 #[test]
 fn the_welcome_reopened_without_permissions_offers_both_buttons_and_asks_nothing() {
     let mut rig = Bench::new(NOTHING_GRANTED).launch();
@@ -114,7 +110,6 @@ fn the_welcome_reopened_without_permissions_offers_both_buttons_and_asks_nothing
     assert_eq!(rig.bench.opener.pages(), Vec::new());
 }
 
-// @spec reglages.rouvrir-l-accueil.nouvelle-version-rouverte
 #[test]
 fn the_welcome_reopened_shows_the_new_version_message_again() {
     let mac = Mac::new(FakeSettingsStore::readable(StoredFields {

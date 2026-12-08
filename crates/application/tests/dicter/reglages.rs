@@ -315,7 +315,6 @@ fn usb_chosen_in_a_locked_file_serves_the_next_dictation_with_a_message_under_th
     assert_eq!(mac.store.content(), SettingsRead::Readable(fields));
 }
 
-// @spec reglages.rouvrir-l-accueil.bouton
 #[test]
 fn open_the_welcome_in_the_settings_opens_the_welcome() {
     let mut rig = Rig::new();
@@ -327,7 +326,6 @@ fn open_the_welcome_in_the_settings_opens_the_welcome() {
     assert_eq!(rig.display.welcomes(), 1);
 }
 
-// @spec reglages.rouvrir-l-accueil.pendant-la-dictee
 #[test]
 fn open_the_welcome_during_a_dictation_asks_once_and_the_dictation_keeps_listening() {
     let mut rig = Rig::new();
@@ -343,7 +341,6 @@ fn open_the_welcome_during_a_dictation_asks_once_and_the_dictation_keeps_listeni
     assert!(rig.engine.stops_ms(0).is_empty(), "aucun ordre d'arrêt");
 }
 
-// @spec reglages.rouvrir-l-accueil.bouton
 #[test]
 fn open_the_welcome_after_the_dictation_queue_is_closed_posts_nothing_and_does_not_fail() {
     let (requests, inputs) = DictationRequests::channel();

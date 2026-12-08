@@ -10,7 +10,7 @@ Cinquième fonction de la V1 : la fenêtre des Réglages. Appliquer les réglage
 - `reglages.choisir-le-micro`
 - `reglages.lancer-a-l-ouverture-de-session`
 - `reglages.lire-un-fichier-illisible`
-- `reglages.rouvrir-l-accueil`
+- (exigence retirée le 08/12/2026 par le changement `reglages-autorisations`, remplacée par des critères de l'exigence du menu de l'icône)
 - `reglages.ouvrir-une-seule-fenetre`
 - `raccourci.choisir`
 - `raccourci.refuser-une-touche-de-texte`

@@ -204,7 +204,6 @@ fn command_w_closes_the_welcome_and_keeps_the_settings_open_unchanged() {
     simulator.finish();
 }
 
-// @spec reglages.rouvrir-l-accueil.double-clic
 #[test]
 #[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
 fn two_clicks_100_ms_apart_on_open_welcome_open_a_single_welcome() {
@@ -233,7 +232,6 @@ fn two_clicks_100_ms_apart_on_open_welcome_open_a_single_welcome() {
     );
 }
 
-// @spec reglages.rouvrir-l-accueil.deja-ouvert
 #[test]
 #[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
 fn reopening_a_hidden_welcome_brings_it_in_front_without_a_second_window() {
@@ -271,7 +269,6 @@ fn reopening_a_hidden_welcome_brings_it_in_front_without_a_second_window() {
     simulator.finish();
 }
 
-// @spec reglages.rouvrir-l-accueil.au-clavier
 #[test]
 #[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
 fn tab_to_open_welcome_then_space_opens_the_welcome_in_front_of_the_settings() {

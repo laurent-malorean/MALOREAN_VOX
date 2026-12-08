@@ -184,7 +184,6 @@ fn a_failed_start_is_reported_and_the_next_request_starts_the_listening_that_the
     assert_eq!(keyboard.started_at_ms(), vec![0, 0, 1_000, 2_000, 3_000]);
 }
 
-// @spec reglages.rouvrir-l-accueil.pendant-l-attente-d-un-geste
 #[test]
 fn opening_the_welcome_while_waiting_for_a_gesture_ends_the_wait_without_keyboard_listening() {
     let mut mac = Mac::without_file();
