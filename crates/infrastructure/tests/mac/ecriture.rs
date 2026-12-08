@@ -250,7 +250,13 @@ fn a_rich_clipboard_keeps_its_types_order_bytes_and_change_count() {
         .skip(1)
         .map(|part| part.split_once('=').expect("type=octets").0)
         .collect();
-    assert_eq!(types, ["public.png", "public.rtf"], "{before}");
+    // macOS ajoute de lui-même, après les deux types posés, les formes en texte brut du texte riche (utf8, utf16) :
+    // le relevé d'avant les contient, et celui d'après doit être identique en types, ordre, octets et compteur.
+    assert_eq!(
+        types.get(..2),
+        Some(["public.png", "public.rtf"].as_slice()),
+        "{before}"
+    );
     assert_eq!(typist.type_text("Bonjour."), WriteOutcome::Written);
     assert_eq!(simulator.report().texte, "Bonjour. ");
     assert_eq!(
@@ -327,11 +333,17 @@ fn a_password_field_is_read_as_secure_input_and_nothing_is_typed_in_it() {
 #[test]
 #[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
 fn the_secure_input_is_read_active_in_the_password_field_then_inactive_in_the_ordinary_field() {
-    // Le champ de mot de passe et le champ ordinaire sont deux instances de l'application cible : le focus passe de
-    // l'un à l'autre quand la seconde passe au premier plan.
-    let mut simulator = Simulator::with_target("mot-de-passe");
+    // Une seule fenêtre avec les deux champs, le focus dans le champ de mot de passe : Tab le passe au champ ordinaire
+    // (macOS ne laisse pas une seconde instance passer au premier plan tant qu'un champ de mot de passe a le focus).
+    let mut simulator = Simulator::with_target("deux-champs");
     let in_password_field = SwiftSecureInput::vox_clavier().read();
-    simulator.open_reported_target("texte", "ordinaire");
+    simulator.play(&[line("presser", 48, &[]), line("relacher", 48, &[])]);
+    // Le relevé est lu après la touche Tab : la fenêtre l'a donc traitée.
+    assert_eq!(
+        simulator.report().recues,
+        "\t",
+        "la fenêtre a reçu la touche Tab"
+    );
     let in_ordinary_field = SwiftSecureInput::vox_clavier().read();
     simulator.finish();
     assert_eq!(

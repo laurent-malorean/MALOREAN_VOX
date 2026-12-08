@@ -321,16 +321,15 @@ fn a_simulated_tap_of_right_command_toggles_through_the_use_case() {
 #[test]
 #[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
 fn each_sided_modifier_toggles_on_its_own_tap_only() {
-    let mut scenario = Vec::new();
-    for (i, (code, flag, ..)) in SIDED.iter().enumerate() {
+    // Tour à tour, chaque touche comme raccourci : une écoute et un scénario par touche. Tous les tapotements dans un
+    // seul scénario taperaient chaque touche deux fois (comme touche propre, puis comme « autre côté » de sa voisine).
+    for (i, (code, flag, modifier, side)) in SIDED.into_iter().enumerate() {
         let (other_code, other_flag, ..) = SIDED[i ^ 1];
-        scenario.extend(tap(*code, flag));
+        let mut scenario = tap(code, flag);
         scenario.push(Line::wait(150));
         scenario.extend(tap(other_code, other_flag));
         scenario.push(Line::wait(600));
-    }
-    let events = events_of(&scenario);
-    for (code, _, modifier, side) in SIDED {
+        let events = events_of(&scenario);
         let sided = SidedModifier { modifier, side };
         let toggled = toggles(DictationShortcut::Tap(Tap(sided)), &events);
         assert_eq!(toggled.len(), 1, "touche {code}");
