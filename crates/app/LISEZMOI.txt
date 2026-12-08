@@ -1,0 +1,75 @@
+MALOREAN_VOX — dictée vocale pour macOS
+=======================================
+
+On tapote ⌘ droite, on parle, on retapote ⌘ droite : le texte reconnu s'écrit dans le champ actif.
+La reconnaissance est celle de macOS, sur le Mac : le son ne quitte jamais le Mac.
+
+PRÉREQUIS
+- macOS 26 ou plus récent.
+- Mac Apple silicon.
+
+INSTALLATION
+1. Glissez MALOREAN_VOX.app dans le dossier Applications
+   (depuis l'image disque : glissez l'icône sur le raccourci « Applications » affiché à côté).
+2. Éjectez l'image disque, ou supprimez le dossier décompressé.
+
+PREMIÈRE OUVERTURE (application non signée, choix du projet)
+macOS bloque la première ouverture. Pour l'autoriser :
+1. Ouvrez MALOREAN_VOX une première fois (double-clic dans Applications).
+   macOS affiche un message de blocage : fermez-le.
+2. Ouvrez Réglages Système › Confidentialité et sécurité, descendez jusqu'à la section Sécurité.
+3. Cliquez sur « Ouvrir quand même » pour MALOREAN_VOX, puis confirmez.
+Autre possibilité, dans le Terminal :
+   xattr -dr com.apple.quarantine /Applications/MALOREAN_VOX.app
+
+AUTORISATIONS
+Au lancement, l'Accueil guide les deux autorisations nécessaires :
+- Micro : pour écouter ce que vous dictez.
+- Accessibilité : pour reconnaître le raccourci et écrire le texte dans le champ actif.
+Après une nouvelle version, désactivez puis réactivez MALOREAN_VOX dans
+Réglages Système › Confidentialité et sécurité › Accessibilité.
+
+UTILISATION
+- Tapotez ⌘ droite (seule, sans autre touche) : le panneau d'écoute s'affiche, parlez.
+- Retapotez ⌘ droite : le texte s'écrit dans le champ actif.
+- L'icône dans la barre des menus donne les Réglages (raccourci, langue, micro) et l'Accueil.
+
+Documentation complète : https://github.com/laurent-malorean/MALOREAN_VOX
+
+
+MALOREAN_VOX — voice dictation for macOS
+========================================
+
+Tap right ⌘, speak, tap right ⌘ again: the recognized text is typed into the active field.
+Recognition is done by macOS, on the Mac: the sound never leaves the Mac.
+
+REQUIREMENTS
+- macOS 26 or later.
+- Apple silicon Mac.
+
+INSTALL
+1. Drag MALOREAN_VOX.app into the Applications folder
+   (from the disk image: drag the icon onto the "Applications" shortcut next to it).
+2. Eject the disk image, or delete the unzipped folder.
+
+FIRST OPEN (unsigned app, by project choice)
+macOS blocks the first open. To allow it:
+1. Open MALOREAN_VOX once (double-click in Applications). macOS shows a blocking message: close it.
+2. Open System Settings › Privacy & Security, scroll down to the Security section.
+3. Click "Open Anyway" for MALOREAN_VOX, then confirm.
+Alternative, in Terminal:
+   xattr -dr com.apple.quarantine /Applications/MALOREAN_VOX.app
+
+PERMISSIONS
+At launch, the Welcome window guides the two permissions needed:
+- Microphone: to hear what you dictate.
+- Accessibility: to recognize the shortcut and type the text into the active field.
+After a new version, turn MALOREAN_VOX off then on again in
+System Settings › Privacy & Security › Accessibility.
+
+USE
+- Tap right ⌘ (alone, no other key): the listening panel appears, speak.
+- Tap right ⌘ again: the text is typed into the active field.
+- The menu bar icon gives Settings (shortcut, language, microphone) and the Welcome window.
+
+Full documentation: https://github.com/laurent-malorean/MALOREAN_VOX

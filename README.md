@@ -49,9 +49,11 @@ L'icône de la barre des menus et son menu ne sont pas dans ces captures : ils s
 
 ## Installation
 
-1. Ouvrez la page [Releases](https://github.com/laurent-malorean/MALOREAN_VOX/releases) du dépôt et téléchargez `MALOREAN_VOX-<version>.zip`.
-2. Décompressez l'archive.
-3. Glissez `MALOREAN_VOX.app` dans le dossier Applications.
+1. Ouvrez la page [Releases](https://github.com/laurent-malorean/MALOREAN_VOX/releases) du dépôt et téléchargez `MALOREAN_VOX-<version>.dmg` (image disque) ou `MALOREAN_VOX-<version>.zip` (archive).
+2. Ouvrez l'image disque, ou décompressez l'archive.
+3. Glissez `MALOREAN_VOX.app` dans le dossier Applications (dans l'image disque : sur le raccourci « Applications » affiché à côté).
+
+Les deux contiennent aussi `LISEZMOI.txt`, le mode d'installation en français et en anglais.
 
 ### Première ouverture : application non signée
 
@@ -105,6 +107,14 @@ scripts/construire-app.sh
 
 Le script construit en mode release et assemble `target/app/MALOREAN_VOX.app` (binaire Rust, programmes Swift, `Info.plist`, textes des six langues), avec une signature locale seulement (aucune identité de développeur). Un paquet déjà présent est remplacé ; en cas d'échec, aucun paquet n'est laissé.
 
+Pour produire les fichiers publiés dans les « Releases » :
+
+```sh
+scripts/empaqueter.sh
+```
+
+Le script construit l'application, puis écrit dans `target/livraison` l'image disque `MALOREAN_VOX-<version>.dmg` et l'archive `MALOREAN_VOX-<version>.zip`. Chacune contient l'application et `LISEZMOI.txt` ; l'image disque montre aussi un raccourci vers Applications.
+
 ## Façon dont le projet est fait
 
 - Développement piloté par les tests (TDD) : chaque critère d'acceptation des spécifications est prouvé par un test écrit avant le code.
@@ -122,12 +132,12 @@ AGPL-3.0-or-later, voir le fichier [LICENSE](LICENSE). Le moteur de dictée est 
 MALOREAN_VOX is voice dictation for macOS. Tap a shortcut (right ⌘ by default), speak, tap again: the recognised text is written into the active field of the frontmost app. Speech recognition is done by macOS, on the Mac: the audio never leaves it.
 
 - **Requirements**: macOS 26 or later (SpeechAnalyzer). The app published in Releases is built for Apple silicon Macs; on an Intel Mac, build from source (the build script compiles for the building machine's architecture).
-- **Install**: download `MALOREAN_VOX-<version>.zip` from [Releases](https://github.com/laurent-malorean/MALOREAN_VOX/releases), unzip, drag `MALOREAN_VOX.app` into Applications.
+- **Install**: download `MALOREAN_VOX-<version>.dmg` (disk image) or `MALOREAN_VOX-<version>.zip` from [Releases](https://github.com/laurent-malorean/MALOREAN_VOX/releases), open or unzip it, drag `MALOREAN_VOX.app` into Applications. Both include `LISEZMOI.txt`, the install guide in French and English.
 - **First open (the app is not signed, by project choice)**: macOS 26 blocks it. Open it once (a blocking message appears), then go to System Settings › Privacy & Security › Security section › "Open Anyway" for MALOREAN_VOX, and confirm. Terminal alternative: `xattr -dr com.apple.quarantine /Applications/MALOREAN_VOX.app`.
 - **Permissions**: microphone and accessibility, guided by the Welcome window. After a new version, the accessibility permission must be granted again: if it was granted before and is missing at launch, the Welcome window says so; turn MALOREAN_VOX off and on again in Accessibility.
 - **Use**: tap the shortcut to start, tap again to stop; the text is written in one block at the cursor, never through the clipboard. Dictation also stops after 30 seconds of silence. Nothing is written in password fields. The menu bar icon offers Start/Stop dictation, Settings…, Welcome and Quit. Settings cover the shortcut, dictation language, microphone, beeps, launch at login and permissions.
 - **Interface languages**: German, English, Spanish, French, Italian, Brazilian Portuguese.
-- **Build**: `scripts/construire-app.sh` (needs Rust, Xcode / Swift and `jq`) produces `target/app/MALOREAN_VOX.app`.
+- **Build**: `scripts/construire-app.sh` (needs Rust, Xcode / Swift and `jq`) produces `target/app/MALOREAN_VOX.app`; `scripts/empaqueter.sh` builds it and writes the release files (`.dmg` and `.zip`, each with `LISEZMOI.txt`) into `target/livraison`.
 - **How it is made**: test-driven development, a team of agents, documentation in [`doc/`](doc/).
 - **License**: AGPL-3.0-or-later. The dictation engine comes from [MALOREAN_NOTES](https://github.com/laurent-malorean/MALOREAN_NOTES), same license.
 
