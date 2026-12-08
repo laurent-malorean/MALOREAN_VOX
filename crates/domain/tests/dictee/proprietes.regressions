@@ -5,3 +5,4 @@
 # It is recommended to check this file in to source control so that
 # everyone who runs the test benefits from these saved cases.
 cc 05dafe43dff61bae4ca394012ff16a16403cb3160c001ae282a58ad80bb4ca65 # shrinks to before_quit = [], after_quit = [(Request(Toggle), 0)]
+cc 6354cbbbe21b1c475abe20622eea88eb05e731d1bccd5098dfaa880c9c9eaaf1 # shrinks to inputs = [(Request(Toggle, DictationLanguage("fr-FR")), 0), (Engine(1, Event(Listening)), 0), (Tick, 30000), (Engine(1, Event(Fixed("Bonjour."))), 0), (Request(Quit, DictationLanguage("fr-FR")), 0), (Tick, 2000)]

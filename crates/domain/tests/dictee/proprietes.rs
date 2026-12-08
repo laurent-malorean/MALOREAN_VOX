@@ -122,7 +122,10 @@ proptest! {
                 _ => None,
             };
             let (step, addressed) = apply(&mut dictation, input, now);
-            if current.is_some() && dictation.state().session() == current {
+            // L'écriture avant de quitter ne porte plus de langue (le texte est déjà parti) : ce n'est pas un changement.
+            if current.is_some() && dictation.state().session() == current
+                && !matches!(dictation.state(), DictationState::WritingBeforeQuit { .. })
+            {
                 prop_assert_eq!(language_of(dictation.state()), language_of(&before), "langue changée pendant la dictée");
             }
             if let Some(session) = addressed && current != Some(SessionId(session)) {
