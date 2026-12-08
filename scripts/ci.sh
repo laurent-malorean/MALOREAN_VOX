@@ -91,7 +91,7 @@ rust_barrier() {
   step "Mise en forme"
   cargo fmt --all --check
   step "Lints"
-  cargo clippy --workspace --all-targets --quiet -- -D warnings
+  cargo clippy --locked --workspace --all-targets --quiet -- -D warnings
   step "Dépendances (licences, failles, sources)"
   cargo deny --log-level error check
   step "Sens des dépendances et effets système"
@@ -105,7 +105,7 @@ rust_barrier() {
   trap 'rm -f -- "$report"' EXIT
   # La couverture des branches est encore une option instable du compilateur : RUSTC_BOOTSTRAP l'ouvre sur la
   # chaîne stable, pour la mesure seulement (le binaire livré n'est pas construit ainsi).
-  RUSTC_BOOTSTRAP=1 cargo llvm-cov nextest --workspace --branch --no-tests=warn \
+  RUSTC_BOOTSTRAP=1 cargo llvm-cov nextest --locked --workspace --branch --no-tests=warn \
     --ignore-filename-regex "$COVERAGE_IGNORED" --json --summary-only --output-path "$report"
   check_coverage "$report"
 }
@@ -115,8 +115,8 @@ mac_tests() {
   # Construits hors du lanceur ; le lanceur ne fait que les jouer, avec son autorisation accessibilité.
   # L'application d'essai (niveau 4) est construite d'abord : les tests de bout en bout la lancent.
   scripts/construire-app.sh --essais
-  cargo nextest run --workspace --run-ignored only --no-run
-  scripts/lanceur-de-tests.sh cargo nextest run --workspace --run-ignored only --no-tests=warn
+  cargo nextest run --locked --workspace --run-ignored only --no-run
+  scripts/lanceur-de-tests.sh cargo nextest run --locked --workspace --run-ignored only --no-tests=warn
 }
 
 mutation() {
