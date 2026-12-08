@@ -444,7 +444,7 @@ Le système doit montrer, dans la section « Autorisations » des Réglages, l'�
 - Et chaque ligne montre la pastille « accordée » (une coche verte) et l'état « Accordée »
 - Et aucun bouton n'est montré dans la section, et la zone de message de la section est vide
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface) et 4 (bout en bout, Réglages lus par l'accessibilité : les deux phrases de `reglages.appliquer.libelles`, aucun bouton dans la section)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.montrer-les-autorisations.micro-jamais-demande
 - Étant donné l'autorisation micro jamais demandée et l'autorisation accessibilité accordée
@@ -452,7 +452,7 @@ Le système doit montrer, dans la section « Autorisations » des Réglages, l'�
 - Alors la ligne « Accès au micro » montre la pastille « non accordée » (un point d'exclamation orange), l'état « Non accordée » et le bouton « Autoriser le micro »
 - Et la ligne « Accessibilité » montre la pastille « accordée », l'état « Accordée » et aucun bouton
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.montrer-les-autorisations.micro-refuse
 - Étant donné l'autorisation micro refusée et l'autorisation accessibilité accordée
@@ -460,7 +460,7 @@ Le système doit montrer, dans la section « Autorisations » des Réglages, l'�
 - Alors la ligne « Accès au micro » montre la pastille « non accordée », l'état « Non accordée » et le bouton « Réglages du micro… », et non « Autoriser le micro »
 - Et la ligne « Accessibilité » ne montre aucun bouton
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.montrer-les-autorisations.accessibilite-non-accordee
 - Étant donné l'autorisation micro accordée et l'autorisation accessibilité non accordée
@@ -468,14 +468,14 @@ Le système doit montrer, dans la section « Autorisations » des Réglages, l'�
 - Alors la ligne « Accessibilité » montre la pastille « non accordée », l'état « Non accordée » et le bouton « Réglages d'accessibilité… »
 - Et la ligne « Accès au micro » montre la pastille « accordée », l'état « Accordée » et aucun bouton
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.montrer-les-autorisations.les-deux-manquantes
 - Étant donné l'autorisation micro jamais demandée et l'autorisation accessibilité non accordée
 - Quand l'utilisateur ouvre les Réglages
 - Alors la section montre les deux boutons « Autoriser le micro » et « Réglages d'accessibilité… », chacun sur sa ligne, et aucun autre bouton
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.montrer-les-autorisations.etat-sans-la-couleur
 - Étant donné chacun des deux états d'une ligne (accordée, non accordée), pour la ligne micro puis pour la ligne accessibilité
@@ -490,14 +490,14 @@ Le système doit montrer, dans la section « Autorisations » des Réglages, l'�
 - Quand l'utilisateur ouvre les Réglages
 - Alors le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. » s'affiche sous la ligne « Accessibilité », dans la zone de message de la section, et la ligne montre aussi l'état « Non accordée » et le bouton « Réglages d'accessibilité… »
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.montrer-les-autorisations.sans-nouvelle-version
 - Étant donné un fichier des réglages sans « déjà autorisé » (première installation) et l'autorisation accessibilité non accordée, puis, dans un second essai, un fichier avec « déjà autorisé » et l'autorisation accessibilité accordée
 - Quand l'utilisateur ouvre les Réglages
 - Alors aucun message de nouvelle version n'est affiché dans la section, dans les deux essais
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.montrer-les-autorisations.etat-a-la-reouverture
 - Étant donné les Réglages fermés, l'autorisation micro refusée, puis accordée dans les Réglages système pendant que les Réglages sont fermés
@@ -505,7 +505,7 @@ Le système doit montrer, dans la section « Autorisations » des Réglages, l'�
 - Alors la ligne « Accès au micro » montre dès l'ouverture la pastille « accordée », l'état « Accordée » et aucun bouton : l'état montré est celui du moment, jamais celui de la fermeture précédente
 - Et le port d'affichage n'a reçu aucune demande d'ouverture des Réglages entre l'accord et l'ouverture
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, faux d'interface, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.montrer-les-autorisations.suivi-micro
 - Étant donné les Réglages ouverts, l'autorisation micro refusée et l'autorisation accessibilité accordée
@@ -513,7 +513,7 @@ Le système doit montrer, dans la section « Autorisations » des Réglages, l'�
 - Alors en 2 s au plus la ligne « Accès au micro » passe à la pastille « accordée » et à l'état « Accordée », et son bouton « Réglages du micro… » disparaît, sans relancer l'application et sans fermer ni rouvrir les Réglages
 - Et la fenêtre des Réglages ne passe pas au premier plan et ne prend pas le focus du fait de la mise à jour
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, faux d'interface, horloge de test) et 3 (adaptateur : fenêtre AppKit, une mise à jour ne rend pas MALOREAN_VOX active)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.montrer-les-autorisations.suivi-accessibilite
 - Étant donné les Réglages ouverts, l'autorisation micro accordée, l'autorisation accessibilité non accordée et le message de nouvelle version affiché
@@ -521,28 +521,28 @@ Le système doit montrer, dans la section « Autorisations » des Réglages, l'�
 - Alors en 2 s au plus la ligne « Accessibilité » passe à « Accordée », son bouton disparaît et le message de nouvelle version est retiré
 - Et l'écoute du clavier est mise en route une seule fois (`accueil.suivre.ecoute-du-clavier-une-seule-fois`)
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, fausse écoute du clavier, faux d'interface, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.montrer-les-autorisations.accord-vu-par-les-deux-fenetres
 - Étant donné les Réglages et l'accueil ouverts, l'autorisation micro refusée
 - Quand l'utilisateur accorde l'autorisation micro dans les Réglages système
 - Alors en 2 s au plus la section « Autorisations » des Réglages et l'accueil montrent tous deux « accordée » pour le micro, sans bouton dans cette ligne
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, faux d'interface, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.montrer-les-autorisations.sans-interrogation-si-tout-accorde
 - Étant donné les deux autorisations accordées au lancement et les Réglages ouverts
 - Quand l'horloge de test avance de 60 s
 - Alors le faux état des autorisations n'est interrogé que pour l'ouverture des Réglages : aucun suivi régulier ne tourne du fait des Réglages ouverts
 - Niveau : 2 (cas d'usage, faux état des autorisations qui compte les interrogations, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.montrer-les-autorisations.retrait-pendant-l-ouverture
 - Étant donné les Réglages ouverts avec les deux autorisations accordées
 - Quand l'autorisation accessibilité est retirée dans les Réglages système pendant que les Réglages sont ouverts, puis l'horloge de test avance de 60 s
 - Alors la section montre toujours « Accordée » (le retrait n'est vu qu'à la réouverture, comme dans l'accueil : `accueil.suivre.sans-interrogation-si-tout-accorde`) ; fermés puis rouverts, les Réglages montrent « Non accordée » et le bouton « Réglages d'accessibilité… »
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, faux d'interface, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.montrer-les-autorisations.reponse-tardive
 - Étant donné l'autorisation micro jamais demandée, les Réglages ouverts, et un faux service des autorisations qui répond « accordée » seulement quand le test le décide
@@ -550,7 +550,7 @@ Le système doit montrer, dans la section « Autorisations » des Réglages, l'�
 - Alors la réponse ne rouvre pas les Réglages : le port d'affichage ne reçoit aucune demande d'ouverture des Réglages, ni de l'accueil
 - Et les Réglages rouverts montrent « Accordée » pour le micro, sans bouton dans cette ligne
 - Niveau : 2 (cas d'usage, faux service des autorisations, faux d'interface, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.montrer-les-autorisations.ancien-bouton-retire
 - Étant donné l'application construite lancée
@@ -571,7 +571,7 @@ Quand l'utilisateur choisit le bouton d'une ligne de la section « Autorisations
 - Et aucune page des Réglages système n'est demandée au faux ouvreur des Réglages système, et aucune demande d'ouverture de l'accueil n'est faite au port d'affichage
 - Et le fichier des réglages est inchangé, octet pour octet
 - Niveau : 2 (cas d'usage, faux service des autorisations, faux ouvreur des Réglages système, faux d'interface, faux fichier des réglages)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.agir-sur-une-autorisation.micro-refuse
 - Étant donné l'autorisation micro refusée et les Réglages ouverts
@@ -579,7 +579,7 @@ Quand l'utilisateur choisit le bouton d'une ligne de la section « Autorisations
 - Alors la page « Confidentialité et sécurité › Micro » des Réglages système est demandée une fois au faux ouvreur des Réglages système
 - Et aucune demande d'accès au micro n'est faite, et aucune demande d'ouverture de l'accueil n'est faite au port d'affichage
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système, faux service des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.agir-sur-une-autorisation.accessibilite
 - Étant donné l'autorisation accessibilité non accordée et les Réglages ouverts
@@ -587,84 +587,84 @@ Quand l'utilisateur choisit le bouton d'une ligne de la section « Autorisations
 - Alors une seule demande est faite au faux ouvreur des Réglages système : ouvrir la page « Confidentialité et sécurité › Accessibilité » (l'inscription de l'application dans la liste Accessibilité fait partie de cette ouverture, dans l'adaptateur : elle n'est pas une demande à part)
 - Et aucune demande d'accès au micro n'est faite, et aucune demande d'ouverture de l'accueil n'est faite au port d'affichage
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système, faux d'interface) ; l'ordre « inscription puis page » est prouvé au niveau 3 par l'adaptateur de l'ouverture des Réglages système (`accueil.guider.accessibilite-sans-autre-demande`)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.agir-sur-une-autorisation.aucune-fenetre-empilee
 - Étant donné la fenêtre AppKit des Réglages au premier plan avec une vue qui montre les trois boutons possibles, un cas par essai : « Autoriser le micro », « Réglages du micro… », « Réglages d'accessibilité… », et le faux ouvreur des Réglages système qui accepte
 - Quand le bouton est actionné
 - Alors la fenêtre « Réglages » est toujours la seule fenêtre de MALOREAN_VOX visible, aucune fenêtre « Accueil » n'existe, et la fenêtre « Réglages » est toujours la fenêtre principale
 - Niveau : 3 (adaptateur : fenêtre AppKit, fausses dépendances) et 2 (cas d'usage : le port d'affichage ne reçoit aucune demande de fenêtre)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.agir-sur-une-autorisation.double-clic
 - Étant donné les Réglages ouverts, l'autorisation micro refusée et l'autorisation accessibilité non accordée
 - Quand l'utilisateur clique deux fois de suite, à 100 ms d'intervalle, sur « Réglages d'accessibilité… », puis deux fois de suite, à 100 ms d'intervalle, sur « Réglages du micro… »
 - Alors le faux ouvreur des Réglages système reçoit exactement deux demandes : « Confidentialité et sécurité › Accessibilité », puis « Confidentialité et sécurité › Micro »
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.agir-sur-une-autorisation.double-clic-autoriser-le-micro
 - Étant donné les Réglages ouverts et l'autorisation micro jamais demandée
 - Quand l'utilisateur clique deux fois de suite, à 100 ms d'intervalle, sur « Autoriser le micro »
 - Alors une seule demande d'accès au micro est faite au faux service des autorisations
 - Niveau : 2 (cas d'usage, faux service des autorisations, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.agir-sur-une-autorisation.second-clic-plus-tard
 - Étant donné les Réglages ouverts et l'autorisation accessibilité non accordée
 - Quand l'utilisateur clique sur « Réglages d'accessibilité… », puis de nouveau 5 s plus tard
 - Alors le faux ouvreur des Réglages système reçoit deux demandes de la page « Confidentialité et sécurité › Accessibilité »
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.agir-sur-une-autorisation.demande-micro-sans-reponse
 - Étant donné les Réglages ouverts, l'autorisation micro jamais demandée et un faux service des autorisations qui ne répond jamais
 - Quand l'utilisateur clique sur « Autoriser le micro », puis de nouveau 5 s plus tard
 - Alors une seule demande d'accès au micro est faite, et la ligne « Accès au micro » reste « Non accordée » avec le bouton « Autoriser le micro »
 - Niveau : 2 (cas d'usage, faux service des autorisations muet, faux d'interface, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.agir-sur-une-autorisation.reponse-micro-accordee
 - Étant donné les Réglages ouverts, l'autorisation micro jamais demandée et un faux service des autorisations qui répond « accordée »
 - Quand l'utilisateur clique sur « Autoriser le micro »
 - Alors en 2 s au plus la ligne « Accès au micro » montre la pastille « accordée », l'état « Accordée » et aucun bouton
 - Niveau : 2 (cas d'usage, faux service des autorisations, faux d'interface, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.agir-sur-une-autorisation.reponse-micro-refusee
 - Étant donné les Réglages ouverts, l'autorisation micro jamais demandée et un faux service des autorisations qui répond « refusée »
 - Quand l'utilisateur clique sur « Autoriser le micro »
 - Alors la ligne « Accès au micro » reste « Non accordée » et son bouton devient « Réglages du micro… » ; aucun message n'est affiché et aucune page des Réglages système n'est demandée par cette réponse
 - Niveau : 2 (cas d'usage, faux service des autorisations, faux ouvreur des Réglages système, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.agir-sur-une-autorisation.ouverture-des-reglages-systeme-en-echec
 - Étant donné les Réglages ouverts, l'autorisation accessibilité non accordée et un faux ouvreur des Réglages système qui échoue
 - Quand l'utilisateur clique sur « Réglages d'accessibilité… », puis de nouveau 5 s plus tard
 - Alors l'application ne s'arrête pas, la section reste inchangée, sans message, et la seconde demande est faite au faux ouvreur des Réglages système
 - Niveau : 2 (cas d'usage, faux ouvreur des Réglages système en échec, faux d'interface, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.agir-sur-une-autorisation.clic-sur-un-bouton-retire
 - Étant donné les Réglages ouverts, l'autorisation accessibilité non accordée, puis accordée dans les Réglages système, et un clic sur « Réglages d'accessibilité… » arrivé après que la section a retiré le bouton
 - Quand le clic est traité
 - Alors aucune page des Réglages système n'est demandée au faux ouvreur des Réglages système, aucune inscription n'est demandée au faux service des autorisations, et aucun message n'est affiché
 - Niveau : 2 (cas d'usage, faux état des autorisations qui change, faux ouvreur des Réglages système, faux d'interface, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.agir-sur-une-autorisation.pendant-la-dictee
 - Étant donné les Réglages ouverts, une dictée en écoute dont le texte fixé est « Bonjour. », et l'autorisation accessibilité non accordée ou l'autorisation micro refusée, un cas par essai
 - Quand l'utilisateur clique sur « Réglages d'accessibilité… » ou sur « Réglages du micro… »
 - Alors la page demandée est celle du bouton choisi, la dictée reste en écoute, rien n'est écrit et le faux moteur de dictée ne reçoit aucun ordre d'arrêt
 - Niveau : 2 (cas d'usage, faux moteur, faux ouvreur des Réglages système, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.agir-sur-une-autorisation.pendant-l-attente-d-un-geste
 - Étant donné les Réglages ouverts, le raccourci de dictée « ⌘ droite », le contrôle « Raccourci » en attente d'un geste et l'autorisation accessibilité non accordée
 - Quand l'utilisateur clique sur « Réglages d'accessibilité… »
 - Alors l'attente d'un geste prend fin sans changer le raccourci de dictée (« ⌘ droite », aucun message) et la page « Confidentialité et sécurité › Accessibilité » est demandée une fois
 - Niveau : 2 (cas d'usage de l'Accueil, qui met fin à l'attente à chaque clic sur un bouton de la section ; faux ouvreur des Réglages système, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ##### reglages.agir-sur-une-autorisation.frappe-de-la-dictee
 - Étant donné la fenêtre AppKit des Réglages au premier plan avec une vue qui montre un bouton d'autorisation, le focus sur ce bouton
@@ -686,7 +686,7 @@ Quand l'utilisateur choisit le bouton d'une ligne de la section « Autorisations
 - Quand l'utilisateur clique sur « Autoriser le micro », ferme les Réglages, puis la réponse arrive, puis l'utilisateur rouvre les Réglages
 - Alors aucune fenêtre ne s'est ouverte du fait de la réponse, et les Réglages rouverts montrent « Non accordée » avec le bouton « Réglages du micro… »
 - Niveau : 2 (cas d'usage, faux service des autorisations, faux d'interface, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/section.rs
 
 ### reglages.autorisations-accessibles
 Le système doit rendre la section « Autorisations » utilisable avec VoiceOver et au clavier, avec les mêmes règles que l'accueil.

@@ -14,6 +14,7 @@ use domain::settings::{
     SettingsRead, StoredFields, StoredValue, TranscribableLanguage,
 };
 use domain::shortcut::SystemShortcut;
+use domain::welcome::PermissionsSection;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -266,6 +267,7 @@ pub(crate) enum Shown {
     SaveFailed(SettingsControl),
     Saved(SettingsControl),
     LaunchAtLogin(LaunchAtLoginView),
+    Permissions(PermissionsSection),
 }
 
 /// Faux affichage des Réglages : relève chaque appel, dans l'ordre.
@@ -281,6 +283,17 @@ impl FakeSettingsDisplay {
 
     pub(crate) fn clear(&self) {
         self.shown.with(Vec::clear);
+    }
+
+    /// Les sections « Autorisations » montrées, dans l'ordre.
+    pub(crate) fn sections(&self) -> Vec<PermissionsSection> {
+        self.shown()
+            .into_iter()
+            .filter_map(|shown| match shown {
+                Shown::Permissions(section) => Some(section),
+                _ => None,
+            })
+            .collect()
     }
 
     /// Le dernier contenu montré des Réglages.
@@ -318,6 +331,11 @@ impl SettingsDisplay for FakeSettingsDisplay {
     fn show_launch_at_login(&self, view: LaunchAtLoginView) {
         self.shown
             .with(|shown| shown.push(Shown::LaunchAtLogin(view)));
+    }
+
+    fn show_permissions(&self, section: PermissionsSection) {
+        self.shown
+            .with(|shown| shown.push(Shown::Permissions(section)));
     }
 }
 

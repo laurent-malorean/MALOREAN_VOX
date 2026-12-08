@@ -8,7 +8,7 @@ use domain::settings::{
     MicrophoneId, MicrophoneOptions, SetAsideName, Settings, SettingsRead, TranscribableLanguage,
 };
 use domain::shortcut::{DictationShortcut, ShortcutRefusal, SystemShortcut};
-use domain::welcome::{SystemSettingsPage, WelcomeView};
+use domain::welcome::{PermissionsSection, SystemSettingsPage, WelcomeView};
 use domain::writing::{SecureInput, TextToWrite, WriteOutcome};
 use std::sync::mpsc::Receiver;
 use std::time::Duration;
@@ -319,6 +319,10 @@ pub trait SettingsDisplay {
     fn show_saved(&self, control: SettingsControl);
     /// Montre la case « Lancer à l'ouverture de session » et le message dessous (retiré s'il n'y en a pas).
     fn show_launch_at_login(&self, view: LaunchAtLoginView);
+    /// Montre la section « Autorisations » : l'état des deux autorisations, leurs boutons et le message de nouvelle
+    /// version. Fenêtre fermée, la section est gardée pour la prochaine ouverture. N'active jamais l'application et
+    /// ne ramène jamais la fenêtre devant.
+    fn show_permissions(&self, section: PermissionsSection);
 }
 
 /// macOS a refusé l'inscription ou son retrait.

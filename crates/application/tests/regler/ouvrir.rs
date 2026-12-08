@@ -2,8 +2,10 @@
 
 use crate::fakes::{FakeSettingsStore, Mac, Shown, beeps_field, language};
 use application::ports::{SettingsView, ShortcutControlState, ShortcutControlView};
+use domain::permission::{AccessibilityState, PermissionState, Permissions};
 use domain::settings::{Beeps, SettingsRead};
 use domain::shortcut::DEFAULT_SHORTCUT;
+use domain::welcome::{AccessibilityHistory, permissions_section};
 
 // @spec reglages.recevoir-la-dictee.essai-jamais-enregistre
 #[test]
@@ -68,4 +70,24 @@ fn the_content_follows_the_changes_made_since_the_opening() {
     let view = settings.settings_view();
     assert_eq!(view.beeps, Beeps::On);
     assert_eq!(view.language, language("de-DE"));
+}
+
+#[test]
+fn the_permissions_section_given_by_the_welcome_goes_to_the_display_as_is_and_changes_nothing_else()
+{
+    let mac = Mac::without_file();
+    let (settings, _) = mac.launch();
+    let section = permissions_section(
+        &Permissions {
+            microphone: PermissionState::Refused,
+            accessibility: AccessibilityState::NotGranted,
+        },
+        AccessibilityHistory::GrantedBefore,
+    );
+
+    settings.show_permissions(section);
+
+    assert_eq!(mac.display.sections(), vec![section]);
+    assert_eq!(mac.display.shown(), vec![Shown::Permissions(section)]);
+    assert_eq!(mac.store.write_attempts(), 0);
 }

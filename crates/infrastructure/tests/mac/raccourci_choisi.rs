@@ -14,6 +14,7 @@ use application::shortcut_requests::ShortcutRequests;
 use application::watch_shortcut::{ShortcutChoice, WatchShortcut};
 use domain::keyboard::{FunctionKey, Key, KeyTime, Modifier, NamedKey};
 use domain::shortcut::{DEFAULT_SHORTCUT, DictationShortcut, ShortcutRefusal, SystemShortcut};
+use domain::welcome::PermissionsSection;
 use infrastructure::keyboard::swift_keyboard::SwiftKeyboard;
 use infrastructure::keyboard::swift_system_shortcuts::SwiftSystemShortcutCatalog;
 use infrastructure::system_clock::SystemClock;
@@ -39,6 +40,7 @@ impl SettingsDisplay for ChannelDisplay {
     fn show_save_failed(&self, _control: SettingsControl) {}
     fn show_saved(&self, _control: SettingsControl) {}
     fn show_launch_at_login(&self, _view: LaunchAtLoginView) {}
+    fn show_permissions(&self, _section: PermissionsSection) {}
 }
 
 /// Ce qu'il faut pour surveiller le raccourci par défaut, sans fichier des réglages ni fenêtre des Réglages lue par

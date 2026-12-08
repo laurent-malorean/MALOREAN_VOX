@@ -35,5 +35,6 @@ mod nouvelle_version;
     reason = "clavier écrit d'avance partagé avec les tests du raccourci : seule une partie sert ici"
 )]
 mod script;
+mod section;
 mod suivre;
 mod support;

@@ -8,6 +8,7 @@ use application::ports::{
     SettingsDisplay, SettingsView, ShortcutControlView,
 };
 use domain::settings::LoginItemStatus;
+use domain::welcome::PermissionsSection;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex};
@@ -231,6 +232,12 @@ impl SettingsDisplay for WindowDisplay {
             self.launch_views
                 .send(view)
                 .expect("le test reçoit les états de la case");
+        }
+    }
+
+    fn show_permissions(&self, section: PermissionsSection) {
+        if self.is_open() {
+            self.inner.show_permissions(section);
         }
     }
 }

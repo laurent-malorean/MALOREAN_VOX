@@ -20,7 +20,7 @@ use application::ports::{
 use application::welcome_requests::WelcomeRequests;
 use dispatch2::MainThreadBound;
 use domain::dictation::{IconState, MicLevel, PanelView};
-use domain::welcome::WelcomeView;
+use domain::welcome::{PermissionsSection, WelcomeView};
 use objc2::MainThreadMarker;
 use objc2::rc::Retained;
 use objc2_app_kit::NSApplication;
@@ -174,6 +174,8 @@ impl WelcomeDisplay for AppKitWelcomeDisplay {
 struct SettingsSlot {
     parts: RefCell<Option<(Texts, SettingsInputs)>>,
     window: RefCell<Option<Retained<SettingsWindow>>>,
+    /// La dernière section « Autorisations » reçue, fenêtre créée ou non.
+    section: RefCell<Option<PermissionsSection>>,
 }
 
 /// L'affichage des Réglages par AppKit, et l'unique fenêtre des Réglages.
@@ -210,6 +212,9 @@ impl AppKitSettingsDisplay {
         }
         let window = slot.window.borrow().clone();
         if let Some(window) = window {
+            if let Some(section) = *slot.section.borrow() {
+                window.show_permissions(&section);
+            }
             window.present();
         }
     }
@@ -251,5 +256,18 @@ impl SettingsDisplay for AppKitSettingsDisplay {
 
     fn show_launch_at_login(&self, view: LaunchAtLoginView) {
         self.on_window(move |window| window.show_launch_at_login(&view));
+    }
+
+    fn show_permissions(&self, section: PermissionsSection) {
+        // La section est gardée même fenêtre fermée : la fenêtre ouverte la montre aussitôt (aucun flash vide).
+        let slot = Arc::clone(&self.slot);
+        post(move |mtm| {
+            let slot = slot.get(mtm);
+            slot.section.replace(Some(section));
+            let window = slot.window.borrow().clone();
+            if let Some(window) = window.filter(|window| window.isVisible()) {
+                window.show_permissions(&section);
+            }
+        });
     }
 }

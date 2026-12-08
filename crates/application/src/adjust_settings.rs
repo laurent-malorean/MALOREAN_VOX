@@ -17,7 +17,7 @@ use domain::settings::{
     effective_dictation_language, microphone_options, microphone_to_open,
 };
 use domain::shortcut::{DictationShortcut, SystemShortcut, effective_dictation_shortcut};
-use domain::welcome::AccessibilityHistory;
+use domain::welcome::{AccessibilityHistory, PermissionsSection};
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
@@ -337,6 +337,13 @@ impl AdjustSettings {
         let view = self.view_of(&state);
         state.display.show_settings(view);
         self.launch_at_login.refresh();
+        self.welcome.settings_opened();
+    }
+
+    /// Montre la section « Autorisations » des Réglages (sous le verrou des réglages, comme tout affichage des
+    /// Réglages). Appelée par le cas d'usage de l'accueil, seul à connaître l'état des autorisations.
+    pub fn show_permissions(&self, section: PermissionsSection) {
+        self.state().display.show_permissions(section);
     }
 
     /// Le contenu des Réglages, d'après les réglages en mémoire et les dernières listes lues.

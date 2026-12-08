@@ -15,8 +15,10 @@ pub enum WelcomeInput {
     Open,
     /// Le raccourci de dictée en vigueur a changé : remettre à jour la conclusion de l'accueil.
     Refresh,
-    /// Un clic sur un bouton de l'accueil.
+    /// Un clic sur un bouton de l'accueil ou de la section « Autorisations » des Réglages.
     Press(WelcomeButton),
+    /// Les Réglages viennent de s'ouvrir : relire macOS une fois, même quand tout est accordé.
+    SettingsOpened,
     /// La réponse de macOS à la demande d'accès au micro.
     MicrophoneAnswered(PermissionState),
     /// La réponse à la demande de mise en route de l'écoute du clavier.
@@ -76,6 +78,11 @@ impl WelcomeFeedback {
     /// Le raccourci de dictée en vigueur a changé, tant qu'une copie de `WelcomeRequests` existe.
     pub fn refresh(&self) {
         self.post(WelcomeInput::Refresh);
+    }
+
+    /// Les Réglages viennent de s'ouvrir, tant qu'une copie de `WelcomeRequests` existe.
+    pub fn settings_opened(&self) {
+        self.post(WelcomeInput::SettingsOpened);
     }
 
     /// Pose `input` dans la file, tant qu'une copie de `WelcomeRequests` existe.

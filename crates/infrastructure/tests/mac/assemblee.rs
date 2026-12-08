@@ -21,6 +21,7 @@ use domain::dictation::{Beep, IconState, MicLevel, PanelView};
 use domain::permission::{AccessibilityState, PermissionState, Permissions};
 use domain::settings::{DictationLanguage, Microphone, TranscribableLanguage};
 use domain::shortcut::SystemShortcut;
+use domain::welcome::PermissionsSection;
 use infrastructure::engine::swift_transcriber::SwiftTranscriber;
 use infrastructure::keyboard::swift_keyboard::SwiftKeyboard;
 use infrastructure::settings_file::JsonSettingsFile;
@@ -142,6 +143,7 @@ impl SettingsDisplay for NoSettingsWindow {
     fn show_save_failed(&self, _control: SettingsControl) {}
     fn show_saved(&self, _control: SettingsControl) {}
     fn show_launch_at_login(&self, _view: LaunchAtLoginView) {}
+    fn show_permissions(&self, _section: PermissionsSection) {}
 }
 
 /// Port de la dictée du raccourci : transmet la bascule à la file de la dictée et la signale au test.

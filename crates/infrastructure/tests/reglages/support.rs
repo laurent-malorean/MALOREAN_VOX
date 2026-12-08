@@ -14,6 +14,7 @@ use domain::settings::{
     DictationLanguage, LocalDateTime, Microphone, MicrophoneId, TranscribableLanguage,
 };
 use domain::shortcut::SystemShortcut;
+use domain::welcome::PermissionsSection;
 use infrastructure::settings_file::{
     FileSteps, JsonSettingsFile, SETTINGS_FILE_NAME, SystemFileSteps,
 };
@@ -244,6 +245,8 @@ impl SettingsDisplay for Display {
     fn show_saved(&self, _control: SettingsControl) {}
 
     fn show_launch_at_login(&self, _view: LaunchAtLoginView) {}
+
+    fn show_permissions(&self, _section: PermissionsSection) {}
 }
 
 /// Le Mac du test : en `fr-FR`, il sait transcrire `fr-FR`, `de-DE` et `en-US`, sans micro, à l'heure `LAUNCH_TIME`.

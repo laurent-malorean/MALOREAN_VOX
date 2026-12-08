@@ -22,7 +22,7 @@ use application::welcome_requests::{WelcomeInput, WelcomeRequests};
 use domain::dictation::{IconState, MicLevel, PanelView};
 use domain::permission::{AccessibilityState, PermissionState, Permissions};
 use domain::shortcut::DictationShortcut;
-use domain::welcome::{WelcomeButton, WelcomeView};
+use domain::welcome::{PermissionsSection, WelcomeButton, WelcomeView};
 use std::collections::VecDeque;
 use std::sync::Arc;
 use std::sync::mpsc::Receiver;
@@ -301,6 +301,28 @@ impl Rig {
     pub(crate) fn open_from_menu(&mut self) {
         self.dictation_requests.open_welcome();
         self.pump();
+    }
+
+    /// L'utilisateur ouvre les Réglages : la fenêtre demande aux réglages de montrer leur contenu à jour.
+    pub(crate) fn open_settings(&mut self) {
+        self.settings.opened();
+        self.pump();
+    }
+
+    /// La dernière section « Autorisations » reçue par les Réglages.
+    pub(crate) fn section(&self) -> PermissionsSection {
+        *self
+            .bench
+            .mac
+            .display
+            .sections()
+            .last()
+            .expect("les Réglages ont reçu la section")
+    }
+
+    /// Les sections « Autorisations » reçues par les Réglages, dans l'ordre.
+    pub(crate) fn sections(&self) -> Vec<PermissionsSection> {
+        self.bench.mac.display.sections()
     }
 
     /// L'utilisateur tapote le raccourci de dictée.

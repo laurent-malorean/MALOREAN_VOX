@@ -1,5 +1,6 @@
-//! Cas d'usage `Welcome` : applique aux ports ce que décide l'accueil du domaine. Un seul fil reçoit tout par une
-//! seule file (ouverture, clics, raccourci changé, réponses de la demande d'accès au micro et de la mise en route de
+//! Cas d'usage `Welcome` : applique aux ports ce que décide l'accueil du domaine, pour la fenêtre d'accueil et pour la
+//! section « Autorisations » des Réglages. Un seul fil reçoit tout par une
+//! seule file (ouverture, ouverture des Réglages, clics, raccourci changé, réponses de la demande d'accès au micro et de la mise en route de
 //! l'écoute du clavier, passage du temps) et traite une entrée à la fois.
 
 use crate::adjust_settings::{AdjustSettings, SaveOutcome};
@@ -96,6 +97,7 @@ impl Welcome {
         };
         let keyboard_requested = effects.contains(&WatchEffect::StartKeyboard);
         welcome.apply(&effects);
+        welcome.show_section();
         let opened = if opens_at_launch(&permissions) {
             welcome.ports.display.open(welcome.view());
             WelcomeAtLaunch::Opened
@@ -121,7 +123,12 @@ impl Welcome {
                 self.open(now);
             }
             WelcomeInput::Refresh => self.ports.display.show(self.view()),
-            WelcomeInput::Press(button) => self.press(button, now),
+            WelcomeInput::SettingsOpened => self.poll(now),
+            WelcomeInput::Press(button) => {
+                // Un clic sur un bouton de la section met fin à l'attente d'un geste du contrôle « Raccourci ».
+                self.ports.shortcut.cancel_capture();
+                self.press(button, now);
+            }
             WelcomeInput::MicrophoneAnswered(answer) => {
                 self.microphone.answered();
                 let effects = self.watch.microphone_answered(answer, now);
@@ -173,6 +180,11 @@ impl Welcome {
         )
     }
 
+    /// Montre aux Réglages la section « Autorisations » du moment.
+    fn show_section(&self) {
+        self.ports.settings.show_permissions(self.view().section());
+    }
+
     /// Une interrogation de macOS.
     fn poll(&mut self, now: Moment) {
         let effects = self.watch.poll(self.ports.permissions.current(), now);
@@ -189,6 +201,8 @@ impl Welcome {
                 .filter(|effect| *effect != WatchEffect::Show)
                 .collect();
             self.apply(&effects);
+            // La fenêtre d'accueil montre la vue à l'ouverture ; les Réglages, eux, reçoivent l'état du moment.
+            self.show_section();
         }
         self.ports.display.open(self.view());
     }
@@ -219,7 +233,10 @@ impl Welcome {
     fn apply(&self, effects: &[WatchEffect]) {
         for effect in effects {
             match effect {
-                WatchEffect::Show => self.ports.display.show(self.view()),
+                WatchEffect::Show => {
+                    self.ports.display.show(self.view());
+                    self.show_section();
+                }
                 WatchEffect::RememberAccessibility => {
                     // Rien n'est montré quel que soit le résultat (`retenir-fichier-verrouille`).
                     let _outcome: SaveOutcome =

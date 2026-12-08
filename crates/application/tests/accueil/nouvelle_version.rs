@@ -285,11 +285,15 @@ fn a_read_only_file_stays_unchanged_and_the_welcome_still_shows_the_grant_withou
     assert_eq!(rig.keyboard_starts_ms, vec![1_000]);
     assert_eq!(rig.bench.mac.store.content(), before);
     assert_eq!(rig.bench.mac.store.write_attempts(), 1);
-    assert_eq!(
-        rig.bench.mac.display.shown(),
-        Vec::new(),
-        "aucun message dans les Réglages"
-    );
+    let messages: Vec<_> = rig
+        .bench
+        .mac
+        .display
+        .shown()
+        .into_iter()
+        .filter(|shown| !matches!(shown, crate::faux_reglages::Shown::Permissions(_)))
+        .collect();
+    assert_eq!(messages, Vec::new(), "aucun message dans les Réglages");
 }
 
 // @spec accueil.nouvelle-version.retenir-apres-mise-de-cote

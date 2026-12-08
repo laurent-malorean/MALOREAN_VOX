@@ -30,6 +30,7 @@ use dispatch2::MainThreadBound;
 use domain::settings::{
     Beeps, LaunchAtLogin, MicrophoneChoice, MicrophoneOptions, TranscribableLanguage,
 };
+use domain::welcome::PermissionsSection;
 use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, NSObjectProtocol, Sel};
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, Message, define_class, msg_send, sel};
@@ -336,6 +337,9 @@ impl SettingsWindow {
             view.notice.map(launch_at_login_notice_text),
         );
     }
+
+    /// Montre la section « Autorisations ».
+    pub fn show_permissions(&self, _section: &PermissionsSection) {}
 
     /// Montre la liste des micros (relue à l'ouverture du menu local, après la dernière liste connue).
     pub fn show_microphones(&self, options: &MicrophoneOptions) {
