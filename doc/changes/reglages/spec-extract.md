@@ -197,6 +197,15 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Niveau : 3 (adaptateur : fichier des réglages, verrou tenu par le test)
 - Test : ✅ crates/infrastructure/tests/reglages/concurrence.rs
 
+##### reglages.appliquer.attente-dans-l-application
+- Étant donné un fichier des réglages avec les bips désactivés, aucune autre instance de l'application, et sept enregistrements simultanés de la même instance, chacun gardant le verrou du dossier des réglages 400 ms (moins que le délai de 1 s), soit 2,8 s en tout
+- Quand les enregistrements se font
+- Alors chacun attend son tour, même au-delà de 1 s et de 2 s tant que les tours avancent, un seul tient le verrou à la fois, et tous réussissent : le fichier des réglages est entier, avec les bips du dernier enregistrement mis en place, et aucun fichier temporaire ne reste
+- Et, dans un second essai, si un enregistrement de la même instance garde le verrou sans le rendre, un autre enregistrement de cette instance attend au moins 2 s puis échoue avec l'erreur existante, sans rien modifier : le fichier des réglages garde ses bips désactivés octet pour octet ; une fois le premier libéré, il réussit et le fichier contient ses bips activés ; l'enregistrement qui a renoncé ne garde pas sa place : un enregistrement suivant réussit aussitôt
+- Hypothèse (décision de l'agent, 08/12/2026) : le délai de 1 s ne compte que l'attente d'une autre instance ; l'attente entre opérations d'une même instance est bornée par ses progrès, 2 s sans changement de tour (1 s d'attente d'une autre instance, plus 1 s pour l'opération elle-même)
+- Niveau : 3 (adaptateur : fichier des réglages, fils concurrents d'un même processus)
+- Test : ✅ crates/infrastructure/tests/reglages/attente.rs
+
 ### reglages.recevoir-la-dictee
 Quand une dictée s'arrête alors que les Réglages de MALOREAN_VOX sont au premier plan, le système doit écrire le texte reconnu dans leur champ de texte qui a le curseur, comme dans toute autre application.
 

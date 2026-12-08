@@ -37,6 +37,15 @@
 //! de verrou dédié : aucun fichier de plus à créer, ce qui reste possible dans un dossier en lecture seule, où les
 //! réglages se lisent toujours. Un autre programme qui écrit `settings.json` sans ce verrou n'est pas couvert ; une
 //! seule instance de l'application n'est pas imposée (hors périmètre).
+//!
+//! Attente dans un même processus (décision du 08/12/2026, constat : sous charge, huit fils qui enregistrent en
+//! rafale faisaient échouer l'un d'eux, perdant 200 essais de suite contre les autres fils, sans aucune autre
+//! instance) : avant le verrou entre processus, chaque opération prend son tour sur le dossier des réglages dans ce
+//! processus (`Turn`, un par dossier, reconnu par son appareil et son numéro), dans l'ordre d'arrivée. Le délai de
+//! 1 s ne compte donc que l'attente d'une autre instance : les opérations d'un même processus ne se font jamais
+//! échouer entre elles, quel que soit leur nombre. L'attente d'un tour est bornée par ses progrès : elle échoue
+//! seulement si un même tour est gardé `TURN_STALL_PAUSES` tranches de `TURN_PAUSE` (2 s) sans être rendu, l'erreur
+//! existante, sans rien modifier.
 
 use application::ports::{SettingsFileError, SettingsStore};
 use domain::settings::{
@@ -44,12 +53,14 @@ use domain::settings::{
     SetAsideName, Settings, SettingsRead, StoredFields, StoredValue,
 };
 use serde_json::{Map, Value};
+use std::collections::{BTreeMap, VecDeque};
 use std::fmt;
 use std::fs::{self, File, TryLockError};
 use std::io::{self, Read, Write};
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::Duration;
 
@@ -72,6 +83,34 @@ const STALE_TEMPORARY_AGE: Duration = Duration::from_secs(60);
 /// Essais de prise du verrou du dossier des réglages, espacés de `LOCK_PAUSE` : 1 s d'attente au plus.
 const LOCK_ATTEMPTS: u32 = 200;
 const LOCK_PAUSE: Duration = Duration::from_millis(5);
+
+/// Attente d'un tour dans ce processus, par tranches de `TURN_PAUSE` : une opération qui garde son tour pendant
+/// `TURN_STALL_PAUSES` tranches pleines (2 s : le délai du verrou d'une autre instance, 1 s, plus 1 s pour l'opération
+/// elle-même) sans le rendre fait échouer celles qui l'attendent.
+const TURN_PAUSE: Duration = Duration::from_millis(10);
+const TURN_STALL_PAUSES: u32 = 200;
+
+/// Un dossier des réglages, par son appareil et son numéro : deux chemins du même dossier ont le même tour.
+type DirKey = (u64, u64);
+
+/// Les tours d'un dossier des réglages dans ce processus : celui qui tient le tour, ceux qui l'attendent, dans
+/// l'ordre d'arrivée, et le nombre de tours rendus (les progrès que voient ceux qui attendent).
+#[derive(Debug, Default)]
+struct DirTurns {
+    holder: Option<u64>,
+    waiting: VecDeque<u64>,
+    handed_back: u64,
+}
+
+/// Les tours des opérations de ce processus, par dossier des réglages ; une entrée par dossier déjà servi, gardée
+/// (un seul dossier dans l'application).
+static TURNS: Mutex<BTreeMap<DirKey, DirTurns>> = Mutex::new(BTreeMap::new());
+
+/// Réveille ceux qui attendent un tour quand un tour change.
+static TURN_CHANGED: Condvar = Condvar::new();
+
+/// Numéro des tours de ce processus.
+static TURN_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 /// Début du nom d'un fichier mis de côté.
 const SET_ASIDE_PREFIX: &str = "reglages.illisible-";
@@ -375,21 +414,104 @@ impl JsonSettingsFile {
     }
 }
 
-/// Prend le verrou exclusif du dossier des réglages `dir`, rendu quand le fichier rendu est fermé (ou à la mort du
-/// processus). Tenu ailleurs, il est réessayé `LOCK_ATTEMPTS` fois, espacées de `LOCK_PAUSE`.
+/// Le verrou du dossier des réglages, tenu jusqu'à sa fin : d'abord le verrou entre processus (fichier fermé), puis
+/// le tour dans ce processus.
+#[derive(Debug)]
+struct SettingsDirLock {
+    _between_processes: File,
+    _turn: Turn,
+}
+
+/// Prend le verrou exclusif du dossier des réglages `dir`, rendu à sa fin (ou à la mort du processus). D'abord le tour
+/// dans ce processus, dans l'ordre d'arrivée (voir `Turn::take`) ; puis le verrou entre processus : tenu par une autre
+/// instance, il est réessayé `LOCK_ATTEMPTS` fois, espacées de `LOCK_PAUSE`.
 ///
 /// # Errors
-/// `NotFound` sans dossier, `WouldBlock` si le verrou reste tenu ailleurs, sinon l'erreur du système.
-fn lock_settings_dir(dir: &Path) -> io::Result<File> {
+/// `NotFound` sans dossier, `WouldBlock` si le tour ou le verrou reste tenu, sinon l'erreur du système.
+fn lock_settings_dir(dir: &Path) -> io::Result<SettingsDirLock> {
     let lock = File::open(dir)?;
+    let metadata = lock.metadata()?;
+    let turn = Turn::take((metadata.dev(), metadata.ino()))?;
     for _ in 0..LOCK_ATTEMPTS {
         match lock.try_lock() {
-            Ok(()) => return Ok(lock),
+            Ok(()) => {
+                return Ok(SettingsDirLock {
+                    _between_processes: lock,
+                    _turn: turn,
+                });
+            }
             Err(TryLockError::WouldBlock) => thread::sleep(LOCK_PAUSE),
             Err(TryLockError::Error(error)) => return Err(error),
         }
     }
     Err(io::ErrorKind::WouldBlock.into())
+}
+
+/// Le tour d'une opération sur un dossier des réglages dans ce processus, rendu à sa fin.
+#[derive(Debug)]
+struct Turn {
+    dir: DirKey,
+    number: u64,
+}
+
+impl Turn {
+    /// Attend le tour du dossier `dir`, après ceux arrivés avant. L'attente n'a pas de durée totale fixe : elle dure
+    /// tant que des tours sont rendus ; si un même tour est gardé `TURN_STALL_PAUSES` tranches pleines de `TURN_PAUSE`,
+    /// elle s'arrête. Un réveil sans changement de tour ne compte pas : l'attente n'est jamais plus courte.
+    ///
+    /// # Errors
+    /// `WouldBlock` si un même tour est gardé `TURN_STALL_PAUSES` tranches de `TURN_PAUSE`.
+    fn take(dir: DirKey) -> io::Result<Self> {
+        let number = TURN_COUNTER.fetch_add(1, Ordering::Relaxed);
+        let mut turns = all_turns();
+        let arrived = turns.entry(dir).or_default();
+        arrived.waiting.push_back(number);
+        let mut handed_back_seen = arrived.handed_back;
+        let mut stalled = 0;
+        loop {
+            let dir_turns = turns.entry(dir).or_default();
+            if dir_turns.holder.is_none() && dir_turns.waiting.front() == Some(&number) {
+                dir_turns.waiting.pop_front();
+                dir_turns.holder = Some(number);
+                return Ok(Self { dir, number });
+            }
+            if dir_turns.handed_back != handed_back_seen {
+                handed_back_seen = dir_turns.handed_back;
+                stalled = 0;
+            }
+            if stalled >= TURN_STALL_PAUSES {
+                dir_turns.waiting.retain(|&waiting| waiting != number);
+                TURN_CHANGED.notify_all();
+                return Err(io::ErrorKind::WouldBlock.into());
+            }
+            let (woken, wait) = TURN_CHANGED
+                .wait_timeout(turns, TURN_PAUSE)
+                .unwrap_or_else(PoisonError::into_inner);
+            turns = woken;
+            if wait.timed_out() {
+                stalled += 1;
+            }
+        }
+    }
+}
+
+impl Drop for Turn {
+    fn drop(&mut self) {
+        let mut turns = all_turns();
+        if let Some(dir_turns) = turns.get_mut(&self.dir)
+            && dir_turns.holder == Some(self.number)
+        {
+            dir_turns.holder = None;
+            dir_turns.handed_back += 1;
+        }
+        TURN_CHANGED.notify_all();
+    }
+}
+
+/// Les tours de ce processus. Aucune opération ne panique en les tenant ; un empoisonnement venu d'ailleurs laisse
+/// donc des tours cohérents, repris tels quels.
+fn all_turns() -> MutexGuard<'static, BTreeMap<DirKey, DirTurns>> {
+    TURNS.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 /// Au plus `SETTINGS_FILE_MAX_BYTES` octets de `file` et un de plus, jamais tout un fichier trop gros.
