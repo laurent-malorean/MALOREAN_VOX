@@ -22,6 +22,21 @@
 //!
 //! Les opérations qui changent le disque passent par `FileSteps`, que les tests remplacent pour simuler un arrêt
 //! brutal après chacune.
+//!
+//! Concurrence entre instances (décision du 08/12/2026, constat : la mise de côté « lien, puis retrait de
+//! `settings.json` » et sa reprise « même inode, puis retrait » supprimaient les réglages qu'une autre instance venait
+//! de mettre en place entre les deux) : un verrou exclusif entre processus, `flock` sur le dossier des réglages lui-même
+//! (`File::lock`, sans dépendance ni `unsafe` ; le système le rend à la fermeture, donc à la mort du processus). Il
+//! couvre toute la séquence de chaque opération : lecture, reprise d'une mise de côté arrêtée et nettoyage des
+//! temporaires ; mise de côté (fichier relu sous le verrou : un fichier absent ou redevenu lisible n'est jamais mis de
+//! côté) ; mise en place d'un enregistrement (renommage du temporaire sur `settings.json`). Le temporaire, de nom
+//! unique, s'écrit avant le verrou (deux enregistrements peuvent écrire leur temporaire en même temps, puis se mettent
+//! en place l'un après l'autre) ; la synchronisation du dossier se fait après. Le verrou n'est tenu que le temps d'une
+//! opération, jamais pendant l'attente de l'utilisateur ; s'il n'est pas obtenu en `LOCK_ATTEMPTS` essais espacés de
+//! `LOCK_PAUSE` (1 s), l'opération échoue avec l'erreur existante sans rien modifier. Le dossier plutôt qu'un fichier
+//! de verrou dédié : aucun fichier de plus à créer, ce qui reste possible dans un dossier en lecture seule, où les
+//! réglages se lisent toujours. Un autre programme qui écrit `settings.json` sans ce verrou n'est pas couvert ; une
+//! seule instance de l'application n'est pas imposée (hors périmètre).
 
 use application::ports::{SettingsFileError, SettingsStore};
 use domain::settings::{
@@ -30,11 +45,12 @@ use domain::settings::{
 };
 use serde_json::{Map, Value};
 use std::fmt;
-use std::fs::{self, File};
+use std::fs::{self, File, TryLockError};
 use std::io::{self, Read, Write};
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::thread;
 use std::time::Duration;
 
 /// Nom du fichier des réglages.
@@ -52,6 +68,10 @@ const TEMPORARY_NAME_ATTEMPTS: u32 = 16;
 
 /// Âge à partir duquel un fichier temporaire est un reste d'arrêt brutal et non l'écriture d'une autre instance.
 const STALE_TEMPORARY_AGE: Duration = Duration::from_secs(60);
+
+/// Essais de prise du verrou du dossier des réglages, espacés de `LOCK_PAUSE` : 1 s d'attente au plus.
+const LOCK_ATTEMPTS: u32 = 200;
+const LOCK_PAUSE: Duration = Duration::from_millis(5);
 
 /// Début du nom d'un fichier mis de côté.
 const SET_ASIDE_PREFIX: &str = "reglages.illisible-";
@@ -268,23 +288,24 @@ impl SettingsStore for JsonSettingsFile {
         let Some(path) = self.path() else {
             return SettingsRead::Inaccessible;
         };
-        if let Some(dir) = path.parent() {
-            finish_interrupted_set_aside(self.steps.as_mut(), &path, dir);
-            remove_stale_temporaries(self.steps.as_mut(), dir);
-        }
+        let Some(dir) = path.parent() else {
+            return SettingsRead::Inaccessible;
+        };
+        let _lock = match lock_settings_dir(dir) {
+            Ok(lock) => lock,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return SettingsRead::Missing,
+            Err(_) => return SettingsRead::Inaccessible,
+        };
+        finish_interrupted_set_aside(self.steps.as_mut(), &path, dir);
+        remove_stale_temporaries(self.steps.as_mut(), dir);
         let file = match File::open(&path) {
             Ok(file) => file,
             Err(error) if error.kind() == io::ErrorKind::NotFound => return SettingsRead::Missing,
             Err(_) => return SettingsRead::Inaccessible,
         };
-        let mut bytes = Vec::new();
-        if file
-            .take(SETTINGS_FILE_MAX_BYTES + 1)
-            .read_to_end(&mut bytes)
-            .is_err()
-        {
+        let Ok(bytes) = read_bounded(file) else {
             return SettingsRead::Inaccessible;
-        }
+        };
         match parse_object(&bytes) {
             Some(mut object) => {
                 let fields = stored_fields(&object);
@@ -299,6 +320,14 @@ impl SettingsStore for JsonSettingsFile {
     fn set_aside(&mut self, at: LocalDateTime) -> Result<SetAsideName, SettingsFileError> {
         let dir = self.dir.as_ref().ok_or(SettingsFileError)?;
         let settings = dir.join(SETTINGS_FILE_NAME);
+        let _lock = lock_settings_dir(dir).map_err(|_| SettingsFileError)?;
+        // Relu sous le verrou : une autre instance a pu le mettre de côté, ou le remplacer par des réglages lisibles.
+        let still_unreadable = File::open(&settings)
+            .and_then(read_bounded)
+            .is_ok_and(|bytes| parse_object(&bytes).is_none());
+        if !still_unreadable {
+            return Err(SettingsFileError);
+        }
         for attempt in 1..=SETTINGS_SET_ASIDE_ATTEMPTS {
             let name = SetAsideName::new(at, attempt);
             match self.steps.link(&settings, &dir.join(name.as_str())) {
@@ -330,7 +359,12 @@ impl JsonSettingsFile {
     fn write_whole(&mut self, dir: &Path, bytes: &[u8]) -> io::Result<()> {
         self.steps.create_dir_all(dir)?;
         let temporary = self.write_temporary(dir, bytes)?;
-        if let Err(error) = self.steps.rename(&temporary, &dir.join(SETTINGS_FILE_NAME)) {
+        let placed = lock_settings_dir(dir).and_then(|lock| {
+            self.steps
+                .rename(&temporary, &dir.join(SETTINGS_FILE_NAME))
+                .map(|()| drop(lock))
+        });
+        if let Err(error) = placed {
             self.discard(&temporary);
             return Err(error);
         }
@@ -339,6 +373,31 @@ impl JsonSettingsFile {
         drop(self.steps.sync_dir(dir));
         Ok(())
     }
+}
+
+/// Prend le verrou exclusif du dossier des réglages `dir`, rendu quand le fichier rendu est fermé (ou à la mort du
+/// processus). Tenu ailleurs, il est réessayé `LOCK_ATTEMPTS` fois, espacées de `LOCK_PAUSE`.
+///
+/// # Errors
+/// `NotFound` sans dossier, `WouldBlock` si le verrou reste tenu ailleurs, sinon l'erreur du système.
+fn lock_settings_dir(dir: &Path) -> io::Result<File> {
+    let lock = File::open(dir)?;
+    for _ in 0..LOCK_ATTEMPTS {
+        match lock.try_lock() {
+            Ok(()) => return Ok(lock),
+            Err(TryLockError::WouldBlock) => thread::sleep(LOCK_PAUSE),
+            Err(TryLockError::Error(error)) => return Err(error),
+        }
+    }
+    Err(io::ErrorKind::WouldBlock.into())
+}
+
+/// Au plus `SETTINGS_FILE_MAX_BYTES` octets de `file` et un de plus, jamais tout un fichier trop gros.
+fn read_bounded(file: File) -> io::Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    file.take(SETTINGS_FILE_MAX_BYTES + 1)
+        .read_to_end(&mut bytes)?;
+    Ok(bytes)
 }
 
 /// Termine une mise de côté arrêtée entre le lien et le retrait : si `settings` est le même fichier qu'un fichier

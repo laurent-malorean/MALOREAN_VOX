@@ -415,6 +415,52 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Niveau : 1 (domaine) et 3 (adaptateur : fichier des réglages)
 - Test : ✅ crates/domain/tests/reglages/lecture.rs, crates/infrastructure/tests/reglages/enregistrer.rs
 
+##### reglages.appliquer.ecriture-pendant-la-mise-de-cote
+- Étant donné un fichier des réglages illisible `{pas du json` lu au lancement par une instance de l'application, et une seconde instance sur le même dossier des réglages qui enregistre les bips activés au moment où la première a donné au fichier son nom de mise de côté sans l'avoir encore retiré de `settings.json`
+- Quand la mise de côté et l'enregistrement se terminent
+- Alors ils se font l'un après l'autre et réussissent tous les deux : le fichier mis de côté, seul de son espèce, garde `{pas du json` octet pour octet, et le fichier des réglages contient les bips activés : aucun réglage enregistré n'est supprimé par une opération d'une autre instance
+- Et, dans un second essai, si la seconde instance ne peut pas attendre la fin de la mise de côté (délai d'attente du verrou du dossier des réglages dépassé), son enregistrement échoue sans rien modifier : aucun fichier des réglages, le fichier mis de côté intact, aucun fichier temporaire
+- Niveau : 3 (adaptateur : fichier des réglages, deux instances simulées par deux fichiers des réglages sur le même dossier)
+- Test : ✅ crates/infrastructure/tests/reglages/concurrence.rs
+
+##### reglages.appliquer.ecriture-pendant-la-reprise
+- Étant donné une mise de côté arrêtée brutalement entre le lien et le retrait (le même fichier `{pas du json` sous les noms `settings.json` et `reglages.illisible-20261207-140305`), et une seconde instance qui enregistre les bips activés au moment où la première, à son lancement, a reconnu la mise de côté arrêtée sans avoir encore retiré `settings.json`
+- Quand la lecture et l'enregistrement se terminent
+- Alors la mise de côté est terminée (seul `reglages.illisible-20261207-140305` garde `{pas du json`), la première instance ne trouve aucun fichier des réglages, et le fichier des réglages contient les bips activés de la seconde
+- Et, dans un second essai, si la seconde instance ne peut pas attendre la fin de la reprise, son enregistrement échoue sans rien modifier
+- Niveau : 3 (adaptateur : fichier des réglages, deux instances simulées)
+- Test : ✅ crates/infrastructure/tests/reglages/concurrence.rs
+
+##### reglages.appliquer.mises-de-cote-simultanees
+- Étant donné deux instances lancées sur le même fichier des réglages illisible `{pas du json`, la seconde qui le met de côté au moment où la première lui a donné son nom de mise de côté sans l'avoir encore retiré
+- Quand les deux mises de côté se terminent
+- Alors le contenu est mis de côté une seule fois, sous le seul nom `reglages.illisible-20261207-140305`, octet pour octet, aucun fichier des réglages ne reste, et la mise de côté de la seconde échoue sans rien modifier
+- Et, dans un second essai, un fichier des réglages devenu lisible (bips activés, écrit par une autre instance) entre la lecture et la mise de côté n'est pas mis de côté : la mise de côté échoue, le fichier des réglages garde son contenu octet pour octet et aucun fichier n'est mis de côté
+- Niveau : 3 (adaptateur : fichier des réglages, deux instances simulées)
+- Test : ✅ crates/infrastructure/tests/reglages/concurrence.rs
+
+##### reglages.appliquer.nettoyages-simultanes
+- Étant donné un fichier des réglages lisible avec les bips activés, deux fichiers temporaires d'enregistrement vieux de plus de 60 s, et deux instances lancées ensemble, la seconde qui lit le fichier des réglages au moment où la première retire les fichiers temporaires
+- Quand les deux lectures se terminent
+- Alors les deux lisent les bips activés, les fichiers temporaires sont retirés, et le fichier des réglages garde son contenu octet pour octet
+- Niveau : 3 (adaptateur : fichier des réglages, deux instances simulées)
+- Test : ✅ crates/infrastructure/tests/reglages/concurrence.rs
+
+##### reglages.appliquer.verrou-libere-apres-arret
+- Étant donné un fichier des réglages avec les bips désactivés et un autre processus qui tient le verrou du dossier des réglages, un cas par essai : le processus est tué (arrêt brutal) ; le verrou est fermé sans être rendu
+- Quand l'utilisateur active les bips après la fin du processus ou la fermeture du verrou
+- Alors l'enregistrement réussit et le fichier des réglages contient les bips activés : le système rend le verrou à la fin de celui qui le tenait
+- Et, dans le premier essai, tant que le processus tient le verrou, l'enregistrement échoue et le fichier des réglages garde son contenu octet pour octet
+- Niveau : 3 (adaptateur : fichier des réglages, processus fils tué)
+- Test : ✅ crates/infrastructure/tests/reglages/concurrence.rs
+
+##### reglages.appliquer.verrou-non-obtenu
+- Étant donné un fichier des réglages avec les bips désactivés, ou illisible `{pas du json` pour la mise de côté, et le verrou du dossier des réglages tenu par une autre instance pendant tout l'essai
+- Quand l'application enregistre, lit ou met de côté le fichier des réglages
+- Alors après un délai d'attente court (au plus 1 s), l'opération échoue avec l'erreur existante sans rien modifier : l'enregistrement échoue (« Impossible d'enregistrer les réglages. »), la lecture rend le fichier inaccessible (valeurs par défaut, fichier jamais écrit pendant ce lancement), la mise de côté échoue ; le fichier des réglages garde son contenu octet pour octet, aucun fichier n'est mis de côté et aucun fichier temporaire ne reste
+- Niveau : 3 (adaptateur : fichier des réglages, verrou tenu par le test)
+- Test : ✅ crates/infrastructure/tests/reglages/concurrence.rs
+
 ### reglages.recevoir-la-dictee
 Quand une dictée s'arrête alors que les Réglages de MALOREAN_VOX sont au premier plan, le système doit écrire le texte reconnu dans leur champ de texte qui a le curseur, comme dans toute autre application.
 
