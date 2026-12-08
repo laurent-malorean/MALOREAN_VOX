@@ -161,6 +161,8 @@ proptest! {
             now += advance;
             apply(&mut dictation, input, now);
         }
+        // Seule la fin de l'écoute en cours écrit encore après « Quitter » (`dictee.finir-la-transcription`).
+        let finishing = matches!(dictation.state(), DictationState::Finishing { .. });
         let mut steps = dictation.request(Request::Quit, at_ms(now), &french());
         for (input, advance) in after_quit {
             now += advance;
@@ -171,7 +173,6 @@ proptest! {
                 !matches!(
                     effect,
                     Effect::StartEngine(..)
-                        | Effect::Write(..)
                         | Effect::Beep(_)
                         | Effect::Show(PanelView::Notice(_))
                         | Effect::Icon(_)
@@ -181,6 +182,8 @@ proptest! {
                 "{:?} après « Quitter »", effect
             );
         }
+        let writes = steps.iter().filter(|effect| matches!(effect, Effect::Write(..))).count();
+        prop_assert!(writes <= usize::from(finishing), "{} écritures après « Quitter »", writes);
         let quits = steps.iter().filter(|effect| **effect == Effect::QuitApplication).count();
         prop_assert!(quits <= 1, "fin de l'application demandée {} fois", quits);
         if quits == 1 {

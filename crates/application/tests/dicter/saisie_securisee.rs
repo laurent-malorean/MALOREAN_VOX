@@ -37,7 +37,7 @@ fn with_secure_input_active_nothing_is_written_and_its_message_appears() {
     rig.secure_input.set(SecureInput::Active);
     rig.listening_with(BONJOUR);
 
-    rig.tap();
+    rig.tap_and_end();
 
     assert_refused(&rig);
 }
@@ -50,7 +50,7 @@ fn secure_input_lifted_before_the_stop_lets_the_text_be_written() {
     rig.listening_with(BONJOUR);
     rig.secure_input.set(SecureInput::Inactive);
 
-    rig.tap();
+    rig.tap_and_end();
 
     assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
     assert!(notices(&rig).is_empty(), "aucun message");
@@ -64,7 +64,7 @@ fn with_secure_input_active_and_no_text_nothing_is_written_and_no_message_appear
     rig.secure_input.set(SecureInput::Active);
     rig.listening();
 
-    rig.tap();
+    rig.tap_and_end();
 
     assert!(rig.writer.texts().is_empty());
     assert!(notices(&rig).is_empty(), "aucun message");
@@ -80,7 +80,7 @@ fn secure_input_turned_on_during_the_listening_is_read_at_the_stop() {
     rig.secure_input.set(SecureInput::Active);
     assert_eq!(rig.secure_input.reads(), 0, "rien n'est lu avant l'arrêt");
 
-    rig.tap();
+    rig.tap_and_end();
 
     assert_eq!(rig.secure_input.reads(), 1, "lu une fois, à l'arrêt");
     assert_refused(&rig);
@@ -93,7 +93,7 @@ fn the_secure_input_message_lasts_three_seconds_and_the_dictation_is_idle_at_onc
     rig.secure_input.set(SecureInput::Active);
     rig.listening_with(BONJOUR);
 
-    rig.tap();
+    rig.tap_and_end();
 
     assert_eq!(
         rig.display.icon(),
@@ -128,7 +128,7 @@ fn an_unreadable_secure_input_state_refuses_like_an_active_one() {
     rig.secure_input.set(SecureInput::Unreadable);
     rig.listening_with(BONJOUR);
 
-    rig.tap();
+    rig.tap_and_end();
 
     assert_refused(&rig);
 }
@@ -140,7 +140,7 @@ fn with_secure_input_active_the_end_beep_follows_the_start_one() {
     rig.secure_input.set(SecureInput::Active);
     rig.listening_with(BONJOUR);
 
-    rig.tap();
+    rig.tap_and_end();
 
     assert!(rig.writer.texts().is_empty(), "rien n'est écrit");
     assert_eq!(rig.beeps.played(), vec![Beep::Start, Beep::End]);

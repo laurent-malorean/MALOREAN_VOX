@@ -8,6 +8,7 @@ use crate::support::{BONJOUR, BONJOUR_WRITTEN, Rig};
 use application::adjust_settings::AdjustSettings;
 use application::shortcut_requests::ShortcutRequests;
 use application::watch_shortcut::{ShortcutChoice, WatchShortcut};
+use domain::dictation::EngineEvent;
 use domain::keyboard::{FunctionKey, Key, Modifier, Side, SidedModifier};
 use std::sync::Arc;
 
@@ -65,6 +66,7 @@ fn f5_chosen_during_a_dictation_does_not_stop_it_and_the_next_f5_writes_the_text
     assert!(rig.writer.texts().is_empty());
 
     watch(&mut rig, &mac, &settings, Script::new().key(f5(), 4_000));
+    rig.sends(EngineEvent::Ended);
     assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
     assert_eq!(rig.engine.launches(), 1, "aucune autre dictée ne démarre");
 }

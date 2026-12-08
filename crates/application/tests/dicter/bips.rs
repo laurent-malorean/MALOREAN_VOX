@@ -131,7 +131,7 @@ fn a_beep_that_cannot_play_changes_nothing_else() {
 
     rig.listening_with(BONJOUR);
     assert_eq!(rig.display.panel(), PanelView::Listening);
-    rig.tap();
+    rig.tap_and_end();
 
     assert_eq!(rig.beeps.attempts(), 2, "les deux bips ont été tentés");
     assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
@@ -148,7 +148,7 @@ fn a_beep_that_cannot_play_changes_nothing_else() {
 fn the_beeps_setting_is_read_at_each_start() {
     let mut rig = Rig::new();
     rig.listening();
-    rig.tap();
+    rig.tap_and_end();
     rig.settings.set_beeps(domain::settings::Beeps::On);
 
     rig.listening();

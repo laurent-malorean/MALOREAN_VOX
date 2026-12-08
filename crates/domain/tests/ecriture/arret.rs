@@ -40,6 +40,14 @@ fn listening_with(fixed: Option<&str>, now: Moment) -> (Dictation, SessionId) {
     (dictation, session)
 }
 
+/// L'utilisateur arrête la dictée à 5 s, puis le moteur de dictée envoie « fin » aussitôt : les effets de l'ordre
+/// d'arrêt, puis ceux de la fin de l'écoute (`dictee.finir-la-transcription`).
+fn stop_then_end(dictation: &mut Dictation, session: SessionId) -> Step {
+    let mut step = dictation.request(Request::Toggle, at(5), &french());
+    step.extend(dictation.engine(session, EngineSignal::Event(EngineEvent::Ended), at(5)));
+    step
+}
+
 /// Les textes que l'arrêt demande d'écrire.
 fn writes(step: &Step) -> Vec<String> {
     step.iter()
@@ -63,12 +71,12 @@ fn shown(step: &Step) -> Vec<PanelView> {
 // @spec dictee.ecrire.espace-finale
 #[test]
 fn stopping_writes_the_recognized_text_followed_by_one_space() {
-    let (mut first, _) = listening_with(Some("Bonjour."), at(0));
-    let (mut second, _) = listening_with(Some("Merci."), at(0));
+    let (mut first, first_session) = listening_with(Some("Bonjour."), at(0));
+    let (mut second, second_session) = listening_with(Some("Merci."), at(0));
 
     let written = [
-        writes(&first.request(Request::Toggle, at(5), &french())),
-        writes(&second.request(Request::Toggle, at(5), &french())),
+        writes(&stop_then_end(&mut first, first_session)),
+        writes(&stop_then_end(&mut second, second_session)),
     ]
     .concat();
 
@@ -81,7 +89,7 @@ fn stopping_writes_the_recognized_text_followed_by_one_space() {
 fn assert_nothing_written(fixed: Option<&str>) {
     let (mut dictation, session) = listening_with(fixed, at(0));
 
-    let step = dictation.request(Request::Toggle, at(5), &french());
+    let step = stop_then_end(&mut dictation, session);
 
     assert!(
         step.contains(&Effect::StopEngine(session)),

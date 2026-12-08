@@ -40,10 +40,15 @@ fn listening_with_bonjour() -> (Dictation, SessionId) {
     (dictation, session)
 }
 
-/// Une dictée en écriture depuis 5 s, arrêtée par l'utilisateur.
+/// Une dictée en écriture depuis 5 s, arrêtée par l'utilisateur ; le moteur de dictée a fini aussitôt.
 fn writing_after_a_request() -> (Dictation, SessionId) {
     let (mut dictation, session) = listening_with_bonjour();
     dictation.request(Request::Toggle, at_ms(5_000), &french());
+    dictation.engine(
+        session,
+        EngineSignal::Event(EngineEvent::Ended),
+        at_ms(5_000),
+    );
     (dictation, session)
 }
 

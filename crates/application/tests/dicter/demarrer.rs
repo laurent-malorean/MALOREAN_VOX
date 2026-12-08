@@ -80,7 +80,7 @@ fn a_new_dictation_clears_the_message_shown_for_one_second() {
 fn events_of_a_former_dictation_belong_to_no_dictation() {
     let mut rig = Rig::new();
     rig.listening_with(BONJOUR);
-    rig.tap();
+    rig.tap_and_end();
     assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
     rig.listening();
     let shown_before = rig.display.log();
@@ -99,7 +99,7 @@ fn events_of_a_former_dictation_belong_to_no_dictation() {
         "la seconde dictée reste en écoute, sans message"
     );
     assert_eq!(rig.display.panel(), PanelView::Listening);
-    rig.tap();
+    rig.tap_and_end();
     assert_eq!(
         rig.writer.texts(),
         vec![BONJOUR_WRITTEN],

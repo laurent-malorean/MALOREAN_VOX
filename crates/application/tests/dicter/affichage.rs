@@ -132,7 +132,7 @@ fn the_icon_shows_a_dictation_until_the_writer_is_done() {
     let mut rig = Rig::new();
     rig.writer.slow();
     rig.listening_with(&"a".repeat(2_000));
-    rig.tap();
+    rig.tap_and_end();
     assert_eq!(rig.writer.texts().len(), 1);
     assert_eq!(rig.display.icon(), IconState::Dictating);
 
@@ -149,7 +149,7 @@ fn once_the_text_is_written_the_icon_is_at_rest_and_the_menu_offers_to_start() {
     let mut rig = Rig::new();
     rig.listening_with(BONJOUR);
 
-    rig.tap();
+    rig.tap_and_end();
 
     assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
     assert_eq!(

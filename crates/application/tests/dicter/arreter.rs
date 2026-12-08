@@ -21,8 +21,11 @@ fn the_dictation_shortcut_writes_the_fixed_text_and_hides_the_panel() {
 
     rig.tap();
 
+    assert_eq!(rig.display.panel(), PanelView::Hidden, "dès le tapotement");
+    assert!(rig.writer.texts().is_empty(), "rien avant « fin »");
+    rig.sends(EngineEvent::Ended);
+
     assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
-    assert_eq!(rig.display.panel(), PanelView::Hidden);
 }
 
 // @spec dictee.arreter.menu
@@ -32,6 +35,9 @@ fn stop_from_the_menu_writes_the_fixed_text() {
     rig.listening_with(BONJOUR);
 
     rig.menu_stop();
+
+    assert!(rig.writer.texts().is_empty(), "rien avant « fin »");
+    rig.sends(EngineEvent::Ended);
 
     assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
 }
@@ -44,7 +50,7 @@ fn an_erased_provisional_text_writes_nothing() {
     rig.sends(EngineEvent::Provisional("bonjour".to_owned()));
     rig.sends(EngineEvent::Provisional(String::new()));
 
-    rig.tap();
+    rig.tap_and_end();
 
     assert!(rig.writer.texts().is_empty());
     assert_eq!(
@@ -61,7 +67,7 @@ fn the_writer_receives_every_code_point_untouched() {
     rig.listening_with("Déjà là : « œuvre » — ok 😀");
     rig.sends(EngineEvent::Provisional("cafe\u{301}".to_owned()));
 
-    rig.tap();
+    rig.tap_and_end();
 
     let written = rig.writer.texts();
     assert_eq!(written, vec!["Déjà là : « œuvre » — ok 😀 cafe\u{301} "]);
@@ -177,6 +183,7 @@ fn escape_does_not_cancel_the_dictation() {
             KeyboardSignal::Stopped,
         ],
     );
+    rig.sends(EngineEvent::Ended);
     assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
 }
 
@@ -190,8 +197,10 @@ fn shortcut_and_menu_10_ms_apart_write_once() {
     rig.clock.set_ms(10);
     rig.requests.stop();
     rig.pump();
+    rig.sends(EngineEvent::Ended);
 
     assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
+    assert_eq!(rig.engine.stops_ms(0), vec![10], "un seul ordre d'arrêt");
     assert_eq!(rig.engine.launches(), 1);
 }
 
@@ -202,7 +211,7 @@ fn a_tap_during_the_writing_neither_cuts_nor_repeats_it() {
     rig.writer.slow();
     let long = "é".repeat(2_000);
     rig.listening_with(&long);
-    rig.tap();
+    rig.tap_and_end();
 
     rig.tap();
     rig.writer.finish();
@@ -217,7 +226,7 @@ fn a_tap_during_the_writing_starts_no_dictation() {
     let mut rig = Rig::new();
     rig.writer.slow();
     rig.listening_with(&"a".repeat(2_000));
-    rig.tap();
+    rig.tap_and_end();
 
     rig.tap();
     rig.writer.finish();
@@ -236,6 +245,8 @@ fn a_writing_started_after_the_dictation_queue_is_closed_is_dropped_without_fail
     rig.writer.slow();
     rig.listening_with("Bonjour.");
     rig.requests.toggle();
+    rig.engine
+        .send(domain::dictation::EngineSignal::Event(EngineEvent::Ended));
     let Rig {
         mut dictate,
         requests,
@@ -259,7 +270,7 @@ fn stop_from_the_menu_during_the_writing_is_ignored() {
     let mut rig = Rig::new();
     rig.writer.slow();
     rig.listening_with(&"a".repeat(2_000));
-    rig.tap();
+    rig.tap_and_end();
 
     rig.menu_stop();
     rig.writer.finish();
@@ -276,14 +287,12 @@ fn events_after_the_stop_are_ignored() {
     let mut rig = Rig::new().with_beeps();
     rig.writer.slow();
     rig.listening_with(BONJOUR);
-    rig.tap();
+    rig.tap_and_end();
 
     rig.engine
         .send(domain::dictation::EngineSignal::Event(EngineEvent::Fixed(
             "Merci.".to_owned(),
         )));
-    rig.engine
-        .send(domain::dictation::EngineSignal::Event(EngineEvent::Ended));
     rig.writer.finish();
     rig.pump();
 
@@ -373,8 +382,14 @@ fn a_tap_at_the_instant_the_silence_ends_writes_once() {
     rig.clock.set_ms(30_000);
 
     rig.tap();
+    rig.sends(EngineEvent::Ended);
 
     assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
+    assert_eq!(
+        rig.engine.stops_ms(0),
+        vec![30_000],
+        "un seul ordre d'arrêt"
+    );
     assert_eq!(
         rig.engine.launches(),
         1,

@@ -26,7 +26,9 @@ fn a_language_chosen_during_a_dictation_waits_for_the_next_one() {
         EngineEvent::Fixed("Bonjour.".to_owned()),
         at(3),
     );
-    let stop = dictation.request(Request::Toggle, at(4), &english());
+    dictation.request(Request::Toggle, at(4), &english());
+    assert_eq!(language_of(dictation.state()), Some(french()));
+    let stop = event(&mut dictation, session, EngineEvent::Ended, at(4));
     assert!(stop.contains(&Effect::Write(session, to_write("Bonjour. "))));
     assert_eq!(language_of(dictation.state()), Some(french()));
     dictation.written(session, WriteOutcome::Written, at(5));

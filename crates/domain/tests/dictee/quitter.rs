@@ -2,7 +2,9 @@
 //! `menu.proposer`, exception « Quitter » de la règle `dictee.tout-arret-ecrit`). Appui des critères
 //! `menu.proposer.*` du niveau 2, prouvés par le cas d'usage.
 
-use crate::support::{at, event, french, listening_with_bonjour, preparing, started, to_write};
+use crate::support::{
+    at, event, french, listening_with_bonjour, preparing, started, to_write, toggle_then_end,
+};
 use domain::dictation::{
     Dictation, DictationState, Effect, EngineEvent, Notice, PanelView, Request, SessionId,
 };
@@ -11,7 +13,7 @@ use domain::writing::{WRITE_TIMEOUT, WriteOutcome};
 /// Une dictée en écriture de « Bonjour. » depuis `now`, arrêtée par le raccourci de dictée.
 fn writing(now: domain::time::Moment) -> (Dictation, SessionId) {
     let (mut dictation, session) = listening_with_bonjour(now);
-    let step = dictation.request(Request::Toggle, now, &french());
+    let step = toggle_then_end(&mut dictation, session, now);
     assert!(step.contains(&Effect::Write(session, to_write("Bonjour. "))));
     (dictation, session)
 }

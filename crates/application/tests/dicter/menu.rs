@@ -35,7 +35,7 @@ fn at_rest_the_menu_offers_start_settings_and_quit() {
     assert_eq!(rig.display.menu_item(), AT_REST);
 
     rig.listening_with(BONJOUR);
-    rig.tap();
+    rig.tap_and_end();
 
     assert_eq!(
         rig.display.menu_item(),
@@ -76,6 +76,7 @@ fn a_stale_stop_after_the_silence_starts_no_dictation() {
     let mut rig = Rig::new();
     rig.listening_with(BONJOUR);
     rig.at_ms(30_000);
+    rig.sends(EngineEvent::Ended);
     assert_eq!(
         rig.writer.texts(),
         vec![BONJOUR_WRITTEN],
@@ -144,7 +145,7 @@ fn settings_while_listening_keeps_the_dictation_which_still_writes_once() {
     assert!(rig.writer.texts().is_empty());
     assert_eq!(rig.display.menu_item(), WHILE_DICTATING);
 
-    rig.tap();
+    rig.tap_and_end();
 
     assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
 }
@@ -274,7 +275,7 @@ fn quit_during_a_slow_writing_lets_it_finish_once_then_ends_the_application() {
     rig.writer.slow();
     let text = format!("{}.", "a".repeat(1_999));
     rig.listening_with(&text);
-    rig.tap();
+    rig.tap_and_end();
 
     rig.menu_quit();
 
@@ -296,7 +297,7 @@ fn quit_during_a_silent_writing_ends_the_application_at_the_writing_timeout() {
     let mut rig = Rig::new();
     rig.writer.slow();
     rig.listening_with(BONJOUR);
-    rig.tap();
+    rig.tap_and_end();
     rig.at_ms(1_000);
     rig.menu_quit();
 

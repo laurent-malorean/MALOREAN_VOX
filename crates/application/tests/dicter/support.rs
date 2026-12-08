@@ -102,6 +102,13 @@ impl Rig {
         self.pump();
     }
 
+    /// L'utilisateur tapote le raccourci de dictée pour arrêter la dictée en écoute, puis le moteur de dictée envoie
+    /// « fin » : la fin de l'écoute est finie (`dictee.finir-la-transcription`).
+    pub(crate) fn tap_and_end(&mut self) {
+        self.tap();
+        self.sends(EngineEvent::Ended);
+    }
+
     /// L'utilisateur choisit « Démarrer la dictée » dans le menu de l'icône.
     pub(crate) fn menu_start(&mut self) {
         self.requests.start();

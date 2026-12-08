@@ -51,6 +51,14 @@ pub(crate) fn event(
     dictation.engine(session, EngineSignal::Event(event), now)
 }
 
+/// Le raccourci de dictée arrête la dictée à `now`, puis le moteur de dictée envoie « fin » au même instant : les
+/// effets de l'ordre d'arrêt, puis ceux de la fin de l'écoute (`dictee.finir-la-transcription`).
+pub(crate) fn toggle_then_end(dictation: &mut Dictation, session: SessionId, now: Moment) -> Step {
+    let mut step = dictation.request(Request::Toggle, now, &french());
+    step.extend(event(dictation, session, EngineEvent::Ended, now));
+    step
+}
+
 /// Une dictée en préparation de la langue depuis `now`.
 pub(crate) fn preparing(now: Moment) -> (Dictation, SessionId) {
     let (mut dictation, session) = started(now);
@@ -83,6 +91,7 @@ pub(crate) fn language_of(state: &DictationState) -> Option<DictationLanguage> {
         DictationState::Starting { language, .. }
         | DictationState::Preparing { language, .. }
         | DictationState::Listening { language, .. }
+        | DictationState::Finishing { language, .. }
         | DictationState::Writing { language, .. } => Some(language.clone()),
         DictationState::Idle
         | DictationState::WritingBeforeQuit { .. }

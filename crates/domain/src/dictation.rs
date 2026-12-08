@@ -1,6 +1,6 @@
 //! Dictée : texte reconnu, parole (règle `dictee.silence-arrete`), niveau du micro, et la machine d'états `Dictation`
 //! qui décide de tout ce que fait une dictée (règles `raccourci.bascule`, `dictee.une-seule-a-la-fois`,
-//! `dictee.tout-arret-ecrit`, `dictee.pas-d-annulation`, `dictee.silence-arrete`,
+//! `dictee.tout-arret-ecrit`, `dictee.arret-attend-la-transcription`, `dictee.pas-d-annulation`, `dictee.silence-arrete`,
 //! `langue-de-dictee.fixe-pendant-la-dictee`).
 
 use crate::settings::{DictationLanguage, MicrophoneId};
@@ -86,6 +86,11 @@ pub const SILENCE_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// Délai du démarrage : sans événement du moteur de dictée, c'est un arrêt du moteur de dictée.
 pub const STARTING_TIMEOUT: Duration = Duration::from_secs(10);
+
+/// Délai de la fin de l'écoute : après un arrêt demandé, le moteur de dictée a au plus ce temps pour finir de
+/// transcrire la parole déjà entendue ; passé ce délai, le texte reconnu à ce moment s'écrit (règle
+/// `dictee.arret-attend-la-transcription`).
+pub const FINISHING_TIMEOUT: Duration = Duration::from_secs(2);
 
 /// Durée d'un message dans le panneau d'écoute.
 pub const NOTICE_DURATION: Duration = Duration::from_secs(3);
@@ -179,6 +184,24 @@ pub enum DictationState {
         /// La langue de dictée, fixée au démarrage.
         language: DictationLanguage,
     },
+    /// Fin de l'écoute : l'arrêt est demandé (le moteur de dictée a reçu l'ordre d'arrêt, le panneau est caché, le bip
+    /// de fin a sonné) ; la dictée attend que le moteur de dictée ait fini de transcrire, au plus `FINISHING_TIMEOUT`
+    /// (règle `dictee.arret-attend-la-transcription`).
+    Finishing {
+        /// La dictée.
+        session: SessionId,
+        /// Le texte reconnu jusque-là.
+        text: RecognizedText,
+        /// L'heure de l'ordre d'arrêt.
+        stopped_at: Moment,
+        /// La cause de l'arrêt.
+        cause: EndCause,
+        /// Vrai si « Quitter » a été choisi entre-temps : la fin de l'écoute mène à l'écriture, puis à la fin de
+        /// l'application.
+        quit_after: bool,
+        /// La langue de dictée, fixée au démarrage.
+        language: DictationLanguage,
+    },
     /// Écriture du texte reconnu.
     Writing {
         /// La dictée.
@@ -213,6 +236,7 @@ impl DictationState {
             Self::Starting { session, .. }
             | Self::Preparing { session, .. }
             | Self::Listening { session, .. }
+            | Self::Finishing { session, .. }
             | Self::Writing { session, .. }
             | Self::WritingBeforeQuit { session, .. } => Some(session),
         }
@@ -244,6 +268,14 @@ impl EndCause {
             Self::NoMicrophone => Some(Notice::NoMicrophone),
             Self::PreparationFailed => Some(Notice::PreparationFailed),
         }
+    }
+
+    /// Vrai si l'arrêt, demandé pendant l'écoute, attend la fin de la transcription avant d'écrire (règle
+    /// `dictee.arret-attend-la-transcription`) : l'arrêt demandé et le silence. L'arrêt du moteur de dictée écrit tout
+    /// de suite. Seul endroit qui le dit.
+    #[must_use]
+    pub const fn waits_for_transcription(self) -> bool {
+        matches!(self, Self::Requested | Self::Silence)
     }
 
     /// Vrai si l'arrêt est suivi du bip de fin. Seul endroit qui le dit.
@@ -403,13 +435,16 @@ impl Dictation {
     const fn quit_chosen(&self) -> bool {
         matches!(
             self.state,
-            DictationState::WritingBeforeQuit { .. }
+            DictationState::Finishing {
+                quit_after: true,
+                ..
+            } | DictationState::WritingBeforeQuit { .. }
                 | DictationState::Quitting
                 | DictationState::Quit
         )
     }
 
-    /// « Quitter » : pendant l'écriture, la laisser finir ; sinon ordre d'arrêt au moteur de dictée s'il y a une
+    /// « Quitter » : pendant la fin de l'écoute ou l'écriture, la laisser finir ; sinon ordre d'arrêt au moteur de dictée s'il y a une
     /// dictée, panneau caché, sans bip, sans message, sans écriture et sans changer l'icône (exception « Quitter » de
     /// la règle `dictee.tout-arret-ecrit`).
     fn quit(&mut self, step: &mut Step) {
@@ -421,6 +456,23 @@ impl Dictation {
             DictationState::Starting { session, .. }
             | DictationState::Preparing { session, .. }
             | DictationState::Listening { session, .. } => step.push(Effect::StopEngine(session)),
+            DictationState::Finishing {
+                session,
+                text,
+                stopped_at,
+                cause,
+                language,
+                ..
+            } => {
+                self.state = DictationState::Finishing {
+                    session,
+                    text,
+                    stopped_at,
+                    cause,
+                    quit_after: true,
+                    language,
+                };
+            }
             DictationState::Idle
             | DictationState::WritingBeforeQuit { .. }
             | DictationState::Quitting
@@ -468,6 +520,15 @@ impl Dictation {
             } if *current == session => {
                 if let Some(cause) = Self::hear(text, level, last_speech, event, now, &mut step) {
                     self.stop(session, cause, now, &mut step);
+                }
+            }
+            DictationState::Finishing {
+                session: current,
+                text,
+                ..
+            } if *current == session => {
+                if Self::collect(text, event) {
+                    self.finish(now, &mut step);
                 }
             }
             DictationState::Starting {
@@ -563,6 +624,26 @@ impl Dictation {
         None
     }
 
+    /// Un événement du moteur de dictée (`None` : sortie fermée) pendant la fin de l'écoute : les textes provisoires et
+    /// fixés suivent les règles de l'écoute (sans relancer le silence) ; rend vrai si le moteur de dictée a fini
+    /// (« fin », « échec », sortie fermée) ; tout autre événement est sans effet.
+    fn collect(text: &mut RecognizedText, event: Option<EngineEvent>) -> bool {
+        match event {
+            Some(EngineEvent::Provisional(provisional)) => text.set_provisional(provisional),
+            Some(EngineEvent::Fixed(fixed)) => text.add_fixed(fixed),
+            Some(EngineEvent::Failed | EngineEvent::Ended) | None => return true,
+            Some(
+                EngineEvent::Preparing
+                | EngineEvent::PreparationFailed
+                | EngineEvent::NoMicrophone
+                | EngineEvent::MicrophoneOpened(_)
+                | EngineEvent::Listening
+                | EngineEvent::Level(_),
+            ) => {}
+        }
+        false
+    }
+
     /// Le moteur de dictée de la dictée `session` n'a pas pu être lancé : c'est un arrêt du moteur de dictée.
     pub fn launch_failed(&mut self, session: SessionId, now: Moment) -> Step {
         let mut step = Vec::new();
@@ -605,7 +686,7 @@ impl Dictation {
         }
     }
 
-    /// L'heure avance : délais échus du démarrage (arrêt du moteur de dictée), du silence, de l'écriture (échec) et du
+    /// L'heure avance : délais échus du démarrage (arrêt du moteur de dictée), du silence, de la fin de l'écoute, de l'écriture (échec) et du
     /// message.
     pub fn tick(&mut self, now: Moment) -> Step {
         let mut step = Vec::new();
@@ -622,6 +703,11 @@ impl Dictation {
             } if now >= last_speech.after(SILENCE_TIMEOUT) => {
                 self.stop(session, EndCause::Silence, now, &mut step);
             }
+            DictationState::Finishing { stopped_at, .. }
+                if now >= stopped_at.after(FINISHING_TIMEOUT) =>
+            {
+                self.finish(now, &mut step);
+            }
             DictationState::Writing { session, since, .. }
             | DictationState::WritingBeforeQuit { session, since }
                 if now >= since.after(WRITE_TIMEOUT) =>
@@ -637,13 +723,16 @@ impl Dictation {
         step
     }
 
-    /// La plus proche échéance, s'il y en a une : fin du démarrage, silence, fin de l'écriture, fin du message.
+    /// La plus proche échéance, s'il y en a une : fin du démarrage, silence, fin de l'écoute, fin de l'écriture, fin du message.
     #[must_use]
     pub fn deadline(&self) -> Option<Moment> {
         let state_deadline = match self.state {
             DictationState::Starting { since, .. } => Some(since.after(STARTING_TIMEOUT)),
             DictationState::Listening { last_speech, .. } => {
                 Some(last_speech.after(SILENCE_TIMEOUT))
+            }
+            DictationState::Finishing { stopped_at, .. } => {
+                Some(stopped_at.after(FINISHING_TIMEOUT))
             }
             DictationState::Writing { since, .. }
             | DictationState::WritingBeforeQuit { since, .. } => Some(since.after(WRITE_TIMEOUT)),
@@ -687,18 +776,35 @@ impl Dictation {
         step.push(Effect::Beep(Beep::Start));
     }
 
-    /// Arrête la dictée en cours : ordre d'arrêt au moteur de dictée, bip de fin, et écriture du texte reconnu s'il y
-    /// a quelque chose à écrire (règles `dictee.tout-arret-ecrit`, `ecriture.rien-si-texte-vide`) ; sinon retour au
-    /// repos tout de suite.
+    /// Arrête la dictée en cours : ordre d'arrêt au moteur de dictée et bip de fin (règle `dictee.tout-arret-ecrit`).
+    /// Un arrêt demandé ou au silence, pendant l'écoute, commence la fin de l'écoute : le panneau est caché et l'écriture
+    /// attend la fin de la transcription (règle `dictee.arret-attend-la-transcription`). Tout autre arrêt écrit tout
+    /// de suite le texte reconnu s'il y a quelque chose à écrire (règle `ecriture.rien-si-texte-vide`), sinon retour
+    /// au repos tout de suite.
     fn stop(&mut self, session: SessionId, cause: EndCause, now: Moment, step: &mut Step) {
         let state = std::mem::replace(&mut self.state, DictationState::Idle);
         step.push(Effect::StopEngine(session));
-        let to_write = match state {
-            DictationState::Listening { text, language, .. } => {
-                TextToWrite::from_recognized(&text.text()).map(|text| (text, language))
+        let (text, language) = match state {
+            DictationState::Listening { text, language, .. } if cause.waits_for_transcription() => {
+                self.state = DictationState::Finishing {
+                    session,
+                    text,
+                    stopped_at: now,
+                    cause,
+                    quit_after: false,
+                    language,
+                };
+                self.show(PanelView::Hidden, step);
+                Self::end_beep(cause, step);
+                step.push(Effect::Ended(cause));
+                return;
             }
-            _ => None,
+            DictationState::Listening { text, language, .. } => (Some(text), Some(language)),
+            _ => (None, None),
         };
+        let to_write = text.zip(language).and_then(|(text, language)| {
+            TextToWrite::from_recognized(&text.text()).map(|text| (text, language))
+        });
         if let Some((text, language)) = to_write {
             self.state = DictationState::Writing {
                 session,
@@ -714,6 +820,45 @@ impl Dictation {
             Self::end_beep(cause, step);
         }
         step.push(Effect::Ended(cause));
+    }
+
+    /// La fin de l'écoute est finie (« fin », « échec », sortie fermée ou délai) : le texte reconnu s'écrit s'il n'est
+    /// pas vide, sinon retour au repos, sans message. Après « Quitter », l'écriture mène à la fin de l'application ; sans
+    /// rien à écrire, elle y mène tout de suite.
+    fn finish(&mut self, now: Moment, step: &mut Step) {
+        let state = std::mem::replace(&mut self.state, DictationState::Idle);
+        let DictationState::Finishing {
+            session,
+            text,
+            cause,
+            quit_after,
+            language,
+            ..
+        } = state
+        else {
+            self.state = state;
+            return;
+        };
+        match (TextToWrite::from_recognized(&text.text()), quit_after) {
+            (Some(text), true) => {
+                self.state = DictationState::WritingBeforeQuit {
+                    session,
+                    since: now,
+                };
+                step.push(Effect::Write(session, text));
+            }
+            (Some(text), false) => {
+                self.state = DictationState::Writing {
+                    session,
+                    after: cause.notice(),
+                    since: now,
+                    language,
+                };
+                step.push(Effect::Write(session, text));
+            }
+            (None, true) => self.state = DictationState::Quitting,
+            (None, false) => self.end_display(cause.notice(), now, step),
+        }
     }
 
     fn end_beep(cause: EndCause, step: &mut Step) {

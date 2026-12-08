@@ -3,6 +3,7 @@
 
 use crate::support::{
     at, event, french, listening, listening_with_bonjour, preparing, started, to_write,
+    toggle_then_end,
 };
 use domain::dictation::{
     Beep, Dictation, DictationState, Effect, EndCause, EngineEvent, IconState, PanelView, Request,
@@ -89,7 +90,21 @@ fn a_second_start_request_by_the_shortcut_stops_the_dictation_instead_of_startin
             .iter()
             .any(|effect| matches!(effect, Effect::StartEngine(..)))
     );
-    assert_eq!(step, requested_stop_without_text(session));
+    assert_eq!(
+        step,
+        vec![
+            Effect::StopEngine(session),
+            Effect::Show(PanelView::Hidden),
+            Effect::Beep(Beep::End),
+            Effect::Ended(EndCause::Requested),
+        ]
+    );
+    assert!(matches!(
+        dictation.state(),
+        DictationState::Finishing { .. }
+    ));
+    let ended = event(&mut dictation, session, EngineEvent::Ended, at(6));
+    assert_eq!(ended, vec![Effect::Icon(IconState::Idle)]);
     assert_eq!(dictation.state(), &DictationState::Idle);
 }
 
@@ -111,7 +126,7 @@ fn start_from_the_menu_during_a_dictation_is_ignored() {
 #[test]
 fn each_new_dictation_has_a_new_session_number() {
     let (mut dictation, first) = listening(at(0));
-    dictation.request(Request::Toggle, at(1), &french());
+    toggle_then_end(&mut dictation, first, at(1));
 
     let step = dictation.request(Request::Toggle, at(2), &french());
 
@@ -132,7 +147,7 @@ fn each_new_dictation_has_a_new_session_number() {
 fn stopping_by_the_shortcut_writes_the_recognized_text() {
     let (mut dictation, session) = listening_with_bonjour(at(0));
 
-    let step = dictation.request(Request::Toggle, at(5), &french());
+    let step = toggle_then_end(&mut dictation, session, at(5));
 
     assert_eq!(
         step,
@@ -140,8 +155,8 @@ fn stopping_by_the_shortcut_writes_the_recognized_text() {
             Effect::StopEngine(session),
             Effect::Show(PanelView::Hidden),
             Effect::Beep(Beep::End),
-            Effect::Write(session, to_write("Bonjour. ")),
             Effect::Ended(EndCause::Requested),
+            Effect::Write(session, to_write("Bonjour. ")),
         ]
     );
     assert_eq!(
@@ -169,14 +184,23 @@ fn stopping_from_the_menu_writes_the_recognized_text_with_the_provisional_text()
     );
 
     let step = dictation.request(Request::Stop, at(5), &french());
+    let ended = event(&mut dictation, session, EngineEvent::Ended, at(5));
 
-    assert!(step.contains(&Effect::Write(session, to_write("Bonjour. à tous "))));
+    assert!(
+        !step
+            .iter()
+            .any(|effect| matches!(effect, Effect::Write(..)))
+    );
+    assert_eq!(
+        ended,
+        vec![Effect::Write(session, to_write("Bonjour. à tous "))]
+    );
 }
 
 #[test]
 fn the_icon_returns_to_idle_once_the_text_is_written() {
     let (mut dictation, session) = listening_with_bonjour(at(0));
-    dictation.request(Request::Toggle, at(5), &french());
+    toggle_then_end(&mut dictation, session, at(5));
 
     let step = dictation.written(session, WriteOutcome::Written, at(6));
 
@@ -188,7 +212,7 @@ fn the_icon_returns_to_idle_once_the_text_is_written() {
 #[test]
 fn the_end_of_another_writing_is_ignored() {
     let (mut dictation, session) = listening_with_bonjour(at(0));
-    dictation.request(Request::Toggle, at(5), &french());
+    toggle_then_end(&mut dictation, session, at(5));
     let before = dictation.state().clone();
 
     assert!(
@@ -216,7 +240,7 @@ fn the_end_of_a_writing_outside_the_writing_is_ignored() {
 #[test]
 fn every_request_during_the_writing_is_ignored() {
     let (mut dictation, session) = listening_with_bonjour(at(0));
-    dictation.request(Request::Toggle, at(5), &french());
+    toggle_then_end(&mut dictation, session, at(5));
 
     for request in [Request::Toggle, Request::Start, Request::Stop] {
         assert!(dictation.request(request, at(6), &french()).is_empty());
@@ -267,9 +291,18 @@ fn stopping_with_spaces_only_writes_nothing() {
         at(1),
     );
 
-    let step = dictation.request(Request::Stop, at(5), &french());
+    let step = toggle_then_end(&mut dictation, session, at(5));
 
-    assert_eq!(step, requested_stop_without_text(session));
+    assert_eq!(
+        step,
+        vec![
+            Effect::StopEngine(session),
+            Effect::Show(PanelView::Hidden),
+            Effect::Beep(Beep::End),
+            Effect::Ended(EndCause::Requested),
+            Effect::Icon(IconState::Idle),
+        ]
+    );
 }
 
 #[test]

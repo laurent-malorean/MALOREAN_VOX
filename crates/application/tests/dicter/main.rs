@@ -18,6 +18,7 @@ mod fakes;
     reason = "faux partagés avec les tests des réglages : seule une partie sert aux réglages en vigueur pendant la dictée"
 )]
 mod faux_reglages;
+mod fin_de_l_ecoute;
 mod menu;
 mod moteur;
 mod raccourci;

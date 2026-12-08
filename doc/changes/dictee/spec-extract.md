@@ -283,14 +283,14 @@ Lecture (changement `fin-de-dictee`) : l'arrêt demandé commence la fin de l'é
 - Quand l'utilisateur tapote le raccourci de dictée, puis le moteur de dictée envoie « fin »
 - Alors le panneau d'écoute disparaît dès le tapotement, puis « Bonjour. » est écrit après « fin »
 - Niveau : 2 (cas d'usage) et 4 (bout en bout)
-- Test : ✅ crates/application/tests/dicter/arreter.rs, crates/infrastructure/tests/mac/bout_en_bout.rs
+- Test : ✅ crates/application/tests/dicter/arreter.rs, crates/domain/tests/dictee/fin_de_l_ecoute.rs, crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ##### dictee.arreter.menu
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
 - Quand l'utilisateur choisit « Arrêter la dictée » dans le menu de l'icône, puis le moteur de dictée envoie « fin »
 - Alors « Bonjour. » est écrit après « fin »
 - Niveau : 2 (cas d'usage)
-- Test : ✅ crates/application/tests/dicter/arreter.rs
+- Test : ✅ crates/application/tests/dicter/arreter.rs, crates/domain/tests/dictee/fin_de_l_ecoute.rs
 
 ##### dictee.arreter.provisoire-fixe
 - Étant donné une dictée en écoute avec le texte fixé « Bonjour. » et le texte provisoire « à tous »
@@ -444,7 +444,7 @@ Lecture (changement `fin-de-dictee`) : même lecture que `dictee.arreter` : le t
 - Quand le délai expire
 - Alors la dictée s'arrête : l'ordre d'arrêt part au moteur de dictée et la fin de l'écoute commence (le texte reconnu s'écrit ensuite, voir `dictee.finir-la-transcription.silence`)
 - Niveau : 1 (domaine, horloge de test)
-- Test : ✅ crates/domain/tests/dictee/silence.rs
+- Test : ✅ crates/domain/tests/dictee/fin_de_l_ecoute.rs, crates/domain/tests/dictee/silence.rs
 
 ##### dictee.arreter-au-silence.niveau-ne-compte-pas
 - Étant donné une dictée en écoute qui ne reçoit que des niveaux du micro depuis 30 s

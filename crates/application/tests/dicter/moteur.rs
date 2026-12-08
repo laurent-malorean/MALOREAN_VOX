@@ -330,6 +330,6 @@ fn a_microphone_opened_event_changes_nothing() {
     rig.pump();
 
     assert_eq!(rig.display.log(), shown);
-    rig.tap();
+    rig.tap_and_end();
     assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
 }

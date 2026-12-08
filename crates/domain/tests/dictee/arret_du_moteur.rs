@@ -2,7 +2,7 @@
 
 use crate::support::{
     at, at_ms, event, french, is_listening, listening, listening_with_bonjour, preparing, started,
-    to_write,
+    to_write, toggle_then_end,
 };
 use domain::dictation::{
     Beep, Dictation, DictationState, Effect, EndCause, EngineEvent, EngineSignal, IconState,
@@ -388,7 +388,7 @@ fn a_new_dictation_hides_the_notice() {
 #[test]
 fn events_of_an_older_dictation_are_ignored() {
     let (mut dictation, first) = listening_with_bonjour(at(0));
-    dictation.request(Request::Toggle, at(1), &french());
+    toggle_then_end(&mut dictation, first, at(1));
     dictation.written(first, WriteOutcome::Written, at(2));
     dictation.request(Request::Toggle, at(3), &french());
     let second = SessionId(first.0 + 1);
@@ -423,7 +423,7 @@ fn events_of_an_older_dictation_are_ignored() {
 #[test]
 fn late_events_during_the_writing_are_ignored() {
     let (mut dictation, session) = listening_with_bonjour(at(0));
-    dictation.request(Request::Toggle, at(1), &french());
+    toggle_then_end(&mut dictation, session, at(1));
 
     assert!(
         event(

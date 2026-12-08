@@ -18,7 +18,7 @@ fn received_for(fixed: &str, provisional: Option<&str>) -> Vec<String> {
     if let Some(provisional) = provisional {
         rig.sends_provisional(provisional);
     }
-    rig.tap();
+    rig.tap_and_end();
     rig.writer.texts()
 }
 
@@ -43,9 +43,9 @@ fn assert_idle_without_message(rig: &Rig) {
 fn two_successive_dictations_give_one_space_between_and_one_at_the_end() {
     let mut rig = Rig::new();
     rig.listening_with(BONJOUR);
-    rig.tap();
+    rig.tap_and_end();
     rig.listening_with("Merci.");
-    rig.tap();
+    rig.tap_and_end();
 
     assert_eq!(rig.writer.texts(), vec!["Bonjour. ", "Merci. "]);
     assert_eq!(rig.writer.texts().concat(), "Bonjour. Merci. ");
@@ -121,7 +121,7 @@ fn line_breaks_tabs_and_spaces_only_are_never_given_to_the_writer() {
     let mut rig = Rig::new();
     rig.listening_with("\n\n\t ");
 
-    rig.tap();
+    rig.tap_and_end();
 
     assert!(rig.writer.texts().is_empty());
     assert_idle_without_message(&rig);
@@ -134,7 +134,7 @@ fn without_any_recognized_text_the_writer_is_never_called() {
     let mut rig = Rig::new();
     rig.listening();
 
-    rig.tap();
+    rig.tap_and_end();
 
     assert!(rig.writer.texts().is_empty());
     assert_idle_without_message(&rig);
@@ -148,7 +148,7 @@ fn a_failed_writing_is_tried_once_shows_its_message_and_a_new_dictation_can_star
     rig.writer.fails();
     rig.listening_with(BONJOUR);
 
-    rig.tap();
+    rig.tap_and_end();
 
     assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN], "une seule fois");
     assert_eq!(rig.display.icon(), IconState::Idle);
@@ -185,7 +185,7 @@ fn a_silent_writer_fails_the_writing_at_thirty_seconds_and_its_late_answer_is_ig
     let mut rig = Rig::new();
     rig.writer.slow();
     rig.listening_with(BONJOUR);
-    rig.tap();
+    rig.tap_and_end();
     assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN]);
 
     rig.at_ms(29_900);
@@ -216,9 +216,9 @@ fn a_silent_writer_fails_the_writing_at_thirty_seconds_and_its_late_answer_is_ig
 fn each_dictation_gives_the_writer_exactly_one_writing_in_one_block() {
     let mut rig = Rig::new();
     rig.listening_with(BONJOUR);
-    rig.tap();
+    rig.tap_and_end();
     rig.listening_with("Merci.");
-    rig.tap();
+    rig.tap_and_end();
 
     assert_eq!(rig.writer.texts(), vec![BONJOUR_WRITTEN, "Merci. "]);
     assert_eq!(

@@ -6,6 +6,7 @@ mod accueil;
 mod arret_du_moteur;
 mod autorisations_et_micro;
 mod demarrer_et_arreter;
+mod fin_de_l_ecoute;
 mod langue;
 mod niveau_du_micro;
 mod proprietes;

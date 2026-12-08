@@ -303,7 +303,7 @@ Si la saisie sécurisée est active à l'arrêt, alors le système ne doit rien 
 - Alors le faux écrivain n'est jamais appelé
 - Et le message « Champ de mot de passe : rien n'a été écrit. » apparaît : la saisie sécurisée est lue au moment de l'écriture, juste avant la frappe, pas à l'ordre d'arrêt
 - Niveau : 2 (cas d'usage, faux moteur, faux état de la saisie sécurisée)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/fin_de_l_ecoute.rs
 
 ##### dictee.refuser-en-saisie-securisee.activee-pendant-l-ecoute
 - Étant donné la saisie sécurisée inactive au démarrage de la dictée, puis activée pendant l'écoute

@@ -262,7 +262,7 @@ fn a_microphone_chosen_during_a_dictation_serves_only_the_next_one() {
     assert_eq!(rig.engine.launches(), 1, "la dictée n'est pas relancée");
     assert!(rig.engine.stops_ms(0).is_empty());
     assert_eq!(microphone_of(&rig, 0), None);
-    rig.tap();
+    rig.tap_and_end();
     rig.tap();
     assert_eq!(rig.engine.launches(), 2);
     assert_eq!(microphone_of(&rig, 1), Some(usb_id()));
