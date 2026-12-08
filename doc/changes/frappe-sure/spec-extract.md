@@ -210,7 +210,7 @@ Quand une dictée s'arrête, le système doit écrire le texte reconnu d'un bloc
 - Alors l'application cible a reçu un début du texte seulement, et jamais la suite : le nouveau lancement ne reçoit pas le texte, l'écriture n'est jamais rejouée
 - Et la dictée revient au repos avec le message « Le texte n'a pas pu être écrit. » au plus tard à 30 s du début de l'écriture, et l'application MALOREAN_VOX tourne toujours
 - Niveau : 3 (adaptateur : programme qui frappe terminé par le test en pleine frappe)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture_arretee.rs
 
 ##### dictee.ecrire.frappe-sans-reponse
 - Étant donné un faux écrivain qui ne répond pas, sur l'horloge de test
@@ -239,7 +239,7 @@ Pendant l'écriture, si l'application au premier plan, relue avant un morceau, n
 - Quand la dictée s'arrête
 - Alors l'application cible reçoit les 2 000 caractères dans l'ordre, suivis d'une espace, et aucun message n'apparaît : relire la destination avant chaque morceau n'arrête pas une écriture normale
 - Niveau : 3 (adaptateur : programme qui frappe réel, application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/destination.rs
 
 ##### dictee.ecrire-vers-la-destination.changement-d-application
 - Étant donné l'application cible A au premier plan, avec le curseur dans son champ, l'application cible B ouverte avec le curseur dans son champ, et un texte reconnu de 2 000 caractères
@@ -264,7 +264,7 @@ Pendant l'écriture, si l'application au premier plan, relue avant un morceau, n
 - Alors l'application cible ne reçoit rien
 - Et le message « Le texte n'a pas pu être écrit. » apparaît
 - Niveau : 3 (adaptateur : programme qui frappe réel, lecture de l'application au premier plan remplacée par le test)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/destination.rs
 
 ##### dictee.ecrire-vers-la-destination.illisible-pendant-l-ecriture
 - Étant donné le programme qui frappe, dont la lecture de l'application au premier plan devient illisible à partir du troisième morceau, et l'application cible au premier plan avec le curseur dans son champ
@@ -272,7 +272,7 @@ Pendant l'écriture, si l'application au premier plan, relue avant un morceau, n
 - Alors l'application cible reçoit exactement les 40 premiers caractères (les deux premiers morceaux), et rien d'autre
 - Et le message « Écriture interrompue : l'application a changé. » apparaît
 - Niveau : 3 (adaptateur : programme qui frappe réel, lecture de l'application au premier plan remplacée par le test)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/destination.rs
 
 ##### dictee.ecrire-vers-la-destination.changement-avant-le-premier-morceau
 - Étant donné le programme qui frappe, dont la lecture de l'application au premier plan rend l'application cible A au début de l'écriture, puis une autre application B à partir de la lecture suivante, celle d'avant le premier morceau
@@ -280,7 +280,7 @@ Pendant l'écriture, si l'application au premier plan, relue avant un morceau, n
 - Alors ni A ni B ne reçoit aucun caractère : la destination est relue aussi avant le premier morceau
 - Et le message « Écriture interrompue : l'application a changé. » apparaît, et non « Le texte n'a pas pu être écrit. »
 - Niveau : 3 (adaptateur : programme qui frappe réel, lecture de l'application au premier plan remplacée par le test)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/destination.rs
 
 ##### dictee.ecrire-vers-la-destination.limite-d-un-morceau
 - Étant donné le programme qui frappe, dont la lecture de l'application au premier plan devient illisible à partir du deuxième morceau, et l'application cible au premier plan avec le curseur dans son champ
@@ -288,7 +288,7 @@ Pendant l'écriture, si l'application au premier plan, relue avant un morceau, n
 - Alors dans le premier cas, l'application cible reçoit les 19 caractères suivis d'une espace, et aucun message n'apparaît
 - Et dans le second cas, l'application cible reçoit exactement les 20 premiers caractères, rien d'autre, et le message « Écriture interrompue : l'application a changé. » apparaît
 - Niveau : 3 (adaptateur : programme qui frappe réel, lecture de l'application au premier plan remplacée par le test)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/destination.rs
 
 ##### dictee.ecrire-vers-la-destination.interruption-sans-emoji-coupe
 - Étant donné un texte reconnu fait de 5 motifs « aaaaaaaaaaaaaaaaaaa😀 » (19 « a » puis un émoji hors du plan de base), puis le même texte décalé d'un « a » au début, et le programme qui frappe dont la lecture de l'application au premier plan devient illisible à partir du morceau k, k valant tour à tour chaque numéro de morceau de l'écriture
@@ -296,7 +296,7 @@ Pendant l'écriture, si l'application au premier plan, relue avant un morceau, n
 - Alors l'application cible reçoit exactement les morceaux d'avant le morceau k, c'est-à-dire un début exact du texte écrit : aucun émoji coupé en deux, aucun caractère de remplacement (U+FFFD), aucun caractère perdu ni doublé
 - Et le message « Écriture interrompue : l'application a changé. » apparaît dès que k est au plus le dernier morceau
 - Niveau : 3 (adaptateur : programme qui frappe réel, lecture de l'application au premier plan remplacée par le test)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/destination.rs
 
 ##### dictee.ecrire-vers-la-destination.meme-nom-autre-processus
 - Étant donné deux instances de l'application cible, A1 et A2, de même nom et de même identifiant d'application, A1 au premier plan avec le curseur dans son champ, et un texte reconnu de 2 000 caractères
@@ -304,7 +304,7 @@ Pendant l'écriture, si l'application au premier plan, relue avant un morceau, n
 - Alors A1 a reçu un début du texte seulement, et le message « Écriture interrompue : l'application a changé. » apparaît : la destination est identifiée par son processus, jamais par son nom
 - Et la quantité reçue par A2 est relevée par le test et notée dans le plan de test, sans seuil (limite de macOS)
 - Niveau : 3 (adaptateur : programme qui frappe réel, deux instances de l'application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/destination.rs
 
 ##### dictee.ecrire-vers-la-destination.destination-fermee
 - Étant donné l'application cible A au premier plan avec le curseur dans son champ, l'application cible B ouverte, et un texte reconnu de 2 000 caractères
@@ -313,7 +313,7 @@ Pendant l'écriture, si l'application au premier plan, relue avant un morceau, n
 - Et le message « Écriture interrompue : l'application a changé. » apparaît
 - Et le programme qui frappe est toujours en route : l'écriture suivante, vers B au premier plan, est reçue en entier
 - Niveau : 3 (adaptateur : programme qui frappe réel, applications cibles pilotées par le test)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/destination.rs
 
 ##### dictee.ecrire-vers-la-destination.nouvelle-destination-a-chaque-ecriture
 - Étant donné une première écriture « Bonjour. » reçue en entier par l'application cible A au premier plan, puis l'application cible B passée au premier plan avant la dictée suivante
@@ -321,7 +321,7 @@ Pendant l'écriture, si l'application au premier plan, relue avant un morceau, n
 - Alors B reçoit les 2 000 caractères, suivis d'une espace, et A ne reçoit rien de plus : la destination est lue au début de chaque écriture, jamais gardée de l'écriture d'avant (`ecriture.vers-le-champ-actif-a-l-arret`)
 - Et aucun message n'apparaît
 - Niveau : 3 (adaptateur : programme qui frappe réel, deux applications cibles)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/destination.rs
 
 ##### dictee.ecrire-vers-la-destination.panneau-sans-fausse-interruption
 - Étant donné le panneau d'écoute visible pendant la dictée et la fin de l'écoute, l'application cible A au premier plan avec le curseur dans son champ, et un texte reconnu de 2 000 caractères
@@ -358,7 +358,7 @@ Pendant l'écriture, si l'application au premier plan, relue avant un morceau, n
 - Quand le focus passe dans le second champ de la même application pendant l'écriture
 - Alors l'écriture continue : les deux champs, lus bout à bout, contiennent les 2 000 caractères dans l'ordre, suivis d'une espace, et aucun message n'apparaît (le champ actif n'est pas observable : seule l'application compte)
 - Niveau : 3 (adaptateur : programme qui frappe réel, application cible à deux champs)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/destination.rs
 
 ##### dictee.ecrire-vers-la-destination.message
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. », un faux écrivain qui rend « écriture interrompue », et l'horloge de test
@@ -404,7 +404,7 @@ Si une écriture n'a pas répondu 30 s après son début, alors le système doit
 - Alors l'application cible ne reçoit jamais « Merci. »
 - Et le programme qui frappe confirme l'arrêt de la deuxième écriture, et rend la fin de la première
 - Niveau : 3 (adaptateur : programme qui frappe réel, application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture_arretee.rs
 
 ##### dictee.arreter-une-ecriture-expiree.en-cours
 - Étant donné le programme qui frappe en train de frapper un texte de 2 000 caractères vers l'application cible, qui a déjà reçu son premier morceau
@@ -412,7 +412,7 @@ Si une écriture n'a pas répondu 30 s après son début, alors le système doit
 - Alors il confirme l'arrêt, et l'application cible a reçu un début du texte, dans l'ordre, plus court que le texte entier
 - Et le nombre de caractères reçus par l'application cible ne change plus entre 1 s et 3 s après la confirmation
 - Niveau : 3 (adaptateur : programme qui frappe réel, application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture_arretee.rs
 
 ##### dictee.arreter-une-ecriture-expiree.deja-finie
 - Étant donné le programme qui frappe qui a fini l'écriture « Bonjour. » et rendu sa fin
@@ -420,14 +420,14 @@ Si une écriture n'a pas répondu 30 s après son début, alors le système doit
 - Alors il ne frappe rien et ne rend aucune autre réponse pour elle
 - Et côté application, la fin reçue avant ou après l'ordre d'arrêt vaut confirmation : l'écriture suivante peut partir
 - Niveau : 3 (adaptateur : programme qui frappe réel) et 2 (lien du clavier, faux programme qui frappe)
-- Test : ✅ crates/infrastructure/tests/clavier/arret.rs, crates/infrastructure/tests/clavier/contrat_frappe.rs
+- Test : ✅ crates/infrastructure/tests/clavier/arret.rs, crates/infrastructure/tests/clavier/contrat_frappe.rs, crates/infrastructure/tests/mac/ecriture_arretee.rs
 
 ##### dictee.arreter-une-ecriture-expiree.numero-deja-recu
 - Étant donné le programme qui frappe qui a frappé l'écriture n° 3 « Bonjour. » vers l'application cible
 - Quand il reçoit de nouveau une écriture n° 3 « Bonjour. », puis une écriture n° 3 « Merci. », puis une écriture n° 2 « Salut. »
 - Alors l'application cible a reçu « Bonjour. » une seule fois, et jamais « Merci. » ni « Salut. » : un numéro inférieur ou égal au plus grand déjà reçu n'est jamais exécuté
 - Niveau : 3 (adaptateur : programme qui frappe réel, application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture_arretee.rs
 
 ##### dictee.arreter-une-ecriture-expiree.nouvelle-ecriture-attend
 - Étant donné une écriture « Bonjour. » expirée, son ordre d'arrêt envoyé au faux programme qui frappe, sans confirmation
@@ -481,14 +481,14 @@ Si une écriture n'a pas répondu 30 s après son début, alors le système doit
 - Alors aucun de ces ordres n'arrête la frappe : l'application cible reçoit les 2 000 caractères suivis d'une espace, et le programme rend la fin de l'écriture
 - Et le programme tourne toujours : l'écriture suivante, de numéro supérieur, est frappée en entier
 - Niveau : 3 (adaptateur : programme qui frappe réel, application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture_arretee.rs
 
 ##### dictee.arreter-une-ecriture-expiree.numero-apres-relance
 - Étant donné le programme qui frappe qui a exécuté l'écriture n° 5, puis a été terminé et relancé
 - Quand le nouveau lancement reçoit l'écriture n° 1 « Bonjour. » vers l'application cible
 - Alors l'application cible reçoit « Bonjour. » : le numéro est propre à un lancement du programme, le nouveau lancement n'a rien reçu avant
 - Niveau : 3 (adaptateur : programme qui frappe réel, application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture_arretee.rs
 
 ##### dictee.arreter-une-ecriture-expiree.relance-epuisee
 - Étant donné une écriture « Bonjour. » expirée, son ordre d'arrêt envoyé au faux programme qui frappe, qui ne répond plus, trois relances déjà faites dans la dernière minute, l'écriture « Merci. » d'une dictée suivante qui attend, sur l'horloge de test
@@ -504,7 +504,7 @@ Si une écriture n'a pas répondu 30 s après son début, alors le système doit
 - Quand son entrée est fermée, comme le fait la fermeture de l'application MALOREAN_VOX
 - Alors le programme se termine en moins de 2 s, et le nombre de caractères reçus par l'application cible ne change plus entre 1 s et 3 s après sa fin : un début du texte, plus court que le texte entier, aucune reprise
 - Niveau : 3 (adaptateur : programme qui frappe réel, application cible)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture_arretee.rs
 
 ##### dictee.arreter-une-ecriture-expiree.ecoute-intacte
 - Étant donné le programme qui frappe en train de frapper un texte de 2 000 caractères, dont l'identifiant de processus est relevé, et l'écoute du clavier en route
@@ -512,7 +512,7 @@ Si une écriture n'a pas répondu 30 s après son début, alors le système doit
 - Alors la confirmation arrive moins de 2 s après l'ordre d'arrêt : le programme n'est pas terminé de force ni relancé, son identifiant de processus est le même
 - Et un tapotement simulé du raccourci de dictée est toujours vu par l'écoute du clavier : un arrêt confirmé ne coupe pas le raccourci
 - Niveau : 3 (adaptateur : programme qui frappe réel, raccourci par événements simulés)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/ecriture_arretee.rs
 
 ### dictee.refuser-en-saisie-securisee
 Règle appliquée : ontologie › ecriture.refusee-en-saisie-securisee
@@ -565,7 +565,7 @@ Si la saisie sécurisée est active à l'arrêt, alors le système ne doit rien 
 - Alors l'application cible reçoit exactement les 40 premiers caractères (les deux premiers morceaux), et rien d'autre
 - Et le message « Champ de mot de passe : rien n'a été écrit. » apparaît (le début déjà frappé reste où il est arrivé)
 - Niveau : 3 (adaptateur : programme qui frappe réel, lecture de la saisie sécurisée remplacée par le test)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/destination.rs
 
 ##### dictee.refuser-en-saisie-securisee.illisible-pendant-la-frappe
 - Étant donné le programme qui frappe, dont la lecture de la saisie sécurisée devient illisible à partir du troisième morceau, et l'application cible au premier plan avec le curseur dans son champ
@@ -573,7 +573,7 @@ Si la saisie sécurisée est active à l'arrêt, alors le système ne doit rien 
 - Alors l'application cible reçoit exactement les 40 premiers caractères, et rien d'autre : un état illisible compte comme une saisie sécurisée active
 - Et le message « Champ de mot de passe : rien n'a été écrit. » apparaît
 - Niveau : 3 (adaptateur : programme qui frappe réel, lecture de la saisie sécurisée remplacée par le test)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/destination.rs
 
 ##### dictee.refuser-en-saisie-securisee.avant-le-changement-d-application
 - Étant donné le programme qui frappe, dont la lecture de la saisie sécurisée devient active et dont la lecture de l'application au premier plan rend une autre application, toutes deux à partir du troisième morceau
@@ -581,7 +581,7 @@ Si la saisie sécurisée est active à l'arrêt, alors le système ne doit rien 
 - Alors l'application cible reçoit exactement les 40 premiers caractères, et rien d'autre
 - Et le message est « Champ de mot de passe : rien n'a été écrit. » et non « Écriture interrompue : l'application a changé. » : la saisie sécurisée est relue la première, avant l'application au premier plan
 - Niveau : 3 (adaptateur : programme qui frappe réel, deux lectures remplacées par le test)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/destination.rs
 
 ##### dictee.refuser-en-saisie-securisee.etat-lu
 - Étant donné l'application cible au premier plan avec un champ de mot de passe et un champ ordinaire

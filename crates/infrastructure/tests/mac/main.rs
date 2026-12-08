@@ -11,8 +11,10 @@ mod accueil;
 mod assemblee;
 mod autorisations;
 mod bout_en_bout;
+mod destination;
 mod echap;
 mod ecriture;
+mod ecriture_arretee;
 #[path = "../../../application/tests/regler/fakes.rs"]
 // exception: dead_code — faux des réglages du banc d'essai du cas d'usage, repris tels quels : ces tests n'en emploient qu'une partie — revoir: 2027-03-01
 #[expect(

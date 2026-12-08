@@ -2,7 +2,8 @@
 // standard. Usage : vox-simulateur <Cible.app> [arguments de la cible…]
 // Met d'abord l'application cible au premier plan et refuse d'envoyer quoi que ce soit si elle n'y est pas.
 // La ligne « ouvrir-cible [arguments…] » ouvre une seconde instance de la cible et attend qu'elle passe au premier plan ;
-// « activer-cible <n> » remet au premier plan l'instance n (0 : la première ouverte), par l'accessibilité, et l'attend.
+// « activer-cible <n> » remet au premier plan l'instance n (0 : la première ouverte), par l'accessibilité, et l'attend ;
+// « terminer-cible <n> » termine de force l'instance n et attend sa fin (10 s au plus).
 // Écrit « pret » quand la cible est au premier plan, puis « fait » après chaque ligne « synchro ».
 // Lignes : « presser <code> [indicateurs…] », « relacher <code> [indicateurs…] », « repeter <code> [indicateurs…] »,
 // « attendre <ms> », « synchro », « ouvrir-cible [arguments…] ». Le code peut s'écrire « car:<caractère> » : la touche qui donne ce caractère sans
@@ -288,6 +289,15 @@ while let line = readLine() {
             fail("ligne illisible : \(line)")
         }
         activateTarget(cibles[index])
+    case "terminer-cible":
+        guard words.count == 2, let index = Int(words[1]), cibles.indices.contains(index) else {
+            fail("ligne illisible : \(line)")
+        }
+        let cible = cibles[index]
+        guard cible.forceTerminate() else { fail("cible impossible à terminer") }
+        let deadline = Date().addingTimeInterval(10)
+        while !cible.isTerminated && Date() < deadline { wait(0.05) }
+        guard cible.isTerminated else { fail("la cible ne s'est pas terminée") }
     case "presser", "relacher", "repeter":
         guard words.count >= 2, let code = parseCode(words[1]) else { fail("ligne illisible : \(line)") }
         var flags: UInt64 = 0

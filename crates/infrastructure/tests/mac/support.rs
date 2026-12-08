@@ -8,8 +8,9 @@ use application::ports::{
 use application::watch_shortcut::{WatchEnded, WatchShortcut};
 use domain::keyboard::KeyboardEvent;
 use domain::writing::{TextToWrite, WriteOutcome};
-use infrastructure::keyboard::swift_keyboard::SwiftKeyboard;
+use infrastructure::keyboard::swift_keyboard::{SwiftKeyboard, tag_arguments};
 use infrastructure::keyboard::swift_text_writer::SwiftTextWriter;
+use infrastructure::system_clock::SystemClock;
 use serde::Deserialize;
 use std::fs;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -106,6 +107,9 @@ pub(crate) struct Report {
     pub(crate) raccourcis: Vec<String>,
     /// La marque de la source de chaque frappe reçue, dans l'ordre (0 sans marque).
     pub(crate) marques: Vec<i64>,
+    /// Le contenu de chaque champ ordinaire de la forme « deux-textes », dans l'ordre (vide pour les autres formes).
+    #[serde(default)]
+    pub(crate) champs: Vec<String>,
 }
 
 /// Chemin unique d'un fifo de relevé, dans le dossier temporaire des tests (dans le projet).
@@ -215,6 +219,11 @@ impl Simulator {
     /// Remet au premier plan l'instance `index` de la cible (0 : la première ouverte) et attend qu'elle y soit.
     pub(crate) fn activate_target(&mut self, index: usize) {
         self.play(&[Line(format!("activer-cible {index}"))]);
+    }
+
+    /// Termine de force l'instance `index` de la cible (0 : la première ouverte) et attend sa fin.
+    pub(crate) fn terminate_target(&mut self, index: usize) {
+        self.play(&[Line(format!("terminer-cible {index}"))]);
     }
 
     /// Met `text` seul dans le presse-papiers.
@@ -336,20 +345,23 @@ const TYPING_LIMIT: Duration = Duration::from_secs(30);
 pub(crate) struct Typist {
     keyboard: SwiftKeyboard,
     /// Gardé ouvert : la lecture de `vox-clavier` (réponses des frappes comprises) continue tant qu'on l'écoute.
-    _signals: Receiver<KeyboardSignal>,
+    signals: Receiver<KeyboardSignal>,
     writer: SwiftTextWriter,
 }
 
 impl Typist {
     pub(crate) fn start() -> Self {
-        let mut keyboard = SwiftKeyboard::vox_clavier();
+        Self::launched(SwiftKeyboard::vox_clavier())
+    }
+
+    fn launched(mut keyboard: SwiftKeyboard) -> Self {
         let writer = keyboard.text_writer();
         let signals = keyboard
             .start()
             .expect("vox-clavier prêt (autorisation accessibilité du lanceur de tests)");
         Self {
             keyboard,
-            _signals: signals,
+            signals,
             writer,
         }
     }
@@ -377,6 +389,149 @@ impl Typist {
     /// L'identifiant du programme `vox-clavier` en cours.
     pub(crate) fn process_id(&self) -> u32 {
         self.keyboard.process_id().expect("programme lancé")
+    }
+
+    /// Arrête la dernière écriture confiée, comme à son expiration (ordre `stop`, puis fin forcée sans
+    /// confirmation à 2 s).
+    pub(crate) fn stop_expired(&self) {
+        self.writer.stop_expired();
+    }
+
+    /// Les signaux de l'écoute du clavier de ce `vox-clavier`.
+    pub(crate) const fn signals(&self) -> &Receiver<KeyboardSignal> {
+        &self.signals
+    }
+}
+
+/// Ajoute `line` au relevé `file` de `tmp/mesures/` du projet (mesures sans seuil, copiées dans le plan de test).
+pub(crate) fn record_measure(file: &str, line: &str) {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tmp/mesures");
+    fs::create_dir_all(&dir).expect("dossier des mesures");
+    let mut out = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(dir.join(file))
+        .expect("relevé des mesures");
+    writeln!(out, "{line}").expect("mesure écrite");
+}
+
+/// L'écoute du clavier par le `vox-clavier` construit, avec sa marque puis les arguments de test `extra`.
+pub(crate) fn keyboard_with(extra: &[&str]) -> SwiftKeyboard {
+    let mut args: Vec<std::ffi::OsString> = tag_arguments().into();
+    args.extend(extra.iter().map(Into::into));
+    SwiftKeyboard::with_program(env!("VOX_CLAVIER"), args)
+}
+
+/// `vox-clavier` piloté ligne par ligne, sans le lien de l'application : le test écrit les commandes brutes du contrat
+/// (y compris mal formées) et lit chaque réponse. Ses frappes portent la marque de l'application. Terminé à la fin du
+/// test, même après un échec.
+#[derive(Debug)]
+pub(crate) struct RawTypist {
+    child: Child,
+    input: Option<ChildStdin>,
+    lines: Receiver<serde_json::Value>,
+}
+
+/// Attente maximale d'une réponse de `vox-clavier` piloté.
+pub(crate) const REPLY_LIMIT: Duration = Duration::from_secs(30);
+
+impl RawTypist {
+    pub(crate) fn start() -> Self {
+        let mut child = Command::new(env!("VOX_CLAVIER"))
+            .args(tag_arguments())
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .expect("vox-clavier lancé");
+        let input = child.stdin.take();
+        let output = BufReader::new(child.stdout.take().expect("sortie"));
+        let (sender, lines) = channel();
+        thread::spawn(move || {
+            for line in output.lines() {
+                let Ok(line) = line else { return };
+                let value = serde_json::from_str(&line).expect("ligne JSON de vox-clavier");
+                if sender.send(value).is_err() {
+                    return;
+                }
+            }
+        });
+        let ready = lines
+            .recv_timeout(Duration::from_secs(5))
+            .expect("vox-clavier prêt (autorisation accessibilité du lanceur de tests)");
+        assert_eq!(ready, serde_json::json!({"type": "ready"}));
+        Self {
+            child,
+            input,
+            lines,
+        }
+    }
+
+    /// Écrit une ligne brute sur l'entrée de `vox-clavier`.
+    pub(crate) fn send(&mut self, line: &str) {
+        let input = self.input.as_mut().expect("entrée encore ouverte");
+        writeln!(input, "{line}").expect("écriture");
+        input.flush().expect("envoi");
+    }
+
+    /// Confie l'écriture n° `id` du texte reconnu `recognized`, prêt à être tapé (espace finale comprise).
+    pub(crate) fn send_type(&mut self, id: u64, recognized: &str) {
+        let text = TextToWrite::from_recognized(recognized).expect("texte non vide");
+        let line = serde_json::json!({"type": "type", "id": id, "text": text.as_str()});
+        self.send(&line.to_string());
+    }
+
+    /// Ordre d'arrêt de l'écriture n° `id`.
+    pub(crate) fn send_stop(&mut self, id: u64) {
+        self.send(&serde_json::json!({"type": "stop", "id": id}).to_string());
+    }
+
+    /// La prochaine réponse sur une écriture (`typed` ou `stopped`) dans `limit`, sans les événements du clavier.
+    pub(crate) fn reply_within(&self, limit: Duration) -> Option<serde_json::Value> {
+        let clock = SystemClock::new();
+        let started = clock.now();
+        loop {
+            let left = limit.saturating_sub(clock.now().since(started));
+            let value = self.lines.recv_timeout(left).ok()?;
+            if value["type"] != "key" {
+                return Some(value);
+            }
+        }
+    }
+
+    /// La prochaine réponse sur une écriture.
+    pub(crate) fn reply(&self) -> serde_json::Value {
+        self.reply_within(REPLY_LIMIT)
+            .expect("réponse de vox-clavier")
+    }
+
+    /// Ferme l'entrée, comme la fermeture de l'application, et rend la durée jusqu'à la fin du programme (au plus
+    /// `limit` : au-delà, `None`).
+    pub(crate) fn close_and_wait_exit(&mut self, limit: Duration) -> Option<Duration> {
+        let clock = SystemClock::new();
+        let started = clock.now();
+        drop(self.input.take());
+        while clock.now().since(started) < limit {
+            if self.child.try_wait().expect("état du programme").is_some() {
+                return Some(clock.now().since(started));
+            }
+            // Attente bornée de la fin d'un processus : aucune notification n'existe sans bloquer.
+            let _line_read_while_waiting = self.lines.recv_timeout(Duration::from_millis(10));
+        }
+        None
+    }
+
+    /// Termine le programme de force et attend sa fin.
+    pub(crate) fn kill(&mut self) {
+        self.child.kill().expect("programme terminé de force");
+        self.child.wait().expect("fin");
+    }
+}
+
+impl Drop for RawTypist {
+    fn drop(&mut self) {
+        drop(self.input.take());
+        self.child.kill().ok();
+        self.child.wait().ok();
     }
 }
 

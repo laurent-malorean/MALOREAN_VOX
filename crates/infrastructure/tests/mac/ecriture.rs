@@ -26,7 +26,7 @@ fn written_in(forme: &str, recognized: &str) -> crate::support::Report {
 }
 
 /// Texte de 2 000 caractères avec accents précomposés, guillemets et émoji d'un seul point de code, sans « x ».
-fn long_text() -> String {
+pub(crate) fn long_text() -> String {
     let pattern = "Déjà là, « œuvre » été ça 😀 — à bientôt ! ";
     // Le motif répété finit sur une espace au 2 000e caractère : le dernier est remplacé par « ! ».
     let mut text: String = pattern.chars().cycle().take(1_999).collect();
@@ -377,7 +377,7 @@ fn a_secure_input_held_by_another_program_blocks_the_typing() {
 
 /// La dictée assemblée avec l'écrivain et la saisie sécurisée réels ; le faux moteur fixe `fixed`. Rend aussi
 /// l'identifiant du `vox-clavier` en cours.
-fn real_dictation(fixed: &str) -> (Assembled, u32) {
+pub(crate) fn real_dictation(fixed: &str) -> (Assembled, u32) {
     Assembled::start(
         engine_fixing(fixed),
         |keyboard| Box::new(keyboard.text_writer()),
@@ -385,7 +385,7 @@ fn real_dictation(fixed: &str) -> (Assembled, u32) {
     )
 }
 
-fn notice(notice: Notice) -> Shown {
+pub(crate) fn notice(notice: Notice) -> Shown {
     Shown::Panel(PanelView::Notice(notice))
 }
 

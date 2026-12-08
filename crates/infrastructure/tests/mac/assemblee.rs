@@ -60,6 +60,28 @@ pub(crate) fn engine_fixing(fixed: &str) -> SwiftTranscriber {
     SwiftTranscriber::with_program("/bin/sh", ["-c".to_owned(), script])
 }
 
+/// Faux moteur de dictée qui fixe `first` à sa première écoute, puis `next` à chacune des suivantes (un fichier
+/// témoin propre au test, dans le dossier temporaire des tests, garde la trace de la première).
+pub(crate) fn engine_fixing_in_turn(first: &str, next: &str) -> SwiftTranscriber {
+    static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let marker = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("moteur-premiere-ecoute-{}-{n}", std::process::id()));
+    std::fs::remove_file(&marker).ok();
+    let fixed = |text: &str| {
+        serde_json::json!({"type": "fixed", "text": text})
+            .to_string()
+            .replace('\'', r"'\''")
+    };
+    let script = format!(
+        r#"[ "$0" = listen ] || exit 2; if [ -e '{marker}' ]; then m='{next}'; else : > '{marker}'; m='{first}'; fi; printf '%s\n' '{{"type":"listening"}}' "$m"; read order; printf '%s\n' '{{"type":"ended"}}'"#,
+        marker = marker.display(),
+        next = fixed(next),
+        first = fixed(first),
+    );
+    SwiftTranscriber::with_program("/bin/sh", ["-c".to_owned(), script])
+}
+
 /// Ce que l'affichage a montré.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum Shown {
@@ -188,7 +210,16 @@ impl Assembled {
         writer: impl FnOnce(&SwiftKeyboard) -> Box<dyn TextWriter + Send>,
         secure_input: Box<dyn SecureInputState + Send>,
     ) -> (Self, u32) {
-        let keyboard = SwiftKeyboard::vox_clavier();
+        Self::start_with(SwiftKeyboard::vox_clavier(), engine, writer, secure_input)
+    }
+
+    /// Comme `start`, avec l'écoute du clavier `keyboard` (par exemple `vox-clavier` lancé avec ses coutures de test).
+    pub(crate) fn start_with(
+        keyboard: SwiftKeyboard,
+        engine: SwiftTranscriber,
+        writer: impl FnOnce(&SwiftKeyboard) -> Box<dyn TextWriter + Send>,
+        secure_input: Box<dyn SecureInputState + Send>,
+    ) -> (Self, u32) {
         let (sender, shown) = channel();
         let (requests, inputs) = DictationRequests::channel();
         let (settings, _) = AdjustSettings::load(
