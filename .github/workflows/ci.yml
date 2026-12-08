@@ -1,0 +1,69 @@
+# Barrière de commit de MALOREAN_VOX rejouée sur GitHub : la même que sur le Mac (scripts/ci.sh, sans option).
+# Les tests des niveaux 3 et 4 (#[ignore]) et la mutation ne tournent pas ici : voir doc/tests/strategie.md.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+  GITLEAKS_VERSION: 8.30.1
+  # Somme de contrôle de gitleaks_8.30.1_darwin_arm64.tar.gz (fichier gitleaks_8.30.1_checksums.txt de la version).
+  GITLEAKS_SHA256: b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5
+
+jobs:
+  barriere:
+    name: Barrière de commit
+    # macOS 26 : le SDK du moteur de dictée Swift (SpeechAnalyzer) n'existe pas avant.
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Chaîne Rust (stable, avec mise en forme, lints et mesure de couverture)
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy,llvm-tools-preview
+          rustup default stable
+          rustc --version
+          cargo --version
+
+      - name: Outils cargo (versions épinglées, identiques à celles du Mac de développement)
+        uses: taiki-e/install-action@v2.90.16
+        with:
+          tool: cargo-nextest@0.9.152,cargo-llvm-cov@0.9.1,cargo-deny@0.20.2
+
+      - name: Détecteur de secrets (gitleaks, version et somme de contrôle épinglées)
+        run: |
+          set -euo pipefail
+          archive="gitleaks_${GITLEAKS_VERSION}_darwin_arm64.tar.gz"
+          dest="$RUNNER_TEMP/gitleaks"
+          mkdir -p "$dest"
+          curl -fsSL -o "$dest/$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  $dest/$archive" | shasum -a 256 -c -
+          tar -xzf "$dest/$archive" -C "$dest" gitleaks
+          echo "$dest" >> "$GITHUB_PATH"
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2.9.3
+
+      - name: Versions des outils
+        run: |
+          cargo nextest --version
+          cargo llvm-cov --version
+          cargo deny --version
+          gitleaks version
+          jq --version
+          python3 --version
+          swiftc --version
+          xcrun --show-sdk-version
+
+      - name: Barrière de commit (scripts/ci.sh)
+        run: scripts/ci.sh
