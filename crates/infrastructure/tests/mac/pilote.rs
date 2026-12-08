@@ -25,6 +25,7 @@ pub(crate) const MESSAGE: &str = "vox.message";
 pub(crate) const STATUS_ICON: &str = "vox.icone";
 pub(crate) const MENU_DICTATE: &str = "vox.menu.dicter";
 pub(crate) const MENU_SETTINGS: &str = "vox.menu.reglages";
+pub(crate) const MENU_WELCOME: &str = "vox.menu.accueil";
 pub(crate) const MENU_QUIT: &str = "vox.menu.quitter";
 pub(crate) const SETTINGS: &str = "vox.reglages";
 pub(crate) const SETTINGS_SHORTCUT: &str = "vox.reglages.raccourci";

@@ -77,6 +77,8 @@ pub enum MenuAction {
     Stop,
     /// « Réglages… »
     OpenSettings,
+    /// « Accueil »
+    OpenWelcome,
     /// « Quitter »
     Quit,
 }
@@ -88,6 +90,7 @@ impl MenuAction {
             Self::Start => requests.start(),
             Self::Stop => requests.stop(),
             Self::OpenSettings => requests.open_settings(),
+            Self::OpenWelcome => requests.open_welcome(),
             Self::Quit => requests.quit(),
         }
     }
@@ -109,10 +112,10 @@ pub enum StatusMenuEntry {
     Separator,
 }
 
-/// Le menu de l'icône pour `state`, dans l'ordre : l'élément de la dictée, séparateur, « Réglages… », séparateur,
-/// « Quitter ». Seule description du menu ; seul le premier élément dépend de l'état.
+/// Le menu de l'icône pour `state`, dans l'ordre : l'élément de la dictée, séparateur, « Réglages… », « Accueil »,
+/// séparateur, « Quitter ». Seule description du menu ; seul le premier élément dépend de l'état.
 #[must_use]
-pub const fn status_menu_entries(state: IconState) -> [StatusMenuEntry; 5] {
+pub const fn status_menu_entries(state: IconState) -> [StatusMenuEntry; 6] {
     let look = IconLook::of(state);
     [
         StatusMenuEntry::Item {
@@ -125,6 +128,11 @@ pub const fn status_menu_entries(state: IconState) -> [StatusMenuEntry; 5] {
             id: accessibility_ids::MENU_SETTINGS,
             label: TextKey::MenuSettings,
             action: MenuAction::OpenSettings,
+        },
+        StatusMenuEntry::Item {
+            id: accessibility_ids::MENU_WELCOME,
+            label: TextKey::MenuWelcome,
+            action: MenuAction::OpenWelcome,
         },
         StatusMenuEntry::Separator,
         StatusMenuEntry::Item {

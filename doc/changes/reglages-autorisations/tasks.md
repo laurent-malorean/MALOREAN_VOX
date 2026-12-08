@@ -1,0 +1,221 @@
+# Tâches — reglages-autorisations
+
+Développeur : tâches par critère de `spec-extract.md` (188), dans l'ordre du plan technique (9 étapes). Un critère est coché quand son test existe, a été vu rouge pour la bonne raison, puis vert. Les tests des niveaux 3 et 4 sont écrits et compilés mais marqués `#[ignore = "mac: …"]` : le lanceur de tests n'a pas l'autorisation d'accessibilité ici (non exécutés, jamais réussis en silence).
+
+## Tâches
+- [ ] Ontologie : colonne « Code » reportée (étape 9 du plan)
+- [ ] Spécification : lignes « Test » et « Couverture » régénérées par le contrôle de commit
+- Exigence `menu.proposer`
+  - [ ] menu.proposer.repos : rouge → vert → nettoyage
+  - [ ] menu.proposer.quitter-pendant-la-dictee : rouge → vert → nettoyage
+  - [ ] menu.proposer.ordre : rouge → vert → nettoyage
+  - [ ] menu.proposer.pendant-la-dictee : rouge → vert → nettoyage
+  - [ ] menu.proposer.arreter-pendant-le-demarrage : rouge → vert → nettoyage
+  - [ ] menu.proposer.arreter-perime : rouge → vert → nettoyage
+  - [ ] menu.proposer.demarrer-perime : rouge → vert → nettoyage
+  - [ ] menu.proposer.demarrage-refuse : rouge → vert → nettoyage
+  - [ ] menu.proposer.premier-plan-garde : rouge → vert → nettoyage
+  - [ ] menu.proposer.reglages : rouge → vert → nettoyage
+  - [ ] menu.proposer.reglages-pendant-la-dictee : rouge → vert → nettoyage
+  - [ ] menu.proposer.reglages-sans-autorisation : rouge → vert → nettoyage
+  - [ ] menu.proposer.accueil : rouge → vert → nettoyage
+  - [ ] menu.proposer.accueil-pendant-la-dictee : rouge → vert → nettoyage
+  - [ ] menu.proposer.accueil-double-clic : rouge → vert → nettoyage
+  - [ ] menu.proposer.accueil-deja-ouvert : rouge → vert → nettoyage
+  - [ ] menu.proposer.accueil-avec-les-reglages-ouverts : rouge → vert → nettoyage
+  - [ ] menu.proposer.accueil-au-clavier : rouge → vert → nettoyage
+  - [ ] menu.proposer.accueil-pendant-l-attente-d-un-geste : rouge → vert → nettoyage
+  - [ ] menu.proposer.accueil-sans-autorisation : rouge → vert → nettoyage
+  - [ ] menu.proposer.accueil-nouvelle-version-rouverte : rouge → vert → nettoyage
+  - [ ] menu.proposer.accueil-et-dictee-refusee : rouge → vert → nettoyage
+  - [ ] menu.proposer.accueil-apres-quitter : rouge → vert → nettoyage
+  - [ ] menu.proposer.accueil-perime : rouge → vert → nettoyage
+  - [ ] menu.proposer.quitter-au-repos : rouge → vert → nettoyage
+  - [ ] menu.proposer.quitter-pendant-le-demarrage : rouge → vert → nettoyage
+  - [ ] menu.proposer.quitter-sans-bip-ni-message : rouge → vert → nettoyage
+  - [ ] menu.proposer.quitter-moteur-qui-ne-s-arrete-pas : rouge → vert → nettoyage
+  - [ ] menu.proposer.quitter-sans-programme-orphelin : rouge → vert → nettoyage
+  - [ ] menu.proposer.quitter-pendant-l-ecriture : rouge → vert → nettoyage
+  - [ ] menu.proposer.quitter-pendant-l-ecriture-sans-reponse : rouge → vert → nettoyage
+  - [ ] menu.proposer.quitter-puis-raccourci : rouge → vert → nettoyage
+  - [ ] menu.proposer.quitter-et-fin-du-moteur-simultanes : rouge → vert → nettoyage
+  - [ ] menu.proposer.quitter-sans-autorisation : rouge → vert → nettoyage
+- Exigence `reglages.appliquer`
+  - [ ] reglages.appliquer.relance : rouge → vert → nettoyage
+  - [ ] reglages.appliquer.tout-de-suite : rouge → vert → nettoyage
+  - [ ] reglages.appliquer.valeurs-par-defaut : rouge → vert → nettoyage
+  - [ ] reglages.appliquer.libelles : rouge → vert → nettoyage
+  - [ ] reglages.appliquer.enregistrement-entier : rouge → vert → nettoyage
+  - [ ] reglages.appliquer.premier-enregistrement : rouge → vert → nettoyage
+  - [ ] reglages.appliquer.changements-rapproches : rouge → vert → nettoyage
+  - [ ] reglages.appliquer.fichier-verrouille : rouge → vert → nettoyage
+  - [ ] reglages.appliquer.fichier-verrouille-sous-le-controle-change : rouge → vert → nettoyage
+  - [ ] reglages.appliquer.bips-pendant-la-dictee : rouge → vert → nettoyage
+  - [ ] reglages.appliquer.modification-externe : rouge → vert → nettoyage
+  - [ ] reglages.appliquer.modification-externe-puis-changement : rouge → vert → nettoyage
+  - [ ] reglages.appliquer.champ-inconnu-garde : rouge → vert → nettoyage
+- Exigence `reglages.recevoir-la-dictee`
+  - [ ] reglages.recevoir-la-dictee.champ-de-texte : rouge → vert → nettoyage
+  - [ ] reglages.recevoir-la-dictee.aucun-reglage-change : rouge → vert → nettoyage
+  - [ ] reglages.recevoir-la-dictee.controle-raccourci-en-attente : rouge → vert → nettoyage
+  - [ ] reglages.recevoir-la-dictee.essai-jamais-enregistre : rouge → vert → nettoyage
+  - [ ] reglages.recevoir-la-dictee.raccourcis-d-edition : rouge → vert → nettoyage
+  - [ ] reglages.recevoir-la-dictee.raccourcis-d-edition-champ-vide : rouge → vert → nettoyage
+- Exigence `reglages.montrer-les-autorisations`
+  - [ ] reglages.montrer-les-autorisations.tout-accorde : rouge → vert → nettoyage
+  - [ ] reglages.montrer-les-autorisations.micro-jamais-demande : rouge → vert → nettoyage
+  - [ ] reglages.montrer-les-autorisations.micro-refuse : rouge → vert → nettoyage
+  - [ ] reglages.montrer-les-autorisations.accessibilite-non-accordee : rouge → vert → nettoyage
+  - [ ] reglages.montrer-les-autorisations.les-deux-manquantes : rouge → vert → nettoyage
+  - [ ] reglages.montrer-les-autorisations.etat-sans-la-couleur : rouge → vert → nettoyage
+  - [ ] reglages.montrer-les-autorisations.nouvelle-version : rouge → vert → nettoyage
+  - [ ] reglages.montrer-les-autorisations.sans-nouvelle-version : rouge → vert → nettoyage
+  - [ ] reglages.montrer-les-autorisations.etat-a-la-reouverture : rouge → vert → nettoyage
+  - [ ] reglages.montrer-les-autorisations.suivi-micro : rouge → vert → nettoyage
+  - [ ] reglages.montrer-les-autorisations.suivi-accessibilite : rouge → vert → nettoyage
+  - [ ] reglages.montrer-les-autorisations.accord-vu-par-les-deux-fenetres : rouge → vert → nettoyage
+  - [ ] reglages.montrer-les-autorisations.sans-interrogation-si-tout-accorde : rouge → vert → nettoyage
+  - [ ] reglages.montrer-les-autorisations.retrait-pendant-l-ouverture : rouge → vert → nettoyage
+  - [ ] reglages.montrer-les-autorisations.reponse-tardive : rouge → vert → nettoyage
+  - [ ] reglages.montrer-les-autorisations.ancien-bouton-retire : rouge → vert → nettoyage
+- Exigence `reglages.agir-sur-une-autorisation`
+  - [ ] reglages.agir-sur-une-autorisation.autoriser-le-micro : rouge → vert → nettoyage
+  - [ ] reglages.agir-sur-une-autorisation.micro-refuse : rouge → vert → nettoyage
+  - [ ] reglages.agir-sur-une-autorisation.accessibilite : rouge → vert → nettoyage
+  - [ ] reglages.agir-sur-une-autorisation.aucune-fenetre-empilee : rouge → vert → nettoyage
+  - [ ] reglages.agir-sur-une-autorisation.double-clic : rouge → vert → nettoyage
+  - [ ] reglages.agir-sur-une-autorisation.double-clic-autoriser-le-micro : rouge → vert → nettoyage
+  - [ ] reglages.agir-sur-une-autorisation.second-clic-plus-tard : rouge → vert → nettoyage
+  - [ ] reglages.agir-sur-une-autorisation.demande-micro-sans-reponse : rouge → vert → nettoyage
+  - [ ] reglages.agir-sur-une-autorisation.reponse-micro-accordee : rouge → vert → nettoyage
+  - [ ] reglages.agir-sur-une-autorisation.reponse-micro-refusee : rouge → vert → nettoyage
+  - [ ] reglages.agir-sur-une-autorisation.ouverture-des-reglages-systeme-en-echec : rouge → vert → nettoyage
+  - [ ] reglages.agir-sur-une-autorisation.clic-sur-un-bouton-retire : rouge → vert → nettoyage
+  - [ ] reglages.agir-sur-une-autorisation.pendant-la-dictee : rouge → vert → nettoyage
+  - [ ] reglages.agir-sur-une-autorisation.pendant-l-attente-d-un-geste : rouge → vert → nettoyage
+  - [ ] reglages.agir-sur-une-autorisation.frappe-de-la-dictee : rouge → vert → nettoyage
+  - [ ] reglages.agir-sur-une-autorisation.au-clavier : rouge → vert → nettoyage
+  - [ ] reglages.agir-sur-une-autorisation.reglages-fermes-avant-la-reponse : rouge → vert → nettoyage
+- Exigence `reglages.autorisations-accessibles`
+  - [ ] reglages.autorisations-accessibles.phrases-lues : rouge → vert → nettoyage
+  - [ ] reglages.autorisations-accessibles.phrases-non-accordees : rouge → vert → nettoyage
+  - [ ] reglages.autorisations-accessibles.noms-des-boutons : rouge → vert → nettoyage
+  - [ ] reglages.autorisations-accessibles.ordre-de-lecture-et-de-tabulation : rouge → vert → nettoyage
+  - [ ] reglages.autorisations-accessibles.bouton-masque-hors-de-l-arbre : rouge → vert → nettoyage
+  - [ ] reglages.autorisations-accessibles.sans-bouton-par-defaut : rouge → vert → nettoyage
+  - [ ] reglages.autorisations-accessibles.focus-apres-mise-a-jour : rouge → vert → nettoyage
+  - [ ] reglages.autorisations-accessibles.annonces : rouge → vert → nettoyage
+  - [ ] reglages.autorisations-accessibles.pastilles-masquees : rouge → vert → nettoyage
+- Exigence `reglages.parler-les-autorisations`
+  - [ ] reglages.parler-les-autorisations.textes-dans-les-six-langues : rouge → vert → nettoyage
+  - [ ] reglages.parler-les-autorisations.place : rouge → vert → nettoyage
+  - [ ] reglages.parler-les-autorisations.anciens-textes-retires : rouge → vert → nettoyage
+  - [ ] reglages.parler-les-autorisations.section-en-italien : rouge → vert → nettoyage
+- Exigence `reglages.mettre-en-page`
+  - [ ] reglages.mettre-en-page.taille-de-la-fenetre : rouge → vert → nettoyage
+  - [ ] reglages.mettre-en-page.zones-de-message-au-repos : rouge → vert → nettoyage
+  - [ ] reglages.mettre-en-page.message-sur-une-ligne : rouge → vert → nettoyage
+  - [ ] reglages.mettre-en-page.message-ne-deplace-rien : rouge → vert → nettoyage
+  - [ ] reglages.mettre-en-page.proximite : rouge → vert → nettoyage
+  - [ ] reglages.mettre-en-page.retablir-pres-du-controle : rouge → vert → nettoyage
+  - [ ] reglages.mettre-en-page.grille-inchangee : rouge → vert → nettoyage
+  - [ ] reglages.mettre-en-page.section-autorisations : rouge → vert → nettoyage
+  - [ ] reglages.mettre-en-page.boutons-qui-tiennent : rouge → vert → nettoyage
+  - [ ] reglages.mettre-en-page.changement-d-etat-sans-saut : rouge → vert → nettoyage
+  - [ ] reglages.mettre-en-page.apparences : rouge → vert → nettoyage
+- Exigence `accueil.montrer-au-lancement`
+  - [ ] accueil.montrer-au-lancement.autorisation-manquante : rouge → vert → nettoyage
+  - [ ] accueil.montrer-au-lancement.micro-manquant : rouge → vert → nettoyage
+  - [ ] accueil.montrer-au-lancement.tout-accorde : rouge → vert → nettoyage
+  - [ ] accueil.montrer-au-lancement.les-deux-manquantes : rouge → vert → nettoyage
+  - [ ] accueil.montrer-au-lancement.aucune-demande-au-lancement : rouge → vert → nettoyage
+  - [ ] accueil.montrer-au-lancement.sans-ecoute-du-clavier : rouge → vert → nettoyage
+  - [ ] accueil.montrer-au-lancement.ecoute-du-clavier-si-accordee : rouge → vert → nettoyage
+  - [ ] accueil.montrer-au-lancement.fichier-illisible : rouge → vert → nettoyage
+  - [ ] accueil.montrer-au-lancement.demande-de-dictee-accueil-ouvert : rouge → vert → nettoyage
+- Exigence `accueil.guider`
+  - [ ] accueil.guider.accessibilite : rouge → vert → nettoyage
+  - [ ] accueil.guider.micro : rouge → vert → nettoyage
+  - [ ] accueil.guider.etats : rouge → vert → nettoyage
+  - [ ] accueil.guider.micro-refuse : rouge → vert → nettoyage
+  - [ ] accueil.guider.etats-inverses : rouge → vert → nettoyage
+  - [ ] accueil.guider.bouton-absent-si-accordee : rouge → vert → nettoyage
+  - [ ] accueil.guider.sans-bouton-si-tout-accorde : rouge → vert → nettoyage
+  - [ ] accueil.guider.titre : rouge → vert → nettoyage
+  - [ ] accueil.guider.lu-par-l-accessibilite : rouge → vert → nettoyage
+  - [ ] accueil.guider.micro-refuse-a-la-demande : rouge → vert → nettoyage
+  - [ ] accueil.guider.demande-micro-sans-reponse : rouge → vert → nettoyage
+  - [ ] accueil.guider.double-clic : rouge → vert → nettoyage
+  - [ ] accueil.guider.second-clic-plus-tard : rouge → vert → nettoyage
+  - [ ] accueil.guider.ouverture-des-reglages-systeme-en-echec : rouge → vert → nettoyage
+  - [ ] accueil.guider.sans-bouton-par-defaut : rouge → vert → nettoyage
+  - [ ] accueil.guider.cmd-w-ferme : rouge → vert → nettoyage
+  - [ ] accueil.guider.accessibilite-sans-autre-demande : rouge → vert → nettoyage
+  - [ ] accueil.guider.clic-sur-un-bouton-retire : rouge → vert → nettoyage
+  - [ ] accueil.guider.reponse-micro-accueil-ferme : rouge → vert → nettoyage
+  - [ ] accueil.guider.frappe-de-la-dictee : rouge → vert → nettoyage
+  - [ ] accueil.guider.focus-apres-mise-a-jour : rouge → vert → nettoyage
+  - [ ] accueil.guider.premier-plan-a-l-ouverture : rouge → vert → nettoyage
+- Exigence `accueil.suivre`
+  - [ ] accueil.suivre.accorde-dans-macos : rouge → vert → nettoyage
+  - [ ] accueil.suivre.micro-accorde-dans-macos : rouge → vert → nettoyage
+  - [ ] accueil.suivre.micro-accorde-a-la-demande : rouge → vert → nettoyage
+  - [ ] accueil.suivre.limite-de-deux-secondes : rouge → vert → nettoyage
+  - [ ] accueil.suivre.une-ligne-a-la-fois : rouge → vert → nettoyage
+  - [ ] accueil.suivre.ferme-pendant-le-suivi : rouge → vert → nettoyage
+  - [ ] accueil.suivre.rouvert-a-jour : rouge → vert → nettoyage
+  - [ ] accueil.suivre.ecoute-du-clavier-une-seule-fois : rouge → vert → nettoyage
+  - [ ] accueil.suivre.ecoute-du-clavier-reessayee : rouge → vert → nettoyage
+  - [ ] accueil.suivre.arrete-quand-tout-est-accorde : rouge → vert → nettoyage
+  - [ ] accueil.suivre.sans-interrogation-si-tout-accorde : rouge → vert → nettoyage
+  - [ ] accueil.suivre.mise-a-jour-sans-premier-plan : rouge → vert → nettoyage
+- Exigence `accueil.conclure`
+  - [ ] accueil.conclure.pret : rouge → vert → nettoyage
+  - [ ] accueil.conclure.reste-ouvert : rouge → vert → nettoyage
+  - [ ] accueil.conclure.raccourci-choisi : rouge → vert → nettoyage
+  - [ ] accueil.conclure.combinaison : rouge → vert → nettoyage
+  - [ ] accueil.conclure.touche-seule : rouge → vert → nettoyage
+  - [ ] accueil.conclure.deja-pret : rouge → vert → nettoyage
+  - [ ] accueil.conclure.deja-pret-bout-en-bout : rouge → vert → nettoyage
+  - [ ] accueil.conclure.vide-tant-qu-il-manque : rouge → vert → nettoyage
+  - [ ] accueil.conclure.raccourci-change-accueil-ouvert : rouge → vert → nettoyage
+  - [ ] accueil.conclure.raccourci-le-plus-long : rouge → vert → nettoyage
+  - [ ] accueil.conclure.raccourci-du-fichier-refuse : rouge → vert → nettoyage
+  - [ ] accueil.conclure.raccourci-en-attente : rouge → vert → nettoyage
+  - [ ] accueil.conclure.ferme-par-l-utilisateur : rouge → vert → nettoyage
+  - [ ] accueil.conclure.pret-meme-si-l-ecoute-du-clavier-echoue : rouge → vert → nettoyage
+- Exigence `interface.parler-la-langue-du-mac`
+  - [ ] interface.parler-la-langue-du-mac.italien : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.japonais : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.portugais-du-bresil : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.portugais-du-portugal : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.variante : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.premiere-des-six : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.menu-en-italien : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.anglais-du-mac : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.aucune-langue : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.identifiant-illisible : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.seulement-illisibles : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.portugais-seul : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.ecriture-et-region : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.ancien-format : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.espace-finale : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.menu-dans-les-six-langues : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.menu-en-anglais-a-defaut : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.accueil-dans-les-six-langues : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.conclusion-avec-le-raccourci : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.accueil-en-italien : rouge → vert → nettoyage
+  - [ ] interface.parler-la-langue-du-mac.conclusion-comme-les-reglages : rouge → vert → nettoyage
+- [ ] Suite complète, couverture, mutation au-dessus des seuils
+
+## Preuves du rouge (la barrière refuse un commit rouge : test et code dans le même commit)
+
+### Étape 1 — entrée « Accueil » du menu de l'icône
+Rouge vu avec la méthode `DictationRequests::open_welcome` réduite à un corps vide, `status_menu_entries` à cinq lignes et sans `CancelCapture` posé par `Welcome` (17 échecs sur 726 tests de `application` et `domain`) :
+- `menu.proposer.accueil` : `application::accueil menu::choosing_welcome_in_the_menu_opens_it_through_the_dictation_and_starts_nothing` et `application::dicter menu::welcome_at_rest_asks_once_for_the_welcome_and_starts_nothing` : `assertion left == right failed` (`left: 0`, `right: 1`, aucune ouverture demandée).
+- `menu.proposer.accueil-pendant-la-dictee` : `menu::choosing_welcome_during_a_dictation_leaves_it_in_its_state_in_each_of_the_five_states` : `assertion left == right failed: starting` (0 ouverture au lieu de 1).
+- `menu.proposer.accueil-pendant-l-attente-d-un-geste` : `menu::choosing_welcome_posts_one_end_of_the_wait_in_the_shortcut_queue` (`left: []`, `right: ["CancelCapture"]`) et `menu::choosing_welcome_ends_the_wait_for_a_gesture_and_keeps_right_command` (dernier affichage du contrôle « Raccourci » : `state: Waiting` au lieu de `Showing`).
+- `menu.proposer.accueil-sans-autorisation`, `.accueil-nouvelle-version-rouverte`, `.accueil-perime`, `.accueil-et-dictee-refusee` : mêmes échecs d'ouverture manquante (`left: 1`, `right: 2` ; `assertion ... failed: true` ; `une seule fenêtre, ramenée deux fois`).
+- `menu.proposer.ordre`, `.repos` (niveau 1 de présentation) : `can't compare [StatusMenuEntry; 5] with [StatusMenuEntry; 6]` (le menu n'avait que cinq lignes) ; `interface.parler-la-langue-du-mac.menu-dans-les-six-langues` : échec de compilation, `TextKey::MenuWelcome` absent.
+- `menu.proposer.accueil-apres-quitter` : le domaine ignorait déjà l'accueil après « Quitter » (règle `quit_chosen`) : test vert dès l'écriture, ajouté comme preuve de non-régression au niveau 2 (`dicter/menu.rs`) et au niveau 1 (`domain/tests/dictee/accueil.rs`).
+- Les tests de niveau 3 (`appkit/icone.rs`) échouent avec le menu à cinq lignes (4 échecs : `numberOfItems` 5 au lieu de 6, ligne « Accueil » absente).

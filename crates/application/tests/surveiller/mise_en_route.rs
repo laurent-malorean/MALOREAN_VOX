@@ -9,15 +9,12 @@ use crate::fakes::{FakeClock, FakeKeyboard, FakeToggle, Session};
 use crate::reglages::{Mac, Shown};
 use crate::{cmd_right, watching};
 use application::adjust_settings::AdjustSettings;
-use application::dictation_requests::{DictationInput, DictationRequests};
 use application::ports::{
-    KeyboardEvents, KeyboardSignal, KeyboardUnavailable, ShortcutControlState, ShortcutControlView,
+    KeyboardEvents, KeyboardSignal, KeyboardUnavailable, ShortcutControlView,
 };
 use application::shortcut_requests::{ListeningDone, ShortcutInput, ShortcutRequests};
 use application::watch_shortcut::{ShortcutChoice, WatchEnded, WatchShortcut};
-use domain::dictation::Request;
 use domain::keyboard::{KeyAction, KeyTime};
-use domain::shortcut::DEFAULT_SHORTCUT;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -182,36 +179,6 @@ fn a_failed_start_is_reported_and_the_next_request_starts_the_listening_that_the
     );
     assert_eq!(toggle.count(), 1, "le tapotement de ⌘ droite bascule");
     assert_eq!(keyboard.started_at_ms(), vec![0, 0, 1_000, 2_000, 3_000]);
-}
-
-#[test]
-fn opening_the_welcome_while_waiting_for_a_gesture_ends_the_wait_without_keyboard_listening() {
-    let mut mac = Mac::without_file();
-    let (dictation, dictation_inputs) = DictationRequests::channel();
-    mac.dictation = dictation.feedback();
-    let (settings, _) = mac.launch();
-    let (watch, requests, seen) = choosing_on(&mac, &settings);
-    requests.begin_capture(BEGIN);
-    requests.cancel_capture();
-    requests.start_listening(crate::started());
-
-    watch.run();
-    settings.open_welcome();
-
-    assert_eq!(seen.borrow().first().copied(), Some(2));
-    assert_eq!(
-        control_views(&mac).last().copied(),
-        Some(ShortcutControlView {
-            shortcut: DEFAULT_SHORTCUT,
-            state: ShortcutControlState::Showing,
-            notice: None,
-        })
-    );
-    assert_eq!(settings.effective_shortcut(), DEFAULT_SHORTCUT);
-    assert_eq!(
-        dictation_inputs.try_iter().collect::<Vec<_>>(),
-        vec![DictationInput::Request(Request::OpenWelcome)]
-    );
 }
 
 #[test]

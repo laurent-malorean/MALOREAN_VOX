@@ -115,7 +115,11 @@ impl Welcome {
     pub fn handle(&mut self, input: WelcomeInput) {
         let now = self.ports.clock.now();
         match input {
-            WelcomeInput::Open => self.open(now),
+            WelcomeInput::Open => {
+                // L'attente d'un geste du contrôle « Raccourci » finit à l'ouverture de l'accueil.
+                self.ports.shortcut.cancel_capture();
+                self.open(now);
+            }
             WelcomeInput::Refresh => self.ports.display.show(self.view()),
             WelcomeInput::Press(button) => self.press(button, now),
             WelcomeInput::MicrophoneAnswered(answer) => {

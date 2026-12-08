@@ -153,7 +153,7 @@ fn the_welcome_reopened_one_second_after_a_grant_shows_it_at_once() {
         .set_microphone(PermissionState::Granted);
     rig.at_ms(2_500);
 
-    rig.open_from_settings();
+    rig.open_from_menu();
 
     let opens = rig.bench.display.opens();
     assert_eq!(opens.len(), 2);
@@ -168,7 +168,7 @@ fn opening_reads_the_permissions_of_the_moment_even_between_two_polls() {
     rig.at_ms(1_500);
     rig.bench.permissions.grant_accessibility();
 
-    rig.open_from_settings();
+    rig.open_from_menu();
 
     let opens = rig.bench.display.opens();
     assert_eq!(opens.len(), 2);
@@ -197,7 +197,7 @@ fn the_keyboard_listening_is_started_once_through_sixty_seconds_and_a_reopening(
 
     rig.at_ms(61_000);
     rig.close();
-    rig.open_from_settings();
+    rig.open_from_menu();
 
     assert_eq!(rig.keyboard_starts_ms, vec![1_000]);
 }

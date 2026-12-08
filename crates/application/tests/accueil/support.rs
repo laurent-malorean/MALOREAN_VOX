@@ -230,7 +230,10 @@ impl Rig {
                         self.keyboard_starts_ms.push(self.bench.clock.now_ms());
                         done(self.keyboard_outcomes.pop_front().unwrap_or(Ok(())));
                     }
-                    other => panic!("l'accueil ne pose que des mises en route : {other:?}"),
+                    ShortcutInput::CancelCapture => {}
+                    other => panic!(
+                        "l'accueil ne pose que des mises en route et des fins d'attente : {other:?}"
+                    ),
                 }
             }
             while let Ok(input) = self.dictation_inputs.try_recv() {
@@ -295,9 +298,9 @@ impl Rig {
         self.bench.display.close();
     }
 
-    /// « Ouvrir l'accueil » dans les Réglages.
-    pub(crate) fn open_from_settings(&mut self) {
-        self.settings.open_welcome();
+    /// « Accueil » dans le menu de l'icône.
+    pub(crate) fn open_from_menu(&mut self) {
+        self.dictation_requests.open_welcome();
         self.pump();
     }
 

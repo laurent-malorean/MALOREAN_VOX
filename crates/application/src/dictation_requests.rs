@@ -57,6 +57,11 @@ impl DictationRequests {
         post(&self.sender, DictationInput::Request(Request::OpenSettings));
     }
 
+    /// « Accueil » dans le menu de l'icône.
+    pub fn open_welcome(&self) {
+        post(&self.sender, DictationInput::Request(Request::OpenWelcome));
+    }
+
     /// « Quitter » dans le menu de l'icône.
     pub fn quit(&self) {
         post(&self.sender, DictationInput::Request(Request::Quit));

@@ -11,7 +11,7 @@ use std::sync::{Arc, Weak};
 /// Une entrée du cas d'usage `Welcome`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WelcomeInput {
-    /// Ouvrir l'accueil (demande de dictée refusée, « Ouvrir l'accueil » des Réglages).
+    /// Ouvrir l'accueil (demande de dictée refusée, entrée « Accueil » du menu de l'icône).
     Open,
     /// Le raccourci de dictée en vigueur a changé : remettre à jour la conclusion de l'accueil.
     Refresh,

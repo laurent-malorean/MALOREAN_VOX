@@ -119,7 +119,7 @@ fn the_conclusion_says_tap_a_single_key() {
 fn the_welcome_opened_from_the_settings_with_all_granted_says_all_set_at_once() {
     let mut rig = Bench::new(ALL_GRANTED).launch();
 
-    rig.open_from_settings();
+    rig.open_from_menu();
 
     assert_eq!(
         rig.bench.display.log(),
@@ -148,7 +148,7 @@ fn the_conclusion_is_empty_while_a_permission_is_missing() {
 #[test]
 fn f5_chosen_in_the_settings_updates_the_open_welcome_without_reopening() {
     let mut rig = Bench::new(ALL_GRANTED).launch();
-    rig.open_from_settings();
+    rig.open_from_menu();
     let f5 = Key::Function(FunctionKey::new(5).expect("F5"));
 
     choose_in_settings(&mut rig, Script::new().begin(1_000).key(f5, 2_000));
@@ -164,7 +164,7 @@ fn f5_chosen_in_the_settings_updates_the_open_welcome_without_reopening() {
 fn the_conclusion_says_press_the_longest_shortcut() {
     let mut rig = Bench::on(with_shortcut("Ctrl+Option+Shift+Cmd+F5"), ALL_GRANTED).launch();
 
-    rig.open_from_settings();
+    rig.open_from_menu();
 
     assert_eq!(
         rig.view().conclusion,
@@ -183,7 +183,7 @@ fn the_conclusion_shows_right_command_when_macos_takes_the_shortcut_of_the_file(
     }]));
     let mut rig = Bench::on(mac, ALL_GRANTED).launch();
 
-    rig.open_from_settings();
+    rig.open_from_menu();
 
     assert_eq!(rig.bench.display.opens().len(), 1);
     assert_eq!(rig.view().conclusion, Conclusion::Tap(DEFAULT_SHORTCUT));
@@ -215,7 +215,7 @@ fn waiting_for_a_gesture_does_not_change_the_shortcut_of_the_conclusion() {
 #[test]
 fn a_welcome_closed_after_all_set_stays_closed() {
     let mut rig = Bench::new(ALL_GRANTED).launch();
-    rig.open_from_settings();
+    rig.open_from_menu();
     rig.close();
 
     rig.wait_ms(60_000);

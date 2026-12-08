@@ -248,11 +248,12 @@ fn a_text_is_found_by_its_identifier() {
 
 // @spec interface.parler-la-langue-du-mac.menu-dans-les-six-langues
 #[test]
-fn the_four_menu_texts_exist_in_the_six_languages_and_settings_ends_with_the_ellipsis() {
+fn the_five_menu_texts_exist_in_the_six_languages_and_only_settings_ends_with_the_ellipsis() {
     let menu = [
         TextKey::MenuStart,
         TextKey::MenuStop,
         TextKey::MenuSettings,
+        TextKey::MenuWelcome,
         TextKey::MenuQuit,
     ];
     for language in InterfaceLanguage::ALL {
@@ -278,6 +279,40 @@ fn the_four_menu_texts_exist_in_the_six_languages_and_settings_ends_with_the_ell
             "« {settings} » en {}",
             language.tag()
         );
+        let welcome = texts.get(TextKey::MenuWelcome);
+        assert!(
+            !welcome.contains('…') && !welcome.contains("..."),
+            "« {welcome} » avec des points de suspension en {}",
+            language.tag()
+        );
+        assert_eq!(
+            welcome,
+            texts.get(TextKey::WelcomeWindowTitle),
+            "« Accueil » = titre de la fenêtre de l'accueil en {}",
+            language.tag()
+        );
+        let distinct: std::collections::HashSet<&str> =
+            menu.iter().map(|key| texts.get(*key)).collect();
+        assert_eq!(
+            distinct.len(),
+            menu.len(),
+            "textes distincts en {}",
+            language.tag()
+        );
+    }
+}
+
+#[test]
+fn the_welcome_menu_entry_reads_like_the_welcome_window_title_in_each_language() {
+    for (language, welcome) in [
+        (InterfaceLanguage::German, "Willkommen"),
+        (InterfaceLanguage::English, "Welcome"),
+        (InterfaceLanguage::Spanish, "Bienvenida"),
+        (InterfaceLanguage::French, "Accueil"),
+        (InterfaceLanguage::Italian, "Benvenuto"),
+        (InterfaceLanguage::BrazilianPortuguese, "Boas-vindas"),
+    ] {
+        assert_eq!(texts(language).get(TextKey::MenuWelcome), welcome);
     }
 }
 

@@ -33,7 +33,7 @@ Origine de « Accueil » : changement `reglages-autorisations` (décision de nav
 - Alors le menu, lu par l'accessibilité, contient exactement, dans cet ordre : « Démarrer la dictée », un séparateur, « Réglages… », « Accueil », un séparateur, « Quitter »
 - Et aucun élément n'a d'équivalent clavier
 - Niveau : 4 (bout en bout, menu lu par l'accessibilité)
-- Test : ✅ crates/infrastructure/tests/mac/menu.rs
+- Test : ✅ crates/infrastructure/tests/mac/menu.rs, crates/macos/tests/presentation/menu.rs
 
 ##### menu.proposer.pendant-la-dictee
 - Étant donné une dictée en écoute
@@ -110,7 +110,7 @@ Origine de « Accueil » : changement `reglages-autorisations` (décision de nav
 - Alors l'ouverture de l'accueil est demandée une fois au port d'affichage
 - Et aucune dictée ne démarre, le faux moteur de dictée n'est pas lancé, et aucun réglage ne change
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/menu.rs, crates/application/tests/dicter/menu.rs, crates/domain/tests/dictee/accueil.rs
 
 ##### menu.proposer.accueil-pendant-la-dictee
 - Étant donné une dictée dont le texte fixé est « Bonjour. », un cas par essai : en démarrage, en préparation de la langue, en écoute, en fin de l'écoute, en écriture (faux écrivain lent)
@@ -118,7 +118,7 @@ Origine de « Accueil » : changement `reglages-autorisations` (décision de nav
 - Alors dans chaque cas l'ouverture de l'accueil est demandée une seule fois, la dictée garde son état, le faux moteur de dictée ne reçoit aucun ordre d'arrêt et rien n'est écrit par ce choix
 - Et quand l'utilisateur arrête ensuite la dictée en écoute par le raccourci de dictée, « Bonjour. » est remis une seule fois au faux écrivain
 - Niveau : 2 (cas d'usage, faux moteur, faux écrivain, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/menu.rs, crates/domain/tests/dictee/accueil.rs
 
 ##### menu.proposer.accueil-double-clic
 - Étant donné l'application construite lancée avec les deux autorisations accordées et l'accueil fermé
@@ -153,7 +153,7 @@ Origine de « Accueil » : changement `reglages-autorisations` (décision de nav
 - Quand l'utilisateur choisit « Accueil » dans le menu de l'icône
 - Alors l'accueil s'ouvre et l'attente d'un geste prend fin sans changer le raccourci de dictée (« ⌘ droite », aucun message)
 - Niveau : 2 (cas d'usage de l'Accueil, qui met fin à l'attente à chaque ouverture ; faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/menu.rs
 
 ##### menu.proposer.accueil-sans-autorisation
 - Étant donné l'autorisation micro jamais demandée et l'autorisation accessibilité non accordée, l'accueil fermé par l'utilisateur après le lancement
@@ -161,21 +161,21 @@ Origine de « Accueil » : changement `reglages-autorisations` (décision de nav
 - Alors l'accueil s'ouvre et montre les deux autorisations non accordées avec les boutons « Autoriser le micro » et « Ouvrir les réglages d'accessibilité »
 - Et aucune demande d'accès au micro n'est faite par ce choix, et aucune page des Réglages système n'est demandée
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux service des autorisations, faux ouvreur des Réglages système, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/menu.rs
 
 ##### menu.proposer.accueil-nouvelle-version-rouverte
 - Étant donné un fichier des réglages qui garde « déjà autorisé », l'autorisation accessibilité non accordée, l'accueil ouvert au lancement avec le message « Nouvelle version : désactivez puis réactivez MALOREAN_VOX dans Accessibilité. », puis fermé par l'utilisateur
 - Quand l'utilisateur choisit « Accueil » dans le menu de l'icône
 - Alors l'accueil montre de nouveau ce message, tant que l'autorisation accessibilité n'est pas accordée
 - Niveau : 2 (cas d'usage, faux fichier des réglages, faux état des autorisations, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/menu.rs
 
 ##### menu.proposer.accueil-et-dictee-refusee
 - Étant donné l'autorisation micro non accordée, l'accueil fermé, un cas par ordre d'arrivée
 - Quand l'utilisateur choisit « Accueil » dans le menu de l'icône et tapote le raccourci de dictée à 10 ms d'intervalle (le choix d'abord, puis le tapotement d'abord)
 - Alors aucune dictée ne démarre et une seule fenêtre d'accueil existe : chaque demande ramène la même fenêtre, avec l'état du moment
 - Niveau : 2 (cas d'usage, faux état des autorisations, faux d'interface) et 3 (adaptateur : fenêtre AppKit, deux demandes d'ouverture rapprochées)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/menu.rs
 
 ##### menu.proposer.accueil-apres-quitter
 - Étant donné une dictée en écoute dont le texte fixé est « Bonjour. »
@@ -183,14 +183,14 @@ Origine de « Accueil » : changement `reglages-autorisations` (décision de nav
 - Alors le port d'affichage ne reçoit aucune demande d'ouverture de l'accueil, et la fin de l'application est demandée
 - Et rien n'est remis au faux écrivain
 - Niveau : 2 (cas d'usage, horloge de test)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/dicter/menu.rs, crates/domain/tests/dictee/accueil.rs
 
 ##### menu.proposer.accueil-perime
 - Étant donné le menu de l'icône ouvert, puis l'accueil ouvert par un autre chemin avant le choix (demande de dictée refusée faute d'autorisation)
 - Quand l'utilisateur choisit « Accueil » dans ce menu
 - Alors une seule fenêtre d'accueil existe, ramenée au premier plan
 - Niveau : 2 (cas d'usage, faux d'interface)
-- Test : ❌ aucun
+- Test : ✅ crates/application/tests/accueil/menu.rs
 
 ##### menu.proposer.quitter-au-repos
 - Étant donné l'application construite lancée et aucune dictée en cours

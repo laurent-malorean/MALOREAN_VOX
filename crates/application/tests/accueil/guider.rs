@@ -218,13 +218,13 @@ fn a_microphone_answer_after_closing_does_not_reopen_and_the_reopened_welcome_sh
     rig.bench.requester.answer(PermissionState::Granted);
     rig.pump();
     let before_reopening = rig.bench.display.since_closed();
-    rig.open_from_settings();
+    rig.open_from_menu();
 
     assert!(
         before_reopening
             .iter()
             .all(|shown| !matches!(shown, WelcomeShown::Open(_))),
-        "aucune ouverture avant « Ouvrir l'accueil » : {before_reopening:?}"
+        "aucune ouverture avant « Accueil » du menu : {before_reopening:?}"
     );
     let opens = rig.bench.display.opens();
     assert_eq!(opens.len(), 2);

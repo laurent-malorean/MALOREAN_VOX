@@ -1,9 +1,8 @@
 //! Les réglages en vigueur pendant la dictée : bips lus au moment où chacun est dû, langue et micro lus au démarrage
-//! de chaque dictée, « Ouvrir l'accueil » depuis les Réglages (doc/specs/reglages.md).
+//! de chaque dictée.
 
 use crate::faux_reglages::{FakeSettingsStore, Mac, Shown, beeps_field, language, microphone};
 use crate::support::{BONJOUR, BONJOUR_WRITTEN, Rig};
-use application::dictation_requests::DictationRequests;
 use application::ports::SettingsControl;
 use domain::dictation::{Beep, EngineEvent, Notice, PanelView};
 use domain::settings::{
@@ -313,46 +312,4 @@ fn usb_chosen_in_a_locked_file_serves_the_next_dictation_with_a_message_under_th
     assert_eq!(microphone_of(&rig, 0), Some(usb_id()));
     assert_eq!(save_failures(&mac), vec![SettingsControl::Microphone]);
     assert_eq!(mac.store.content(), SettingsRead::Readable(fields));
-}
-
-#[test]
-fn open_the_welcome_in_the_settings_opens_the_welcome() {
-    let mut rig = Rig::new();
-    rig.settings.opened();
-
-    rig.settings.open_welcome();
-    rig.pump();
-
-    assert_eq!(rig.display.welcomes(), 1);
-}
-
-#[test]
-fn open_the_welcome_during_a_dictation_asks_once_and_the_dictation_keeps_listening() {
-    let mut rig = Rig::new();
-    rig.settings.opened();
-    rig.listening_with(BONJOUR);
-
-    rig.settings.open_welcome();
-    rig.pump();
-
-    assert_eq!(rig.display.welcomes(), 1);
-    assert_eq!(rig.display.panel(), PanelView::Listening);
-    assert!(rig.writer.texts().is_empty(), "rien n'est écrit");
-    assert!(rig.engine.stops_ms(0).is_empty(), "aucun ordre d'arrêt");
-}
-
-#[test]
-fn open_the_welcome_after_the_dictation_queue_is_closed_posts_nothing_and_does_not_fail() {
-    let (requests, inputs) = DictationRequests::channel();
-    let mut mac = Mac::without_file();
-    mac.dictation = requests.feedback();
-    let (settings, _) = mac.launch();
-    drop(requests);
-
-    settings.open_welcome();
-
-    assert!(
-        inputs.try_recv().is_err(),
-        "la file fermée ne reçoit plus aucune demande"
-    );
 }

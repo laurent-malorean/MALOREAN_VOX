@@ -15,6 +15,8 @@ pub const STATUS_ICON: &str = "vox.icone";
 pub const MENU_DICTATE: &str = "vox.menu.dicter";
 /// L'élément « Réglages… » du menu de l'icône.
 pub const MENU_SETTINGS: &str = "vox.menu.reglages";
+/// L'élément « Accueil » du menu de l'icône.
+pub const MENU_WELCOME: &str = "vox.menu.accueil";
 /// L'élément « Quitter » du menu de l'icône.
 pub const MENU_QUIT: &str = "vox.menu.quitter";
 /// La fenêtre « Accueil ».
@@ -65,7 +67,7 @@ pub const SETTINGS_LAUNCH_AT_LOGIN_MESSAGE: &str =
 pub const SETTINGS_OPEN_WELCOME: &str = "vox.reglages.ouvrir-l-accueil";
 
 /// Tous les identifiants, pour vérifier qu'ils sont distincts.
-pub const ALL: [&str; 30] = [
+pub const ALL: [&str; 31] = [
     LISTENING_PANEL,
     LISTENING_INDICATOR,
     MIC_LEVEL,
@@ -73,6 +75,7 @@ pub const ALL: [&str; 30] = [
     STATUS_ICON,
     MENU_DICTATE,
     MENU_SETTINGS,
+    MENU_WELCOME,
     MENU_QUIT,
     WELCOME,
     WELCOME_TITLE,

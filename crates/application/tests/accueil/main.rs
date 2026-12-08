@@ -26,8 +26,8 @@ mod faux_dictee;
 mod faux_reglages;
 mod guider;
 mod lancement;
+mod menu;
 mod nouvelle_version;
-mod rouvrir;
 #[path = "../surveiller/script.rs"]
 // exception: dead_code — clavier écrit d'avance des tests du raccourci, repris tel quel : l'accueil n'en emploie qu'une partie — revoir: 2027-03-01
 #[expect(

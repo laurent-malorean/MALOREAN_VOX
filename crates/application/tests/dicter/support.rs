@@ -127,6 +127,12 @@ impl Rig {
         self.pump();
     }
 
+    /// L'utilisateur choisit « Accueil » dans le menu de l'icône.
+    pub(crate) fn menu_welcome(&mut self) {
+        self.requests.open_welcome();
+        self.pump();
+    }
+
     /// L'utilisateur choisit « Quitter » dans le menu de l'icône.
     pub(crate) fn menu_quit(&mut self) {
         self.requests.quit();

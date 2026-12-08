@@ -1,5 +1,5 @@
-//! Le menu de l'icône (`menu.proposer`) : « Démarrer la dictée » ou « Arrêter la dictée », « Réglages… » et
-//! « Quitter », choisis par la file de la dictée et jugés par le domaine à l'arrivée.
+//! Le menu de l'icône (`menu.proposer`) : « Démarrer la dictée » ou « Arrêter la dictée », « Réglages… »,
+//! « Accueil » et « Quitter », choisis par la file de la dictée et jugés par le domaine à l'arrivée.
 
 use crate::fakes::{
     FakeBeeps, FakeClock, FakeDisplay, FakeEngine, FakePermissions, FakeSecureInput, FakeWriter,
@@ -15,8 +15,8 @@ use std::sync::mpsc::channel;
 use std::thread;
 use std::time::Duration;
 
-// Au niveau 2, seul le premier élément du menu dépend du cas d'usage (par l'aspect de l'icône) : « Réglages… » et
-// « Quitter » sont fixes et prouvés par le menu réel (tests AppKit de l'icône et niveau 4).
+// Au niveau 2, seul le premier élément du menu dépend du cas d'usage (par l'aspect de l'icône) : « Réglages… »,
+// « Accueil » et « Quitter » sont fixes et prouvés par le menu réel (tests AppKit de l'icône et niveau 4).
 const AT_REST: &str = "Démarrer la dictée";
 const WHILE_DICTATING: &str = "Arrêter la dictée";
 
@@ -30,7 +30,7 @@ fn no_notice(display: &FakeDisplay) -> bool {
 
 // @spec menu.proposer.repos
 #[test]
-fn at_rest_the_menu_offers_start_settings_and_quit() {
+fn at_rest_the_menu_offers_start_settings_welcome_and_quit() {
     let mut rig = Rig::new();
     assert_eq!(rig.display.menu_item(), AT_REST);
 
@@ -161,6 +161,35 @@ fn settings_without_permissions_does_not_open_the_welcome() {
 
     assert_eq!(rig.display.settings_opened(), 1);
     assert_eq!(rig.display.welcomes(), 0);
+}
+
+// @spec menu.proposer.accueil
+#[test]
+fn welcome_at_rest_asks_once_for_the_welcome_and_starts_nothing() {
+    let mut rig = Rig::new();
+
+    rig.menu_welcome();
+
+    assert_eq!(rig.display.welcomes(), 1);
+    assert_eq!(rig.display.settings_opened(), 0);
+    assert_eq!(rig.engine.launches(), 0);
+    assert_eq!(rig.dictate.deadline(), None, "aucune dictée en cours");
+}
+
+// @spec menu.proposer.accueil-apres-quitter
+#[test]
+fn welcome_100_ms_after_quit_opens_nothing_and_the_application_ends() {
+    let mut rig = Rig::new();
+    rig.listening_with(BONJOUR);
+    rig.menu_quit();
+    assert_eq!(rig.display.quits(), 1);
+
+    rig.at_ms(100);
+    rig.menu_welcome();
+
+    assert_eq!(rig.display.welcomes(), 0);
+    assert_eq!(rig.display.quits(), 1);
+    assert!(rig.writer.texts().is_empty());
 }
 
 // @spec menu.proposer.quitter-au-repos

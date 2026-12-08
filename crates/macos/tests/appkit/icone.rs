@@ -1,12 +1,12 @@
 //! L'icône de la barre des menus et son menu, réels (AppKit) : aspect et description d'après l'état de l'icône,
-//! menu de cinq lignes (dictée, séparateur, « Réglages… », séparateur, « Quitter »), libellé du premier élément,
+//! menu de six lignes (dictée, séparateur, « Réglages… », « Accueil », séparateur, « Quitter »), libellé du premier élément,
 //! demande envoyée par chaque élément. Textes français.
 
 use crate::support::french;
 use crate::{Case, test};
 use application::dictation_requests::{DictationInput, DictationRequests};
 use domain::dictation::{IconState, Request};
-use macos::accessibility_ids::{MENU_DICTATE, MENU_QUIT, MENU_SETTINGS, STATUS_ICON};
+use macos::accessibility_ids::{MENU_DICTATE, MENU_QUIT, MENU_SETTINGS, MENU_WELCOME, STATUS_ICON};
 use macos::status_item::StatusIcon;
 use objc2::MainThreadMarker;
 use objc2_app_kit::{NSAccessibility, NSControlStateValueOff, NSUserInterfaceItemIdentification};
@@ -26,16 +26,16 @@ pub(crate) fn cases() -> Vec<Case> {
             the_menu_item_sends_the_request_of_its_label,
         ),
         test(
-            "icone::the_menu_is_dictation_separator_settings_separator_quit",
-            the_menu_is_dictation_separator_settings_separator_quit,
+            "icone::the_menu_is_dictation_separator_settings_welcome_separator_quit",
+            the_menu_is_dictation_separator_settings_welcome_separator_quit,
         ),
         test(
             "icone::while_dictating_only_the_first_item_changes",
             while_dictating_only_the_first_item_changes,
         ),
         test(
-            "icone::settings_and_quit_send_their_own_request",
-            settings_and_quit_send_their_own_request,
+            "icone::settings_welcome_and_quit_send_their_own_request",
+            settings_welcome_and_quit_send_their_own_request,
         ),
         test(
             "icone::a_dropped_icon_leaves_the_menu_bar",
@@ -75,7 +75,7 @@ fn at_rest_the_icon_says_malorean_vox_and_the_menu_starts(mtm: MainThreadMarker)
         STATUS_ICON
     );
     assert_eq!(description(&icon, mtm), "MALOREAN_VOX");
-    assert_eq!(icon.menu().numberOfItems(), 5);
+    assert_eq!(icon.menu().numberOfItems(), 6);
     let entry = icon.menu().itemAtIndex(0).expect("élément du menu");
     assert_eq!(entry.title().to_string(), "Démarrer la dictée");
     assert_eq!(
@@ -206,7 +206,7 @@ fn assert_plain_and_enabled(icon: &StatusIcon) {
 }
 
 // Appui de menu.proposer.ordre et menu.proposer.repos (prouvés au niveau 4) : le menu réel, au repos.
-fn the_menu_is_dictation_separator_settings_separator_quit(mtm: MainThreadMarker) {
+fn the_menu_is_dictation_separator_settings_welcome_separator_quit(mtm: MainThreadMarker) {
     let (requests, _inputs) = DictationRequests::channel();
 
     let icon = StatusIcon::new(mtm, french(), requests);
@@ -217,6 +217,7 @@ fn the_menu_is_dictation_separator_settings_separator_quit(mtm: MainThreadMarker
             item("Démarrer la dictée", MENU_DICTATE),
             Line::Separator,
             item("Réglages…", MENU_SETTINGS),
+            item("Accueil", MENU_WELCOME),
             Line::Separator,
             item("Quitter", MENU_QUIT),
         ]
@@ -240,6 +241,7 @@ fn while_dictating_only_the_first_item_changes(mtm: MainThreadMarker) {
             item("Arrêter la dictée", MENU_DICTATE),
             Line::Separator,
             item("Réglages…", MENU_SETTINGS),
+            item("Accueil", MENU_WELCOME),
             Line::Separator,
             item("Quitter", MENU_QUIT),
         ]
@@ -248,20 +250,22 @@ fn while_dictating_only_the_first_item_changes(mtm: MainThreadMarker) {
     assert_plain_and_enabled(&icon);
 }
 
-fn settings_and_quit_send_their_own_request(mtm: MainThreadMarker) {
+fn settings_welcome_and_quit_send_their_own_request(mtm: MainThreadMarker) {
     let (requests, inputs) = DictationRequests::channel();
     let icon = StatusIcon::new(mtm, french(), requests);
 
     icon.menu().performActionForItemAtIndex(2);
-    icon.menu().performActionForItemAtIndex(4);
+    icon.menu().performActionForItemAtIndex(3);
+    icon.menu().performActionForItemAtIndex(5);
     icon.show(IconState::Dictating);
-    icon.menu().performActionForItemAtIndex(4);
+    icon.menu().performActionForItemAtIndex(5);
 
     let received: Vec<DictationInput> = inputs.try_iter().collect();
     assert_eq!(
         received,
         [
             DictationInput::Request(Request::OpenSettings),
+            DictationInput::Request(Request::OpenWelcome),
             DictationInput::Request(Request::Quit),
             DictationInput::Request(Request::Quit),
         ]

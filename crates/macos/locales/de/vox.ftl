@@ -14,6 +14,7 @@ icone-dictee-en-cours = MALOREAN_VOX – Diktat läuft
 menu-demarrer-la-dictee = Diktat starten
 menu-arreter-la-dictee = Diktat beenden
 menu-reglages = Einstellungen…
+menu-accueil = Willkommen
 menu-quitter = Beenden
 accueil-titre-fenetre = Willkommen
 accueil-titre = Willkommen bei MALOREAN_VOX

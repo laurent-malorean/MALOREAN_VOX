@@ -54,6 +54,8 @@ pub enum TextKey {
     MenuStop,
     /// « Réglages… »
     MenuSettings,
+    /// « Accueil » (même texte que le titre de la fenêtre de l'accueil).
+    MenuWelcome,
     /// « Quitter »
     MenuQuit,
     /// Titre et nom de la fenêtre « Accueil ».
@@ -142,7 +144,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Tous les textes.
-    pub const ALL: [Self; 57] = [
+    pub const ALL: [Self; 58] = [
         Self::ListeningPanel,
         Self::ListeningIndicator,
         Self::MicLevel,
@@ -158,6 +160,7 @@ impl TextKey {
         Self::MenuStart,
         Self::MenuStop,
         Self::MenuSettings,
+        Self::MenuWelcome,
         Self::MenuQuit,
         Self::WelcomeWindowTitle,
         Self::WelcomeTitle,
@@ -221,6 +224,7 @@ impl TextKey {
             Self::MenuStart => "menu-demarrer-la-dictee",
             Self::MenuStop => "menu-arreter-la-dictee",
             Self::MenuSettings => "menu-reglages",
+            Self::MenuWelcome => "menu-accueil",
             Self::MenuQuit => "menu-quitter",
             Self::WelcomeWindowTitle => "accueil-titre-fenetre",
             Self::WelcomeTitle => "accueil-titre",

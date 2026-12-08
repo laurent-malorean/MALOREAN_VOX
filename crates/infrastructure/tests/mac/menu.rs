@@ -12,8 +12,8 @@ use crate::bout_en_bout::{GREETING, app_on_file, start_listening, wait_spoken, w
 use crate::moteur::voice_file_saying;
 use crate::pilote::{
     App, LISTENING_INDICATOR, LISTENING_PANEL, LISTENING_TIMEOUT_MS, MENU_DICTATE, MENU_QUIT,
-    MENU_SETTINGS, MenuEntry, SCREEN_TIMEOUT_MS, STATUS_ICON, Seams, frontmost, pilot,
-    processes_named, running, within,
+    MENU_SETTINGS, MENU_WELCOME, MenuEntry, SCREEN_TIMEOUT_MS, STATUS_ICON, Seams, frontmost,
+    pilot, processes_named, running, within,
 };
 use crate::support::Simulator;
 use application::ports::Clock;
@@ -31,6 +31,7 @@ fn menu_at_rest() -> Vec<MenuEntry> {
         MenuEntry::item("Démarrer la dictée", MENU_DICTATE),
         MenuEntry::separator(),
         MenuEntry::item("Réglages…", MENU_SETTINGS),
+        MenuEntry::item("Accueil", MENU_WELCOME),
         MenuEntry::separator(),
         MenuEntry::item("Quitter", MENU_QUIT),
     ]
@@ -78,14 +79,14 @@ fn listening_with_greeting(name: &str) -> (App, Simulator, Vec<u32>, Vec<u32>) {
 // @spec menu.proposer.repos
 #[test]
 #[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
-fn at_rest_the_icon_menu_shows_start_settings_and_quit() {
+fn at_rest_the_icon_menu_shows_start_settings_welcome_and_quit() {
     let app = App::launch(Seams::default());
 
     let entries = app.menu_entries();
 
     assert_eq!(
         titles(&entries),
-        ["Démarrer la dictée", "Réglages…", "Quitter"],
+        ["Démarrer la dictée", "Réglages…", "Accueil", "Quitter"],
         "{entries:?}"
     );
 }
@@ -93,7 +94,7 @@ fn at_rest_the_icon_menu_shows_start_settings_and_quit() {
 // @spec menu.proposer.ordre
 #[test]
 #[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
-fn the_icon_menu_is_exactly_start_separator_settings_separator_quit_without_shortcut() {
+fn the_icon_menu_is_exactly_start_separator_settings_welcome_separator_quit_without_shortcut() {
     let app = App::launch(Seams::default());
 
     let entries = app.menu_entries();
