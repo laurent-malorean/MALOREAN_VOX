@@ -106,6 +106,27 @@ pub enum Conclusion {
     Press(DictationShortcut),
 }
 
+/// Ce que montre la section « Autorisations » des Réglages : les deux lignes et le message de nouvelle version (sous
+/// la ligne de l'accessibilité). Les mêmes lignes que l'accueil : `welcome_view` reprend ce que calcule
+/// `permissions_section`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PermissionsSection {
+    /// Ligne du micro.
+    pub microphone: PermissionRow,
+    /// Ligne de l'accessibilité.
+    pub accessibility: PermissionRow,
+    /// Message de nouvelle version.
+    pub new_version: NewVersionNotice,
+}
+
+impl PermissionsSection {
+    /// Vrai si l'une des lignes montre `button`.
+    #[must_use]
+    pub fn shows(&self, button: WelcomeButton) -> bool {
+        self.microphone.button == Some(button) || self.accessibility.button == Some(button)
+    }
+}
+
 /// Ce que montre l'accueil. Aucun bouton par défaut ni focus : la vue n'en désigne jamais.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct WelcomeView {
@@ -123,17 +144,27 @@ impl WelcomeView {
     /// Vrai si l'une des lignes montre `button`.
     #[must_use]
     pub fn shows(&self, button: WelcomeButton) -> bool {
-        self.microphone.button == Some(button) || self.accessibility.button == Some(button)
+        self.section().shows(button)
+    }
+
+    /// La section « Autorisations » des Réglages : les lignes et le message de cette vue.
+    #[must_use]
+    pub const fn section(&self) -> PermissionsSection {
+        PermissionsSection {
+            microphone: self.microphone,
+            accessibility: self.accessibility,
+            new_version: self.new_version,
+        }
     }
 }
 
-/// Ce que montre l'accueil pour `permissions`, `history` et le raccourci de dictée en vigueur `shortcut`.
+/// Ce que montre la section « Autorisations » pour `permissions` et `history` : seule implémentation du calcul des
+/// lignes, de leurs boutons et du message de nouvelle version.
 #[must_use]
-pub fn welcome_view(
+pub fn permissions_section(
     permissions: &Permissions,
     history: AccessibilityHistory,
-    shortcut: &DictationShortcut,
-) -> WelcomeView {
+) -> PermissionsSection {
     let microphone = match permissions.microphone {
         PermissionState::Granted => PermissionRow::GRANTED,
         PermissionState::NeverAsked => PermissionRow::not_granted(WelcomeButton::AskMicrophone),
@@ -152,6 +183,21 @@ pub fn welcome_view(
     } else {
         NewVersionNotice::Hidden
     };
+    PermissionsSection {
+        microphone,
+        accessibility,
+        new_version,
+    }
+}
+
+/// Ce que montre l'accueil pour `permissions`, `history` et le raccourci de dictée en vigueur `shortcut`.
+#[must_use]
+pub fn welcome_view(
+    permissions: &Permissions,
+    history: AccessibilityHistory,
+    shortcut: &DictationShortcut,
+) -> WelcomeView {
+    let section = permissions_section(permissions, history);
     let conclusion = if !may_dictate(permissions) {
         Conclusion::Empty
     } else if matches!(shortcut, DictationShortcut::Tap(_)) {
@@ -160,9 +206,9 @@ pub fn welcome_view(
         Conclusion::Press(*shortcut)
     };
     WelcomeView {
-        microphone,
-        accessibility,
-        new_version,
+        microphone: section.microphone,
+        accessibility: section.accessibility,
+        new_version: section.new_version,
         conclusion,
     }
 }

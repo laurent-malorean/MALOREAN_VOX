@@ -483,7 +483,7 @@ Le système doit montrer, dans la section « Autorisations » des Réglages, l'�
 - Alors la forme de la pastille (coche ou point d'exclamation) et le texte de l'état (« Accordée » ou « Non accordée ») diffèrent d'un état à l'autre, indépendamment de la couleur
 - Et la présence d'un bouton distingue aussi l'état non accordé de l'état accordé
 - Niveau : 1 (domaine : vue de la section) et 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/section.rs
 
 ##### reglages.montrer-les-autorisations.nouvelle-version
 - Étant donné un fichier des réglages qui garde « déjà autorisé » et l'autorisation accessibilité non accordée

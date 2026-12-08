@@ -11,7 +11,7 @@ Cette fiche est séparée de `accueil-et-reglages.md` (qui dépasse la quinzaine
 Réglages, Autorisation, Accueil, Suivi des autorisations, Nouvelle version, Message, Menu de l'icône, Langue de l'interface, Raccourci de dictée, Dictée.
 
 ## Couverture
-57 critères, 1 testés, 56 sans test.
+57 critères, 2 testés, 55 sans test.
 
 Sauf mention contraire, les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. Les Réglages se lisent au niveau 4 par l'accessibilité (autorisations accordées, héritées du lanceur de tests : seul l'état « tout accordé » s'y observe), au niveau 3 par la fenêtre AppKit réelle avec une vue donnée par le test (tous les états, mesures de cadres), au niveau 2 par un faux d'interface. Les mesures en points (pt) sont celles du design validé (`doc/design/evaluation-reglages-autorisations.md`, calculées d'après le code) : elles se vérifient à 1 pt près sur le dessin réel au niveau 3, et le développeur les corrige dans ce document, avec l'accord du designer, si la mesure réelle les contredit. « Pseudo-traduction +30 % » : chaque texte de la langue testée allongé de 30 %, arrondi à l'entier supérieur.
 
@@ -68,7 +68,7 @@ Le système doit montrer, dans la section « Autorisations » des Réglages, l'�
 - Alors la forme de la pastille (coche ou point d'exclamation) et le texte de l'état (« Accordée » ou « Non accordée ») diffèrent d'un état à l'autre, indépendamment de la couleur
 - Et la présence d'un bouton distingue aussi l'état non accordé de l'état accordé
 - Niveau : 1 (domaine : vue de la section) et 2 (cas d'usage)
-- Test : ❌ aucun
+- Test : ✅ crates/domain/tests/accueil/section.rs
 
 ##### reglages.montrer-les-autorisations.nouvelle-version
 - Étant donné un fichier des réglages qui garde « déjà autorisé » et l'autorisation accessibilité non accordée

@@ -223,3 +223,6 @@ Rouge vu avec la méthode `DictationRequests::open_welcome` réduite à un corps
 ### Étape 2 — retrait du chemin « Ouvrir l'accueil » du cœur (et du bouton des Réglages, qui l'appelait)
 `AdjustSettings::open_welcome`, `SettingsPorts::dictation`, le bouton, son aide, `SETTINGS_OPEN_WELCOME` et les deux textes sont retirés ensemble : la fenêtre des Réglages appelait la méthode, les deux ne peuvent pas être retirés séparément sans casser la compilation (écart au découpage du plan, qui plaçait le bouton à l'étape 7 ; la mise en page reste à l'étape 7).
 - `reglages.parler-les-autorisations.anciens-textes-retires` : rouge vu avec les catalogues d'avant : `textes::the_catalogues_no_longer_hold_the_settings_open_welcome_button_nor_its_help` échoue, `reglages-ouvrir-l-accueil subsiste dans le catalogue de` ; vert après retrait des deux textes.
+
+### Étape 3 — domaine : la section
+- `reglages.montrer-les-autorisations.etat-sans-la-couleur` (partie domaine) : rouge vu en retirant le code de `domain::welcome` : `error[E0432]: unresolved imports domain::welcome::PermissionsSection, domain::welcome::permissions_section` et `error[E0599]: no method named section found for struct WelcomeView` (symboles absents) ; vert avec `permissions_section`, `PermissionsSection::shows`, `WelcomeView::section` ; `welcome_view` appelle `permissions_section` (une seule implémentation).

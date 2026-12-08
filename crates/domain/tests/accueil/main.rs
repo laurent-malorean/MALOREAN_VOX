@@ -6,5 +6,6 @@
 mod clics;
 mod common;
 mod proprietes;
+mod section;
 mod suivi;
 mod vue;
