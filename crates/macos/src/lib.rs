@@ -6,6 +6,7 @@
 //! prouvées sans fenêtre ; le reste ne fait qu'appliquer leurs résultats à AppKit.
 
 pub mod accessibility_ids;
+pub mod activation;
 pub mod application;
 pub mod beep_player;
 pub mod display;

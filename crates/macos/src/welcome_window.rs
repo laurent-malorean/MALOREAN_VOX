@@ -199,15 +199,7 @@ impl WelcomeWindow {
     pub fn open(&self, view: WelcomeView) {
         self.apply(&view);
         self.ivars().view.set(Some(view));
-        // L'activation coopérative (`activate`) ne passe pas devant l'application active quand l'accueil s'ouvre sur
-        // une demande de dictée refusée, faite depuis une autre application : seule la demande d'Apple qui ignore
-        // les autres applications le fait encore.
-        // exception: deprecated — activateIgnoringOtherApps, seule activation qui passe devant l'application active (activate échoue, vu au niveau 3) — revoir: 2027-03-01
-        #[expect(
-            deprecated,
-            reason = "seule activation qui passe devant l'application active"
-        )]
-        NSApplication::sharedApplication(self.mtm()).activateIgnoringOtherApps(true);
+        crate::activation::bring_to_front(self.mtm());
         self.makeKeyAndOrderFront(None);
         // Montrée pour la première fois, la fenêtre se choisit un premier répondant et calcule sa boucle de
         // tabulation : l'un et l'autre sont remis ensuite.

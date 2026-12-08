@@ -359,7 +359,7 @@ impl SettingsWindow {
         let ivars = self.ivars();
         self.reset();
         self.show_settings(&ivars.inputs.settings.settings_view());
-        NSApplication::sharedApplication(self.mtm()).activate();
+        crate::activation::bring_to_front(self.mtm());
         self.makeKeyAndOrderFront(None);
         self.link_key_views();
         self.makeFirstResponder(None);
@@ -669,6 +669,14 @@ impl SettingsWindow {
         // La chaîne des répondeurs de cette fenêtre, depuis son premier répondeur (éditeur du champ d'essai s'il a le
         // focus, sinon la fenêtre elle-même pour `performClose:`) : l'action ne vise jamais une autre fenêtre.
         let responder = self.firstResponder()?;
+        // Couper ou copier sans rien de sélectionné ne fait rien (comme l'élément de menu grisé de toute application) :
+        // envoyé tel quel, l'éditeur de champ viderait le presse-papiers (vu au niveau 4).
+        let nothing_selected = responder
+            .downcast_ref::<NSTextView>()
+            .is_some_and(|editor| editor.selectedRange().length == 0);
+        if nothing_selected && matches!(action, StandardKeyAction::Cut | StandardKeyAction::Copy) {
+            return Some(true);
+        }
         let sent = unsafe { responder.tryToPerform_with(selector(action), Some(self)) };
         sent.then_some(true)
     }
