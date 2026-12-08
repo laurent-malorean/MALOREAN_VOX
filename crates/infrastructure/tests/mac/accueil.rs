@@ -17,8 +17,8 @@ use crate::pilote::{
     pilot, within,
 };
 use crate::reglages::{
-    KNOWN_FILE, NOTHING_COMES, app, command, keys_to, open_settings, setting_values, settings_file,
-    text_of, windows,
+    NOTHING_COMES, app, command, keys_to, known_settings, open_settings, setting_values,
+    settings_content, text_of, windows,
 };
 use crate::support::Simulator;
 use std::time::Duration;
@@ -195,8 +195,8 @@ fn command_w_closes_the_welcome_and_keeps_the_settings_open_unchanged() {
     );
     assert_eq!(setting_values(&app), before, "aucun réglage ne change");
     assert_eq!(
-        settings_file(app.settings_dir()).as_deref(),
-        Some(KNOWN_FILE),
+        settings_content(app.settings_dir()),
+        known_settings(),
         "fichier des réglages inchangé"
     );
     simulator.finish();
@@ -281,8 +281,8 @@ fn choosing_welcome_with_the_settings_open_opens_the_welcome_and_changes_no_sett
     );
     assert_eq!(setting_values(&app), before, "aucun réglage ne change");
     assert_eq!(
-        settings_file(app.settings_dir()).as_deref(),
-        Some(KNOWN_FILE),
+        settings_content(app.settings_dir()),
+        known_settings(),
         "fichier des réglages inchangé"
     );
 }

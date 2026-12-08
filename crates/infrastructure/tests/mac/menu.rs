@@ -63,7 +63,7 @@ fn words(text: &str) -> Vec<String> {
 }
 
 /// Une dictée en écoute dans l'application cible de forme « texte », après la parole du fichier audio (texte fixé
-/// « Bonjour. ») ; rend l'application, le simulateur et les programmes lancés par l'application à ce moment.
+/// « Bonjour ») ; rend l'application, le simulateur et les programmes lancés par l'application à ce moment.
 fn listening_with_greeting(name: &str) -> (App, Simulator, Vec<u32>, Vec<u32>) {
     let app = app_on_file(voice_file_saying(name, GREETING));
     let mut simulator = Simulator::with_target("texte");

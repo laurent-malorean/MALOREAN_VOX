@@ -27,8 +27,12 @@ use std::time::Duration;
 const TARGET_FIELD: &str = "AXTextArea";
 /// Niveau de fenêtre flottant du serveur de fenêtres (`kCGFloatingWindowLevel`).
 const FLOATING_LEVEL: i64 = 3;
-/// Ce que dit le fichier audio des tests qui écrivent : le texte fixé des critères.
-pub(crate) const GREETING: &str = "Bonjour.";
+/// Ce que dit le fichier audio des tests qui écrivent, et ce que le vrai moteur en reconnaît : « Bonjour », sans point
+/// (mesuré avec `vox-moteur` sur `say` : un énoncé d'un mot, dit avec ou sans point, n'est jamais reconnu avec un
+/// point ; le texte fixé « Bonjour. » des critères est celui du faux moteur des niveaux 1 et 2).
+pub(crate) const GREETING: &str = "Bonjour";
+/// Ce que l'écriture met dans le champ pour `GREETING` : le texte reconnu, puis l'espace finale.
+pub(crate) const GREETING_WRITTEN: &str = "Bonjour ";
 /// Attente maximale de la parole du fichier audio entendue en entier.
 const SPOKEN_TIMEOUT: Duration = Duration::from_secs(30);
 /// Attente maximale de la fin de l'écriture (délai de l'écriture du cas d'usage).
@@ -419,8 +423,8 @@ fn a_second_tap_writes_the_fixed_text_and_hides_the_listening_panel() {
     wait_written(&app);
     assert_eq!(
         simulator.report().texte,
-        "Bonjour. ",
-        "« Bonjour. » est écrit"
+        GREETING_WRITTEN,
+        "« Bonjour » est écrit"
     );
     simulator.finish();
 }
@@ -476,7 +480,7 @@ fn the_text_is_written_in_the_target_in_front_at_the_stop_and_never_in_the_first
     let in_first = simulator.report();
     simulator.finish();
     assert_eq!(
-        in_second.texte, "Bonjour. ",
+        in_second.texte, GREETING_WRITTEN,
         "écrit dans l'application cible B"
     );
     assert_eq!(in_first.recues, "", "l'application cible A ne reçoit rien");
@@ -520,7 +524,7 @@ fn a_dictation_written_end_to_end_keeps_no_file_and_its_engine_opens_no_connecti
     let after: Vec<_> = watched.iter().map(|(_, dir)| snapshot(dir)).collect();
     simulator.finish();
 
-    assert_eq!(report.texte, "Bonjour. ", "le texte est écrit");
+    assert_eq!(report.texte, GREETING_WRITTEN, "le texte est écrit");
     for (moment, (connections, _)) in [
         ("pendant l'écoute", during_listening),
         ("juste avant l'arrêt", before_stop),
