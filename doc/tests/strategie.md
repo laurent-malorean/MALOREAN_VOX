@@ -27,6 +27,7 @@ Le cœur de VOX est fait d'interactions avec macOS (micro, raccourci global, fra
 - Les niveaux 1 et 2 portent la grande majorité des critères et tournent à chaque commit.
 - Les niveaux 3 et 4 exigent les autorisations micro et accessibilité : ils tournent sur le Mac de développement, pas sur les serveurs de GitHub (macOS n'y laisse pas accorder l'accessibilité).
 - Couverture visée : celle de la boîte à outils (code métier ≥ 90 % des lignes et des branches, mutants détectés ≥ 80 %).
+- Calcul de la mutation (`scripts/mutation-verdict.sh`, prouvé par `scripts/tests/test-mutation.sh`) : détectés / (détectés + survivants + délais dépassés) ≥ 80 % ; un délai dépassé n'est pas une détection, les non viables ne comptent pas. Le verdict refuse aussi une passe de référence en échec, une issue inconnue, une liste de mutants sans aucun résultat testable et toute erreur de l'outil (code de sortie autre que 0, 2 ou 3).
 
 ## Coutures prouvées (essai du 07/12/2026)
 

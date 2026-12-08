@@ -7,14 +7,17 @@
 #   scripts/ci.sh --fonction  FIN DE FONCTION : la barrière, puis l'application d'essai (scripts/construire-app.sh
 #                             --essais) et les tests des niveaux 3 et 4 (marqués `#[ignore = "mac: …"]`), qui exigent
 #                             les autorisations du Mac de développement.
-#   scripts/ci.sh --livraison LIVRAISON : la fin de fonction, puis la mutation du code métier (≥ 80 % détectés).
+#   scripts/ci.sh --livraison LIVRAISON : la fin de fonction, puis la mutation du code métier (≥ 80 % détectés ; délai dépassé non compté).
 # Rien ne se rejoue sur du code inchangé : l'empreinte du dernier code validé est gardée par mode.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # Les contrôles communs relancent la CI (commit_commands de toolbox-checks.json) : la CI déjà en cours ne se relance pas.
 [ -z "${VOX_CI_EN_COURS:-}" ] || exit 0
 export VOX_CI_EN_COURS=1
-readonly BUSINESS_MIN=90 REST_MIN=80 MUTATION_MIN=80
+readonly BUSINESS_MIN=90 REST_MIN=80
+# Verdict de la mutation (seuil MUTATION_MIN, mutation_verdict) : prouvé par scripts/tests/test-mutation.sh.
+# shellcheck source=scripts/mutation-verdict.sh
+source scripts/mutation-verdict.sh
 readonly BUSINESS_CRATES='crates/(domain|application)/'
 readonly PRIVATE_PATHS=(_SECRET CLAUDE.local.md)
 # motif : assemblage des adaptateurs et de l'interface, sans règle ; prouvé par les parcours de bout en bout (niveau 4).
@@ -133,16 +136,7 @@ mutation() {
   # --test-tool nextest : l'outil par défaut échoue déjà sur le code non modifié (tests de documentation de macos).
   TMPDIR="$copy" cargo mutants --package domain --package application --output "$out" --no-shuffle \
     --cap-lints true --test-tool nextest || status=$?
-  local caught missed
-  if [ ! -f "$out/mutants.out/outcomes.json" ]; then
-    [ "$(jq length "$out/mutants.out/mutants.json")" -eq 0 ] || fail "mutation sans résultat (code $status)"
-    printf '  aucun mutant\n'; return
-  fi
-  caught=$(jq '[.outcomes[] | select(.summary == "CaughtMutant" or .summary == "Timeout")] | length' "$out/mutants.out/outcomes.json")
-  missed=$(jq '[.outcomes[] | select(.summary == "MissedMutant")] | length' "$out/mutants.out/outcomes.json")
-  if [ $((caught + missed)) -eq 0 ]; then printf '  aucun mutant\n'; return; fi
-  printf '  mutants détectés : %d/%d (seuil %d %%)\n' "$caught" $((caught + missed)) "$MUTATION_MIN"
-  [ $((100 * caught)) -ge $((MUTATION_MIN * (caught + missed))) ] || fail "mutation sous le seuil (code $status)"
+  mutation_verdict "$out/mutants.out" "$status" || fail "mutation refusée (code $status)"
 }
 
 if ! changed_files | grep -qvE '^doc/|\.md$' && [ "$mode" = barriere ] && [ -n "$(changed_files)" ]; then
