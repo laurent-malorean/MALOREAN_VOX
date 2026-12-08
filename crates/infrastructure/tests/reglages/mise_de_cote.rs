@@ -10,15 +10,28 @@ use application::ports::{SettingsControl, SettingsStore};
 use domain::settings::{Beeps, SETTINGS_SET_ASIDE_ATTEMPTS, SetAsideName, SettingsFileFate};
 use infrastructure::settings_file::{JsonSettingsFile, SETTINGS_FILE_NAME};
 use std::fs;
+use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
 const FIRST_NAME: &str = "reglages.illisible-20261207-140305";
 
-/// Les fichiers de `dir` dont le contenu est `content`.
+/// Les fichiers de `dir` dont le contenu est `content`, un seul par fichier réel : deux noms du même fichier (lien
+/// dur d'une mise de côté arrêtée à mi-chemin) ne sont pas deux copies.
 fn files_holding(dir: &Path, content: &[u8]) -> Vec<String> {
+    let mut seen_files = Vec::new();
     crate::support::names_in(dir)
         .into_iter()
-        .filter(|name| fs::read(dir.join(name)).is_ok_and(|bytes| bytes == content))
+        .filter(|name| {
+            let holds = fs::read(dir.join(name)).is_ok_and(|bytes| bytes == content);
+            let file =
+                fs::metadata(dir.join(name)).map(|metadata| (metadata.dev(), metadata.ino()));
+            holds
+                && file.is_ok_and(|file| {
+                    let new = !seen_files.contains(&file);
+                    seen_files.push(file);
+                    new
+                })
+        })
         .collect()
 }
 

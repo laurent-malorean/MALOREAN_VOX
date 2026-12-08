@@ -362,4 +362,16 @@ impl FileSteps for StopAfter {
     fn rename(&mut self, from: &Path, to: &Path) -> io::Result<()> {
         self.step(|| {}, || SystemFileSteps.rename(from, to))
     }
+
+    fn link(&mut self, from: &Path, to: &Path) -> io::Result<()> {
+        self.step(|| {}, || SystemFileSteps.link(from, to))
+    }
+
+    fn remove_file(&mut self, path: &Path) -> io::Result<()> {
+        self.step(|| {}, || SystemFileSteps.remove_file(path))
+    }
+
+    fn sync_dir(&mut self, dir: &Path) -> io::Result<()> {
+        self.step(|| {}, || SystemFileSteps.sync_dir(dir))
+    }
 }

@@ -66,6 +66,9 @@ fn a_crash_at_any_step_of_a_save_leaves_a_whole_readable_file() {
             mac.launch_with(JsonSettingsFile::in_dir(&dir).with_steps(StopAfter::new(limit)));
         crashed.set_beeps(Beeps::On);
         drop(crashed);
+        // Le fichier temporaire laissé par l'arrêt est retiré au lancement, une fois vieux (un récent est peut-être
+        // en cours d'écriture par une autre instance).
+        crate::fichier_temporaire::make_stale_temporaries(&dir);
 
         let (relaunched, report) = mac.launch();
 
@@ -73,7 +76,6 @@ fn a_crash_at_any_step_of_a_save_leaves_a_whole_readable_file() {
         assert!(set_aside_names(&dir).is_empty(), "arrêt après {limit}");
         seen.push(relaunched.beeps());
 
-        // Un fichier temporaire laissé par l'arrêt est remplacé par l'enregistrement suivant.
         relaunched.set_beeps(Beeps::Off);
         relaunched.set_beeps(Beeps::On);
         assert_eq!(

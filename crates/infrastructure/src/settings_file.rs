@@ -5,9 +5,16 @@
 //!
 //! - Lecture : au plus `SETTINGS_FILE_MAX_BYTES` octets et un de plus, jamais tout un fichier trop gros ; les champs
 //!   inconnus lus au lancement sont gardés tels quels pour chaque réécriture.
-//! - Écriture entière : fichier `.settings.json.tmp` dans le même dossier, puis renommage sur `settings.json` ; un
-//!   arrêt brutal laisse l'ancien fichier ou le nouveau, jamais un fichier à moitié écrit.
-//! - Mise de côté : renommage vers `reglages.illisible-AAAAMMJJ-HHMMSS[-n]`, seulement sous un nom libre.
+//! - Écriture entière : un fichier temporaire `.settings.json.<pid>-<n>.tmp` propre à cette écriture (jamais partagé
+//!   avec une autre instance), créé en exclusif et en 0600 dans le même dossier, synchronisé, renommé sur
+//!   `settings.json`, puis le dossier est synchronisé ; un arrêt brutal laisse l'ancien fichier ou le nouveau, jamais
+//!   un fichier à moitié écrit. Un lien symbolique à la place de `settings.json` est remplacé, jamais suivi en
+//!   écriture ; un lien au nom du temporaire fait échouer la création exclusive.
+//! - Mise de côté : lien dur puis retrait vers `reglages.illisible-AAAAMMJJ-HHMMSS[-n]` : le lien échoue si le nom
+//!   existe (rien n'est écrasé, même si un autre programme le prend entre-temps) et le nom suivant est tenté. Un arrêt
+//!   entre le lien et le retrait est terminé à la lecture suivante.
+//! - Au lancement : les temporaires laissés par un arrêt brutal et vieux de plus de `STALE_TEMPORARY_AGE` sont
+//!   retirés ; un temporaire récent est peut-être en cours d'écriture par une autre instance.
 //!
 //! Les opérations qui changent le disque passent par `FileSteps`, que les tests remplacent pour simuler un arrêt
 //! brutal après chacune.
@@ -21,13 +28,35 @@ use serde_json::{Map, Value};
 use std::fmt;
 use std::fs::{self, File};
 use std::io::{self, Read, Write};
+use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Duration;
 
 /// Nom du fichier des réglages.
 pub const SETTINGS_FILE_NAME: &str = "settings.json";
 
-/// Nom du fichier temporaire de l'écriture, dans le même dossier.
-const TEMPORARY_FILE_NAME: &str = ".settings.json.tmp";
+/// Début et fin des noms des fichiers temporaires de l'écriture, dans le même dossier : `<début><pid>-<n><fin>`.
+const TEMPORARY_PREFIX: &str = ".settings.json.";
+const TEMPORARY_SUFFIX: &str = ".tmp";
+
+/// Nom fixe du fichier temporaire des versions précédentes, nettoyé au lancement.
+const LEGACY_TEMPORARY_FILE_NAME: &str = ".settings.json.tmp";
+
+/// Nombre de noms de fichier temporaire tentés avant d'abandonner une écriture.
+const TEMPORARY_NAME_ATTEMPTS: u32 = 16;
+
+/// Âge à partir duquel un fichier temporaire est un reste d'arrêt brutal et non l'écriture d'une autre instance.
+const STALE_TEMPORARY_AGE: Duration = Duration::from_secs(60);
+
+/// Début du nom d'un fichier mis de côté.
+const SET_ASIDE_PREFIX: &str = "reglages.illisible-";
+
+/// Droits du fichier des réglages : lecture et écriture par son propriétaire seulement.
+const SETTINGS_FILE_MODE: u32 = 0o600;
+
+/// Numéro des fichiers temporaires de ce processus.
+static TEMPORARY_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 /// Dossier des réglages, sous le dossier de l'utilisateur.
 const SETTINGS_DIR_UNDER_HOME: &str = "Library/Application Support/MALOREAN_VOX";
@@ -53,16 +82,32 @@ pub trait FileSteps {
     /// # Errors
     /// L'erreur du système si le dossier ne peut pas être créé.
     fn create_dir_all(&mut self, dir: &Path) -> io::Result<()>;
-    /// Écrit `bytes` dans `path`, remplacé s'il existe, et attend qu'ils soient sur le disque.
+    /// Crée `path` en exclusif (jamais un fichier ou un lien déjà là, suivi ou non), en 0600, y écrit `bytes` et
+    /// attend qu'ils soient sur le disque.
     ///
     /// # Errors
-    /// L'erreur du système si le fichier ne peut pas être écrit.
+    /// `AlreadyExists` si `path` existe ; sinon l'erreur du système si le fichier ne peut pas être écrit.
     fn write_file(&mut self, path: &Path, bytes: &[u8]) -> io::Result<()>;
-    /// Renomme `from` en `to`, d'un seul coup.
+    /// Renomme `from` en `to`, d'un seul coup ; `to`, s'il existe, est remplacé.
     ///
     /// # Errors
     /// L'erreur du système si le renommage est refusé.
     fn rename(&mut self, from: &Path, to: &Path) -> io::Result<()>;
+    /// Donne à `from` un second nom `to`, d'un seul coup ; rien n'est remplacé.
+    ///
+    /// # Errors
+    /// `AlreadyExists` si `to` existe ; sinon l'erreur du système si le lien est refusé.
+    fn link(&mut self, from: &Path, to: &Path) -> io::Result<()>;
+    /// Retire le fichier `path`.
+    ///
+    /// # Errors
+    /// L'erreur du système si le fichier ne peut pas être retiré.
+    fn remove_file(&mut self, path: &Path) -> io::Result<()>;
+    /// Attend que le contenu du dossier `dir` (les noms) soit sur le disque.
+    ///
+    /// # Errors
+    /// L'erreur du système si le dossier ne peut pas être synchronisé.
+    fn sync_dir(&mut self, dir: &Path) -> io::Result<()>;
 }
 
 /// Les opérations du système de fichiers de macOS.
@@ -75,13 +120,29 @@ impl FileSteps for SystemFileSteps {
     }
 
     fn write_file(&mut self, path: &Path, bytes: &[u8]) -> io::Result<()> {
-        let mut file = File::create(path)?;
+        let mut file = File::options()
+            .write(true)
+            .create_new(true)
+            .mode(SETTINGS_FILE_MODE)
+            .open(path)?;
         file.write_all(bytes)?;
         file.sync_all()
     }
 
     fn rename(&mut self, from: &Path, to: &Path) -> io::Result<()> {
         fs::rename(from, to)
+    }
+
+    fn link(&mut self, from: &Path, to: &Path) -> io::Result<()> {
+        fs::hard_link(from, to)
+    }
+
+    fn remove_file(&mut self, path: &Path) -> io::Result<()> {
+        fs::remove_file(path)
+    }
+
+    fn sync_dir(&mut self, dir: &Path) -> io::Result<()> {
+        File::open(dir)?.sync_all()
     }
 }
 
@@ -168,6 +229,33 @@ impl JsonSettingsFile {
         bytes.push(b'\n');
         Ok(bytes)
     }
+
+    /// Écrit `bytes` dans un fichier temporaire neuf de `dir` ; rend son chemin. Un nom déjà pris (reste d'un
+    /// processus de même numéro) fait passer au nom suivant, jusqu'à `TEMPORARY_NAME_ATTEMPTS`.
+    fn write_temporary(&mut self, dir: &Path, bytes: &[u8]) -> io::Result<PathBuf> {
+        for _ in 0..TEMPORARY_NAME_ATTEMPTS {
+            let number = TEMPORARY_COUNTER.fetch_add(1, Ordering::Relaxed);
+            let temporary = dir.join(format!(
+                "{TEMPORARY_PREFIX}{}-{number}{TEMPORARY_SUFFIX}",
+                std::process::id()
+            ));
+            match self.steps.write_file(&temporary, bytes) {
+                Ok(()) => return Ok(temporary),
+                Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
+                Err(error) => {
+                    self.discard(&temporary);
+                    return Err(error);
+                }
+            }
+        }
+        Err(io::ErrorKind::AlreadyExists.into())
+    }
+
+    /// Retire le temporaire `temporary` d'une écriture qui échoue. Si le retrait échoue aussi, le fichier reste et le
+    /// nettoyage du lancement suivant le retire : l'erreur de l'écriture est celle qui compte.
+    fn discard(&mut self, temporary: &Path) {
+        drop(self.steps.remove_file(temporary));
+    }
 }
 
 impl SettingsStore for JsonSettingsFile {
@@ -176,6 +264,10 @@ impl SettingsStore for JsonSettingsFile {
         let Some(path) = self.path() else {
             return SettingsRead::Inaccessible;
         };
+        if let Some(dir) = path.parent() {
+            finish_interrupted_set_aside(&path, dir);
+            remove_stale_temporaries(dir);
+        }
         let file = match File::open(&path) {
             Ok(file) => file,
             Err(error) if error.kind() == io::ErrorKind::NotFound => return SettingsRead::Missing,
@@ -205,14 +297,16 @@ impl SettingsStore for JsonSettingsFile {
         let settings = dir.join(SETTINGS_FILE_NAME);
         for attempt in 1..=SETTINGS_SET_ASIDE_ATTEMPTS {
             let name = SetAsideName::new(at, attempt);
-            let target = dir.join(name.as_str());
-            // Un nom qui ne peut pas être vérifié (dossier sans droit de parcours) ne peut pas non plus recevoir le
-            // renommage, qui échoue alors pour la même raison : rien n'est jamais écrasé.
-            if fs::symlink_metadata(&target).is_err() {
-                self.steps
-                    .rename(&settings, &target)
-                    .map_err(|_| SettingsFileError)?;
-                return Ok(name);
+            match self.steps.link(&settings, &dir.join(name.as_str())) {
+                Ok(()) => {
+                    self.steps
+                        .remove_file(&settings)
+                        .map_err(|_| SettingsFileError)?;
+                    return Ok(name);
+                }
+                // Le nom est pris, peut-être à l'instant par un autre programme : jamais écrasé, nom suivant.
+                Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
+                Err(_) => return Err(SettingsFileError),
             }
         }
         Err(SettingsFileError)
@@ -221,13 +315,83 @@ impl SettingsStore for JsonSettingsFile {
     fn write(&mut self, settings: &Settings) -> Result<(), SettingsFileError> {
         let bytes = self.contents(settings)?;
         let dir = self.dir.as_ref().ok_or(SettingsFileError)?;
-        let temporary = dir.join(TEMPORARY_FILE_NAME);
-        self.steps
-            .create_dir_all(dir)
-            .and_then(|()| self.steps.write_file(&temporary, &bytes))
-            .and_then(|()| self.steps.rename(&temporary, &dir.join(SETTINGS_FILE_NAME)))
+        let dir = dir.clone();
+        self.write_whole(&dir, &bytes)
             .map_err(|_| SettingsFileError)
     }
+}
+
+impl JsonSettingsFile {
+    /// Les étapes d'une écriture entière : dossier, temporaire neuf, renommage sur le fichier, dossier synchronisé.
+    fn write_whole(&mut self, dir: &Path, bytes: &[u8]) -> io::Result<()> {
+        self.steps.create_dir_all(dir)?;
+        let temporary = self.write_temporary(dir, bytes)?;
+        if let Err(error) = self.steps.rename(&temporary, &dir.join(SETTINGS_FILE_NAME)) {
+            self.discard(&temporary);
+            return Err(error);
+        }
+        self.steps.sync_dir(dir)
+    }
+}
+
+/// Termine une mise de côté arrêtée entre le lien et le retrait : si `settings` est le même fichier qu'un fichier
+/// mis de côté de `dir`, il est retiré (son contenu est gardé sous l'autre nom). Sans effet si l'un ne peut pas être
+/// lu ou retiré : la lecture suit son cours et la mise de côté se refait au besoin.
+fn finish_interrupted_set_aside(settings: &Path, dir: &Path) {
+    let Ok(metadata) = fs::symlink_metadata(settings) else {
+        return;
+    };
+    if !metadata.is_file() || metadata.nlink() < 2 {
+        return;
+    }
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    let kept_aside = entries.flatten().any(|entry| {
+        entry
+            .file_name()
+            .to_string_lossy()
+            .starts_with(SET_ASIDE_PREFIX)
+            && fs::symlink_metadata(entry.path()).is_ok_and(|other| {
+                other.is_file() && other.ino() == metadata.ino() && other.dev() == metadata.dev()
+            })
+    });
+    if kept_aside {
+        drop(fs::remove_file(settings));
+    }
+}
+
+/// Retire de `dir` les fichiers temporaires d'écriture (motif `.settings.json.<unique>.tmp` et ancien nom fixe) vieux
+/// de plus de `STALE_TEMPORARY_AGE`. Un lien est retiré lui-même, jamais suivi. Un fichier qui ne peut pas être retiré
+/// reste : le lancement suivant réessaie.
+fn remove_stale_temporaries(dir: &Path) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        if !is_temporary_name(&entry.file_name().to_string_lossy()) {
+            continue;
+        }
+        let stale = fs::symlink_metadata(entry.path())
+            .and_then(|metadata| metadata.modified())
+            .is_ok_and(|modified| {
+                modified
+                    .elapsed()
+                    .is_ok_and(|age| age > STALE_TEMPORARY_AGE)
+            });
+        if stale {
+            drop(fs::remove_file(entry.path()));
+        }
+    }
+}
+
+/// Si `name` est celui d'un fichier temporaire d'écriture.
+fn is_temporary_name(name: &str) -> bool {
+    name == LEGACY_TEMPORARY_FILE_NAME
+        || name
+            .strip_prefix(TEMPORARY_PREFIX)
+            .and_then(|rest| rest.strip_suffix(TEMPORARY_SUFFIX))
+            .is_some_and(|unique| !unique.is_empty())
 }
 
 /// Classe le contenu d'un fichier des réglages : lisible (ses champs connus) s'il fait au plus

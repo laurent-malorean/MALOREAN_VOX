@@ -47,7 +47,7 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Alors à chaque relance le fichier des réglages est lisible et entier, avec les bips soit désactivés (ancien fichier) soit activés (nouveau fichier)
 - Et aucun fichier n'est mis de côté
 - Niveau : 3 (adaptateur : fichier des réglages, arrêt brutal simulé)
-- Test : ✅ crates/infrastructure/tests/reglages/enregistrer.rs
+- Test : ✅ crates/infrastructure/tests/reglages/enregistrer.rs, crates/infrastructure/tests/reglages/fichier_temporaire.rs
 
 ##### reglages.appliquer.premier-enregistrement
 - Étant donné aucun fichier des réglages et aucun dossier des réglages
@@ -504,7 +504,7 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Quand l'utilisateur active les bips dans les Réglages
 - Alors le fichier mis de côté garde exactement son contenu d'origine, octet pour octet
 - Niveau : 3 (adaptateur)
-- Test : ✅ crates/infrastructure/tests/reglages/mise_de_cote.rs
+- Test : ✅ crates/infrastructure/tests/reglages/fichier_temporaire.rs, crates/infrastructure/tests/reglages/mise_de_cote.rs
 
 ##### reglages.lire-un-fichier-illisible.deux-fois
 - Étant donné un premier fichier des réglages illisible déjà mis de côté sous le nom `reglages.illisible-20261207-140305`
@@ -569,7 +569,7 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Quand l'application se lance
 - Alors le fichier illisible est mis de côté sous le nom `reglages.illisible-20261207-140305-2`, et `reglages.illisible-20261207-140305` garde son contenu d'origine : rien n'est écrasé
 - Niveau : 3 (adaptateur, horloge de test)
-- Test : ✅ crates/infrastructure/tests/reglages/mise_de_cote.rs
+- Test : ✅ crates/infrastructure/tests/reglages/fichier_temporaire.rs, crates/infrastructure/tests/reglages/mise_de_cote.rs
 
 ##### reglages.lire-un-fichier-illisible.mise-de-cote-impossible
 - Étant donné un fichier des réglages illisible dans un dossier en lecture seule
@@ -594,7 +594,7 @@ Si le fichier des réglages est illisible au lancement, alors le système doit l
 - Quand l'application est arrêtée brutalement à chaque étape possible de la mise de côté, puis relancée
 - Alors à chaque relance le contenu `{pas du json` existe exactement une fois, soit à la place du fichier des réglages (il est alors mis de côté), soit dans un fichier `reglages.illisible-…` : il n'est jamais perdu ni réécrit
 - Niveau : 3 (adaptateur : fichier des réglages, arrêt brutal simulé)
-- Test : ✅ crates/infrastructure/tests/reglages/mise_de_cote.rs
+- Test : ✅ crates/infrastructure/tests/reglages/fichier_temporaire.rs, crates/infrastructure/tests/reglages/mise_de_cote.rs
 
 ### reglages.ouvrir-une-seule-fenetre
 Quand l'utilisateur choisit « Réglages… » dans le menu de l'icône, le système doit montrer la fenêtre des Réglages, une seule à la fois.

@@ -311,7 +311,7 @@ Quand l'utilisateur change un réglage, le système doit l'appliquer et le garde
 - Alors à chaque relance le fichier des réglages est lisible et entier, avec les bips soit désactivés (ancien fichier) soit activés (nouveau fichier)
 - Et aucun fichier n'est mis de côté
 - Niveau : 3 (adaptateur : fichier des réglages, arrêt brutal simulé)
-- Test : ✅ crates/infrastructure/tests/reglages/enregistrer.rs
+- Test : ✅ crates/infrastructure/tests/reglages/enregistrer.rs, crates/infrastructure/tests/reglages/fichier_temporaire.rs
 
 ##### reglages.appliquer.premier-enregistrement
 - Étant donné aucun fichier des réglages et aucun dossier des réglages

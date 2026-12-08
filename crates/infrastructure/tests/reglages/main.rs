@@ -7,6 +7,7 @@
 
 mod deja_autorise;
 mod enregistrer;
+mod fichier_temporaire;
 mod horloge;
 mod lecture;
 mod mise_de_cote;
