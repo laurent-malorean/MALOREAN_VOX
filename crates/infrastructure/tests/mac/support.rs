@@ -169,7 +169,14 @@ impl Simulator {
         Self::launch(&["--forme", forme, "--releve", &releve], Some(fifo))
     }
 
+    /// Refuse de simuler tant qu'une autre instance de MALOREAN_VOX tourne (`foreign_instances`) : elle entendrait le
+    /// raccourci de dictée simulé et écrirait dans l'application cible.
     fn launch(target_args: &[&str], report: Option<PathBuf>) -> Self {
+        let foreign = foreign_instances();
+        assert!(
+            foreign.is_empty(),
+            "quitter les autres instances de MALOREAN_VOX avant les tests du Mac : {foreign:?}"
+        );
         let mut child = Command::new(env!("VOX_SIMULATEUR"))
             .arg(env!("VOX_CIBLE"))
             .args(target_args)
