@@ -269,8 +269,8 @@ impl SettingsStore for JsonSettingsFile {
             return SettingsRead::Inaccessible;
         };
         if let Some(dir) = path.parent() {
-            finish_interrupted_set_aside(&path, dir);
-            remove_stale_temporaries(dir);
+            finish_interrupted_set_aside(self.steps.as_mut(), &path, dir);
+            remove_stale_temporaries(self.steps.as_mut(), dir);
         }
         let file = match File::open(&path) {
             Ok(file) => file,
@@ -344,7 +344,7 @@ impl JsonSettingsFile {
 /// Termine une mise de côté arrêtée entre le lien et le retrait : si `settings` est le même fichier qu'un fichier
 /// mis de côté de `dir`, il est retiré (son contenu est gardé sous l'autre nom). Sans effet si l'un ne peut pas être
 /// lu ou retiré : la lecture suit son cours et la mise de côté se refait au besoin.
-fn finish_interrupted_set_aside(settings: &Path, dir: &Path) {
+fn finish_interrupted_set_aside(steps: &mut dyn FileSteps, settings: &Path, dir: &Path) {
     let Ok(metadata) = fs::symlink_metadata(settings) else {
         return;
     };
@@ -364,14 +364,14 @@ fn finish_interrupted_set_aside(settings: &Path, dir: &Path) {
             })
     });
     if kept_aside {
-        drop(fs::remove_file(settings));
+        drop(steps.remove_file(settings));
     }
 }
 
 /// Retire de `dir` les fichiers temporaires d'écriture (motif `.settings.json.<unique>.tmp` et ancien nom fixe) vieux
 /// de plus de `STALE_TEMPORARY_AGE`. Un lien est retiré lui-même, jamais suivi. Un fichier qui ne peut pas être retiré
 /// reste : le lancement suivant réessaie.
-fn remove_stale_temporaries(dir: &Path) {
+fn remove_stale_temporaries(steps: &mut dyn FileSteps, dir: &Path) {
     let Ok(entries) = fs::read_dir(dir) else {
         return;
     };
@@ -387,7 +387,7 @@ fn remove_stale_temporaries(dir: &Path) {
                     .is_ok_and(|age| age > STALE_TEMPORARY_AGE)
             });
         if stale {
-            drop(fs::remove_file(entry.path()));
+            drop(steps.remove_file(&entry.path()));
         }
     }
 }
