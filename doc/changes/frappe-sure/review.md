@@ -68,3 +68,15 @@ Révision : 79754732e0725ae7eb77f623d39e9926a3cb3908
   - aucun survivant sur une règle critique.
 - Couverture rejouée par le juge, 1 272 tests verts : code métier lignes 99,6 % (1878/1886), branches 98,8 % (247/250) ; reste lignes 96,6 % (3707/3837), branches 85,5 % (306/358). Sur `main`, au passage 1 : 99,6 % et 98,8 % ; 96,5 % et 84,7 %. Aucun recul.
 - Code métier : aucun fichier du domaine ni des cas d'usage n'a changé depuis le passage 1 (tests seulement). La mutation du code métier n'est pas à rejouer.
+
+## Passage 3
+Verdict : Accepté
+Révision : 1e537c30f5c4867a465d2cbc8d8c74689da9155d
+
+### Points
+- Aucun.
+
+### Vérifications faites par le juge
+- `git diff af4c896..1e537c3` ne touche qu'un fichier, `crates/application/tests/dicter/fakes.rs`. Il remet le commentaire de `FakeWriter::answer` sur sa fonction : le point mineur du passage 2 est résolu.
+- Aucun code de production ni aucun test ne change de comportement. Les mesures du passage 2 restent valables : couverture et mutation ne sont pas rejouées.
+- `git status` est propre, et la branche contient toujours `main` (`c832553`).
