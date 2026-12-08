@@ -17,7 +17,7 @@ Quand l'utilisateur tapote la touche seule du raccourci de dictée, le système 
 - Quand l'utilisateur presse et relâche ⌘ droite en 100 ms, sans autre touche
 - Alors la dictée bascule
 - Niveau : 1 (domaine, horloge de test) et 3 (adaptateur : événements simulés)
-- Test : ✅ crates/domain/tests/raccourci/tapoter.rs, crates/infrastructure/tests/mac/main.rs
+- Test : ✅ crates/domain/tests/raccourci/tapoter.rs, crates/infrastructure/tests/clavier/heure.rs, crates/infrastructure/tests/mac/main.rs
 
 ##### raccourci.tapoter.trop-long
 - Étant donné le raccourci de dictée « ⌘ droite »
@@ -307,7 +307,7 @@ Le système doit basculer la dictée sur une combinaison seulement quand les mod
 - Alors l'application reçoit, pour chaque événement simulé et dans le même ordre, un message qui porte la même touche, le même côté pour un modificateur, le même ensemble de modificateurs, l'indication de répétition, et une heure croissante qui respecte l'écart simulé à 10 ms près
 - Et aucun message n'est reçu en plus
 - Niveau : 3 (adaptateur : aller-retour avec le vrai programme `vox-clavier`)
-- Test : ✅ crates/infrastructure/tests/mac/main.rs
+- Test : ✅ crates/infrastructure/tests/clavier/heure.rs, crates/infrastructure/tests/mac/main.rs
 
 ## Règles de l'ontologie appliquées
 

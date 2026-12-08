@@ -15,6 +15,8 @@
 // {"type":"system-shortcuts","error":true} si le catalogue ne peut pas être lu, et quitte (code 0), sans écoute.
 // « vox-clavier --tag <n> » : chaque événement tapé porte la marque n (`eventSourceUserData`, la constante
 // SYNTHETIC_KEY_TAG de l'application) ; l'écoute n'écrit aucun événement qui porte n. Sans --tag : aucune marque.
+// « vox-clavier event-time <ns> » : appui des tests, sans écoute ni autorisation. Fabrique la pression de ⌘ droite portant
+// l'heure <ns> (nanosecondes), l'écrit par le chemin même de l'écoute (message « key ») et quitte (code 0).
 // Quitte à la fin de son entrée standard (code 0) ; code 2 si l'écoute ne peut pas être installée, pour une commande
 // inconnue ou un argument illisible (rien n'est alors écrit).
 import Carbon.HIToolbox
@@ -100,14 +102,6 @@ func systemShortcuts() -> [[String: Any]]? {
     }
 }
 
-/// Unités de l'heure des événements → nanosecondes (sur Apple silicon, l'heure est en unités de mach_absolute_time).
-var timebase = mach_timebase_info_data_t()
-mach_timebase_info(&timebase)
-func nanoseconds(_ timestamp: CGEventTimestamp) -> UInt64 {
-    let (product, overflow) = timestamp.multipliedReportingOverflow(by: UInt64(timebase.numer))
-    return overflow ? timestamp / UInt64(timebase.denom) * UInt64(timebase.numer) : product / UInt64(timebase.denom)
-}
-
 /// Les messages viennent de deux fils (écoute et frappe) : une ligne à la fois.
 let outputLock = NSLock()
 
@@ -123,6 +117,7 @@ func write(_ message: [String: Any]) {
 /// Les arguments : une commande facultative (`secure-input`), et l'option `--tag <n>`. Un argument illisible fait
 /// quitter (code 2) : une marque mal transmise laisserait l'écoute entendre ses propres frappes.
 var command: String?
+var commandValue: UInt64?
 var tag: Int64?
 do {
     var rest = CommandLine.arguments.dropFirst()
@@ -131,13 +126,15 @@ do {
             tag = value
         } else if command == nil, !argument.hasPrefix("-") {
             command = argument
+        } else if command == "event-time", commandValue == nil, let value = UInt64(argument) {
+            commandValue = value
         } else {
             FileHandle.standardError.write("vox-clavier : argument illisible : \(argument)\n".data(using: .utf8)!)
             exit(2)
         }
     }
 }
-if let command, !["secure-input", "system-shortcuts"].contains(command) {
+if let command, !["secure-input", "system-shortcuts", "event-time"].contains(command) {
     FileHandle.standardError.write("vox-clavier : commande inconnue : \(command)\n".data(using: .utf8)!)
     exit(2)
 }
@@ -155,6 +152,20 @@ if command == "system-shortcuts" {
 // Saisie sécurisée : lue, écrite, puis fin, avant toute écoute du clavier.
 if command == "secure-input" {
     write(["type": "secure-input", "active": IsSecureEventInputEnabled()])
+    exit(0)
+}
+
+// Heure des événements : la pression de ⌘ droite fabriquée avec l'heure reçue, écrite comme l'écoute l'écrit.
+if command == "event-time" {
+    guard let value = commandValue,
+          let event = CGEvent(keyboardEventSource: nil, virtualKey: 54, keyDown: true) else {
+        FileHandle.standardError.write("vox-clavier : event-time attend une heure en nanosecondes\n".data(using: .utf8)!)
+        exit(2)
+    }
+    event.type = .flagsChanged
+    event.flags = CGEventFlags(rawValue: CGEventFlags.maskCommand.rawValue | 0x10)
+    event.timestamp = value
+    write(keyMessage(.flagsChanged, event))
     exit(0)
 }
 
@@ -242,6 +253,21 @@ func action(of type: CGEventType, _ event: CGEvent, code: Int64) -> String {
     }
 }
 
+/// Le message « key » d'un événement : seul endroit où un événement du clavier devient une ligne du contrat.
+func keyMessage(_ type: CGEventType, _ event: CGEvent) -> [String: Any] {
+    let code = event.getIntegerValueField(.keyboardEventKeycode)
+    let character: Any = type == .flagsChanged ? NSNull() : ((characterOf(code) as Any?) ?? NSNull())
+    return [
+        "type": "key",
+        "action": action(of: type, event, code: code),
+        "code": code,
+        "character": character,
+        "flags": flagNames(event.flags),
+        // CGEventTimestamp est déjà en nanosecondes depuis le démarrage : aucune conversion.
+        "time_ns": event.timestamp,
+    ]
+}
+
 var machTap: CFMachPort?
 
 let callback: CGEventTapCallBack = { _, type, event, _ in
@@ -251,16 +277,7 @@ let callback: CGEventTapCallBack = { _, type, event, _ in
     }
     // Une frappe de ce programme (marquée) n'est jamais rapportée : elle reste dans le flux, l'écoute ne fait que se taire.
     if let tag, event.getIntegerValueField(.eventSourceUserData) == tag { return Unmanaged.passUnretained(event) }
-    let code = event.getIntegerValueField(.keyboardEventKeycode)
-    let character: Any = type == .flagsChanged ? NSNull() : ((characterOf(code) as Any?) ?? NSNull())
-    write([
-        "type": "key",
-        "action": action(of: type, event, code: code),
-        "code": code,
-        "character": character,
-        "flags": flagNames(event.flags),
-        "time_ns": nanoseconds(event.timestamp),
-    ])
+    write(keyMessage(type, event))
     return Unmanaged.passUnretained(event)
 }
 
