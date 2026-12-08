@@ -36,7 +36,7 @@ trap 'rm -rf -- "$work"' EXIT
 
 # Construction, puis les chemins lus dans les messages de cargo : l'exécutable de l'application, et le dossier où le
 # script de construction d'infrastructure range les programmes Swift.
-(cd "$ROOT" && "$CARGO" build --release -p app ${features[@]+"${features[@]}"} --message-format=json-render-diagnostics) \
+(cd "$ROOT" && "$CARGO" build --locked --release -p app ${features[@]+"${features[@]}"} --message-format=json-render-diagnostics) \
   >"$work/messages" || fail "construction par cargo en échec"
 executable=$(jq -r 'select(.reason == "compiler-artifact" and .target.name == "malorean-vox") | .executable // empty' \
   "$work/messages" | tail -n 1)

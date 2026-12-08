@@ -1,0 +1,6 @@
+# Version de Rust épinglée : la même sur le Mac de développement et sur GitHub (.github/workflows/ci.yml la lit ici).
+# Mise à jour : changer `channel`, lancer scripts/ci.sh, commiter (voir doc/bootstrap.md).
+[toolchain]
+channel = "1.100.0"
+profile = "minimal"
+components = ["rustfmt", "clippy", "llvm-tools-preview"]
