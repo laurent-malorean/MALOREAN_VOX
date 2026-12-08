@@ -262,7 +262,8 @@ Quand l'utilisateur choisit le bouton d'une ligne de la section « Autorisations
 - Étant donné la fenêtre AppKit des Réglages au premier plan avec une vue qui montre le bouton « Réglages d'accessibilité… », sans focus
 - Quand l'utilisateur presse Tab jusqu'à ce bouton, puis Espace
 - Alors la page « Confidentialité et sécurité › Accessibilité » est demandée une fois, aucune fenêtre ne s'ouvre et aucun réglage ne change
-- Niveau : 3 (adaptateur : fenêtre AppKit, événements simulés)
+- Et ce résultat est le même que le réglage « Navigation au clavier » de macOS soit activé ou non : Tab atteint le bouton dans les deux cas, et la même vérification est faite pour « Autoriser le micro » et « Réglages du micro… »
+- Niveau : 3 (adaptateur : fenêtre AppKit, événements simulés, réglage « Navigation au clavier » activé puis désactivé)
 - Test : ❌ aucun
 
 ##### reglages.agir-sur-une-autorisation.reglages-fermes-avant-la-reponse
@@ -352,13 +353,15 @@ Le système doit écrire la section « Autorisations » dans la langue de l'inte
 ##### reglages.parler-les-autorisations.textes-dans-les-six-langues
 - Étant donné chacune des six langues de l'interface
 - Quand les textes de la section « Autorisations » sont lus dans son catalogue
-- Alors les deux noms de ligne, les deux états et les trois boutons sont, dans l'ordre (nom micro, nom accessibilité, état accordé, état non accordé, bouton « autoriser », bouton « page du micro », bouton « page d'accessibilité ») :
-  - français : « Accès au micro », « Accessibilité », « Accordée », « Non accordée », « Autoriser le micro », « Réglages du micro… », « Réglages d'accessibilité… »
-  - allemand : « Mikrofonzugriff », « Bedienungshilfen », « Erlaubt », « Nicht erlaubt », « Mikrofon erlauben », « Mikrofon-Einstellungen… », « Bedienungshilfen öffnen… »
-  - anglais : « Microphone Access », « Accessibility », « Allowed », « Not allowed », « Allow Microphone », « Microphone Settings… », « Accessibility Settings… »
-  - espagnol : « Acceso a micrófono », « Accesibilidad », « Permitido », « No permitido », « Permitir micrófono », « Ajustes del micrófono… », « Ajustes de accesibilidad… »
-  - italien : « Accesso microfono », « Accessibilità », « Consentito », « Non consentito », « Consenti microfono », « Impostazioni microfono… », « Impostazioni accessibilità… »
-  - portugais du Brésil : « Acesso microfone », « Acessibilidade », « Permitido », « Não permitido », « Permitir microfone », « Ajustes do microfone… », « Ajustes de acessibilidade… »
+- Alors les deux noms de ligne, les deux états de la ligne micro, les deux états de la ligne accessibilité et les trois boutons (neuf textes) sont, dans l'ordre (nom micro, nom accessibilité, état micro accordé, état micro non accordé, état accessibilité accordé, état accessibilité non accordé, bouton « autoriser », bouton « page du micro », bouton « page d'accessibilité ») :
+  - français : « Accès au micro », « Accessibilité », « Accordée », « Non accordée », « Accordée », « Non accordée », « Autoriser le micro », « Réglages du micro… », « Réglages d'accessibilité… »
+  - allemand : « Mikrofonzugriff », « Bedienungshilfen », « Erlaubt », « Nicht erlaubt », « Erlaubt », « Nicht erlaubt », « Mikrofon erlauben », « Mikrofoneinstellungen… », « Bedienungshilfen öffnen… »
+  - anglais : « Microphone Access », « Accessibility », « Allowed », « Not allowed », « Allowed », « Not allowed », « Allow Microphone », « Microphone Settings… », « Accessibility Settings… »
+  - espagnol : « Acceso a micrófono », « Accesibilidad », « Permitido », « No permitido », « Permitida », « No permitida », « Permitir micrófono », « Ajustes del micrófono… », « Ajustes de accesibilidad… »
+  - italien : « Accesso microfono », « Accessibilità », « Consentito », « Non consentito », « Consentita », « Non consentita », « Consenti microfono », « Impostazioni microfono… », « Impostazioni accessibilità… »
+  - portugais du Brésil : « Acesso a microfone », « Acessibilidade », « Permitido », « Não permitido », « Permitida », « Não permitida », « Permitir microfone », « Ajustes do microfone… », « Ajustes de acessibilidade… »
+- Et en espagnol, en italien et en portugais du Brésil les états de la ligne accessibilité sont au féminin (accord avec « Accesibilidad », « Accessibilità », « Acessibilidade ») et diffèrent de ceux de la ligne micro, au masculin ; en français, en allemand et en anglais les deux lignes ont les mêmes états
+- Et le texte de l'entrée « Accueil » du menu de l'icône est exactement le titre de la fenêtre de l'accueil dans la même langue (« Accueil », « Willkommen », « Welcome », « Bienvenida », « Benvenuto », « Boas-vindas »)
 - Et « Autoriser le micro » est exactement le texte du bouton de l'accueil dans la même langue, et le message de nouvelle version de la section est exactement celui de l'accueil dans la même langue
 - Et les trois boutons ont trois textes différents, les deux boutons qui ouvrent une page des Réglages système finissent par des points de suspension (`…`, un seul caractère) et « Autoriser le micro » n'en a pas
 - Et les phrases d'état lues par l'accessibilité sont exactement celles de l'accueil dans la même langue (`accueil.guider.etats`)
@@ -368,7 +371,7 @@ Le système doit écrire la section « Autorisations » dans la langue de l'inte
 ##### reglages.parler-les-autorisations.place
 - Étant donné chacune des six langues de l'interface
 - Quand la longueur de chaque texte de la section est mesurée dans son catalogue
-- Alors chaque nom de ligne compte 18 caractères au plus, chaque état 14 au plus, chaque bouton 28 au plus, et aucun n'a d'espace au début ni à la fin
+- Alors chaque nom de ligne compte 18 caractères au plus (« Acesso a microfone » : 18), chaque état, y compris les deux états propres à la ligne accessibilité (« Non consentita » : 14), 14 au plus, chaque bouton 28 au plus, et aucun n'a d'espace au début ni à la fin
 - Et avec la pseudo-traduction +30 %, un nom de ligne tient sur une ligne dans 164 pt (13 pt, 6,8 pt par caractère au plus), un état tient sur une ligne dans 164 pt (11 pt, 5,5 pt par caractère au plus) et un bouton tient dans 292 pt avec ses 24 pt de marges
 - Niveau : 1 (catalogues des textes, calcul de place) et 3 (adaptateur : fenêtre AppKit, mesure réelle de `reglages.mettre-en-page.boutons-qui-tiennent`)
 - Test : ❌ aucun
