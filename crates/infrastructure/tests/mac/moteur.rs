@@ -20,6 +20,8 @@ const LANGUAGE: &str = "fr-FR";
 /// Voix française de `say`, et ce qu'elle dit (environ 3 s, avec accents).
 const VOICE: &str = "Thomas";
 pub(crate) const SPEECH: &str = "Bonjour. Ça va à l'école ? Déjà là, merci.";
+/// Ce que dit la voix pendant environ 6 s : le dernier mot est « douze » (`dictee.finir-la-transcription`).
+pub(crate) const COUNTING: &str = "un deux trois quatre cinq six sept huit neuf dix onze douze";
 /// Attente maximale du début de l'écoute (lancement, langue, analyseur).
 const LISTENING_TIMEOUT: Duration = Duration::from_secs(30);
 /// Attente maximale d'un premier texte reconnu, puis d'un signal quelconque.
@@ -141,6 +143,34 @@ fn the_engine_program_ends_within_2_s_after_the_stop_order() {
             EngineSignal::Closed
         ],
         "le programme dit sa fin, puis ferme sa sortie : {rest:?}"
+    );
+}
+
+// @spec dictee.finir-la-transcription.moteur-finit-apres-l-ordre
+// @rule dictee.arret-attend-la-transcription
+#[test]
+#[ignore = "mac: reconnaissance vocale du Mac, langue fr-FR prête, par le lanceur de tests"]
+fn the_engine_program_sends_the_end_event_within_2_s_after_the_stop_order_and_a_text_before_it() {
+    let file = voice_file_saying("fin-apres-l-ordre", COUNTING);
+    let (session, signals) = listening_with_text(&file);
+    // Ce qui était déjà arrivé avant l'ordre d'arrêt ne compte pas : seul compte ce qui vient après.
+    while signals.try_recv().is_ok() {}
+    let clock = SystemClock::new();
+
+    let stopped_at = clock.now();
+    session.stop();
+    let received = wait_for(&signals, SIGNAL_TIMEOUT, "événement « fin »", |signal| {
+        *signal == EngineSignal::Event(EngineEvent::Ended)
+    });
+    let ended_after = clock.now().since(stopped_at);
+
+    assert!(
+        received.iter().any(is_text),
+        "au moins un texte avant « fin » : {received:?}"
+    );
+    assert!(
+        ended_after <= Duration::from_millis(STOP_LIMIT_MS),
+        "« fin » {ended_after:?} après l'ordre d'arrêt"
     );
 }
 

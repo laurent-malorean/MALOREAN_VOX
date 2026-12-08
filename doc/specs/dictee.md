@@ -9,7 +9,7 @@ L'utilisateur démarre une dictée, parle, l'arrête : le texte reconnu s'écrit
 Dictée, Démarrage, Écoute, Moteur de dictée, Texte provisoire, Texte fixé, Texte reconnu, Silence, Niveau du micro, Langue de dictée, Préparation de la langue, Écriture, Champ actif, Application au premier plan, Saisie sécurisée, Raccourci de dictée, Menu de l'icône, Icône de la barre des menus, Panneau d'écoute, Voyant, Message, Autorisation, Accueil, Micro, Bip.
 
 ## Couverture
-167 critères, 165 testés, 2 sans test.
+167 critères, 167 testés, 0 sans test.
 
 Sauf mention contraire, les messages s'affichent dans le panneau d'écoute, et les textes attendus sont ceux d'un Mac dont la langue préférée est `fr-FR`. « X est écrit » veut dire que l'application cible reçoit X sans espace au début, suivi d'une seule espace, ajoutée seulement si X ne finit pas déjà par une espace (`dictee.ecrire.espace-finale`).
 
@@ -675,14 +675,14 @@ Quand l'utilisateur arrête la dictée (raccourci de dictée, menu de l'icône) 
 - Quand l'ordre d'arrêt est envoyé alors que le fichier n'est pas fini d'être lu
 - Alors le programme envoie encore au moins un texte avant l'événement « fin », puis l'événement « fin », au plus 2 s après l'ordre d'arrêt
 - Niveau : 3 (programme Swift alimenté par un fichier audio)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/moteur.rs
 
 ##### dictee.finir-la-transcription.dernier-mot-ecrit
 - Étant donné l'application construite, dont le moteur de dictée est alimenté par un fichier audio produit par `say` à la place du micro (« un deux trois quatre cinq six sept huit neuf dix onze douze »), l'application cible au premier plan
 - Quand le raccourci de dictée est tapoté à la fin du fichier audio
 - Alors le texte écrit dans l'application cible contient « douze » (le dernier mot dit), et il est écrit 2 s au plus après le tapotement
 - Niveau : 4 (bout en bout)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ### dictee.arret-du-moteur
 Règle appliquée : ontologie › dictee.tout-arret-ecrit

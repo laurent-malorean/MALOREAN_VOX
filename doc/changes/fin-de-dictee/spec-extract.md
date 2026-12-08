@@ -168,14 +168,14 @@ Quand l'utilisateur arrête la dictée (raccourci de dictée, menu de l'icône) 
 - Quand l'ordre d'arrêt est envoyé alors que le fichier n'est pas fini d'être lu
 - Alors le programme envoie encore au moins un texte avant l'événement « fin », puis l'événement « fin », au plus 2 s après l'ordre d'arrêt
 - Niveau : 3 (programme Swift alimenté par un fichier audio)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/moteur.rs
 
 ##### dictee.finir-la-transcription.dernier-mot-ecrit
 - Étant donné l'application construite, dont le moteur de dictée est alimenté par un fichier audio produit par `say` à la place du micro (« un deux trois quatre cinq six sept huit neuf dix onze douze »), l'application cible au premier plan
 - Quand le raccourci de dictée est tapoté à la fin du fichier audio
 - Alors le texte écrit dans l'application cible contient « douze » (le dernier mot dit), et il est écrit 2 s au plus après le tapotement
 - Niveau : 4 (bout en bout)
-- Test : ❌ aucun
+- Test : ✅ crates/infrastructure/tests/mac/bout_en_bout.rs
 
 ### dictee.arreter
 Règle appliquée : ontologie › raccourci.bascule, dictee.tout-arret-ecrit, dictee.pas-d-annulation

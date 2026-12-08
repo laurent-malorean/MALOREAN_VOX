@@ -7,7 +7,9 @@
 //! exécutés hors de lui, jamais réussis en silence. Ce qui est écrit est lu dans le relevé de l'application cible, une
 //! fois l'écriture finie (icône de la barre des menus revenue au repos).
 
-use crate::moteur::{SPEECH, changed, open_files, snapshot, voice_file, voice_file_saying};
+use crate::moteur::{
+    COUNTING, SPEECH, changed, open_files, snapshot, voice_file, voice_file_saying,
+};
 use crate::pilote::{
     App, Frame, LISTENING_INDICATOR, LISTENING_PANEL, LISTENING_TIMEOUT_MS, MESSAGE, MIC_LEVEL,
     SCREEN_TIMEOUT_MS, STATUS_ICON, Seams, essais_app, fresh_settings_dir, frontmost, main_screen,
@@ -31,6 +33,11 @@ pub(crate) const GREETING: &str = "Bonjour.";
 const SPOKEN_TIMEOUT: Duration = Duration::from_secs(30);
 /// Attente maximale de la fin de l'écriture (délai de l'écriture du cas d'usage).
 const WRITTEN_TIMEOUT: Duration = Duration::from_secs(30);
+/// Délai de la fin de l'écoute (règle `dictee.arret-attend-la-transcription`) et marge de mesure : le tapotement est
+/// simulé par un autre programme et l'écran lu par interrogation de l'accessibilité, deux sources de retard qui ne sont
+/// pas celui de l'application (la marge ne desserre pas la règle, qui porte sur l'ordre d'arrêt).
+const FINISHING_LIMIT: Duration = Duration::from_secs(2);
+const MEASURE_MARGIN: Duration = Duration::from_secs(1);
 /// Description de l'icône de la barre des menus au repos.
 const ICON_AT_REST: &str = "MALOREAN_VOX";
 
@@ -416,6 +423,34 @@ fn a_second_tap_writes_the_fixed_text_and_hides_the_listening_panel() {
         "« Bonjour. » est écrit"
     );
     simulator.finish();
+}
+
+// @spec dictee.finir-la-transcription.dernier-mot-ecrit
+// @rule dictee.arret-attend-la-transcription
+#[test]
+#[ignore = "mac: application d'essai, autorisations accessibilité et micro du lanceur de tests"]
+fn the_last_spoken_word_is_written_within_2_s_of_the_tap() {
+    let app = app_on_file(voice_file_saying("dernier-mot", COUNTING));
+    let mut simulator = Simulator::with_target("texte");
+    start_listening(&app, &mut simulator);
+    wait_spoken(&app);
+    let clock = SystemClock::new();
+
+    let tapped = clock.now();
+    simulator.play(&tap_right_command());
+    wait_written(&app);
+    let written_after = clock.now().since(tapped);
+
+    let written = simulator.report().texte;
+    simulator.finish();
+    assert!(
+        written.contains("douze"),
+        "le dernier mot dit est écrit : {written:?}"
+    );
+    assert!(
+        written_after <= FINISHING_LIMIT + MEASURE_MARGIN,
+        "écrit {written_after:?} après le tapotement"
+    );
 }
 
 // @spec dictee.ecrire.autre-application
