@@ -136,6 +136,7 @@ fn languages_read_by_the_test() -> Vec<String> {
 
 // @spec reglages.choisir-la-langue-de-dictee.catalogue-de-macos
 #[test]
+#[ignore = "mac: lit les langues que ce Mac sait transcrire (niveau 3 ; vide sur un Mac virtualisé)"]
 fn the_catalog_of_the_application_gives_exactly_the_languages_macos_transcribes() {
     let expected = languages_read_by_the_test();
     assert!(
