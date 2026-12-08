@@ -36,3 +36,35 @@ Révision : 2edb417eaaf832d7dc9d0cf20f8aed44404868ec
 - Moteur d'essai `vox-moteur-fixe` : il n'est copié que par `--essais`. `scripts/tests/test-construire-app.sh` vérifie qu'il est absent du paquet livré et absent après reconstruction.
 - Une seule autorité par règle : l'expiration n'est décidée que par `Dictation::tick`. Le message de l'écriture interrompue n'est décidé que par `Dictation::after_writing`. La présentation ne fait que traduire.
 - Avertissements « rouge non prouvé » lus un par un. Pour ce changement, chaque rouge est décrit au bilan avec son message d'échec (étapes 1 à 7), ou le test est déclaré vert dès l'écriture, avec son motif. Les autres avertissements portent sur des critères de changements antérieurs.
+
+## Passage 2
+Verdict : Accepté
+Révision : 79754732e0725ae7eb77f623d39e9926a3cb3908
+
+### Points
+- [mineur] `crates/application/tests/dicter/fakes.rs:365` — Le commentaire « Répond `outcome` aux écritures en cours. » de `FakeWriter::answer` se trouve maintenant au-dessus de `answer_oldest`, qui porte ainsi deux descriptions, tandis que `answer` n'en a plus. — Attendu : remettre ce commentaire au-dessus de `answer`, au prochain passage dans ce fichier.
+
+### Points du passage 1
+- Bilan incomplet : résolu. Chaque critère de `dictee.ecrire` et de `dictee.refuser-en-saisie-securisee` figure au bilan. Une fois ce verdict écrit, `toolbox_checks.py release doc/changes/frappe-sure` ne rend plus d'erreur (voir ci-dessous).
+- Règles critiques hors du périmètre muté : résolu. La décision est écrite dans la proposition, sous la délégation de l'humain du 07/12/2026. Elle désigne une preuve pour chaque partie : la mutation du code métier pour le moment de l'expiration ; les tests de niveau 2 et une mutation ciblée pour le lien ; les niveaux 3 et 4 pour le programme Swift. Le périmètre muté de la CI ne change pas, et aucun contrôle n'est affaibli.
+- Garde survivante de la fin forcée : résolu. J'ai vérifié que la garde était bien morte :
+  - la barrière ne passe à l'état d'arrêt (`Stopping`) que dans `stop_expired`, et seulement pour le lancement attaché ;
+  - `attach` est le seul endroit qui attache un lancement, et il rouvre toujours la barrière ;
+  - `detach`, `fail_generation` et la fin forcée ne font que détacher, et rien d'autre n'écrit `input` ;
+  - pendant l'arrêt, le lancement attaché est donc celui de l'écriture expirée, ou aucun. Le comportement ne change pas ; le commentaire à cet endroit (`link.rs`) donne la preuve.
+- Mutant de lecture sans fin dans `reader.rs` : résolu (voir la mutation ci-dessous).
+- Réponse ancienne ignorée au niveau du cas d'usage : résolu. Le test de `expiree.rs` joue les quatre issues et vérifie que la dictée reste en écriture, sans message, avec la même échéance. Il vérifie ensuite que la fin de « Merci. » finit bien la dictée. Il est vert dès l'écriture, et le bilan note le rouge vu en neutralisant la garde de session dans le domaine.
+- Puces collées et mention périmée du bilan : résolu.
+
+### Vérifications faites par le juge
+- Barrière et état :
+  - `git status` est propre ;
+  - la branche contient `main` (`c832553`) ;
+  - les tests ont été commités seuls (`27a213b`) avant le remaniement du lien (`ed23022`).
+- Mutation ciblée rejouée par le juge **sans** `--max-fail`, avec `TMPDIR` dans `tmp/` du dépôt principal, sur `link.rs`, `reader.rs` et `swift_text_writer.rs` :
+  - 61 mutants : 47 détectés, 13 non viables, 0 survivant, 1 délai dépassé ;
+  - le délai dépassé est `next_line` → `Some(None)`. Son journal montre de vrais échecs de tests bornés (`ecrivain.rs`, échecs à 2 s), puis le dépassement du délai : nextest attend des tests qui lisent sans fin. C'est donc une détection réelle, pas un test instable ;
+  - `--max-fail=1:immediate` ne fait qu'arrêter la suite au premier échec : un mutant que tous les tests laissent passer ne peut pas être compté détecté. Son seul risque serait un test instable qui échoue, or la passe de référence est verte, et la passe complète du juge donne le même résultat que celle du développeur (48 détectés sur 61, dont ce délai) ;
+  - aucun survivant sur une règle critique.
+- Couverture rejouée par le juge, 1 272 tests verts : code métier lignes 99,6 % (1878/1886), branches 98,8 % (247/250) ; reste lignes 96,6 % (3707/3837), branches 85,5 % (306/358). Sur `main`, au passage 1 : 99,6 % et 98,8 % ; 96,5 % et 84,7 %. Aucun recul.
+- Code métier : aucun fichier du domaine ni des cas d'usage n'a changé depuis le passage 1 (tests seulement). La mutation du code métier n'est pas à rejouer.
