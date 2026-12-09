@@ -212,3 +212,5 @@ Relevée à la revue de dérive du 07/12/2026 : chaque nom de la colonne « Code
 | 2026-12-07 | Cadrage de la V1 | `archive/2026-12-07-cadrage-v1` | En vigueur |
 | 2026-12-07 | Choix techniques de la V1 | `archive/2026-12-07-choix-techniques-v1` | En vigueur |
 | 2026-12-08 | Écriture sûre : destination vérifiée, arrêt à l'expiration ; preuve des règles critiques hors du périmètre muté (tests Mac, mutation ciblée du lien) | `archive/2026-12-08-frappe-sure` | En vigueur |
+| 2026-12-08 | Réglages : les opérations d'une même instance sont servies dans l'ordre d'arrivée, attente bornée | `archive/2026-12-08-reglages-attente-equitable` | En vigueur |
+| 2026-12-09 | Tests du Mac : refus de simuler un événement tant qu'une autre instance de MALOREAN_VOX tourne | `archive/2026-12-09-tests-mac-stables` | En vigueur |
