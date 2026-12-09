@@ -110,6 +110,16 @@ pub(crate) fn foreign_instances() -> Vec<(u32, String)> {
         .collect()
 }
 
+/// Un processus lancé par un test, arrêté si le test échoue avant de l'arrêter lui-même.
+pub(crate) struct KilledOnDrop(pub(crate) Child);
+
+impl Drop for KilledOnDrop {
+    fn drop(&mut self) {
+        self.0.kill().ok();
+        self.0.wait().ok();
+    }
+}
+
 /// `vox-simulateur`, l'application cible au premier plan.
 pub(crate) struct Simulator {
     child: Child,

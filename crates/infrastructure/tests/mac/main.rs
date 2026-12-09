@@ -105,6 +105,53 @@ fn no_other_instance_of_the_application_hears_the_simulated_events() {
     );
 }
 
+/// Une copie de l'application d'essai lancée depuis un autre chemin est vue comme une autre instance, avec son pid, puis
+/// ne l'est plus une fois arrêtée : la détection qui fonde le refus des tests du Mac ne rend pas une liste vide d'office.
+#[test]
+#[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
+fn a_copy_of_the_application_launched_from_another_path_is_seen_as_another_instance() {
+    let target = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target");
+    let copy = target.join("autre-instance/MALOREAN_VOX.app");
+    if copy.exists() {
+        std::fs::remove_dir_all(&copy).expect("ancienne copie retirée");
+    }
+    let copied = Command::new("ditto")
+        .arg(target.join("app-essais/MALOREAN_VOX.app"))
+        .arg(&copy)
+        .status()
+        .expect("ditto lancé");
+    assert!(
+        copied.success(),
+        "copie de l'application d'essai : {copied}"
+    );
+    let mut other = support::KilledOnDrop(
+        Command::new(copy.join("Contents/MacOS/malorean-vox"))
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .expect("copie lancée"),
+    );
+    let pid = other.0.id();
+    let seen = (0..50).any(|_| {
+        thread::sleep(Duration::from_millis(100));
+        support::foreign_instances()
+            .iter()
+            .any(|(found, _)| *found == pid)
+    });
+    other.0.kill().expect("copie arrêtée");
+    other.0.wait().expect("fin de la copie");
+    assert!(
+        seen,
+        "la copie lancée (pid {pid}) n'est pas vue comme une autre instance"
+    );
+    assert!(
+        support::foreign_instances()
+            .iter()
+            .all(|(found, _)| *found != pid),
+        "la copie arrêtée (pid {pid}) est encore vue"
+    );
+}
+
 #[test]
 #[ignore = "mac: autorisation accessibilité, par le lanceur de tests"]
 fn vox_clavier_gets_ready() {
