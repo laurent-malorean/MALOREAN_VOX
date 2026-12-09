@@ -124,16 +124,22 @@ fn a_copy_of_the_application_launched_from_another_path_is_seen_as_another_insta
         copied.success(),
         "copie de l'application d'essai : {copied}"
     );
+    // Comme tout lancement de l'application d'essai : un dossier des réglages neuf, jamais celui de l'utilisateur, et
+    // la langue imposée (`pilote::App::launch`).
     let mut other = support::KilledOnDrop(
         Command::new(copy.join("Contents/MacOS/malorean-vox"))
+            .args(["-AppleLanguages", "(fr)"])
+            .env(
+                "MALOREAN_VOX_DOSSIER_REGLAGES",
+                pilote::fresh_settings_dir("autre-instance"),
+            )
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
             .spawn()
             .expect("copie lancée"),
     );
     let pid = other.0.id();
-    let seen = (0..50).any(|_| {
-        thread::sleep(Duration::from_millis(100));
+    let seen = pilote::within(Duration::from_secs(5), || {
         support::foreign_instances()
             .iter()
             .any(|(found, _)| *found == pid)
